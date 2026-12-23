@@ -116,6 +116,25 @@ public class GamePools {
         return pool;
     }
 
+    /**
+     * EVO-158 : réservoirs des niveaux d'avant ({@code A1} … le niveau qui précède), pour les règles des jeux de
+     * classement (un nom composé de B2 se reconnaît à un nom vu en A1) ; un niveau sans cours publié ou un Catalogue
+     * absent est simplement sauté.
+     */
+    List<Pool> earlier(UUID callerId, String languageId, String levelCode) {
+        List<Pool> list = new ArrayList<>();
+        int rank = Cefr.rank(levelCode);
+        for (int before = 1; before < rank; before++) {
+            try {
+                Pool pool = level(callerId, languageId, Cefr.levelOfRank(before));
+                if (pool != null) list.add(pool);
+            } catch (WebApplicationException unavailable) {
+                // Les règles se passent alors des mots de ce niveau.
+            }
+        }
+        return List.copyOf(list);
+    }
+
     /** Résumés des réservoirs des cours publiés de la langue, dans l'ordre des niveaux ; [] si le Catalogue manque. */
     List<Summary> summaries(UUID callerId, String languageId) {
         String language = languageId == null ? LibraryContent.LEGACY_LANGUAGE : languageId;

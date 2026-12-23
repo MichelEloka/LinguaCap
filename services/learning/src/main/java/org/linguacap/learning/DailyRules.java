@@ -47,13 +47,17 @@ final class DailyRules {
     static final String FINISHED = "finished";
     static final String ABANDONED = "abandoned";
     static final String VOID = "void";
-    /** Jeux d'un défi : ceux d'une manche (sauf le mot mystère) et le quiz court. */
+    /** Jeux d'un défi : ceux d'une manche (sauf le mot mystère, jeux de classement d'EVO-158 compris) et le quiz court. */
     static final List<String> GAMES = List.of(GameRules.MATCH, GameRules.TYPING, GameRules.LISTENING, GameRules.SPEED,
-            GameRules.MEMORY, GameRules.ARTICLES, GameRules.SENTENCE, QUIZ);
-    static final Map<String, String> GAME_NAMES = Map.of(QUIZ, "Quiz", GameRules.MATCH, "Relier les mots",
-            GameRules.TYPING, "Écrire le mot", GameRules.LISTENING, "Écoute", GameRules.SPEED, "Contre-la-montre",
-            GameRules.MEMORY, "Paires cachées", GameRules.ARTICLES, "Der, die, das chrono", GameRules.SENTENCE,
-            "Phrase en désordre");
+            GameRules.MEMORY, GameRules.ARTICLES, GameRules.SENTENCE, GameRules.GENDERS, GameRules.PLURALS,
+            GameRules.CASES, GameRules.VERBS, QUIZ);
+    static final Map<String, String> GAME_NAMES = Map.ofEntries(Map.entry(QUIZ, "Quiz"),
+            Map.entry(GameRules.MATCH, "Relier les mots"), Map.entry(GameRules.TYPING, "Écrire le mot"),
+            Map.entry(GameRules.LISTENING, "Écoute"), Map.entry(GameRules.SPEED, "Contre-la-montre"),
+            Map.entry(GameRules.MEMORY, "Paires cachées"), Map.entry(GameRules.ARTICLES, "Der, die, das chrono"),
+            Map.entry(GameRules.SENTENCE, "Phrase en désordre"), Map.entry(GameRules.GENDERS, "Genre avancé"),
+            Map.entry(GameRules.PLURALS, "Pluriels"), Map.entry(GameRules.CASES, "Prépositions et cas"),
+            Map.entry(GameRules.VERBS, "Verbes"));
     static final ZoneId ZONE = ZoneId.of("Europe/Paris");
     static final LocalTime TIME = LocalTime.of(17, 0);
     static final Duration DAILY_DURATION = Duration.ofHours(24);
@@ -204,11 +208,15 @@ final class DailyRules {
     // ---------------------------------------------------------------------------------------------------------------
     // Éléments retirés à l'aperçu
 
-    /** Éléments gardés au moins : 3 (questions, mots, paires), 2 phrases, 10 pour les jeux chronométrés. */
+    /**
+     * Éléments gardés au moins : 3 (questions, mots, paires), 2 phrases, 10 pour les jeux chronométrés, 6 pour les jeux
+     * de classement (EVO-158).
+     */
     static int minimum(String game) {
         return switch (game) {
             case GameRules.SPEED, GameRules.ARTICLES -> 10;
             case GameRules.SENTENCE -> 2;
+            case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.MIN_KEPT;
             default -> 3;
         };
     }

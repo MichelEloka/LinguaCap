@@ -345,8 +345,8 @@ class LiveRaceStore {
     }
 
     /**
-     * Avancement d'un joueur : présence notée et réponses gardées avec sa manche ouverte (sauf Phrase en désordre,
-     * vérifiée phrase par phrase), puis la course.
+     * Avancement d'un joueur : présence notée et réponses gardées avec sa manche ouverte (sauf Phrase en désordre et les
+     * jeux de classement d'EVO-158, vérifiés élément par élément), puis la course.
      */
     Race progress(UUID id, UUID playerId, JsonNode answers, OffsetDateTime now) {
         return store.transaction("live race progress", connection -> {
@@ -355,7 +355,7 @@ class LiveRaceStore {
             if (room.started() && seat != null && seat.leftAt() == null) {
                 seen(connection, id, playerId, now);
                 if (seat.roundId() != null && answers != null && answers.isArray()
-                        && !GameRules.SENTENCE.equals(room.game())) {
+                        && !GameRules.checked(room.game())) {
                     LiveRaceRules.answers(answers);
                     if (answers.toString().length() > MAX_ANSWERS_TEXT) throw HttpError.badRequest("Réponses trop longues.");
                     RoundRow round = GameStore.lockRound(connection, seat.roundId());
