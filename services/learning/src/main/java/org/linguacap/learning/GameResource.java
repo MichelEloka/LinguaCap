@@ -44,6 +44,11 @@ import org.linguacap.learning.GameStore.RoundRow;
  * par le serveur, abandon), historique, mot mystère du jour. Le client n'envoie que ses réponses ; le score, les
  * records et les défis sont décidés ici. Élèves seulement (403 sinon) ; contenu tiré des cours déjà vus (sources du jeu
  * de cartes). Une manche trop rapide est gardée mais n'entre ni dans les records ni dans les défis.
+ *
+ * <p>EVO-157 : chaque jeu se joue aussi « sur tout le niveau » ({@code source: "level"}) : la manche est tirée du réservoir
+ * des jeux du cours publié du niveau en cours de l'élève (mots, genres, phrases des exemples et des exercices), même sans
+ * leçon terminée ni carte. EVO-161 : les manches d'un défi LinguaKlar (quiz compris) passent par les mêmes routes de
+ * vérification, de fin et d'abandon ; leur participation est notée au défi.
  */
 @Path("/v1/learning/games")
 @Produces(MediaType.APPLICATION_JSON)
@@ -61,6 +66,7 @@ public class GameResource {
     @Inject Circles circles;
     @Inject PathStore paths;
     @Inject CardStore cards;
+    @Inject GamePools pools;
 
     // ---------------------------------------------------------------------------------------------------------------
     // Accueil
@@ -78,6 +84,7 @@ public class GameResource {
         boolean sentences = GameContent.sentenceItems(contents, new Random(0)) != null;
         Circles.School school = Circles.fromProfile(learnerId, me).school();
         UUID schoolId = school != null && school.active() && "learner".equals(school.role()) ? school.id() : null;
+        LevelSummary level = levelSummary(learnerId, languageId);
         return store.read("read games", connection -> {
             Map<String, BestRow> all = GameStore.bests(connection, learnerId, "all", GameRules.ALL_TIME);
             Map<String, BestRow> week = GameStore.bests(connection, learnerId, "week", GameRules.periodStart("week", now));
@@ -100,8 +107,23 @@ public class GameResource {
             boolean solved = mystery != null && mystery.finished() && mystery.score() != null && mystery.score() > 0;
             return new GamesOverview(games, new MysterySummary(true, mystery != null && mystery.finished(), solved, tries),
                     new ChallengeCounts(GameStore.receivedOpen(connection, learnerId, schoolId, now),
-                            GameStore.sentOpen(connection, learnerId, now)));
+                            GameStore.sentOpen(connection, learnerId, now)), level);
         });
+    }
+
+    /**
+     * EVO-157 : jeux jouables sur tout le niveau en cours de l'élève (réservoir du cours publié) ; null sans niveau en
+     * cours, sans cours publié ou si le Catalogue ne répond pas (les jeux seuls restent ouverts).
+     */
+    private LevelSummary levelSummary(UUID learnerId, String languageId) {
+        String level = LiveRaceResource.level(paths, learnerId);
+        if (level == null) return null;
+        try {
+            GamePools.Pool pool = pools.level(learnerId, languageId, level);
+            return pool == null ? null : new LevelSummary(level, LevelDraws.availableGames(pool));
+        } catch (WebApplicationException unavailable) {
+            return null;
+        }
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -132,9 +154,10 @@ public class GameResource {
             store.read("read challenge", connection -> playable(connection, learnerId, me, challengeId, game, now));
         }
         long seed = SEEDS.nextLong();
-        List<Item> items = items(learnerId, languageId, game, request.cardIds(), seed, now);
         // EVO-154 : niveau de la manche (niveau en cours de l'élève), pour les parcours enregistrés des parties en direct.
         String level = LiveRaceResource.level(paths, learnerId);
+        List<Item> items = LEVEL_SOURCE.equals(request.source()) ? levelItems(learnerId, languageId, level, game, seed)
+                : items(learnerId, languageId, game, request.cardIds(), seed, now);
         boolean[] created = {false};
         RoundRow round = store.transaction("start round", connection -> {
             GameStore.lock(connection, learnerId);
@@ -159,10 +182,12 @@ public class GameResource {
         Instant now = Instant.now();
         Object[] outcome = store.transaction("check sentence", connection -> {
             RoundRow round = mine(connection, roundId, learnerId);
+            if (GameRules.QUIZ.equals(round.game())) return new Object[] {quizAnswer(connection, round, request, now)};
             if (!GameRules.SENTENCE.equals(round.game())) throw HttpError.conflict("Cette manche ne se vérifie pas phrase par phrase.");
             if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
             if (now.isAfter(round.expiresAt().toInstant())) {
                 GameStore.setStatus(connection, roundId, "void", now);
+                DailyStore.voidPlay(connection, roundId, now);
                 return new Object[] {null};
             }
             Item item = round.items().stream().filter(candidate -> candidate.id().equals(request.itemId())).findFirst()
@@ -187,6 +212,36 @@ public class GameResource {
     }
 
     /**
+     * Quiz d'un défi (EVO-161) : une réponse par question (choice : identifiant de la réponse, null quand le temps est
+     * écoulé), corrigée tout de suite avec la bonne réponse et l'explication ; null si la manche est échue.
+     */
+    private static SentenceCheck quizAnswer(Connection connection, RoundRow round, SentenceAnswer request, Instant now)
+            throws SQLException {
+        if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
+        if (now.isAfter(round.expiresAt().toInstant())) {
+            GameStore.setStatus(connection, round.id(), "void", now);
+            DailyStore.voidPlay(connection, round.id(), now);
+            return null;
+        }
+        Item item = round.items().stream().filter(candidate -> candidate.id().equals(request.itemId())).findFirst()
+                .orElseThrow(() -> HttpError.notFound("Question introuvable."));
+        ObjectNode answers = round.answers() != null && round.answers().isObject() ? (ObjectNode) round.answers().deepCopy()
+                : GameStore.JSON.createObjectNode();
+        ObjectNode attempts = answers.has("attempts") && answers.get("attempts").isObject()
+                ? (ObjectNode) answers.get("attempts") : answers.putObject("attempts");
+        if (attempts.has(item.id()) && attempts.get(item.id()).isArray() && !attempts.get(item.id()).isEmpty()) {
+            throw HttpError.conflict("Cette question a déjà sa réponse.");
+        }
+        String choice = request.choice() == null || request.choice().isBlank() ? null : request.choice();
+        boolean correct = GameRules.quizCorrect(item, choice);
+        ObjectNode attempt = attempts.putArray(item.id()).addObject().put("correct", correct)
+                .put("atMs", Duration.between(round.startedAt().toInstant(), now).toMillis());
+        if (choice != null) attempt.put("choice", choice);
+        GameStore.saveAnswers(connection, round.id(), answers);
+        return new SentenceCheck(correct, 0, null, item.correctIds(), item.explanation());
+    }
+
+    /**
      * Fin d'une manche : score recalculé à partir des réponses (jamais d'un score envoyé), records, défi. Rejouable : la
      * même réponse revient. 409 pour une manche abandonnée ou échue.
      */
@@ -207,17 +262,23 @@ public class GameResource {
             if (GameRules.MYSTERY.equals(round.game())) throw HttpError.conflict("Le mot mystère se termine tout seul.");
             if (now.isAfter(round.expiresAt().toInstant())) {
                 GameStore.setStatus(connection, roundId, "void", now);
+                DailyStore.voidPlay(connection, roundId, now);
                 return new GameResult[] {null};
             }
             long elapsed = Duration.between(round.startedAt().toInstant(), now).toMillis();
+            boolean checked = GameRules.SENTENCE.equals(round.game()) || GameRules.QUIZ.equals(round.game());
             GameRules.Outcome outcome = GameRules.SENTENCE.equals(round.game())
                     ? GameRules.sentenceOutcome(round.items(), round.answers(), request.durationMs(), elapsed)
+                    : GameRules.QUIZ.equals(round.game())
+                    ? GameRules.quizOutcome(round.items(), round.answers(), request.durationMs(), elapsed)
                     : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
-            JsonNode answers = GameRules.SENTENCE.equals(round.game()) ? round.answers()
+            JsonNode answers = checked ? round.answers()
                     : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
             GameResult done = complete(connection, round, outcome, answers, name, now);
             // EVO-154 : manche d'un jeu de cartes jouée en direct (tirage commun) : révisions des cartes dues du joueur.
             LiveRaceReviews.apply(connection, round, request.answers(), outcome, cards.mode(), now);
+            // EVO-161 : manche d'un défi LinguaKlar : score de la participation (classement du niveau).
+            DailyStore.finishPlay(connection, round.id(), outcome, now);
             return new GameResult[] {done};
         });
         if (result[0] == null) throw HttpError.conflict(EXPIRED);
@@ -234,7 +295,11 @@ public class GameResource {
         Instant now = Instant.now();
         store.transaction("abandon round", connection -> {
             RoundRow round = mine(connection, roundId, learnerId);
-            if (round.open()) GameStore.setStatus(connection, roundId, "abandoned", now);
+            if (round.open()) {
+                GameStore.setStatus(connection, roundId, "abandoned", now);
+                // EVO-161 : partie d'un défi abandonnée : elle ne compte pas et ne se rejoue pas.
+                DailyStore.abandonPlay(connection, roundId, now);
+            }
             return null;
         });
         return Response.noContent().build();
@@ -398,10 +463,14 @@ public class GameResource {
                                String learnerName, Instant now) throws SQLException {
         boolean counted = !outcome.flags().contains(GameRules.TOO_FAST);
         UUID learnerId = round.learnerId();
-        BestRow previous = GameStore.best(connection, learnerId, round.game(), "all", GameRules.ALL_TIME);
+        // EVO-161 : le quiz d'un défi n'a pas de record (il n'existe qu'au défi).
+        boolean quiz = GameRules.QUIZ.equals(round.game());
+        BestRow previous = quiz ? null : GameStore.best(connection, learnerId, round.game(), "all", GameRules.ALL_TIME);
         boolean personalBest = false;
         Integer weekBest;
-        if (counted) {
+        if (quiz) {
+            weekBest = null;
+        } else if (counted) {
             BestRow all = GameStore.offer(connection, learnerId, round.game(), "all", GameRules.ALL_TIME, outcome.score(),
                     outcome.durationMs(), round.id(), now);
             personalBest = all.roundId().equals(round.id());
@@ -489,6 +558,18 @@ public class GameResource {
         return items;
     }
 
+    /**
+     * EVO-157 : éléments d'une manche « sur tout le niveau » : réservoir du cours publié du niveau en cours de l'élève,
+     * longueur habituelle du jeu ; 409 sans niveau en cours ou si le réservoir ne suffit pas pour ce jeu.
+     */
+    private List<Item> levelItems(UUID learnerId, String languageId, String level, String game, long seed) {
+        if (level == null) throw HttpError.conflict(NO_LEVEL);
+        GamePools.Pool pool = pools.level(learnerId, languageId, level);
+        LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, new Random(seed));
+        if (draw == null) throw HttpError.conflict(LiveRaceContent.lacking(level));
+        return draw.items();
+    }
+
     /** Sources du jeu de cartes de l'élève (lexique des modules commencés, mots du carnet) ; vide sans catalogue. */
     private Collection<Content> contents(UUID learnerId, String languageId, Instant now) {
         CardDeck.Deck deck = decks.deck(learnerId, languageId, now, false);
@@ -501,10 +582,31 @@ public class GameResource {
             ChallengeRow row = store.read("read challenge", connection -> GameStore.challenge(connection, round.challengeId(), false));
             if (row != null) challenge = new RoundChallenge(row.id(), row.targetScore());
         }
+        return roundView(round, now, challenge);
+    }
+
+    /** Vue du joueur d'une manche (corrigé jamais servi) ; closed : phrases ou questions déjà corrigées (reprise). */
+    static GameRound roundView(RoundRow round, Instant now, RoundChallenge challenge) {
         return new GameRound(round.id(), round.game(), round.status(), text(round.startedAt()), text(round.expiresAt()),
                 GameRules.timeLimitSeconds(round.game()), CardRules.utc(now).toString(),
                 round.items().stream().map(item -> GameRules.view(round.game(), item)).toList(),
-                GameRules.rules(round.game(), round.items().size()), challenge);
+                GameRules.rules(round.game(), round.items().size()), challenge, closed(round));
+    }
+
+    /** Éléments déjà corrigés d'une manche vérifiée au fil du jeu (phrase réussie ou à court d'essais, question répondue). */
+    static List<String> closed(RoundRow round) {
+        if (!GameRules.SENTENCE.equals(round.game()) && !GameRules.QUIZ.equals(round.game())) return List.of();
+        JsonNode attempts = round.answers() == null ? null : round.answers().path("attempts");
+        if (attempts == null || !attempts.isObject()) return List.of();
+        List<String> closed = new ArrayList<>();
+        for (Item item : round.items()) {
+            JsonNode list = attempts.path(item.id());
+            if (!list.isArray() || list.isEmpty()) continue;
+            boolean solved = false;
+            for (JsonNode attempt : list) solved |= attempt.path("correct").asBoolean(false);
+            if (GameRules.QUIZ.equals(round.game()) || solved || list.size() >= GameRules.SENTENCE_ATTEMPTS) closed.add(item.id());
+        }
+        return List.copyOf(closed);
     }
 
     private static RoundRow mine(Connection connection, UUID roundId, UUID learnerId) throws SQLException {
@@ -527,6 +629,9 @@ public class GameResource {
     private static Best best(BestRow row) {
         return row == null ? null : new Best(row.score(), text(row.achievedAt()));
     }
+
+    static final String LEVEL_SOURCE = "level";
+    static final String NO_LEVEL = "Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau.";
 
     static UUID required(String value, String message) {
         UUID id = ChallengeRules.uuid(value);
@@ -551,20 +656,43 @@ public class GameResource {
     /** received : défis à relever ; sent : défis lancés encore ouverts. */
     public record ChallengeCounts(int received, int sent) {}
 
-    public record GamesOverview(List<GameSummary> games, MysterySummary mystery, ChallengeCounts challenges) {}
+    /**
+     * level (EVO-157) : niveau en cours de l'élève et jeux jouables sur tout ce niveau (réservoir du cours publié), ou null.
+     */
+    public record GamesOverview(List<GameSummary> games, MysterySummary mystery, ChallengeCounts challenges,
+                                LevelSummary level) {}
 
-    public record StartRequest(String clientId, String challengeId, List<String> cardIds) {}
+    /** Niveau en cours de l'élève et jeux qu'il peut jouer sur tout le niveau (EVO-157). */
+    public record LevelSummary(String levelCode, List<String> games) {}
+
+    /** source (EVO-157) : « level » pour tirer la manche du réservoir du niveau ; absent : cours vus et cartes du jour. */
+    public record StartRequest(String clientId, String challengeId, List<String> cardIds, String source) {
+        public StartRequest(String clientId, String challengeId, List<String> cardIds) {
+            this(clientId, challengeId, cardIds, null);
+        }
+    }
 
     public record RoundChallenge(UUID challengeId, Integer targetScore) {}
 
     /** Manche ouverte : éléments vus par le joueur (jamais le corrigé), règles, heure du serveur. */
     public record GameRound(UUID id, String game, String status, String startedAt, String expiresAt,
                             Integer timeLimitSeconds, String serverTime, List<GameRules.ItemView> items,
-                            GameRules.RulesView rules, RoundChallenge challenge) {}
+                            GameRules.RulesView rules, RoundChallenge challenge, List<String> closed) {}
 
-    public record SentenceAnswer(String itemId, List<String> order) {}
+    /** Phrase (itemId, order) ou question du quiz d'un défi (itemId, choice : null quand le temps est écoulé). */
+    public record SentenceAnswer(String itemId, List<String> order, String choice) {
+        public SentenceAnswer(String itemId, List<String> order) {
+            this(itemId, order, null);
+        }
+    }
 
-    public record SentenceCheck(boolean correct, int attemptsLeft, String solution) {}
+    /** correctIds et explanation : bonne réponse d'une question du quiz d'un défi (EVO-161), sinon null. */
+    public record SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
+                                String explanation) {
+        public SentenceCheck(boolean correct, int attemptsLeft, String solution) {
+            this(correct, attemptsLeft, solution, null, null);
+        }
+    }
 
     public record FinishRequest(List<GameRules.Answer> answers, Long durationMs, String clientId) {}
 
