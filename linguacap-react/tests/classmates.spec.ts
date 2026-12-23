@@ -32,7 +32,7 @@ test('élève : profil d’un camarade de l’école, ses chiffres et le bilan d
   await expect(week.getByRole('list', { name: 'Rangs de la semaine' })).toContainText('1er sur 1');
   await expect(week.getByRole('list', { name: 'Rangs de la semaine' })).toContainText('objectif B1');
   const games = page.getByRole('region', { name: 'Meilleurs scores aux jeux' });
-  await expect(games.getByRole('row', { name: /Paires 520/ })).toBeVisible();
+  await expect(games.getByRole('row', { name: /Paires cachées 520/ })).toBeVisible();
   await expect(games.getByRole('columnheader', { name: 'Chloé' })).toBeVisible();
 
   // Défi de Chloé à Nora sur Paires (données d'exemple) : en cours, objectif 420.

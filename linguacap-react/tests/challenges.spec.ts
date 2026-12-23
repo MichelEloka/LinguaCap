@@ -1,7 +1,7 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Défis et classements des jeux (lot B, EVO-121) sur le simulateur : Nora (École des Tilleuls) a reçu de Chloé un défi
-// sur Paires (420 points à battre) ; elle le relève et le bat, puis défie un camarade depuis la fin de partie. Le
+// sur Paires cachées (420 points à battre) ; elle le relève et le bat, puis défie un camarade depuis la fin de partie. Le
 // professeur (Mme Weber, principale de l'école) lance un défi à toute l'école. Classement de l'école : ex æquo au même
 // rang, l'élève qui joue y entre avec son record.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
@@ -18,7 +18,7 @@ async function memoryRound(page: Page) {
 }
 async function playPerfectMemory(page: Page) {
   await page.getByRole('button', { name: 'Commencer' }).click();
-  const tiles = page.getByRole('list', { name: 'Cartes de Paires' }).getByRole('button');
+  const tiles = page.getByRole('list', { name: 'Cartes de Paires cachées' }).getByRole('button');
   await expect(tiles).toHaveCount(12);
   const items = await memoryRound(page);
   for (const pair of [...new Set(items.map((item) => item.pair))]) {
@@ -27,13 +27,13 @@ async function playPerfectMemory(page: Page) {
       await page.waitForTimeout(320);
     }
   }
-  await expect(page.getByRole('heading', { name: 'Paires : partie terminée' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Paires cachées : partie terminée' })).toBeVisible();
 }
 
 test('défi reçu : relevé depuis « Défis », battu, puis défi lancé à un camarade et annulé', async ({ page }) => {
   await page.goto('/espace/jeux/defis?as=eleve-parcours&reset=1');
   await expect(page.getByRole('heading', { name: 'Défis', level: 1 })).toBeVisible();
-  const received = page.getByRole('list', { name: 'Défis' }).getByRole('listitem').filter({ hasText: 'Paires · défi de Chloé M.' });
+  const received = page.getByRole('list', { name: 'Défis' }).getByRole('listitem').filter({ hasText: 'Paires cachées · défi de Chloé M.' });
   await expect(received).toContainText('battre 420 points');
   await expect(received).toContainText('À relever');
   await received.getByRole('link', { name: 'Relever le défi' }).click();
@@ -53,21 +53,21 @@ test('défi reçu : relevé depuis « Défis », battu, puis défi lancé à un 
 
   await page.goto('/espace/jeux/defis');
   await page.getByRole('tab', { name: 'Envoyés' }).click();
-  const sent = page.getByRole('list', { name: 'Défis' }).getByRole('listitem').filter({ hasText: 'Paires · Samuel N.' });
+  const sent = page.getByRole('list', { name: 'Défis' }).getByRole('listitem').filter({ hasText: 'Paires cachées · Samuel N.' });
   await expect(sent).toBeVisible();
   await sent.getByRole('button', { name: 'Détails' }).click();
-  const detail = page.getByRole('dialog', { name: 'Paires · Samuel N.' });
+  const detail = page.getByRole('dialog', { name: 'Paires cachées · Samuel N.' });
   await expect(detail.getByRole('list', { name: 'Participants' })).toContainText('Samuel N.');
   await detail.getByRole('button', { name: 'Annuler le défi' }).click();
   await expect(page.getByText('Défi annulé.')).toBeVisible();
   await detail.getByRole('button', { name: 'Fermer' }).click();
   await page.getByRole('radio', { name: 'Terminés' }).click();
-  await expect(page.getByRole('list', { name: 'Défis' }).getByRole('listitem').filter({ hasText: 'Paires · Samuel N.' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Défis' }).getByRole('listitem').filter({ hasText: 'Paires cachées · Samuel N.' })).toBeVisible();
 });
 
 test('refuser un défi reçu ; l’avis d’un défi ouvre son détail', async ({ page }) => {
   await page.goto('/espace/jeux/defis?as=eleve-parcours&reset=1&defi=00000000-0000-4000-8000-00000000ab01');
-  const detail = page.getByRole('dialog', { name: 'Paires · défi de Chloé M.' });
+  const detail = page.getByRole('dialog', { name: 'Paires cachées · défi de Chloé M.' });
   await expect(detail).toBeVisible();
   await detail.getByRole('button', { name: 'Refuser' }).click();
   await expect(page.getByText('Défi refusé.')).toBeVisible();
@@ -98,7 +98,7 @@ test('professeur : défi lancé à toute l’école, reçu par une élève de l�
 
 test('classement de l’école : ex æquo au même rang, record de l’élève, 390 px', async ({ page }) => {
   await page.goto('/espace/jeux/classements?as=eleve-parcours&reset=1');
-  const board = page.getByRole('list', { name: /Classement : Paires, cette semaine/ });
+  const board = page.getByRole('list', { name: /Classement : Paires cachées, cette semaine/ });
   await expect(board.getByRole('listitem')).toHaveCount(3);
   await expect(board.getByRole('listitem').nth(0)).toContainText('ex æquo');
   await expect(board.getByRole('listitem').nth(2)).toContainText('Samuel N.');
@@ -117,7 +117,7 @@ test('classe (lot A) : classement des jeux de la classe et défi lancé depuis l
   const classId = '00000000-0000-4000-8000-00000000c1a1';
   await page.goto(`/espace/jeux/classements?as=eleve-parcours&reset=1&classe=${classId}`);
   await expect(page.getByRole('combobox', { name: 'Classement' })).toHaveValue(`class:${classId}`);
-  const board = page.getByRole('list', { name: /Classement : Paires, cette semaine/ });
+  const board = page.getByRole('list', { name: /Classement : Paires cachées, cette semaine/ });
   await expect(board.getByRole('listitem')).toHaveCount(2);
   await expect(board.getByRole('listitem').nth(0)).toContainText('Lina G.');
   await expect(board.getByRole('listitem').nth(1)).toContainText('Samuel N.');
@@ -130,7 +130,7 @@ test('classe (lot A) : classement des jeux de la classe et défi lancé depuis l
   await expect(dialog.getByRole('combobox', { name: 'Classe' })).toHaveValue(classId);
   await dialog.getByRole('button', { name: 'Lancer le défi' }).click();
   await expect(page.getByText('Défi lancé.')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Défis' })).toContainText('Paires · classe A2 · objectif');
+  await expect(page.getByRole('list', { name: 'Défis' })).toContainText('Paires cachées · classe A2 · objectif');
   await page.goto('/espace/jeux/defis?as=eleve-parcours');
-  await expect(page.getByRole('list', { name: 'Défis' })).toContainText('Paires · défi de Marie Weber');
+  await expect(page.getByRole('list', { name: 'Défis' })).toContainText('Paires cachées · défi de Marie Weber');
 });

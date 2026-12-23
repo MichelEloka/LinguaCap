@@ -5,7 +5,8 @@
  *
  * EVO-151/154 : un élève peut aussi défier un camarade « En direct » : salle privée à deux (page « Partie rapide »,
  * `defi=<camarade>`), 2 minutes pour accepter ; refus ou silence : le lanceur est prévenu et peut envoyer un défi en
- * différé. Le quiz ne se joue qu'en direct (longueur au choix : court, normal ou long).
+ * différé. Le quiz ne se joue qu'en direct (longueur au choix : court, normal ou long) ; les autres jeux (hors mot
+ * mystère) se jouent des deux façons : en direct, une course sur le même tirage (`/espace/jeux/partie-rapide?jeu=…`).
  */
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -24,8 +25,8 @@ import { LengthChoice } from '../live-quiz/LivePulse';
 import './games.css';
 
 const ROUND_GAMES: RoundGameId[] = ['memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed'];
-/** Jeux qui se jouent en direct contre un camarade (EVO-154). */
-export const LIVE_GAMES: DialogGame[] = ['quiz'];
+/** Jeux qui se jouent en direct contre un camarade (EVO-154) : tous, sauf le mot mystère du jour (même mot pour tous). */
+export const LIVE_GAMES: DialogGame[] = ['quiz', ...ROUND_GAMES];
 const DAYS = Array.from({ length: 14 }, (_, index) => index + 1);
 
 export type DialogGame = RoundGameId | 'quiz';
@@ -190,7 +191,8 @@ export function ChallengeDialog({ token, game: fixedGame, initialGame, round, de
           )}
           {!live && kind === 'school' && recipients.school && <p className="gm-muted">Tous les élèves de {recipients.school.name} recevront le défi.</p>}
           {live ? (
-            <p className="gm-muted">Pas de réponse en 2 minutes ou un refus : vous pourrez lui envoyer un défi en différé. Pas de notification sur l’appareil entre 21 h et 8 h.</p>
+            <p className="gm-muted">{game === 'quiz' ? 'Pas de réponse en 2 minutes ou un refus : vous pourrez lui envoyer un défi en différé. Pas de notification sur l’appareil entre 21 h et 8 h.'
+              : 'Le même tirage pour vous deux, au niveau le plus bas des deux. Pas de réponse en 2 minutes ou un refus : vous pourrez lui envoyer un défi en différé. Pas de notification sur l’appareil entre 21 h et 8 h.'}</p>
           ) : round ? (
             <p className="gm-muted">Score à battre : votre score de cette partie, {round.score} points.</p>
           ) : (

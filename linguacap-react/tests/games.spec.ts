@@ -1,6 +1,6 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
-// Jeux de LinguaKlar (lot B, EVO-121 et EVO-123) sur le simulateur : accueil des jeux, Paires, Der/die/das chrono, Phrase en
+// Jeux de LinguaKlar (lot B, EVO-121 et EVO-123) sur le simulateur : accueil des jeux, Paires cachées, Der/die/das chrono, Phrase en
 // désordre et Mot mystère du jour, à 1440 px puis à 390 px (sans débordement, thème sombre). Le simulateur recalcule le
 // score comme le service (jamais reçu du client) ; les essais lisent le corrigé dans l'état du simulateur, comme un
 // joueur qui connaît ses mots, et espacent leurs réponses (une réponse en moins de 250 ms rend la partie « trop rapide »).
@@ -33,20 +33,24 @@ test('accueil des jeux : entrée « Jeux », jeux de mémoire, jeux des cartes, 
   await expect(page.getByRole('heading', { name: 'Jeux', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Jeux', exact: true }).first()).toHaveAttribute('href', '/espace/jeux');
   await expect(page.getByRole('heading', { name: 'Mot mystère du jour' })).toBeVisible();
-  for (const name of ['Paires', 'Der, die, das chrono', 'Phrase en désordre', 'Associer', 'Écrire le mot', 'Écoute', 'Contre-la-montre']) {
+  for (const name of ['Paires cachées', 'Der, die, das chrono', 'Phrase en désordre', 'Relier les mots', 'Écrire le mot', 'Écoute', 'Contre-la-montre']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   // Nora n'a que quatre noms avec article : Der/die/das en demande dix.
   const articles = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Der, die, das chrono' }) });
   await expect(articles.getByText('Terminez quelques leçons pour débloquer ce jeu.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Jouer : Associer' })).toHaveAttribute('href', '/espace/cartes?jeu=pairs');
+  // EVO-154 : les jeux de cartes ont leur page dans « Jeux » ; chaque jeu sauf le mot mystère se joue aussi en direct.
+  await expect(page.getByRole('link', { name: 'Jouer : Relier les mots' })).toHaveAttribute('href', '/espace/jeux/relier');
+  await expect(page.getByRole('link', { name: 'En direct : Paires cachées' })).toHaveAttribute('href', '/espace/jeux/partie-rapide?jeu=memory');
+  await expect(page.getByRole('link', { name: 'En direct : Der, die, das chrono' })).toHaveAttribute('href', '/espace/jeux/partie-rapide?jeu=articles');
+  await expect(page.getByRole('link', { name: /^En direct : / })).toHaveCount(7);
   await expect(page.getByRole('link', { name: /Défis · 1 à relever/ })).toBeVisible();
 });
 
-test('Paires : journal des retournements rejoué, record, défi possible', async ({ page }) => {
+test('Paires cachées : journal des retournements rejoué, record, défi possible', async ({ page }) => {
   await page.goto('/espace/jeux/paires?as=eleve-parcours&reset=1');
   await page.getByRole('button', { name: 'Commencer' }).click();
-  const board = page.getByRole('list', { name: 'Cartes de Paires' });
+  const board = page.getByRole('list', { name: 'Cartes de Paires cachées' });
   await expect(board.getByRole('button')).toHaveCount(12);
   const round = await lastRound(page, 'memory');
   const index = (id: string) => round.items.findIndex((item) => item.id === id);
@@ -65,7 +69,7 @@ test('Paires : journal des retournements rejoué, record, défi possible', async
     await tiles.nth(index(b.id)).click();
     await pause(page);
   }
-  await expect(page.getByRole('heading', { name: 'Paires : partie terminée' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Paires cachées : partie terminée' })).toBeVisible();
   await expect(page.getByText('Nouveau record !')).toBeVisible();
   await expect(page.getByText('6 sur 6 réussis')).toBeVisible();
   const best = (await games(page)).bests.find((item) => item.game === 'memory' && item.learnerId === '00000000-0000-4000-8000-000000000105');
@@ -168,7 +172,7 @@ test('Mot mystère du jour : le même mot pour l’école, retour lettre par let
   await expect(page.getByText('Trouvé en 2 essais : revenez demain pour un nouveau mot.')).toBeVisible();
 });
 
-test('téléphone 390 px et thème sombre : accueil, Paires et mot mystère sans débordement', async ({ page }) => {
+test('téléphone 390 px et thème sombre : accueil, Paires cachées et mot mystère sans débordement', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/espace/jeux?as=eleve-parcours&reset=1');
@@ -176,7 +180,7 @@ test('téléphone 390 px et thème sombre : accueil, Paires et mot mystère sans
   await noOverflow(page);
   await page.goto('/espace/jeux/paires');
   await page.getByRole('button', { name: 'Commencer' }).click();
-  await expect(page.getByRole('list', { name: 'Cartes de Paires' }).getByRole('button')).toHaveCount(12);
+  await expect(page.getByRole('list', { name: 'Cartes de Paires cachées' }).getByRole('button')).toHaveCount(12);
   await noOverflow(page);
   await page.goto('/espace/jeux/mot-mystere');
   await expect(page.getByRole('group', { name: 'Clavier' })).toBeVisible();

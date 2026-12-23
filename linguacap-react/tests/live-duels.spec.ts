@@ -25,7 +25,9 @@ test('profil d’un camarade : « Défier » en direct, longueur courte, le cama
   const dialog = page.getByRole('dialog', { name: 'Lancer un défi' });
   await dialog.getByRole('radio', { name: /En direct/ }).check();
   const live = page.getByRole('dialog', { name: 'Défier en direct' });
-  await expect(live.getByLabel('Jeu')).toHaveValue('quiz');
+  // EVO-154 : tous les jeux se jouent en direct ; le jeu choisi en différé est gardé, le quiz se choisit ici.
+  await expect(live.getByLabel('Jeu')).toHaveValue('memory');
+  await live.getByLabel('Jeu').selectOption('quiz');
   await expect(live.getByRole('combobox', { name: 'Camarade' })).toHaveValue(CHLOE);
   await expect(live.getByRole('combobox', { name: 'Échéance' })).toHaveCount(0);
   await expect(live.getByText('Pas de notification sur l’appareil entre 21 h et 8 h.', { exact: false })).toBeVisible();

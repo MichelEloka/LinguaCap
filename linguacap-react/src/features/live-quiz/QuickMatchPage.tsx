@@ -16,17 +16,25 @@
  *
  * Lien d'une invitation : la salle est rejointe si elle a une place ; complète ou terminée, l'écran le dit et propose
  * d'en lancer une (jamais de partie fantôme). Défi en direct : « Accepter » ou « Refuser », avec le temps qui reste.
+ *
+ * EVO-154 : tous les jeux d'Apprentissage se jouent aussi en direct (`?jeu=memory|articles|sentence|match|typing|
+ * listening|speed`, quiz par défaut ; choix « Jeu » avant de lancer) : mêmes salles et mêmes invitations, puis la course
+ * (`/espace/jeux/direct/<partie>`) ; le quiz part sur l'écran du joueur. Le mot mystère du jour ne se joue pas en direct.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { BellRing, Check, Hourglass, Play, Smartphone, Swords, UserRound, UsersRound, X } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Callout, Card, SkeletonCard } from '../../design/kit';
+import { SelectField } from '../../design/kit-form';
+import { gameHref } from '../../integration/games';
 import { requestPushDispatch } from '../../integration/push';
 import {
-  declineMatch, DUEL_ACCEPT_MS, joinMatch, launchMatch, leaveMatch, matchInvitation, MATCH_HEARTBEAT_MS, playRecordedRun, quizLength,
-  remainingText, startSoloQuiz, waitMatch, type LiveMatch, type LiveMatchInvitation, type QuizLength,
+  DUEL_ACCEPT_MS, MATCH_HEARTBEAT_MS, quizLength, remainingText, type LiveMatch, type LiveMatchInvitation, type QuizLength,
 } from '../../integration/live-linguaklar';
+import {
+  liveContentText, liveGameName, liveGameOf, liveGames, matchCalls, startedMatchPath, type LiveGame,
+} from '../../integration/live-race';
 import { clockOffset } from '../../integration/live-quiz-channel';
 import { errorText, newClientId } from '../exchanges/common';
 import { ChallengeDialog } from '../games/ChallengeDialog';
@@ -37,14 +45,50 @@ import './live-quiz.css';
 type Screen = { kind: 'idle'; note?: string } | { kind: 'invitation'; invitation: LiveMatchInvitation | null; problem?: string }
   | { kind: 'room'; match: LiveMatch };
 
-/** Lien « défi en différé » vers le profil du camarade (dialogue ouvert d'emblée). */
-const delayedPath = (learnerId: string) => `/espace/camarades/${learnerId}?defi=differe`;
-const questionsText = (count: number) => `${count} question${count > 1 ? 's' : ''}`;
+/** Lien « défi en différé » vers le profil du camarade (dialogue ouvert d'emblée, sur le même jeu). */
+const delayedPath = (learnerId: string, game: LiveGame) => `/espace/camarades/${learnerId}?defi=differe${game === 'quiz' ? '' : `&jeu=${game}`}`;
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/** Ce qui se joue : « Quiz de 10 questions de 15 s », « Paires cachées, 6 paires à retrouver »… */
+const gameLine = (game: LiveGame, count: number, seconds: number) => (game === 'quiz'
+  ? capitalized(liveContentText('quiz', count, seconds)) : `${liveGameName(game)}, ${liveContentText(game, count, seconds)}`);
+/** Sous-titre d'une salle : « 10 questions de 15 s » pour le quiz, le jeu et son contenu sinon. */
+const roomLine = (game: LiveGame, count: number, seconds: number) => (game === 'quiz'
+  ? `${count} question${count > 1 ? 's' : ''} de ${seconds} s` : gameLine(game, count, seconds));
+/** Invitation à une salle ouverte : « quiz de 10 questions » ou « Paires cachées (6 paires à retrouver) ». */
+const openLine = (game: LiveGame, count: number, seconds: number) => (game === 'quiz'
+  ? `quiz de ${count} question${count > 1 ? 's' : ''}` : `${liveGameName(game)} (${liveContentText(game, count, seconds)})`);
+
+/** Textes de la page selon le jeu (phrases entières, traduites d'un bloc). */
+const pageTexts: Record<LiveGame, { description: string; first: string }> = {
+  quiz: { description: 'Un quiz de quinze secondes par question contre un à trois élèves de votre niveau, tout de suite. Ou défiez un camarade en direct, ou jouez seul.',
+    first: 'La partie commence dès qu’un autre élève vous rejoint (quatre joueurs au plus).' },
+  memory: { description: 'Paires cachées contre un à trois élèves de votre niveau : les mêmes cartes pour tous, le premier qui retrouve toutes les paires prend l’avantage.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : chacun retourne les mêmes cartes.' },
+  articles: { description: 'Der, die, das chrono contre un à trois élèves de votre niveau : les mêmes noms pour tous, soixante secondes pour en placer le plus.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : soixante secondes pour tous.' },
+  sentence: { description: 'Phrase en désordre contre un à trois élèves de votre niveau : les mêmes phrases pour tous, deux essais par phrase.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes phrases pour tous.' },
+  match: { description: 'Relier les mots contre un à trois élèves de votre niveau : les mêmes mots pour tous, le plus juste et le plus rapide gagne.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes mots pour tous.' },
+  typing: { description: 'Écrire le mot contre un à trois élèves de votre niveau : les mêmes mots pour tous, avec leur article pour les noms.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes mots pour tous.' },
+  listening: { description: 'Écoute contre un à trois élèves de votre niveau : les mêmes mots pour tous, à reconnaître à l’oreille.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes mots pour tous.' },
+  speed: { description: 'Contre-la-montre contre un à trois élèves de votre niveau : les mêmes mots pour tous, soixante secondes de vrai ou faux.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : soixante secondes pour tous.' },
+};
 
 export function QuickMatchPage({ token }: { token: string }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const invitationId = params.get('invitation');
+  const jeu = params.get('jeu');
+  const [game, setGame] = useState<LiveGame>(() => liveGameOf(jeu));
+  // Lien suivi sur la même page (bandeau d'invitation, « Rejouer ») : le jeu de l'adresse l'emporte.
+  useEffect(() => { setGame(liveGameOf(jeu)); }, [jeu]);
+  const calls = useMemo(() => matchCalls(token, game), [token, game]);
+  // Adresse nettoyée : seul le jeu y reste (rechargement, lien partagé).
+  const keepGame = useCallback((value: LiveGame): Record<string, string> => (value === 'quiz' ? {} : { jeu: value }), []);
   const [screen, setScreen] = useState<Screen>(invitationId ? { kind: 'invitation', invitation: null } : { kind: 'idle' });
   const [length, setLength] = useState<QuizLength>(() => quizLength(params.get('longueur')));
   const [challenging, setChallenging] = useState(false);
@@ -59,10 +103,11 @@ export function QuickMatchPage({ token }: { token: string }) {
     setOffset(clockOffset(match.serverTime));
     // Invitations push d'un battement (30 s seul) : envoi immédiat demandé, comme après une action (le lancement d'un
     // défi en direct est une écriture : l'envoi est déjà demandé).
-    if (match.invited === 'offline') requestPushDispatch(token, '/live/matches');
-    if (match.status === 'started' && match.gameId) {
+    if (match.invited === 'offline') requestPushDispatch(token, match.game === 'quiz' ? '/live/matches' : '/learning/live/matches');
+    const started = match.status === 'started' ? startedMatchPath(match) : null;
+    if (started) {
       leaving.current = null;
-      navigate(`/espace/quiz/jouer/${match.gameId}`, { replace: true });
+      navigate(started, { replace: true });
       return;
     }
     setScreen({ kind: 'room', match });
@@ -84,17 +129,18 @@ export function QuickMatchPage({ token }: { token: string }) {
   useEffect(() => {
     if (!invitationId) return undefined;
     let alive = true;
-    matchInvitation(token, invitationId).then((invitation) => {
+    calls.invitation(invitationId).then((invitation) => {
       if (!alive) return;
       setOffset(clockOffset(invitation.serverTime));
-      if (invitation.state === 'joined' && invitation.gameId) navigate(`/espace/quiz/jouer/${invitation.gameId}`, { replace: true });
+      const started = invitation.state === 'joined' ? startedMatchPath({ id: invitation.id, game, gameId: invitation.gameId }) : null;
+      if (started) navigate(started, { replace: true });
       else setScreen({ kind: 'invitation', invitation });
     }, (failure) => {
       if (alive) setScreen({ kind: 'invitation', invitation: null, problem: (failure as { status?: number }).status === 404
         ? 'Cette invitation n’est plus valable : la partie n’existe plus.' : errorText(failure) });
     });
     return () => { alive = false; };
-  }, [invitationId, token, navigate]);
+  }, [invitationId, calls, game, navigate]);
 
   // Lancements directs (« Rejouer », « Revanche », dialogue « Défier ») : une seule fois par adresse.
   useEffect(() => {
@@ -107,11 +153,13 @@ export function QuickMatchPage({ token }: { token: string }) {
     launched.current = key;
     const chosen = quizLength(params.get('longueur'));
     setLength(chosen);
-    setParams({}, { replace: true });
+    setParams(keepGame(game), { replace: true });
+    // Seul : le quiz en solo ici, un autre jeu sur sa page (cartes du jour pour les jeux de cartes).
+    if (solo && !calls.solo) { navigate(gameHref(game as Exclude<LiveGame, 'quiz'>), { replace: true }); return; }
     const clientId = newClientId();
-    void run(() => (solo ? startSoloQuiz(token, clientId, chosen)
-      : launchMatch(token, clientId, { questionCount: chosen, ...(opponentId ? { opponentId } : {}) })));
-  }, [params, invitationId, setParams, run, token]);
+    void run(() => (solo && calls.solo ? calls.solo(clientId, chosen)
+      : calls.launch(clientId, { questionCount: chosen, ...(opponentId ? { opponentId } : {}) })));
+  }, [params, invitationId, setParams, run, calls, game, keepGame, navigate]);
 
   // Salle d'attente : battement toutes les 3 s (étapes, départ, invitations, réponse du camarade défié).
   useEffect(() => {
@@ -119,7 +167,7 @@ export function QuickMatchPage({ token }: { token: string }) {
     let stopped = false;
     const beat = async () => {
       try {
-        const next = await waitMatch(token, roomId);
+        const next = await calls.wait(roomId);
         if (!stopped) show(next);
       } catch (failure) {
         if (!stopped) setProblem(errorText(failure));
@@ -127,40 +175,48 @@ export function QuickMatchPage({ token }: { token: string }) {
     };
     const timer = window.setInterval(() => { void beat(); }, MATCH_HEARTBEAT_MS);
     return () => { stopped = true; window.clearInterval(timer); };
-  }, [roomId, token, show]);
+  }, [roomId, calls, show]);
 
   // Départ de l'écran pendant l'attente : la place est libérée (au mieux) ; un défi en direct est annulé.
   useEffect(() => {
     leaving.current = roomId;
     return undefined;
   }, [roomId]);
+  const leaveCall = useRef(calls.leave);
+  leaveCall.current = calls.leave;
   useEffect(() => () => {
-    if (leaving.current) void leaveMatch(token, leaving.current).catch(() => undefined);
-  }, [token]);
+    if (leaving.current) void leaveCall.current(leaving.current).catch(() => undefined);
+  }, []);
 
-  const clearInvitation = () => { if (invitationId) setParams({}, { replace: true }); };
+  const clearInvitation = () => { if (invitationId) setParams(keepGame(game), { replace: true }); };
   const launch = () => {
     clearInvitation();
-    void run(() => launchMatch(token, newClientId(), { questionCount: length }));
+    void run(() => calls.launch(newClientId(), { questionCount: length }));
   };
   const solo = () => {
     clearInvitation();
-    void run(() => startSoloQuiz(token, newClientId(), length));
+    if (!calls.solo) { navigate(gameHref(game as Exclude<LiveGame, 'quiz'>)); return; }
+    const start = calls.solo;
+    void run(() => start(newClientId(), length));
+  };
+  const choose = (value: LiveGame) => {
+    setGame(value);
+    setParams(keepGame(value), { replace: true });
   };
   // Adresse nettoyée avant l'appel : un défi accepté part aussitôt vers la partie (rien ne doit ramener ici ensuite).
   const join = (id: string) => {
     clearInvitation();
-    void run(() => joinMatch(token, id));
+    void run(() => calls.join(id));
   };
   const decline = (id: string) => {
     clearInvitation();
-    void run(() => declineMatch(token, id));
+    void run(() => calls.decline(id));
   };
   async function cancel(match: LiveMatch) {
     setBusy(true);
     try {
       leaving.current = null;
-      await leaveMatch(token, match.id);
+      await calls.leave(match.id);
     } catch { /* la salle se vide seule après 20 s */ }
     setBusy(false);
     setScreen({ kind: 'idle', note: match.kind === 'duel' ? 'Défi en direct annulé.' : 'Partie rapide annulée.' });
@@ -169,15 +225,17 @@ export function QuickMatchPage({ token }: { token: string }) {
 
   return (
     <div className="gm-page lq-match-page lc-enter">
-      <PageHeading eyebrow="Jouer avec les élèves de votre niveau" title="Partie rapide"
-        description="Un quiz de quinze secondes par question contre un à trois élèves de votre niveau, tout de suite. Ou défiez un camarade en direct, ou jouez seul." />
+      <PageHeading eyebrow="Jouer avec les élèves de votre niveau" title="Partie rapide" description={pageTexts[game].description} />
       {problem && <p className="inline-message warning" role="alert">{problem}</p>}
       {screen.kind === 'idle' && (
         <Card className="lq-match-intro" icon={<UsersRound size={18} />} title="Lancer une partie">
           {screen.note && <p className="muted" role="status">{screen.note}</p>}
-          <LengthChoice value={length} onChange={setLength} disabled={busy} />
+          <SelectField label="Jeu" value={game} disabled={busy} onChange={(event) => choose(event.target.value as LiveGame)}
+            hint="Le mot mystère du jour ne se joue pas en direct : c’est le même mot pour toute l’école, une partie par jour."
+            options={liveGames.map((value) => ({ value, label: liveGameName(value) }))} />
+          {game === 'quiz' && <LengthChoice value={length} onChange={setLength} disabled={busy} />}
           <ol className="lq-match-how">
-            <li>La partie commence dès qu’un autre élève vous rejoint (quatre joueurs au plus).</li>
+            <li>{pageTexts[game].first}</li>
             <li>Personne ? Les élèves connectés de votre niveau sont invités, puis les autres par notification au bout de 30 secondes.</li>
             <li>Après deux minutes, vous pouvez jouer contre la partie enregistrée d’un vrai joueur, ou annuler.</li>
           </ol>
@@ -195,30 +253,31 @@ export function QuickMatchPage({ token }: { token: string }) {
         </Card>
       )}
       {screen.kind === 'invitation' && (
-        <InvitationCard screen={screen} offset={offset} busy={busy} onJoin={join} onDecline={decline} onLaunch={launch}
+        <InvitationCard screen={screen} game={game} offset={offset} busy={busy} onJoin={join} onDecline={decline} onLaunch={launch}
           onRestart={() => { clearInvitation(); restart(); }} />
       )}
       {screen.kind === 'room' && (screen.match.kind === 'duel'
         ? <DuelRoom match={screen.match} offset={offset} busy={busy} onCancel={() => cancel(screen.match)} onRestart={restart} />
         : <Room match={screen.match} offset={offset} busy={busy} onCancel={() => cancel(screen.match)}
-          onGhost={() => run(() => playRecordedRun(token, screen.match.id))} onLaunch={launch} />)}
-      {challenging && <ChallengeDialog token={token} game="quiz" length={length} onClose={() => setChallenging(false)} />}
+          onGhost={() => run(() => calls.ghost(screen.match.id))} onLaunch={launch} />)}
+      {challenging && <ChallengeDialog token={token} game={game} when="live" length={length} onClose={() => setChallenging(false)} />}
     </div>
   );
 }
 
-function InvitationCard({ screen, offset, busy, onJoin, onDecline, onLaunch, onRestart }: {
-  screen: Extract<Screen, { kind: 'invitation' }>; offset: number; busy: boolean; onJoin: (id: string) => void;
+function InvitationCard({ screen, game, offset, busy, onJoin, onDecline, onLaunch, onRestart }: {
+  screen: Extract<Screen, { kind: 'invitation' }>; game: LiveGame; offset: number; busy: boolean; onJoin: (id: string) => void;
   onDecline: (id: string) => void; onLaunch: () => void; onRestart: () => void;
 }) {
   const invitation = screen.invitation;
+  const played = invitation?.game ?? game;
   const duel = invitation?.kind === 'duel';
   const left = useLeft(duel && invitation?.state === 'open' ? invitation.acceptBy : null, offset);
   if (!invitation && !screen.problem) return <SkeletonCard lines={3} label="Lecture de l’invitation…" />;
   if (invitation && duel && invitation.state === 'open' && (left === null || left > 0)) {
     return (
       <Card className="lq-match-intro lq-duel" icon={<Swords size={18} />} title={`${invitation.launcherName ?? 'Un camarade'} vous défie en direct`}>
-        <p>{`Quiz de ${questionsText(invitation.questionCount)} de ${invitation.questionSeconds} s, niveau ${invitation.levelCode}, à deux.`}</p>
+        <p>{`${gameLine(played, invitation.questionCount, invitation.questionSeconds)}, niveau ${invitation.levelCode}, à deux.`}</p>
         {left !== null && <DuelTimer left={left} text={`Il vous reste ${remainingText(left)} pour accepter.`} />}
         <div className="lq-match-actions">
           <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => onJoin(invitation.id)}>
@@ -246,7 +305,7 @@ function InvitationCard({ screen, offset, busy, onJoin, onDecline, onLaunch, onR
   }
   return (
     <Card className="lq-match-intro" icon={<BellRing size={18} />} title="Un élève vous attend">
-      <p>{`Partie rapide du niveau ${invitation.levelCode}, quiz de ${questionsText(invitation.questionCount)} : ${invitation.present} joueur${invitation.present > 1 ? 's' : ''} sur ${invitation.maxPlayers} dans la salle.`}</p>
+      <p>{`Partie rapide du niveau ${invitation.levelCode}, ${openLine(played, invitation.questionCount, invitation.questionSeconds)} : ${invitation.present} joueur${invitation.present > 1 ? 's' : ''} sur ${invitation.maxPlayers} dans la salle.`}</p>
       <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => onJoin(invitation.id)}>
         <Play size={18} aria-hidden="true" /> Rejoindre la partie
       </button>
@@ -305,7 +364,7 @@ function DuelRoom({ match, offset, busy, onCancel, onRestart }: {
   const name = match.opponent?.name ?? 'Votre camarade';
   const opponentId = match.opponent?.id;
   const iInvited = match.opponent?.role !== 'launcher';
-  const what = `Quiz de ${questionsText(match.questionCount)} de ${match.questionSeconds} s · niveau ${match.levelCode}`;
+  const what = `${gameLine(match.game, match.questionCount, match.questionSeconds)} · niveau ${match.levelCode}`;
   if (waiting) {
     return (
       <section className="lq-match-room lq-duel panel" aria-labelledby="lq-match-title" aria-live="polite">
@@ -331,7 +390,7 @@ function DuelRoom({ match, offset, busy, onCancel, onRestart }: {
       <p>{ended.text}</p>
       <div className="lq-match-actions">
         {opponentId && (
-          <Link className="btn btn-primary" to={delayedPath(opponentId)}><Swords size={16} aria-hidden="true" /> Envoyer un défi en différé</Link>
+          <Link className="btn btn-primary" to={delayedPath(opponentId, match.game)}><Swords size={16} aria-hidden="true" /> Envoyer un défi en différé</Link>
         )}
         <button type="button" className="btn btn-outline" disabled={busy} onClick={onRestart}><Play size={16} aria-hidden="true" /> Autre partie</button>
       </div>
@@ -368,7 +427,7 @@ function Room({ match, offset, busy, onCancel, onGhost, onLaunch }: {
         <h2 id="lq-match-title">{match.stage === 'filling'
           ? (left(match.startsAt) > 0 ? `La partie commence dans ${Math.ceil(left(match.startsAt) / 1000)} s` : 'La partie commence…')
           : match.stage === 'ghost' ? 'Personne n’est disponible pour l’instant' : 'Recherche d’adversaires…'}</h2>
-        <p className="muted">{`Niveau ${match.levelCode} · ${questionsText(match.questionCount)} de ${match.questionSeconds} s · ${match.present} joueur${match.present > 1 ? 's' : ''} sur ${match.maxPlayers}`}</p>
+        <p className="muted">{`Niveau ${match.levelCode} · ${roomLine(match.game, match.questionCount, match.questionSeconds)} · ${match.present} joueur${match.present > 1 ? 's' : ''} sur ${match.maxPlayers}`}</p>
       </header>
       <ul className="lq-match-seats" aria-label="Joueurs de la salle">
         {seats.map((seat, index) => (

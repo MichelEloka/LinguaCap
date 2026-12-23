@@ -1,15 +1,17 @@
 /**
- * Accueil des jeux (/espace/jeux, lot B) : Mot mystère du jour, jeux de mémoire (Paires, Der/die/das chrono, Phrase en
- * désordre) et jeux des cartes du jour (Associer, Écrire le mot, Écoute, Contre-la-montre, joués dans « Mes cartes »),
- * chacun avec son record et le meilleur score de la semaine ; défis reçus et envoyés ; classements. Relu au signal
- * temps réel `games` et après chaque partie. EVO-140/141 : « Avec les élèves de votre niveau » (quiz LinguaKlar et
- * partie rapide).
+ * Accueil des jeux (/espace/jeux, lot B) : Mot mystère du jour, jeux de mémoire (Paires cachées, Der/die/das chrono,
+ * Phrase en désordre) et jeux de cartes (Relier les mots, Écrire le mot, Écoute, Contre-la-montre), chacun avec son
+ * record et le meilleur score de la semaine ; défis reçus et envoyés ; classements. Relu au signal temps réel `games` et
+ * après chaque partie. EVO-140/141 : « Avec les élèves de votre niveau » (quiz LinguaKlar et partie rapide).
+ *
+ * EVO-154 : chaque jeu, sauf le mot mystère du jour, se joue aussi « En direct » (partie rapide du jeu) ; les jeux de
+ * cartes ont leur page dans « Jeux » (seul : les cartes du jour, chaque réponse compte comme une révision).
  */
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Brain, Grid3x3, Headphones, Keyboard, Layers, Medal, Puzzle, Shuffle, Swords, Timer, Trophy, UsersRound, Zap, type LucideIcon } from 'lucide-react';
+import { Grid3x3, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Radio, Shuffle, Swords, Timer, Trophy, UsersRound, Zap, type LucideIcon } from 'lucide-react';
 import { LogoMark } from '../../components/Logo';
-import { levelQuizPath, quickMatchPath } from '../../integration/live-linguaklar';
+import { levelQuizPath, livePlayPath, quickMatchPath } from '../../integration/live-linguaklar';
 import { PageHeading } from '../../components/ui';
 import { Callout, SkeletonCard } from '../../design/kit';
 import { useLive } from '../../integration/live';
@@ -21,7 +23,7 @@ import { JoinQuizCard } from '../live-quiz/JoinPage';
 import './games.css';
 
 const icons: Record<GameId, LucideIcon> = {
-  memory: Brain, articles: Timer, sentence: Shuffle, mystery: Grid3x3, match: Puzzle, typing: Keyboard, listening: Headphones, speed: Zap,
+  memory: LayoutGrid, articles: Timer, sentence: Shuffle, mystery: Grid3x3, match: Link2, typing: Keyboard, listening: Headphones, speed: Zap,
 };
 const memoryGames: GameId[] = ['memory', 'articles', 'sentence'];
 const cardGames: GameId[] = ['match', 'typing', 'listening', 'speed'];
@@ -47,6 +49,12 @@ function GameCard({ summary }: { summary: GameSummary }) {
         {summary.available
           ? <Link className="btn btn-primary btn-sm" to={gameHref(summary.game)} aria-label={`Jouer : ${info.label}`}>Jouer</Link>
           : <p className="gm-card-reason">{summary.reason}</p>}
+        {/* En direct : les mots du niveau, pas ceux de l'élève ; possible même sans assez de cartes à soi. */}
+        {summary.game !== 'mystery' && (
+          <Link className="btn btn-ghost btn-sm" to={livePlayPath({ game: summary.game })} aria-label={`En direct : ${info.label}`}>
+            <Radio size={15} aria-hidden="true" /> En direct
+          </Link>
+        )}
       </div>
     </article>
   );
@@ -107,7 +115,7 @@ export function GamesPage({ token }: { token: string }) {
                   <span className="gm-card-icon" aria-hidden="true"><UsersRound size={20} /></span>
                   <h3 id="gm-card-quick-match">Partie rapide</h3>
                 </div>
-                <div className="gm-section"><p>Dix questions contre un à trois élèves de votre niveau, dès qu’un autre joueur vous rejoint.</p></div>
+                <div className="gm-section"><p>Le quiz ou un autre jeu contre un à trois élèves de votre niveau, dès qu’un autre joueur vous rejoint ; ou défiez un camarade en direct.</p></div>
                 <div className="gm-card-actions"><Link className="btn btn-primary btn-sm" to={quickMatchPath()}>Lancer une partie rapide</Link></div>
               </article>
             </div>
@@ -119,7 +127,7 @@ export function GamesPage({ token }: { token: string }) {
           </section>
           <section className="gm-section" aria-labelledby="gm-card-games">
             <h2 id="gm-card-games"><Layers size={18} aria-hidden="true" /> Avec vos cartes du jour</h2>
-            <p className="gm-muted">Ces jeux révisent aussi vos cartes : ils se jouent dans « Mes cartes », avec un score et un record.</p>
+            <p className="gm-muted">Seul, vous jouez avec vos cartes du jour : chaque réponse compte comme une révision. En direct, tout le monde joue avec les mêmes mots du niveau.</p>
             <div className="gm-grid">{cardGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
           </section>
         </>

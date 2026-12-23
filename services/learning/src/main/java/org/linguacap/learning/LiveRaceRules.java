@@ -71,8 +71,8 @@ final class LiveRaceRules {
     static final String TIMEOUT = "timeout";
 
     static final String NOT_FOUND = "Cette partie en direct est introuvable.";
-    static final String MYSTERY_NOT_LIVE = "Le mot mystère du jour ne se joue pas en direct : c’est le même mot pour toute "
-            + "l’école, une partie par jour.";
+    static final String MYSTERY_NOT_LIVE =
+            "Le mot mystère du jour ne se joue pas en direct : c’est le même mot pour toute l’école, une partie par jour.";
 
     /** Jeux jouables en direct chez Apprentissage (le quiz est chez Évaluations ; le mot mystère, jamais). */
     static final List<String> GAMES = List.of(GameRules.MATCH, GameRules.TYPING, GameRules.LISTENING, GameRules.SPEED,

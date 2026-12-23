@@ -151,8 +151,9 @@ const inviteLeft = (item: NotificationItem) => Date.parse(item.createdAt) + (INV
 
 /**
  * Bandeau « Partie rapide » (EVO-141) : un élève du niveau attend des joueurs et l'élève, connecté, a reçu l'avis
- * `game_match_invite`. Lu quand le nombre d'avis non lus augmente (résumé de la cloche, temps réel) ; masqué sur les
- * écrans du quiz et de la partie rapide, après « Plus tard » ou au bout de 3 minutes. Le lien ouvre l'invitation :
+ * `game_match_invite` (quiz ou autre jeu, EVO-154). Lu quand le nombre d'avis non lus augmente (résumé de la cloche, temps
+ * réel) ; masqué sur les écrans du quiz, de la partie rapide et d'une course en direct, après « Plus tard » ou au bout de
+ * 3 minutes. Le lien ouvre l'invitation :
  * complète ou terminée, l'écran le dit et propose d'en lancer une. Défi en direct d'un camarade (`game_duel_invite`,
  * EVO-151/154) : même bandeau, « Voir le défi », 2 minutes ; il passe avant une invitation de partie rapide.
  */
@@ -184,7 +185,8 @@ export function MatchInviteBanner({ token }: { token: string }) {
     return () => window.clearTimeout(timer);
   }, [invite]);
 
-  if (!invite || !invite.link || pathname.startsWith('/espace/quiz') || pathname.startsWith('/espace/jeux/partie-rapide')) return null;
+  if (!invite || !invite.link || pathname.startsWith('/espace/quiz') || pathname.startsWith('/espace/jeux/partie-rapide')
+    || pathname.startsWith('/espace/jeux/direct/')) return null;
   const close = () => { dismissed.current.add(invite.id); setInvite(null); };
   const duel = invite.kind === 'game_duel_invite';
   return (

@@ -1,15 +1,19 @@
 /**
- * Jeux de cartes (EVO-068) : choix du jeu dans « Mes cartes » et séances des quatre jeux (Paires, Écrire le mot, Écoute,
- * Contre-la-montre). Les cartes sont celles du jour ; chaque réponse est enregistrée comme une révision (POST …/review,
- * idempotent par `clientId`, un nouvel essai si l'envoi échoue) et une carte manquée revient une fois en fin de jeu.
+ * Jeux de cartes (EVO-068) : séances des quatre jeux (Relier les mots, Écrire le mot, Écoute, Contre-la-montre). Les
+ * cartes sont celles du jour ; chaque réponse est enregistrée comme une révision (POST …/review, idempotent par
+ * `clientId`, un nouvel essai si l'envoi échoue) et une carte manquée revient une fois en fin de jeu.
  * Règles (faces exercées, corrections, intrus) : card-games.ts.
+ *
+ * EVO-154 : les jeux se jouent depuis « Jeux » (page de chaque jeu : solo, défi, partie rapide) ; leurs plateaux
+ * (`cardGameBoards`) servent aussi aux parties en direct (`live` : mots du niveau, pas de carte qui revient, chrono commun).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowRight, Check, CircleHelp, Ear, Headphones, Keyboard, Layers, Puzzle, RotateCw, Timer, Trophy, Volume2, X, Zap,
+  ArrowRight, Check, CircleHelp, Ear, Headphones, Keyboard, Layers, Link2, RotateCw, Timer, Trophy, Volume2, X, Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useToast } from '../../design/kit';
+import { useFocusMode } from '../exchanges/focus';
 import { requestApi } from '../../integration/api';
 import { isOfflineQueued } from '../../integration/offline';
 import {
@@ -32,7 +36,7 @@ type PlayableGame = Exclude<CardGame, 'classic'>;
 
 export const gameInfo: Record<CardGame, { label: string; description: string; start: string; icon: LucideIcon }> = {
   classic: { label: 'Cartes', description: 'Retournez chaque carte, puis notez-vous franchement.', start: 'Commencer la révision', icon: Layers },
-  pairs: { label: 'Associer', description: 'Associez chaque mot allemand à sa traduction, cinq paires par manche.', start: 'Associer les mots', icon: Puzzle },
+  pairs: { label: 'Relier les mots', description: 'Toutes les cartes sont visibles : reliez chaque mot allemand à sa traduction, cinq par manche.', start: 'Relier les mots', icon: Link2 },
   typing: { label: 'Écrire le mot', description: 'Lisez la traduction et écrivez le mot allemand, avec son article pour un nom.', start: 'Écrire les mots', icon: Keyboard },
   listening: { label: 'Écoute', description: 'Écoutez le mot allemand et choisissez sa traduction parmi quatre.', start: 'Écouter les mots', icon: Headphones },
   speed: { label: 'Contre-la-montre', description: `Vrai ou faux : le mot et la traduction vont-ils ensemble ? Le plus de bonnes réponses en ${SPEED_SECONDS} secondes.`, start: 'Lancer le chrono', icon: Timer },
@@ -144,19 +148,19 @@ function useReviewLog(token: string, initial: CardsSummary) {
   return { answers, pending, summary, setSummary, record };
 }
 
-/** File d'un jeu : une carte manquée revient une seule fois, en fin de file. */
-function useQueue(cards: readonly ReviewCard[]) {
+/** File d'un jeu : une carte manquée revient une seule fois, en fin de file (jamais en direct : `retry` faux). */
+function useQueue(cards: readonly ReviewCard[], retry = true) {
   const [queue, setQueue] = useState<ReviewCard[]>(() => [...cards]);
   const [key, setKey] = useState(0);
   const requeued = useRef(new Set<string>());
   const advance = useCallback((card: ReviewCard, missed: boolean) => {
     setQueue((list) => {
       const rest = list.filter((item, index) => index !== 0 || item.id !== card.id);
-      if (missed && !requeued.current.has(card.id)) { requeued.current.add(card.id); return [...rest, card]; }
+      if (retry && missed && !requeued.current.has(card.id)) { requeued.current.add(card.id); return [...rest, card]; }
       return rest;
     });
     setKey((value) => value + 1);
-  }, []);
+  }, [retry]);
   return { current: queue[0] ?? null, left: queue.length, advance, key };
 }
 
@@ -164,11 +168,13 @@ const missed = (grade: CardGrade) => grade === 'again';
 
 /**
  * onAnswer : réponse de la manche notée par le serveur (lot B) ; onBegin : début réel d'un jeu chronométré (la manche
- * s'ouvre alors, pour que ses 60 secondes commencent au départ).
+ * s'ouvre alors, pour que ses 60 secondes commencent au départ). EVO-154, partie en direct : `live` (une carte manquée
+ * ne revient pas) et, pour Contre-la-montre, `deadline` (fin commune de la course, horloge de l'appareil : pas de
+ * bouton « Partir »).
  */
-interface GameProps {
+export interface GameProps {
   cards: ReviewCard[]; pool: ReviewCard[]; record: RecordAnswer; onDone: (score?: SpeedScore) => void; onProgress: (done: number, left: number) => void;
-  onAnswer: (answer: Omit<GameAnswer, 'atMs'>) => void; onBegin?: () => void;
+  onAnswer: (answer: Omit<GameAnswer, 'atMs'>) => void; onBegin?: () => void; live?: boolean; deadline?: number;
 }
 interface SpeedScore { right: number; answered: number }
 
@@ -295,9 +301,9 @@ function PairsGame({ cards, record, onDone, onProgress, onAnswer }: GameProps) {
 
 const SPECIAL_LETTERS = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
 
-function TypingGame({ cards, record, onDone, onProgress, onAnswer }: GameProps) {
+function TypingGame({ cards, record, onDone, onProgress, onAnswer, live = false }: GameProps) {
   const voice = useWordVoice();
-  const { current, left, advance, key } = useQueue(cards);
+  const { current, left, advance, key } = useQueue(cards, !live);
   const [typed, setTyped] = useState('');
   const [result, setResult] = useState<TypedResult | null>(null);
   const [answered, setAnswered] = useState(0);
@@ -399,9 +405,9 @@ function TypingGame({ cards, record, onDone, onProgress, onAnswer }: GameProps) 
 // Écoute
 // ---------------------------------------------------------------------------------------------------------------------
 
-function ListeningGame({ cards, pool, record, onDone, onProgress, onAnswer }: GameProps) {
+function ListeningGame({ cards, pool, record, onDone, onProgress, onAnswer, live = false }: GameProps) {
   const voice = useWordVoice();
-  const { current, left, advance, key } = useQueue(cards);
+  const { current, left, advance, key } = useQueue(cards, !live);
   const [chosen, setChosen] = useState<string | null>(null);
   const [answered, setAnswered] = useState(0);
   const shownAt = useRef(Date.now());
@@ -478,10 +484,10 @@ function ListeningGame({ cards, pool, record, onDone, onProgress, onAnswer }: Ga
 // Contre-la-montre
 // ---------------------------------------------------------------------------------------------------------------------
 
-function SpeedGame({ cards, pool, record, onDone, onProgress, onAnswer, onBegin }: GameProps) {
-  const { current, left, advance, key } = useQueue(cards);
-  const [phase, setPhase] = useState<'ready' | 'running'>('ready');
-  const [deadline, setDeadline] = useState(0);
+function SpeedGame({ cards, pool, record, onDone, onProgress, onAnswer, onBegin, live = false, deadline: shared }: GameProps) {
+  const { current, left, advance, key } = useQueue(cards, !live);
+  const [phase, setPhase] = useState<'ready' | 'running'>(shared ? 'running' : 'ready');
+  const [deadline, setDeadline] = useState(shared ?? 0);
   const [now, setNow] = useState(Date.now());
   const [score, setScore] = useState<SpeedScore>({ right: 0, answered: 0 });
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null);
@@ -574,6 +580,10 @@ function SpeedGame({ cards, pool, record, onDone, onProgress, onAnswer, onBegin 
 const games: Record<PlayableGame, (props: GameProps) => ReactNode> = {
   pairs: PairsGame, typing: TypingGame, listening: ListeningGame, speed: SpeedGame,
 };
+/** Plateaux des jeux de cartes par jeu noté du serveur (parties en direct, EVO-154). */
+export const cardGameBoards: Record<'match' | 'typing' | 'listening' | 'speed', (props: GameProps) => ReactNode> = {
+  match: PairsGame, typing: TypingGame, listening: ListeningGame, speed: SpeedGame,
+};
 
 /**
  * Manche notée d'un jeu de cartes (lot B) : ouverte au début du jeu avec les cartes du jeu (2 à 50), réponses envoyées à
@@ -628,6 +638,8 @@ export function CardGameSession({ game, token, deck, loadMore, onClose, challeng
   const onProgress = useCallback((done: number, left: number) => setProgress((value) => (value.done === done && value.left === left ? value : { done, left })), []);
   const onDone = useCallback((score?: SpeedScore) => { if (score) setSpeed(score); setEnded(true); }, []);
   const { begin, finish } = scored;
+  // EVO-146 : partie en cours, notifications retenues jusqu'au bilan.
+  useFocusMode('partie', !ended);
   // Jeux sans chrono : la manche s'ouvre avec la séance ; Contre-la-montre : au départ (« Partir »).
   useEffect(() => { if (game !== 'speed') begin(round.cards); }, [begin, game, round]);
   useEffect(() => { if (ended) void finish(); }, [ended, finish]);
@@ -642,7 +654,7 @@ export function CardGameSession({ game, token, deck, loadMore, onClose, challeng
       log.setSummary(next.summary);
       const cards = gameCards(next.cards, game, canHear);
       if (gameUnavailable(game, next.cards, canHear)) {
-        toast(`Plus de carte pour « ${gameInfo[game].label} » aujourd’hui : les autres se révisent avec « Cartes ».`);
+        toast(`Plus de carte pour « ${gameInfo[game].label} » aujourd’hui : les autres se révisent dans « Mes cartes ».`);
         onClose(next.summary, totals);
         return;
       }
@@ -683,7 +695,7 @@ export function CardGameSession({ game, token, deck, loadMore, onClose, challeng
               </button>
             )}
             <button type="button" className={`btn ${loadMore && leftToday > 0 ? 'btn-ghost' : 'btn-primary'} btn-lg`} onClick={() => onClose(log.summary, totals)}>
-              Revenir à mes cartes
+              Revenir au jeu
             </button>
           </>
         )} />

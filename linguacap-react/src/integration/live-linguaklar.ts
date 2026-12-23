@@ -12,6 +12,7 @@
  */
 import { requestApi } from './api';
 import type { LiveQuestion, LivePlayerView } from './live-quiz';
+import type { LiveGame } from './live-race';
 
 export type LevelQuizStatus = 'scheduled' | 'open' | 'running' | 'finished' | 'cancelled';
 
@@ -55,7 +56,13 @@ export interface LiveMatch {
   minPlayers: number; maxPlayers: number; questionCount: number; questionSeconds: number; createdAt: string; serverTime: string;
   startsAt: string | null; offlineInvitesAt: string | null; ghostAt: string | null; ghostAvailable: boolean; gameId: string | null;
   againstRecordedRun: boolean; invited: 'online' | 'offline' | null; presenceSeconds: number;
-  kind: MatchKind; opponent: MatchOpponent | null; acceptBy: string | null; game: 'quiz';
+  kind: MatchKind; opponent: MatchOpponent | null; acceptBy: string | null;
+  /**
+   * Jeu de la salle (EVO-154) : le quiz, ou un jeu d'Apprentissage (`/learning/live/matches`) : questionCount porte alors
+   * le nombre d'éléments du tirage, questionSeconds vaut 0, gameId reste null (la course se lit par /race) et
+   * raceSeconds donne la durée de la course (60 s chronométrées, 5 minutes sinon).
+   */
+  game: LiveGame; raceSeconds?: number;
 }
 export type MatchInvitationState = 'open' | 'full' | 'ended' | 'joined';
 export type DuelStatus = 'waiting' | 'started' | 'declined' | 'missed' | 'cancelled' | 'expired';
@@ -63,6 +70,8 @@ export interface LiveMatchInvitation {
   id: string; levelCode: string; state: MatchInvitationState; present: number; maxPlayers: number; gameId: string | null;
   kind: 'quick' | 'duel'; questionCount: number; questionSeconds: number; launcherName: string | null; acceptBy: string | null;
   duelStatus: DuelStatus | null; serverTime: string;
+  /** Jeux d'Apprentissage (EVO-154) : jeu et durée de la course ; absents pour le quiz. */
+  game?: LiveGame; raceSeconds?: number;
 }
 
 /** EVO-155 : longueur d'un quiz choisie par le lanceur (les quiz LinguaKlar des trois soirs gardent celle de l'équipe). */

@@ -2,18 +2,21 @@
  * Écran d'un jeu de /espace/jeux (lot B, EVO-123) : Paires, Der/die/das chrono, Phrase en désordre (manche ouverte au
  * serveur à « Commencer », réponses envoyées à la fin ou vérifiées phrase par phrase, score recalculé par le serveur) et
  * Mot mystère du jour (MysteryGame). `?defi=<id>` relève un défi. Jouables au clavier (boutons, Tab, Entrée, chiffres)
- * et au toucher.
+ * et au toucher. EVO-154 : les jeux de cartes ont aussi leur page ici (CardGamePage) ; les plateaux servent aux parties
+ * en direct (LiveRacePage), qui suivent les réponses au fil du jeu (`onAnswers`, `onChecked`).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { Brain, Check, Play, RotateCcw, Shuffle, Timer, X } from 'lucide-react';
+import { Check, LayoutGrid, Play, RotateCcw, Shuffle, Timer, X } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { newClientId } from '../exchanges/common';
 import { errorText } from '../cards/cards-data';
 import {
-  abandonRound, checkSentence, finishRound, gameLabels, notifyGamesChanged, slugGame, startRound, type GameAnswer, type GameId,
+  abandonRound, cardGameIds, checkSentence, finishRound, gameLabels, notifyGamesChanged, slugGame, startRound, type GameAnswer, type GameId,
   type GameItem, type GameResult, type GameRound,
 } from '../../integration/games';
+import { CardGamePage, type CardRoundGame } from './CardGamePage';
+import { OtherModes } from './GameModes';
 import { GameOver } from './GameOver';
 import { GameShell, useRoundClock, useTicker } from './GameShell';
 import { MysteryGame } from './MysteryGame';
@@ -28,12 +31,13 @@ export function GamePlayPage({ token }: { token: string }) {
   const game = slugGame(slug);
   if (!game) return <Navigate to="/espace/jeux" replace />;
   if (game === 'mystery') return <div className="gm-page lc-enter"><MysteryGame token={token} /></div>;
+  if (cardGameIds.includes(game as CardRoundGame)) return <CardGamePage key={`${game}:${search.get('defi') ?? ''}`} token={token} game={game as CardRoundGame} />;
   if (!roundGames.includes(game)) return <Navigate to="/espace/jeux" replace />;
   return <div className="gm-page lc-enter"><RoundRunner key={`${game}:${search.get('defi') ?? ''}`} token={token} game={game as RoundGame} challengeId={search.get('defi')} /></div>;
 }
 
-const intro: Record<RoundGame, { icon: typeof Brain; text: string; keys: string }> = {
-  memory: { icon: Brain, text: 'Douze cartes retournées : trouvez les six paires mot allemand et traduction. Chaque paire vaut 100 points ; un coup manqué en retire 10, et chaque tranche de deux secondes 1.', keys: 'Clavier : Tab pour aller de carte en carte, Entrée pour la retourner.' },
+const intro: Record<RoundGame, { icon: typeof Timer; text: string; keys: string }> = {
+  memory: { icon: LayoutGrid, text: 'Douze cartes retournées : trouvez les six paires mot allemand et traduction. Chaque paire vaut 100 points ; un coup manqué en retire 10, et chaque tranche de deux secondes 1.', keys: 'Clavier : Tab pour aller de carte en carte, Entrée pour la retourner.' },
   articles: { icon: Timer, text: 'Soixante secondes : donnez le bon article à chaque nom. +10 par bonne réponse, −5 par erreur. Les corrections s’affichent à la fin.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das.' },
   sentence: { icon: Shuffle, text: 'Remettez les mots dans l’ordre pour retrouver la phrase. Deux essais par phrase : 20 points au premier, 10 au second.', keys: 'Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer.' },
 };
@@ -112,6 +116,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
         <button type="button" className="btn btn-primary btn-lg" onClick={() => void begin()} disabled={phase === 'loading'}>
           <Play size={18} aria-hidden="true" /> {phase === 'loading' ? 'Préparation…' : 'Commencer'}
         </button>
+        {!challengeId && <OtherModes token={token} game={game} />}
       </div>
     </section>
   );
@@ -134,7 +139,9 @@ function Corrections({ game, round, result }: { game: RoundGame; round: GameRoun
 // Paires
 // ---------------------------------------------------------------------------------------------------------------------
 
-function MemoryBoard({ round, startedAt, onDone }: { round: GameRound; startedAt: number; onDone: (answers: GameAnswer[]) => void }) {
+export function MemoryBoard({ round, startedAt, onDone, onAnswers }: {
+  round: GameRound; startedAt: number; onDone: (answers: GameAnswer[]) => void; onAnswers?: (answers: GameAnswer[]) => void;
+}) {
   const tiles = round.items;
   const byId = useMemo(() => new Map(tiles.map((tile) => [tile.id, tile])), [tiles]);
   const pairs = useMemo(() => new Set(tiles.map((tile) => tile.pair)).size, [tiles]);
@@ -148,6 +155,7 @@ function MemoryBoard({ round, startedAt, onDone }: { round: GameRound; startedAt
   function flip(tile: GameItem) {
     if (wrong || open.includes(tile.id) || (tile.pair && found.includes(tile.pair)) || open.length >= 2) return;
     flips.current.push({ itemId: tile.id, atMs: Math.max(0, Date.now() - startedAt) });
+    onAnswers?.(flips.current);
     const next = [...open, tile.id];
     if (next.length < 2) { setOpen(next); setMessage(`Carte retournée : ${tile.word}.`); return; }
     setMoves((value) => value + 1);
@@ -169,7 +177,7 @@ function MemoryBoard({ round, startedAt, onDone }: { round: GameRound; startedAt
   return (
     <div className="gm-stage">
       <p className="gm-hint" aria-live="polite">Paires : {found.length} sur {pairs} · Coups : {moves}</p>
-      <ul className="gm-memory" aria-label="Cartes de Paires" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      <ul className="gm-memory" aria-label="Cartes de Paires cachées" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {tiles.map((tile, index) => {
           const isFound = Boolean(tile.pair && found.includes(tile.pair));
           const isOpen = open.includes(tile.id);
@@ -197,7 +205,9 @@ function MemoryBoard({ round, startedAt, onDone }: { round: GameRound; startedAt
 
 const ARTICLES = ['der', 'die', 'das'] as const;
 
-function ArticlesBoard({ round, startedAt, onDone }: { round: GameRound; startedAt: number; onDone: (answers: GameAnswer[]) => void }) {
+export function ArticlesBoard({ round, startedAt, onDone, onAnswers }: {
+  round: GameRound; startedAt: number; onDone: (answers: GameAnswer[]) => void; onAnswers?: (answers: GameAnswer[]) => void;
+}) {
   const [index, setIndex] = useState(0);
   const answers = useRef<GameAnswer[]>([]);
   const done = useRef(false);
@@ -216,9 +226,10 @@ function ArticlesBoard({ round, startedAt, onDone }: { round: GameRound; started
   const answer = useCallback((article: typeof ARTICLES[number]) => {
     if (done.current || !item) return;
     answers.current.push({ itemId: item.id, answer: article, atMs: Math.max(0, Date.now() - startedAt) });
+    onAnswers?.(answers.current);
     if (index + 1 >= round.items.length) { end(); return; }
     setIndex((value) => value + 1);
-  }, [end, index, item, round.items.length, startedAt]);
+  }, [end, index, item, onAnswers, round.items.length, startedAt]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -253,7 +264,7 @@ function ArticlesBoard({ round, startedAt, onDone }: { round: GameRound; started
 // Phrase en désordre
 // ---------------------------------------------------------------------------------------------------------------------
 
-function SentenceBoard({ token, round, onDone }: { token: string; round: GameRound; onDone: () => void }) {
+export function SentenceBoard({ token, round, onDone, onChecked }: { token: string; round: GameRound; onDone: () => void; onChecked?: () => void }) {
   const toast = useToast();
   const [index, setIndex] = useState(0);
   const [placed, setPlaced] = useState<string[]>([]);
@@ -279,6 +290,7 @@ function SentenceBoard({ token, round, onDone }: { token: string; round: GameRou
     setBusy(true);
     try {
       const check = await checkSentence(token, round.id, item.id, placed);
+      onChecked?.();
       setLeft(check.attemptsLeft);
       if (check.correct) { setState('right'); window.setTimeout(next, 900); }
       else if (check.solution) { setState('solution'); setSolution(check.solution); }
