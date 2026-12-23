@@ -38,6 +38,7 @@ import {
 import { clockOffset } from '../../integration/live-quiz-channel';
 import { errorText, newClientId } from '../exchanges/common';
 import { ChallengeDialog } from '../games/ChallengeDialog';
+import { useShownOnScreen } from '../exchanges/on-screen';
 import { LengthChoice } from './LivePulse';
 import '../games/games.css';
 import './live-quiz.css';
@@ -355,6 +356,8 @@ function DuelTimer({ left, text }: { left: number; text: string }) {
   );
 }
 
+const DUEL_OUTCOMES = ['game_duel_declined', 'game_duel_missed'] as const;
+
 /** Défi en direct, côté lanceur (attente de la réponse, refus, silence, annulation) et côté défié après un refus. */
 function DuelRoom({ match, offset, busy, onCancel, onRestart }: {
   match: LiveMatch; offset: number; busy: boolean; onCancel: () => void; onRestart: () => void;
@@ -364,6 +367,8 @@ function DuelRoom({ match, offset, busy, onCancel, onRestart }: {
   const name = match.opponent?.name ?? 'Votre camarade';
   const opponentId = match.opponent?.id;
   const iInvited = match.opponent?.role !== 'launcher';
+  // Refus ou silence du camarade : cet écran le dit en grand, sans vignette en double (l'avis reste dans la cloche).
+  useShownOnScreen(DUEL_OUTCOMES, iInvited);
   const what = `${gameLine(match.game, match.questionCount, match.questionSeconds)} · niveau ${match.levelCode}`;
   if (waiting) {
     return (

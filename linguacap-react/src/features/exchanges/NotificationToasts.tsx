@@ -29,6 +29,7 @@ import type { GroupList } from '../../integration/groups';
 import { fetchPeerThreads } from '../../integration/schools';
 import { notifyAttentionChanged, useAttention } from './attention';
 import { focusLabels, useCurrentFocus, type FocusKind } from './focus';
+import { shownOnScreen } from './on-screen';
 import { useMediaQuery } from '../journey/motion';
 import { noticeIconOf, openBell, ringBell, todoPresentation } from './NotificationBell';
 import './toasts.css';
@@ -142,7 +143,9 @@ async function avisVignettes(token: string, count: number, seen: Set<string>): P
   const page = await requestApi<NotificationPage>('/notifications?limit=10', token);
   const fresh = page.items.filter((item) => !item.readAt && !seen.has(item.id)).slice(0, Math.max(0, Math.min(count, 10)));
   for (const item of page.items) seen.add(item.id);
-  return fresh.filter((item) => !BANNER_KINDS.has(item.kind)).reverse().map((item) => ({
+  // Bandeau d'invitation à l'écran, ou écran qui montre déjà l'événement (défi en direct refusé sur l'écran d'attente…) :
+  // pas de vignette en double, l'avis reste dans la cloche.
+  return fresh.filter((item) => !BANNER_KINDS.has(item.kind) && !shownOnScreen(item.kind)).reverse().map((item) => ({
     key: `avis:${item.id}`, kind: 'avis', icon: noticeIconOf(item.kind), eyebrow: eyebrowOf(item.kind), title: item.title,
     body: item.body, link: item.link, sticky: false, avisId: item.id,
   }));

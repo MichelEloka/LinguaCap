@@ -55,6 +55,8 @@ test('défi en direct refusé : le lanceur est prévenu et envoie un défi en di
   await expect(page.getByRole('heading', { name: 'En attente de Chloé M.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Chloé M. a refusé votre défi en direct' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Envoyez plutôt un défi en différé, à relever quand ce sera possible.')).toBeVisible();
+  // L'écran le dit déjà : pas de vignette en double (l'avis reste dans la cloche, EVO-146).
+  await expect(page.getByRole('log', { name: 'Notifications reçues' }).getByText(/a refusé votre défi/)).toHaveCount(0);
   await page.getByRole('link', { name: 'Envoyer un défi en différé' }).click();
   await expect(page).toHaveURL(new RegExp(`/espace/camarades/${CHLOE}\\?defi=differe$`));
   const later = page.getByRole('dialog', { name: 'Lancer un défi' });
