@@ -248,4 +248,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.school_wall_reads TO lingua_tra
 -- lancée, défi reçu et place du compte E ; parcours rejoué d'une manche effacée A) ; colonnes match_id et level_code de
 -- learning.game_rounds, sujet live des événements : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.live_matches, learning.live_match_players TO lingua_learning;
+-- EVO-157 (20270118000100) : réservoir des jeux de chaque cours publié (contenu éditorial, supprimé avec sa version ;
+-- DELETE pour une reconstruction complète).
+GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.game_pools TO lingua_catalogue;
 COMMIT;
