@@ -185,7 +185,7 @@ class ForwardingTest {
                     + "|help|tracking/stats"
                     // Lot A (EVO-120, EVO-126) : classes (Identités, Suivi) ; lot B (EVO-121, EVO-123) : jeux, défis,
                     // classements d'une classe (classes/{id}/leaderboards), périmètres des classements.
-                    + "|classes|learning/(games|challenges)|games/scopes"
+                    + "|classes|learning/(games|challenges|live)|games/scopes"
                     // Lot C (EVO-122, EVO-126) : quiz en direct. EVO-137 : rencontres en ligne.
                     + "|live|learning/meetings"
                     // EVO-151 : profil d'un camarade.
@@ -907,6 +907,26 @@ class ForwardingTest {
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
         }
         authorized().when().get("/api/v1/learning/games/memory/rounds").then().statusCode(404);
+        // EVO-154 : parties en direct des jeux d'Apprentissage, sans jeton.
+        String live = "/learning/live/matches/" + RESOURCE_ID;
+        for (String read : new String[] {live, live + "/invitation", live + "/race"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + read).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + read), read);
+            assertNull(Stub.HEADERS.get("/v1" + read).get("authorization"), read);
+        }
+        for (String written : new String[] {"/learning/live/matches", live + "/wait", live + "/join", live + "/leave",
+                live + "/ghost", live + "/decline", live + "/progress"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+            assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
+        }
+        for (String unknown : new String[] {"/learning/live/matches/solo", live + "/answers"}) {
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
+        }
+        authorized().when().get("/api/v1/learning/live/matches").then().statusCode(404);
+        authorized().when().get("/api/v1" + live + "/progress").then().statusCode(404);
     }
 
     /** EVO-137 : rencontres en ligne relayées à Apprentissage, sans jeton ; seul learnerId (UUID) suit la lecture. */

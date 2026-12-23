@@ -7,7 +7,9 @@ import java.util.Map;
  * conflits de fusion : Gateway n'appelle que {@link #service}, {@link #filters} et {@link #needsUserToken}.
  * <ul>
  *   <li>Apprentissage : accueil des jeux, manches, mot mystère, historique, défis ;</li>
- *   <li>Suivi : classements d'une école ou d'une classe, périmètres des classements.</li>
+ *   <li>Suivi : classements d'une école ou d'une classe, périmètres des classements ;</li>
+ *   <li>EVO-154 : parties en direct des jeux d'Apprentissage (learning/live/matches : lancement, attente, invitation,
+ *   course et avancement), sans paramètre de requête ni jeton.</li>
  * </ul>
  * Le jeton de l'utilisateur ne part que vers l'ouverture d'une manche (sons de l'Écoute, adresses de Médias).
  */
@@ -21,6 +23,8 @@ final class GameRoutes {
     private static final Map<String, String> HISTORY = Map.of("game", GAMES, "limit", LIMIT);
     private static final Map<String, String> BOARD = Map.of("game", GAMES, "period", "week|all|day");
     private static final Map<String, String> BOXES = Map.of("box", "received|sent", "status", "open|closed");
+    private static final String LIVE = "learning/live/matches";
+    private static final String LIVE_MATCH = LIVE + "/" + UUID_PATH;
 
     private GameRoutes() {}
 
@@ -29,7 +33,8 @@ final class GameRoutes {
         if (method.equals("GET")) {
             if (path.equals("learning/games") || path.equals("learning/games/history")
                     || path.equals("learning/games/mystery/today") || path.equals("learning/challenges")
-                    || path.equals("learning/challenges/recipients") || path.matches("learning/challenges/" + UUID_PATH)) {
+                    || path.equals("learning/challenges/recipients") || path.matches("learning/challenges/" + UUID_PATH)
+                    || path.matches(LIVE_MATCH + "(/invitation|/race)?")) {
                 return LEARNING;
             }
             if (path.matches("(schools|classes)/" + UUID_PATH + "/leaderboards") || path.equals("games/scopes")) return TRACKING;
@@ -39,7 +44,8 @@ final class GameRoutes {
             if (path.matches("learning/games/" + ROUND_GAMES + "/rounds")
                     || path.matches("learning/games/rounds/" + UUID_PATH + "/(answers|finish|abandon)")
                     || path.equals("learning/games/mystery/guesses") || path.equals("learning/challenges")
-                    || path.matches("learning/challenges/" + UUID_PATH + "/(decline|cancel)")) {
+                    || path.matches("learning/challenges/" + UUID_PATH + "/(decline|cancel)")
+                    || path.equals(LIVE) || path.matches(LIVE_MATCH + "/(wait|join|leave|ghost|decline|progress)")) {
                 return LEARNING;
             }
         }

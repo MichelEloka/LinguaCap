@@ -19130,6 +19130,451 @@
         }
       }
     },
+    "/learning/live/matches": {
+      "post": {
+        "operationId": "launchLearningLiveMatch",
+        "summary": "Partie rapide ou défi en direct d’un jeu d’Apprentissage",
+        "description": "EVO-154 : jeux Relier les mots (match), Écrire le mot (typing), Écoute (listening), Contre-la-montre (speed), Paires cachées (memory), Der, die, das chrono (articles), Phrase en désordre (sentence) ; le mot mystère du jour ne se joue pas en direct (400). Élève (403) avec un niveau en cours (409) : rejoint la plus ancienne salle en attente du jeu et de son niveau qui a une place (200), sinon en lance une (201) avec un tirage commun du lexique du niveau (409 s’il ne suffit pas) et invite tout de suite les élèves connectés du niveau (Suivi). Avec opponentId : défi en direct, salle privée à deux au niveau le plus bas des deux élèves, 2 minutes pour accepter (404 « Vous ne pouvez défier en direct qu’un élève de votre école ou d’une de vos classes. », 409 si aucun des deux n’a de parcours ou si un autre défi attend déjà une réponse). Rejouable (clientId).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningLiveMatchLaunch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Salle rejointe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Salle lancée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}": {
+      "get": {
+        "operationId": "getLearningLiveMatch",
+        "summary": "Salle d’une partie en direct d’un jeu",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Joueur de la salle, ou camarade défié (404 sinon).",
+        "responses": {
+          "200": {
+            "description": "Salle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/wait": {
+      "post": {
+        "operationId": "waitLearningLiveMatch",
+        "summary": "Attendre dans la salle (battement)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Toutes les 3 s pendant l’attente : un joueur sans battement depuis 20 s a quitté la salle. Le passage fait partir la course (2 joueurs depuis 10 s, ou 4 ; défi : dès que le camarade accepte), les invitations push (30 s seul), l’expiration (10 minutes) ou le délai passé d’un défi (2 minutes).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Salle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/join": {
+      "post": {
+        "operationId": "joinLearningLiveMatch",
+        "summary": "Rejoindre une partie ou accepter un défi en direct",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Lien d’une invitation : partie rapide en attente, du même niveau, avec une place (409 sinon, message affiché tel quel) ; défi en direct : le camarade défié seulement (404), dans les 2 minutes (409 sinon). Rejouable.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Salle rejointe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/decline": {
+      "post": {
+        "operationId": "declineLearningLiveMatch",
+        "summary": "Refuser un défi en direct",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Le camarade défié seulement (404) ; défi encore en attente (409). Le lanceur est prévenu (avis game_duel_declined) et peut envoyer un défi en différé.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Défi refusé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/leave": {
+      "post": {
+        "operationId": "leaveLearningLiveMatch",
+        "summary": "Annuler l’attente ou quitter la course",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Pendant l’attente : la place est libérée (salle vide, ou défi quitté par son lanceur : annulée). Pendant la course : le joueur quitte la partie, sa manche ouverte est abandonnée ; les autres continuent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Salle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/ghost": {
+      "post": {
+        "operationId": "ghostLearningLiveMatch",
+        "summary": "Jouer contre un joueur enregistré",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Après 2 minutes seul dans une partie rapide (409 sinon) : course contre le déroulé d’une manche terminée du même jeu, du même niveau et du même nombre d’éléments (60 derniers jours, d’un autre élève), nommé « Un joueur du niveau A1 », jamais son nom ; 409 s’il n’y en a pas encore.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Course lancée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatch"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/invitation": {
+      "get": {
+        "operationId": "getLearningLiveMatchInvitation",
+        "summary": "Invitation à une partie en direct d’un jeu",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Élève du même niveau (404 sinon) ; défi en direct : son lanceur et le camarade défié seulement.",
+        "responses": {
+          "200": {
+            "description": "Invitation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningLiveMatchInvitation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/race": {
+      "get": {
+        "operationId": "getLiveRace",
+        "summary": "Course d’une partie en direct",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Joueur de la salle (404 sinon) : ma manche (sans corrigé), avancement et classement de chacun. Les manches restées ouvertes après l’échéance sont closes (void).",
+        "responses": {
+          "200": {
+            "description": "Course",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveRace"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/live/matches/{matchId}/progress": {
+      "post": {
+        "operationId": "postLiveRaceProgress",
+        "summary": "Envoyer mes réponses au fil de la course",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LiveMatchIdPath"
+          }
+        ],
+        "description": "Battement de la course (toutes les 2 s, et à chaque réponse) : présence notée, réponses données jusqu’ici gardées avec ma manche ouverte (même forme que la fin d’une manche ; ignorées pour Phrase en désordre, vérifiée phrase par phrase) ; 400 au-delà de 400 réponses. La manche se termine par POST /learning/games/rounds/{roundId}/finish (score recalculé, records).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveRaceProgress"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Course",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveRace"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/live/games/{gameId}/results": {
       "get": {
         "operationId": "getLiveGameResults",
@@ -53907,6 +54352,554 @@
           "serverTime": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "LearningLiveMatchLaunch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "game"
+        ],
+        "description": "Partie rapide (sans opponentId) ou défi en direct à un camarade (opponentId : élève de la même école ou d’une classe commune) au jeu choisi.",
+        "properties": {
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "match",
+              "typing",
+              "listening",
+              "speed",
+              "memory",
+              "articles",
+              "sentence"
+            ]
+          },
+          "opponentId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "LearningLiveMatch": {
+        "type": "object",
+        "required": [
+          "id",
+          "levelCode",
+          "status",
+          "stage",
+          "players",
+          "present",
+          "minPlayers",
+          "maxPlayers",
+          "questionCount",
+          "questionSeconds",
+          "createdAt",
+          "serverTime",
+          "startsAt",
+          "offlineInvitesAt",
+          "ghostAt",
+          "ghostAvailable",
+          "gameId",
+          "againstRecordedRun",
+          "invited",
+          "presenceSeconds",
+          "kind",
+          "opponent",
+          "acceptBy",
+          "game",
+          "raceSeconds"
+        ],
+        "description": "Salle d’une partie en direct d’un jeu d’Apprentissage (EVO-154), de la même forme que celle du quiz (LiveMatch) : mêmes étapes (searching, online, offline, ghost, filling, invited, puis started, cancelled, expired, declined, missed) ; questionCount : nombre d’éléments du tirage commun ; questionSeconds : 0 ; gameId : toujours null (une fois started, la course se lit par /learning/live/matches/{matchId}/race) ; startsAt d’une salle partie : départ de la course après 5 s de compte à rebours ; raceSeconds : durée de la course (60 pour Contre-la-montre et Der, die, das, 300 sinon).",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "started",
+              "cancelled",
+              "expired",
+              "declined",
+              "missed"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "searching",
+              "online",
+              "offline",
+              "ghost",
+              "filling",
+              "invited",
+              "started",
+              "cancelled",
+              "expired",
+              "declined",
+              "missed"
+            ]
+          },
+          "players": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "me"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "« Prénom I. »"
+                },
+                "me": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "present": {
+            "type": "integer"
+          },
+          "minPlayers": {
+            "type": "integer"
+          },
+          "maxPlayers": {
+            "type": "integer"
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "questionSeconds": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "offlineInvitesAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "ghostAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "ghostAvailable": {
+            "type": "boolean"
+          },
+          "gameId": {
+            "type": "null"
+          },
+          "againstRecordedRun": {
+            "type": "boolean"
+          },
+          "invited": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "online",
+              "offline",
+              null
+            ]
+          },
+          "presenceSeconds": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "duel"
+            ]
+          },
+          "opponent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveMatchOpponent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acceptBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "match",
+              "typing",
+              "listening",
+              "speed",
+              "memory",
+              "articles",
+              "sentence"
+            ]
+          },
+          "raceSeconds": {
+            "type": "integer"
+          }
+        }
+      },
+      "LearningLiveMatchInvitation": {
+        "type": "object",
+        "required": [
+          "id",
+          "levelCode",
+          "state",
+          "present",
+          "maxPlayers",
+          "gameId",
+          "kind",
+          "questionCount",
+          "questionSeconds",
+          "launcherName",
+          "acceptBy",
+          "duelStatus",
+          "serverTime",
+          "game",
+          "raceSeconds"
+        ],
+        "description": "Lien d’une invitation à une partie en direct d’un jeu : comme LiveMatchInvitation, avec le jeu (vu avant d’accepter) et la durée de la course.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "full",
+              "ended",
+              "joined"
+            ]
+          },
+          "present": {
+            "type": "integer"
+          },
+          "maxPlayers": {
+            "type": "integer"
+          },
+          "gameId": {
+            "type": "null"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "duel"
+            ]
+          },
+          "questionCount": {
+            "type": "integer"
+          },
+          "questionSeconds": {
+            "type": "integer"
+          },
+          "launcherName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acceptBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "duelStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "waiting",
+              "started",
+              "declined",
+              "missed",
+              "cancelled",
+              "expired",
+              null
+            ]
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "match",
+              "typing",
+              "listening",
+              "speed",
+              "memory",
+              "articles",
+              "sentence"
+            ]
+          },
+          "raceSeconds": {
+            "type": "integer"
+          }
+        }
+      },
+      "LiveRaceProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Réponses données depuis le départ de ma manche (toutes, à chaque envoi), comme à la fin d’une manche.",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "$ref": "#/components/schemas/GameAnswer"
+            }
+          }
+        }
+      },
+      "LiveRaceRunner": {
+        "type": "object",
+        "required": [
+          "rank",
+          "id",
+          "name",
+          "me",
+          "ghost",
+          "state",
+          "answered",
+          "total",
+          "correct",
+          "score",
+          "streak",
+          "last",
+          "durationMs"
+        ],
+        "description": "Coureur : rank (ordre du classement : terminés par points puis temps, en course, temps écoulé, partis) ; id propre à la partie (jamais l’identifiant du compte) ; state playing, finished, left (parti ou abandon), timeout ; answered : réponses données (paires trouvées pour Paires cachées, phrases closes pour Phrase en désordre) ; total : éléments (null pour un jeu chronométré) ; streak : bonnes réponses d’affilée ; last : justesse de la dernière réponse (null avant la première) ; ghost : parcours enregistré.",
+        "properties": {
+          "rank": {
+            "type": "integer"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "ghost": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "playing",
+              "finished",
+              "left",
+              "timeout"
+            ]
+          },
+          "answered": {
+            "type": "integer"
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "correct": {
+            "type": "integer"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "streak": {
+            "type": "integer"
+          },
+          "last": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "durationMs": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "LiveRace": {
+        "type": "object",
+        "required": [
+          "id",
+          "game",
+          "kind",
+          "levelCode",
+          "status",
+          "startsAt",
+          "endsAt",
+          "serverTime",
+          "total",
+          "raceSeconds",
+          "round",
+          "result",
+          "runners",
+          "over",
+          "opponent",
+          "againstRecordedRun"
+        ],
+        "description": "Course d’une partie en direct (EVO-154) : status countdown (avant startsAt), playing, over (chacun a fini ou est parti, ou échéance), sinon l’état d’une salle qui n’est pas partie ; endsAt : fin de la course (startsAt + raceSeconds) ; round : ma manche (mêmes éléments et même graine pour tous ; null si je n’y joue pas) ; result : mon résultat une fois ma manche terminée ; runners : classement.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "match",
+              "typing",
+              "listening",
+              "speed",
+              "memory",
+              "articles",
+              "sentence"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "duel"
+            ]
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "countdown",
+              "playing",
+              "over",
+              "waiting",
+              "cancelled",
+              "expired",
+              "declined",
+              "missed"
+            ]
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "raceSeconds": {
+            "type": "integer"
+          },
+          "round": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameRound"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runners": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/LiveRaceRunner"
+            }
+          },
+          "over": {
+            "type": "boolean"
+          },
+          "opponent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveMatchOpponent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "againstRecordedRun": {
+            "type": "boolean"
           }
         }
       },
