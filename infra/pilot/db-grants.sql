@@ -235,4 +235,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_attention TO lingua_tracki
 -- « quizzes.linguaklar » : valeur de identity.account_rights.
 GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.live_matches, assessment.live_match_players TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.game_invitations TO lingua_tracking;
+-- EVO-154 (20270112000100) : défis en direct et quiz en solo, colonnes nouvelles de assessment.live_matches : droits
+-- existants. 20270112000200 : parties en direct des autres jeux (Apprentissage), salles et places (effacement : salle
+-- lancée, défi reçu et place du compte E ; parcours rejoué d'une manche effacée A) ; colonnes match_id et level_code de
+-- learning.game_rounds, sujet live des événements : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.live_matches, learning.live_match_players TO lingua_learning;
 COMMIT;

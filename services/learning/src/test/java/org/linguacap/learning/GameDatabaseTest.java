@@ -136,6 +136,50 @@ class GameDatabaseTest {
         assertEquals(0, count("select count(*) from learning.game_rounds where learner_id = '" + LEARNER + "'"));
     }
 
+    @Test
+    void unePartieEnDirectGardeSesManchesEtSEffaceAvecLeCompte() throws SQLException {
+        UUID match = UUID.randomUUID();
+        try (var insert = connection.prepareStatement("""
+                insert into learning.live_matches (id, kind, game, level_code, language_id, launcher_id, invitee_id,
+                    invitee_name, seed, items, item_count, created_at)
+                values (?, 'duel', 'match', 'A1', 'de', ?, ?, 'Nora B.', 7, ?::jsonb, 3, now())
+                """)) {
+            insert.setObject(1, match);
+            insert.setObject(2, LEARNER);
+            insert.setObject(3, MATE);
+            insert.setString(4, GameStore.write(items()));
+            insert.executeUpdate();
+        }
+        RoundRow round = GameStore.insertRound(connection, MATE, GameRules.MATCH, "de", null, null, 7, items(), NOW,
+                LiveRaceRules.expiresAt(GameRules.MATCH, NOW), UUID.randomUUID(), match, "A1");
+        try (var insert = connection.prepareStatement("""
+                insert into learning.live_match_players (match_id, player_id, display_name, seen_at, round_id)
+                values (?, ?, 'Nora B.', now(), ?), (?, ?, 'Léa M.', now(), null)
+                """)) {
+            insert.setObject(1, match);
+            insert.setObject(2, MATE);
+            insert.setObject(3, round.id());
+            insert.setObject(4, match);
+            insert.setObject(5, LEARNER);
+            insert.executeUpdate();
+        }
+        assertEquals(1, count("select count(*) from learning.game_rounds where match_id = '" + match + "' and level_code = 'A1'"));
+        assertThrows(SQLException.class, () -> {
+            var savepoint = connection.setSavepoint();
+            try (var bad = connection.prepareStatement("update learning.live_matches set game = 'mystery' where id = ?")) {
+                bad.setObject(1, match);
+                bad.executeUpdate();
+            } finally {
+                connection.rollback(savepoint);
+            }
+        }, "le mot mystère ne se joue pas en direct");
+        Map<String, Integer> erased = GameStore.erase(connection, LEARNER);
+        assertEquals(1, erased.get("live_matches"), "salle lancée effacée avec ses places");
+        assertEquals(0, count("select count(*) from learning.live_match_players where match_id = '" + match + "'"));
+        assertEquals(1, count("select count(*) from learning.game_rounds where id = '" + round.id() + "'"),
+                "la manche du camarade reste");
+    }
+
     private int count(String sql) throws SQLException {
         try (var query = connection.prepareStatement(sql); var rows = query.executeQuery()) {
             rows.next();

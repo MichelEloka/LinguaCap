@@ -163,9 +163,20 @@ class GameStore {
     static RoundRow insertRound(Connection connection, UUID learnerId, String game, String languageId, UUID challengeId,
                                 UUID dailyWordId, long seed, List<Item> items, Instant startedAt, Instant expiresAt,
                                 UUID clientId) throws SQLException {
+        return insertRound(connection, learnerId, game, languageId, challengeId, dailyWordId, seed, items, startedAt,
+                expiresAt, clientId, null, null);
+    }
+
+    /**
+     * Manche nouvelle ; matchId : partie en direct de la manche (EVO-154) ; levelCode : niveau de la manche (partie en
+     * direct, ou niveau en cours de l'élève), pour les parcours enregistrés d'un niveau.
+     */
+    static RoundRow insertRound(Connection connection, UUID learnerId, String game, String languageId, UUID challengeId,
+                                UUID dailyWordId, long seed, List<Item> items, Instant startedAt, Instant expiresAt,
+                                UUID clientId, UUID matchId, String levelCode) throws SQLException {
         try (var insert = connection.prepareStatement("insert into learning.game_rounds (learner_id, game, language_id,"
-                + " challenge_id, daily_word_id, seed, items, started_at, expires_at, client_id, answers)"
-                + " values (?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, '{}'::jsonb) returning " + ROUND)) {
+                + " challenge_id, daily_word_id, seed, items, started_at, expires_at, client_id, answers, match_id, level_code)"
+                + " values (?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, '{}'::jsonb, ?, ?) returning " + ROUND)) {
             insert.setObject(1, learnerId);
             insert.setString(2, game);
             insert.setString(3, languageId);
@@ -176,6 +187,8 @@ class GameStore {
             insert.setObject(8, CardRules.utc(startedAt));
             insert.setObject(9, CardRules.utc(expiresAt));
             insert.setObject(10, clientId);
+            insert.setObject(11, matchId);
+            insert.setString(12, levelCode);
             try (var rows = insert.executeQuery()) {
                 rows.next();
                 return round(rows);
@@ -787,10 +800,18 @@ class GameStore {
 
     /**
      * Efface les données de jeu du compte : participations reçues, défis lancés (et leurs participations), records,
-     * manches, mot mystère personnel. Les mots d'une école restent (G).
+     * manches, mot mystère personnel. Les mots d'une école restent (G). Parties en direct (EVO-154) : salles lancées et
+     * défis reçus, avec leurs places (E) ; places du compte dans les autres salles (E) ; parcours rejoué d'une de ses
+     * manches (A : le déroulé copié est anonyme, le lien vers la manche est mis à vide).
      */
     static Map<String, Integer> erase(Connection connection, UUID userId) throws SQLException {
         Map<String, Integer> counts = new LinkedHashMap<>();
+        counts.put("live_matches", update(connection,
+                "delete from learning.live_matches where launcher_id = ? or invitee_id = ?", userId, userId));
+        counts.put("live_match_players", update(connection,
+                "delete from learning.live_match_players where player_id = ?", userId));
+        counts.put("live_match_ghosts", update(connection, "update learning.live_match_players set ghost_round_id = null"
+                + " where ghost_round_id in (select id from learning.game_rounds where learner_id = ?)", userId));
         counts.put("challenge_entries", update(connection, "delete from learning.challenge_entries where learner_id = ?", userId));
         counts.put("challenges", update(connection, "delete from learning.challenges where author_id = ?", userId));
         counts.put("game_bests", update(connection, "delete from learning.game_bests where learner_id = ?", userId));
@@ -810,12 +831,25 @@ class GameStore {
         sections.put("challengeEntries", "select * from learning.challenge_entries where learner_id = ? order by played_at desc");
         sections.put("dailyWords", "select * from learning.daily_words where scope_kind = 'learner' and scope_id = ?"
                 + " order by day desc");
+        // Parties en direct (EVO-154) : salles où l'élève a joué ou qui l'invitaient, sans l'identifiant de l'autre élève.
+        sections.put("liveMatches", "select m.id, m.kind, m.game, m.level_code, m.status, m.item_count, m.created_at,"
+                + " m.starts_at, m.ended_at, m.launcher_id = ? as launched, p.round_id, p.joined_at, p.left_at"
+                + " from learning.live_matches m left join learning.live_match_players p on p.match_id = m.id"
+                + " and p.player_id = ? where p.player_id is not null or m.invitee_id = ? order by m.created_at desc");
         return Map.copyOf(sections);
     }
 
     private static int update(Connection connection, String sql, UUID id) throws SQLException {
         try (var statement = connection.prepareStatement(sql)) {
             statement.setObject(1, id);
+            return statement.executeUpdate();
+        }
+    }
+
+    private static int update(Connection connection, String sql, UUID first, UUID second) throws SQLException {
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setObject(1, first);
+            statement.setObject(2, second);
             return statement.executeUpdate();
         }
     }
