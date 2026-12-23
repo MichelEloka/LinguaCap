@@ -8611,7 +8611,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.ok(levelRound.items.length >= 3 && levelRound.game === levelGame, `Manche « ${levelGame} » tirée de tout le niveau`);
   assert.equal((await post(`/learning/games/${levelGame}/rounds`, ida.token, { clientId: randomUUID(), source: 'cours' }, 400)).message,
     'source : « level » ou rien.');
-  await post(`/learning/games/rounds/${levelRound.id}/abandon`, ida.token, {});
+  await post(`/learning/games/rounds/${levelRound.id}/abandon`, ida.token, {}, 204);
 
   // 2. Défi du jour : créé par le traitement, annonce avancée en base, avis aux élèves du niveau.
   await runJob();
@@ -8658,7 +8658,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, ida.token, { clientId: randomUUID() }, 409)).message,
     'Vous avez déjà joué ce défi : une seule partie compte.');
   const jonRound = await post(`/learning/daily-challenges/${daily161.id}/play`, jon.token, { clientId: randomUUID() }, 201);
-  await post(`/learning/games/rounds/${jonRound.id}/abandon`, jon.token, {});
+  await post(`/learning/games/rounds/${jonRound.id}/abandon`, jon.token, {}, 204);
   assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, jon.token, { clientId: randomUUID() }, 409)).message,
     'Vous avez déjà joué ce défi : une seule partie compte.', 'Partie abandonnée : pas de seconde partie');
   assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, kim.token, { clientId: randomUUID() }, 409)).message,
