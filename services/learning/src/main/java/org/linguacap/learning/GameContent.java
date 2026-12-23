@@ -80,11 +80,12 @@ final class GameContent {
         return memoryItems(contents, random, GameRules.MEMORY_PAIRS);
     }
 
-    /** {@code pairs} paires (EVO-161 : longueur d'un défi) ; null s'il n'y a pas assez de mots différents. */
+    /**
+     * {@code pairs} paires (EVO-161 : longueur d'un défi ; EVO-147 : 6, 8 ou 10 au choix de l'élève) ; null s'il n'y a pas
+     * assez de mots différents. La tuile allemande garde le pluriel et le segment de son du cours (EVO-147).
+     */
     static List<Item> memoryItems(Collection<Content> contents, Random random, int pairs) {
-        List<Content> pool = new ArrayList<>(readable(contents).stream()
-                .filter(content -> content.word().length() <= MAX_WORD && content.translation().length() <= MAX_TRANSLATION)
-                .toList());
+        List<Content> pool = memoryPool(contents);
         Collections.shuffle(pool, random);
         Set<String> translations = new HashSet<>();
         List<Content> chosen = new ArrayList<>();
@@ -97,19 +98,33 @@ final class GameContent {
         for (int index = 0; index < chosen.size(); index++) {
             Content content = chosen.get(index);
             String pair = "p" + (index + 1);
-            tiles.add(new Item(null, content.word(), content.article(), content.translation(), content.translationEn(),
-                    null, null, "de", pair, null, null));
-            tiles.add(new Item(null, content.translation(), null, content.translation(), content.translationEn(), null,
-                    null, "fr", pair, null, null));
+            String plural = content.plural() == null || content.plural().isBlank() ? null : content.plural().strip();
+            tiles.add(Item.tile(content.word(), content.article(), content.translation(), content.translationEn(), "de",
+                    pair, plural, content.audio()));
+            tiles.add(Item.tile(content.translation(), null, content.translation(), content.translationEn(), "fr", pair,
+                    null, null));
         }
         Collections.shuffle(tiles, random);
         List<Item> numbered = new ArrayList<>();
-        for (int index = 0; index < tiles.size(); index++) {
-            Item tile = tiles.get(index);
-            numbered.add(new Item("t" + (index + 1), tile.word(), tile.article(), tile.translation(), tile.translationEn(),
-                    null, null, tile.lang(), tile.pair(), null, null));
-        }
+        for (int index = 0; index < tiles.size(); index++) numbered.add(tiles.get(index).withId("t" + (index + 1)));
         return List.copyOf(numbered);
+    }
+
+    /** Mots lisibles et assez courts pour une tuile de Paires cachées. */
+    private static List<Content> memoryPool(Collection<Content> contents) {
+        return new ArrayList<>(readable(contents).stream()
+                .filter(content -> content.word().length() <= MAX_WORD && content.translation().length() <= MAX_TRANSLATION)
+                .toList());
+    }
+
+    /**
+     * EVO-147 : tailles de Paires cachées possibles avec ces mots (6, 8 ou 10 paires : autant de mots aux traductions
+     * toutes différentes) ; vide s'il n'y en a pas six.
+     */
+    static List<Integer> memorySizes(Collection<Content> contents) {
+        Set<String> translations = new HashSet<>();
+        for (Content content : memoryPool(contents)) translations.add(GameRules.translationKey(content.translation()));
+        return GameRules.MEMORY_SIZES.stream().filter(size -> size <= translations.size()).toList();
     }
 
     /** Noms avec article (40 au plus, 10 au moins), mélangés ; null s'il y en a trop peu. */
