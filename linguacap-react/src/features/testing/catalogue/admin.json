@@ -2855,6 +2855,19 @@
       "expected": "Le défi passe « Annulé » et ne se joue plus ; s’il avait été annoncé, les élèves reçoivent l’avis « Défi LinguaKlar annulé » ; un défi fermé ne s’annule plus ; l’action apparaît au journal, sauf si elle vient du supra administrateur."
     },
     {
+      "id": "admin.quiz-linguaklar.defi-classement",
+      "area": "quiz-linguaklar",
+      "title": "Envoyer un défi d’un jeu de classement",
+      "where": "/espace/quiz-linguaklar/defis",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Dans « Envoyer un défi », cocher un niveau, choisir « Pluriels » (puis « Prépositions et cas »), longueur « Court ».",
+        "Cliquer « Voir le tirage », décocher deux éléments, puis « Envoyer le défi » pour maintenant.",
+        "Se connecter avec un élève de ce niveau."
+      ],
+      "expected": "Le tirage montre chaque élément avec sa bonne case et sa forme (« ¨-er · die Häuser ») ; on ne peut pas garder moins de 6 éléments ; l’élève reçoit l’avis « Défi LinguaKlar : Pluriels » et joue exactement les éléments gardés, avec la règle après chaque réponse."
+    },
+    {
       "id": "admin.quiz-linguaklar.reservoir-publication",
       "area": "quiz-linguaklar",
       "title": "Réservoir recalculé à la publication d’un cours",
