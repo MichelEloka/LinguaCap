@@ -48,7 +48,8 @@ final class DailyNotices {
             Map.entry("genders", "Genre avancé"), Map.entry("plurals", "Pluriels"),
             Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"),
             Map.entry("categories", "Stadt, Land, Fluss"), Map.entry("conjugation", "Conjugaison"),
-            Map.entry("declension", "Déclinaison"));
+            Map.entry("declension", "Déclinaison"), Map.entry("letters", "Moisson de mots"),
+            Map.entry("longest", "Mot-fleuve"), Map.entry("anagrams", "Lettres mêlées"));
 
     private DailyNotices() {}
 
@@ -187,6 +188,8 @@ final class DailyNotices {
             case "cases" -> name + ", " + items + " éléments";
             case "categories" -> name + ", " + items + " colonnes";
             case "conjugation", "declension" -> name + ", " + items + " tableaux";
+            case "letters" -> name + ", " + items + (items > 1 ? " tirages" : " tirage") + " de 2 minutes";
+            case "longest" -> name + ", " + items + " tirages";
             default -> name + ", " + items + " mots";
         };
     }

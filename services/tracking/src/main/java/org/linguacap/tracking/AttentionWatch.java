@@ -212,14 +212,18 @@ class AttentionWatch {
                 long deadline = System.nanoTime() + AttentionClient.TIMEOUT.toNanos();
                 CompletableFuture<JsonNode> corrections = attention.corrections(id, "");
                 CompletableFuture<JsonNode> accounts = attention.accounts(id, "");
+                // EVO-160 : mots signalés à relire, chez Apprentissage (droit « Quiz LinguaKlar »).
+                CompletableFuture<JsonNode> learning = attention.contracts(id, "");
                 JsonNode correctionsBody = AttentionClient.await(corrections, deadline, "assessment");
                 JsonNode accountsBody = AttentionClient.await(accounts, deadline, "identity");
+                JsonNode learningBody = AttentionClient.await(learning, deadline, "learning");
+                Integer words = PushRules.wordReports(learningBody);
                 return read(connection -> {
                     TestStore.Todo tests = TestStore.todo(connection);
                     FeedbackStore.Todo feedback = FeedbackStore.todo(connection);
                     int reports = ReportStore.todo(connection, new ReportRules.Viewer(id, ExchangeRules.ADMIN, false));
                     return PushRules.watched(correctionsBody, accountsBody, reports, tests.feedback() + tests.reviews(),
-                            feedback.fresh(), feedback.lowRated());
+                            feedback.fresh(), feedback.lowRated(), words);
                 });
             }
             JsonNode me = identities.current(id);

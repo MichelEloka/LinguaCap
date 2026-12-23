@@ -73,6 +73,8 @@ public class NotificationResource {
     @Inject GroupStore groups;
     @Inject AttentionWatch watch;
 
+    /** Signalements « ce mot existe » à relire (EVO-160) : onglet du lexique LinguaKlar. */
+    static final String WORD_REPORTS_LINK = "/espace/quiz-linguaklar/lexique?onglet=signalements";
     static final Duration DISPATCH_IMPORT_WAIT = Duration.ofSeconds(3);
     static final Duration DISPATCH_WAIT = Duration.ofSeconds(4);
 
@@ -107,10 +109,22 @@ public class NotificationResource {
         List<String> muted = store.muted(caller.id());
         int unreadUpdates = store.unreadAvis(caller.id(), muted);
 
+        Integer watchedWords = null;
         if (contracts != null) {
-            int count = AttentionClient.count(AttentionClient.await(contracts, deadline, "learning"), "contractsToDecide");
+            JsonNode body = AttentionClient.await(contracts, deadline, "learning");
+            int count = AttentionClient.count(body, "contractsToDecide");
             if (count < 0) unavailable.add("contracts");
             else add(todo, "contracts", count, caller.learner() ? "/espace/contrat" : "/espace/contrats", null);
+            // EVO-160 : mots signalés « ce mot existe » à relire (administrateur qui a le droit « Quiz LinguaKlar »).
+            if (caller.admin() && body != null && body.has("wordReports")) {
+                int words = AttentionClient.count(body, "wordReports");
+                if (words < 0) {
+                    unavailable.add("word_reports");
+                } else {
+                    watchedWords = words;
+                    add(todo, "word_reports", words, WORD_REPORTS_LINK, null);
+                }
+            }
         }
         // EVO-138 : comptes suivis (sources lues ci-dessous), point de départ des annonces sur l'appareil.
         JsonNode watchedCorrections = null;
@@ -253,7 +267,7 @@ public class NotificationResource {
         // EVO-138 : ce que la personne voit ici ne lui sera pas annoncé sur ses appareils.
         if (watch != null) {
             watch.remember(caller.id(), PushRules.watched(watchedCorrections, watchedAccounts, watchedReports, watchedTests,
-                    watchedFeedback, watchedLow));
+                    watchedFeedback, watchedLow, watchedWords));
         }
         int total = unreadUpdates + todo.stream().mapToInt(Todo::count).sum();
         return new Summary(total, todo, unreadUpdates, unavailable, Instant.now().toString());

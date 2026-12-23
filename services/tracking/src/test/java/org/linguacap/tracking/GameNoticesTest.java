@@ -134,10 +134,15 @@ class GameNoticesTest {
         assertEquals("memory", GameBoardRules.game(null));
         // EVO-158 : les jeux de classement ont leur classement d'école et de classe, et leur nom dans les avis.
         // EVO-159 : les jeux de grille aussi.
-        for (String game : List.of("genders", "plurals", "cases", "verbs", "categories", "conjugation", "declension")) {
+        // EVO-160 : les jeux de lettres aussi.
+        for (String game : List.of("genders", "plurals", "cases", "verbs", "categories", "conjugation", "declension",
+                "letters", "longest", "anagrams")) {
             assertEquals(game, GameBoardRules.game(game));
             assertTrue(GameNotices.GAMES.containsKey(game), game);
         }
+        assertEquals("Moisson de mots", GameNotices.GAMES.get("letters"));
+        assertEquals("Mot-fleuve", GameNotices.GAMES.get("longest"));
+        assertEquals("Lettres mêlées", GameNotices.GAMES.get("anagrams"));
         assertEquals("Prépositions et cas", GameNotices.GAMES.get("cases"));
         assertEquals("Stadt, Land, Fluss", GameNotices.GAMES.get("categories"));
         assertEquals("Déclinaison", GameNotices.GAMES.get("declension"));
