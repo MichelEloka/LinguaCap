@@ -20,7 +20,9 @@ import org.linguacap.learning.GameRules.Item;
  *   <li>Phrase en désordre : 3, 5 ou 8 phrases (exemples du lexique et phrases des exercices) ;</li>
  *   <li>jeux de classement (EVO-158 : Genre avancé, Pluriels, Prépositions et cas, Verbes) : 8, 12 ou 20 éléments
  *   ({@link SortGames}), 8 au moins quand le niveau en a moins ; les mots des niveaux d'avant ({@code earlier}) aident
- *   les règles (noms composés, genre des noms d'une phrase).</li>
+ *   les règles (noms composés, genre des noms d'une phrase) ;</li>
+ *   <li>jeux de grille (EVO-159) : Stadt, Land, Fluss en 4, 5 ou 6 colonnes, Conjugaison en 2, 4 ou 6 tableaux,
+ *   Déclinaison en 2, 3 ou 4 tableaux ({@link GridGames}), les mots des niveaux d'avant compris.</li>
  * </ul>
  * Le quiz (EVO-161) ne se tire pas ici : ses questions viennent d'Évaluations (banque du niveau et cours).
  */
@@ -53,6 +55,7 @@ final class LevelDraws {
             case GameRules.SENTENCE -> new int[] {3, 5, 8}[index];
             case DailyRules.QUIZ -> new int[] {5, 10, 20}[index];
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.LENGTHS[index];
+            case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> GridGames.count(game, index);
             default -> new int[] {5, 10, 15}[index];
         };
     }
@@ -70,6 +73,11 @@ final class LevelDraws {
             List<Item> sorted = SortGames.draw(game, List.of(pool), null, earlier, count,
                     Math.min(count, SortGames.MIN_ITEMS), random);
             return sorted == null ? null : new Draw(sorted, Map.of());
+        }
+        if (GridGames.is(game)) {
+            List<Item> grid = GridGames.draw(game, List.of(pool), null, earlier, count,
+                    Math.min(count, GridGames.minimum(game)), random);
+            return grid == null ? null : new Draw(grid, Map.of());
         }
         List<Content> contents = GamePools.contents(pool);
         Map<String, String> sources = new LinkedHashMap<>();

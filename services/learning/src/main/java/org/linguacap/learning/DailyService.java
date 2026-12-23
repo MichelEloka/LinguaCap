@@ -65,8 +65,9 @@ public class DailyService {
     Drawn draw(UUID caller, String languageId, String level, String choice, String length, String previous, Random random) {
         GamePools.Pool pool = pools.level(caller, languageId, level);
         // EVO-158 : les mots des niveaux d'avant aident les règles des jeux de classement.
+        // EVO-159 : aussi les jeux de grille (mots acceptés et verbes des niveaux d'avant).
         List<GamePools.Pool> earlier = pool == null || !DailyRules.RANDOM.equals(choice) && !SortGames.is(choice)
-                ? List.of() : pools.earlier(caller, languageId, level);
+                && !GridGames.is(choice) ? List.of() : pools.earlier(caller, languageId, level);
         List<String> possible = new ArrayList<>();
         if (DailyRules.RANDOM.equals(choice)) {
             possible.addAll(pool == null ? List.of() : LevelDraws.availableGames(pool, earlier));
@@ -350,7 +351,7 @@ public class DailyService {
         }
         Integer rank = null;
         if (DailyRules.FINISHED.equals(status)) rank = DailyStore.standing(connection, challenge.id(), play.score(), play.durationMs())[0];
-        int max = GameRules.rules(challenge.game(), challenge.items().size()).maxScore();
+        int max = GameRules.rules(challenge.game(), challenge.items()).maxScore();
         return new MyPlay(status, play.score(), max, play.correct(), play.total(), play.durationMs(), rank, play.roundId(),
                 resumable);
     }
@@ -510,6 +511,8 @@ public class DailyService {
                 case GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> list.add(new PreviewItem(item.id(),
                         (GameRules.PLURALS.equals(game) && item.article() != null ? item.article() + " " : "") + item.word(),
                         SortGames.answerLabel(item) + " · " + item.sentence()));
+                // EVO-159 : colonne (catégorie et lettre, quelques réponses possibles) ou tableau (titre, formes justes).
+                case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> list.add(GridGames.preview(game, item));
                 case GameRules.SENTENCE -> list.add(new PreviewItem(item.id(), item.sentence(),
                         item.word() == null || item.word().isEmpty() ? emptyToNull(item.translation())
                                 : item.word() + (item.translation() == null || item.translation().isEmpty() ? ""

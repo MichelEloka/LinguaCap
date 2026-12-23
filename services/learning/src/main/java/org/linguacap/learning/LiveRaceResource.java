@@ -1,5 +1,6 @@
 package org.linguacap.learning;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.inject.Inject;
@@ -17,7 +18,9 @@ import java.security.SecureRandom;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
@@ -233,8 +236,9 @@ public class LiveRaceResource {
         }
         if (pool != null && !pool.words().isEmpty()) {
             // EVO-158 : les mots des niveaux d'avant aident les règles des jeux de classement.
-            List<GamePools.Pool> earlier = SortGames.is(game) ? pools.earlier(learner.id(), learner.languageId(), level)
-                    : List.of();
+            // EVO-159 : jeux de grille aussi (mots acceptés et verbes des niveaux d'avant).
+            List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game)
+                    ? pools.earlier(learner.id(), learner.languageId(), level) : List.of();
             return LiveRaceContent.draw(game, pool, earlier, level, SEEDS.nextLong());
         }
         List<CardRules.Content> contents;
@@ -278,7 +282,7 @@ public class LiveRaceResource {
     static RaceView raceView(LiveRaceStore.Race race, UUID viewerId, OffsetDateTime now) {
         Room room = race.room();
         List<Item> items = race.items();
-        Integer total = LiveRaceRules.total(room.game(), items.size());
+        Integer total = LiveRaceRules.total(room.game(), items);
         long elapsed = LiveRaceStore.elapsedMs(room, now);
         OffsetDateTime endsAt = room.startsAt() == null ? null : room.startsAt().plus(LiveRaceRules.limit(room.game()));
         OffsetDateTime expiresAt = room.startsAt() == null ? null
@@ -295,6 +299,18 @@ public class LiveRaceResource {
         }
         boolean over = room.started() && (expiresAt != null && !now.isBefore(expiresAt)
                 || runners.stream().noneMatch(runner -> LiveRaceRules.PLAYING.equals(runner.state())));
+        // EVO-159 : Stadt, Land, Fluss : points cachés pendant la course (personne ne peut essayer des mots), barème
+        // classique entre les joueurs qui ont terminé une fois la course finie.
+        LiveGrid grid = null;
+        if (GameRules.CATEGORIES.equals(room.game()) && room.started()) {
+            if (over) {
+                Scored scored = classic(room, race, items, runners);
+                runners = scored.runners();
+                grid = scored.grid();
+            } else {
+                runners = runners.stream().map(LiveRaceResource::masked).toList();
+            }
+        }
         List<Runner> ranked = LiveRaceRules.ranked(runners);
         List<RunnerView> views = new ArrayList<>();
         for (int index = 0; index < ranked.size(); index++) {
@@ -308,13 +324,57 @@ public class LiveRaceResource {
                 mine.status(), mine.startedAt().toString(), mine.expiresAt().toString(),
                 GameRules.timeLimitSeconds(mine.game()), now.toString(),
                 mine.items().stream().map(item -> GameRules.view(mine.game(), item)).toList(),
-                GameRules.rules(mine.game(), mine.items().size()), null, GameResource.closed(mine));
+                GameRules.rules(mine.game(), mine.items()), null, GameResource.closed(mine));
         String status = !room.started() ? room.status()
                 : room.startsAt() != null && now.isBefore(room.startsAt()) ? "countdown" : over ? "over" : "playing";
+        if (grid != null) grid = grid.ordered(views, viewerId, room.id());
         return new RaceView(room.id(), room.game(), room.kind(), room.levelCode(), status,
                 room.startsAt() == null ? null : room.startsAt().toString(), endsAt == null ? null : endsAt.toString(),
                 now.toString(), total, (int) LiveRaceRules.limit(room.game()).toSeconds(), round, result(mine), views, over,
-                opponent(room, viewerId), room.ghost());
+                opponent(room, viewerId), room.ghost(), grid);
+    }
+
+    /** Coureur de Stadt, Land, Fluss pendant la course : colonnes remplies seulement. */
+    private static Runner masked(Runner runner) {
+        return new Runner(runner.playerId(), runner.name(), runner.ghost(), runner.state(), runner.answered(), runner.total(),
+                0, 0, 0, null, runner.durationMs());
+    }
+
+    private record Scored(List<Runner> runners, LiveGrid grid) {}
+
+    /**
+     * Barème classique de Stadt, Land, Fluss (EVO-159) entre les joueurs qui ont terminé (deux au moins ; seul, le barème
+     * du jeu seul) : points et mots acceptés de chacun, colonne par colonne. Le texte écrit n'est jamais montré aux autres :
+     * seulement le mot du cours reconnu.
+     */
+    private static Scored classic(Room room, LiveRaceStore.Race race, List<Item> items, List<Runner> runners) {
+        Map<UUID, JsonNode> answers = new LinkedHashMap<>();
+        for (Runner runner : runners) {
+            if (runner.ghost() || !runner.done()) continue;
+            RoundRow round = race.rounds().get(runner.playerId());
+            if (round != null && round.finished()) answers.put(runner.playerId(), round.answers());
+        }
+        Map<UUID, List<StadtLandFluss.Mark>> marks = StadtLandFluss.classic(items, answers);
+        boolean classic = marks.size() >= 2;
+        List<Runner> scored = new ArrayList<>();
+        List<GridRunner> rows = new ArrayList<>();
+        for (Runner runner : runners) {
+            List<StadtLandFluss.Mark> list = marks.get(runner.playerId());
+            if (list == null) {
+                scored.add(runner);
+                continue;
+            }
+            int points = list.stream().mapToInt(StadtLandFluss.Mark::points).sum();
+            int found = (int) list.stream().filter(mark -> mark.word() != null).count();
+            Runner kept = classic ? new Runner(runner.playerId(), runner.name(), false, runner.state(), runner.answered(),
+                    runner.total(), found, points, 0, null, runner.durationMs()) : runner;
+            scored.add(kept);
+            rows.add(new GridRunner(runnerId(room.id(), runner.playerId()), runner.name(), false, kept.score(), List.copyOf(list)));
+        }
+        List<GridColumn> columns = items.stream().map(item -> new GridColumn(item.id(), item.word(), item.translation(),
+                item.translationEn())).toList();
+        String letter = items.isEmpty() ? null : items.get(0).context();
+        return new Scored(List.copyOf(scored), new LiveGrid(letter, classic, columns, List.copyOf(rows)));
     }
 
     private static Runner runner(Room room, LiveRaceRules.Seat seat, RoundRow round, List<Item> items, Integer total,
@@ -402,5 +462,28 @@ public class LiveRaceResource {
     public record RaceView(UUID id, String game, String kind, String levelCode, String status, String startsAt,
                            String endsAt, String serverTime, Integer total, int raceSeconds, GameResource.GameRound round,
                            GameResource.GameResult result, List<RunnerView> runners, boolean over, Opponent opponent,
-                           boolean againstRecordedRun) {}
+                           boolean againstRecordedRun, @JsonInclude(JsonInclude.Include.NON_NULL) LiveGrid grid) {}
+
+    /**
+     * Grille de fin de Stadt, Land, Fluss (EVO-159), servie une fois la course finie : lettre, colonnes, et pour chaque
+     * joueur qui a terminé (dans l'ordre du classement) ses points et, par colonne, le mot du cours reconnu (jamais le
+     * texte écrit), les points et le motif (alone : seul à trouver, unique : mot différent, shared : mot partagé, none,
+     * solo : barème du jeu seul) ; classic : barème classique appliqué (deux joueurs au moins).
+     */
+    public record LiveGrid(String letter, boolean classic, List<GridColumn> columns, List<GridRunner> runners) {
+        LiveGrid ordered(List<RunnerView> views, UUID viewerId, UUID matchId) {
+            UUID me = runnerId(matchId, viewerId);
+            List<GridRunner> sorted = new ArrayList<>();
+            for (RunnerView view : views) {
+                runners.stream().filter(row -> row.id().equals(view.id())).findFirst()
+                        .ifPresent(row -> sorted.add(new GridRunner(row.id(), row.name(), row.id().equals(me), row.score(),
+                                row.cells())));
+            }
+            return new LiveGrid(letter, classic, columns, List.copyOf(sorted));
+        }
+    }
+
+    public record GridColumn(String id, String label, String translation, String translationEn) {}
+
+    public record GridRunner(UUID id, String name, boolean me, int score, List<StadtLandFluss.Mark> cells) {}
 }

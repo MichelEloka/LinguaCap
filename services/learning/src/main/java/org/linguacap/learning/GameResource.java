@@ -102,6 +102,8 @@ public class GameResource {
                     case GameRules.SENTENCE -> sentences;
                     case GameRules.MYSTERY -> true;
                     case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> sorting.available(game);
+                    // EVO-159 : jeux de grille, sur les réservoirs des mots déjà vus.
+                    case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> sorting.gridAvailable(game);
                     default -> cards;
                 };
                 games.add(new GameSummary(game, available, available ? null : GameRules.LOCKED, best(all.get(game)),
@@ -173,6 +175,18 @@ public class GameResource {
         boolean available(String game) {
             return draw(game, SortGames.MIN_ITEMS, SortGames.MIN_ITEMS, new Random(0)) != null;
         }
+
+        /**
+         * EVO-159 : manche d'un jeu de grille sur les mots déjà vus (lettre et colonnes, verbes, noms des tableaux) ; tous
+         * les mots des cours jusqu'au niveau sont acceptés dans Stadt, Land, Fluss. Sans réservoir : pas de jeu de grille.
+         */
+        List<Item> drawGrid(String game, int wanted, int min, Random random) {
+            return pools.isEmpty() ? null : GridGames.draw(game, pools, seen, earlier, wanted, min, random);
+        }
+
+        boolean gridAvailable(String game) {
+            return !pools.isEmpty() && GridGames.available(game, pools, seen, earlier);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -241,6 +255,7 @@ public class GameResource {
         Object[] outcome = store.transaction("check sentence", connection -> {
             RoundRow round = mine(connection, roundId, learnerId);
             if (GameRules.choices(round.game())) return new Object[] {quizAnswer(connection, round, request, now)};
+            if (GridGames.table(round.game())) return new Object[] {tableAnswer(connection, round, request, now)};
             if (!GameRules.SENTENCE.equals(round.game())) throw HttpError.conflict("Cette manche ne se vérifie pas phrase par phrase.");
             if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
             if (now.isAfter(round.expiresAt().toInstant())) {
@@ -309,6 +324,44 @@ public class GameResource {
     }
 
     /**
+     * Tableau d'un jeu de grille (EVO-159) : cases écrites (cells : identifiant de case → texte, 40 au plus), corrigées
+     * une fois pour toutes ; chaque case reçoit sa forme juste et, si elle est fausse, sa règle courte ; null si la manche
+     * est échue.
+     */
+    private static SentenceCheck tableAnswer(Connection connection, RoundRow round, SentenceAnswer request, Instant now)
+            throws SQLException {
+        if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
+        if (now.isAfter(round.expiresAt().toInstant())) {
+            GameStore.setStatus(connection, round.id(), "void", now);
+            DailyStore.voidPlay(connection, round.id(), now);
+            return null;
+        }
+        Item item = round.items().stream().filter(candidate -> candidate.id().equals(request.itemId())).findFirst()
+                .orElseThrow(() -> HttpError.notFound("Tableau introuvable."));
+        Map<String, String> cells = request.cells() == null ? Map.of() : request.cells();
+        if (cells.size() > GridGames.MAX_CELLS) throw HttpError.badRequest("Trop de cases pour ce tableau.");
+        for (String text : cells.values()) {
+            if (text != null && text.length() > GridGames.MAX_CELL_TEXT) throw HttpError.badRequest("Une case dépasse 40 caractères.");
+        }
+        ObjectNode answers = round.answers() != null && round.answers().isObject() ? (ObjectNode) round.answers().deepCopy()
+                : GameStore.JSON.createObjectNode();
+        ObjectNode attempts = answers.has("attempts") && answers.get("attempts").isObject()
+                ? (ObjectNode) answers.get("attempts") : answers.putObject("attempts");
+        if (attempts.has(item.id()) && attempts.get(item.id()).isArray() && !attempts.get(item.id()).isEmpty()) {
+            throw HttpError.conflict("Ce tableau est déjà corrigé.");
+        }
+        GridGames.TableCheck check = GridGames.check(item, cells);
+        ObjectNode attempt = attempts.putArray(item.id()).addObject().put("correct", check.correct())
+                .put("right", check.right()).put("atMs", Duration.between(round.startedAt().toInstant(), now).toMillis());
+        ObjectNode written = attempt.putObject("cells");
+        cells.forEach((id, text) -> {
+            if (id != null && text != null) written.put(id, text);
+        });
+        GameStore.saveAnswers(connection, round.id(), answers);
+        return new SentenceCheck(check.correct(), 0, null, null, item.explanation(), null, check.checks());
+    }
+
+    /**
      * Fin d'une manche : score recalculé à partir des réponses (jamais d'un score envoyé), records, défi. Rejouable : la
      * même réponse revient. 409 pour une manche abandonnée ou échue.
      */
@@ -339,6 +392,11 @@ public class GameResource {
                     ? GameRules.sentenceOutcome(round.items(), round.answers(), request.durationMs(), elapsed)
                     : GameRules.choices(round.game())
                     ? GameRules.choiceOutcome(round.game(), round.items(), round.answers(), request.durationMs(), elapsed)
+                    // EVO-159 : tableaux corrigés au fil du jeu ; Stadt, Land, Fluss : mots envoyés à la fin.
+                    : GridGames.table(round.game())
+                    ? GridGames.tableOutcome(round.game(), round.items(), round.answers(), request.durationMs(), elapsed)
+                    : GameRules.CATEGORIES.equals(round.game())
+                    ? StadtLandFluss.outcome(round.items(), request.answers(), request.durationMs(), elapsed)
                     : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
             JsonNode answers = checked ? round.answers()
                     : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
@@ -623,6 +681,12 @@ public class GameResource {
             if (sorted == null) throw HttpError.conflict(GameRules.LOCKED);
             return sorted;
         }
+        if (GridGames.is(game)) {
+            List<Item> grid = sortSource(learnerId, languageId, contents).drawGrid(game, GridGames.roundItems(game),
+                    GridGames.minimum(game), random);
+            if (grid == null) throw HttpError.conflict(GameRules.LOCKED);
+            return grid;
+        }
         List<Item> items = switch (game) {
             case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
             case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
@@ -639,7 +703,8 @@ public class GameResource {
     private List<Item> levelItems(UUID learnerId, String languageId, String level, String game, long seed) {
         if (level == null) throw HttpError.conflict(NO_LEVEL);
         GamePools.Pool pool = pools.level(learnerId, languageId, level);
-        List<GamePools.Pool> earlier = SortGames.is(game) ? pools.earlier(learnerId, languageId, level) : List.of();
+        List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game) ? pools.earlier(learnerId, languageId, level)
+                : List.of();
         LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, earlier, new Random(seed));
         if (draw == null) throw HttpError.conflict(levelLacking(level));
         return draw.items();
@@ -665,7 +730,7 @@ public class GameResource {
         return new GameRound(round.id(), round.game(), round.status(), text(round.startedAt()), text(round.expiresAt()),
                 GameRules.timeLimitSeconds(round.game()), CardRules.utc(now).toString(),
                 round.items().stream().map(item -> GameRules.view(round.game(), item)).toList(),
-                GameRules.rules(round.game(), round.items().size()), challenge, closed(round));
+                GameRules.rules(round.game(), round.items()), challenge, closed(round));
     }
 
     /**
@@ -682,7 +747,10 @@ public class GameResource {
             if (!list.isArray() || list.isEmpty()) continue;
             boolean solved = false;
             for (JsonNode attempt : list) solved |= attempt.path("correct").asBoolean(false);
-            if (GameRules.choices(round.game()) || solved || list.size() >= GameRules.SENTENCE_ATTEMPTS) closed.add(item.id());
+            if (GameRules.choices(round.game()) || GridGames.table(round.game()) || solved
+                    || list.size() >= GameRules.SENTENCE_ATTEMPTS) {
+                closed.add(item.id());
+            }
         }
         return List.copyOf(closed);
     }
@@ -762,10 +830,17 @@ public class GameResource {
                             Integer timeLimitSeconds, String serverTime, List<GameRules.ItemView> items,
                             GameRules.RulesView rules, RoundChallenge challenge, List<String> closed) {}
 
-    /** Phrase (itemId, order) ou question du quiz d'un défi (itemId, choice : null quand le temps est écoulé). */
-    public record SentenceAnswer(String itemId, List<String> order, String choice) {
+    /**
+     * Phrase (itemId, order), question du quiz d'un défi (itemId, choice : null quand le temps est écoulé) ou tableau d'un
+     * jeu de grille (EVO-159 : itemId, cells — identifiant de case → texte écrit).
+     */
+    public record SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells) {
         public SentenceAnswer(String itemId, List<String> order) {
-            this(itemId, order, null);
+            this(itemId, order, null, null);
+        }
+
+        public SentenceAnswer(String itemId, List<String> order, String choice) {
+            this(itemId, order, choice, null);
         }
     }
 
@@ -773,17 +848,25 @@ public class GameResource {
      * correctIds et explanation : bonne réponse d'une question du quiz d'un défi (EVO-161) ou d'un jeu de classement
      * (EVO-158 : bonne case, règle en lignes séparées par un saut de ligne), sinon null. Jeux de classement : solution
      * (forme juste : « die Häuser », « mit + Dat. », « ist angekommen ») et example (phrase du cours), ce dernier écrit
-     * seulement quand il existe (la réponse des autres jeux garde sa forme).
+     * seulement quand il existe (la réponse des autres jeux garde sa forme). Tableau d'un jeu de grille (EVO-159) : cells,
+     * la correction de chaque case (forme juste, réponse donnée, règle courte d'une case fausse), et la règle du tableau
+     * dans explanation.
      */
     public record SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
-                                String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String example) {
+                                String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String example,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells) {
         public SentenceCheck(boolean correct, int attemptsLeft, String solution) {
-            this(correct, attemptsLeft, solution, null, null, null);
+            this(correct, attemptsLeft, solution, null, null, null, null);
         }
 
         public SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
                              String explanation) {
-            this(correct, attemptsLeft, solution, correctIds, explanation, null);
+            this(correct, attemptsLeft, solution, correctIds, explanation, null, null);
+        }
+
+        public SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
+                             String explanation, String example) {
+            this(correct, attemptsLeft, solution, correctIds, explanation, example, null);
         }
     }
 

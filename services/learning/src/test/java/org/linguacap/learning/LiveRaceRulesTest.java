@@ -77,7 +77,7 @@ class LiveRaceRulesTest {
         assertEquals(400, status(() -> LiveRaceRules.game(GameRules.MYSTERY)));
         assertEquals(400, status(() -> LiveRaceRules.game("quiz")));
         assertEquals(400, status(() -> LiveRaceRules.game(null)));
-        assertEquals(11, LiveRaceRules.GAMES.size());
+        assertEquals(14, LiveRaceRules.GAMES.size());
         assertEquals(10, LiveRaceRules.itemCount(GameRules.MATCH));
         assertEquals(40, LiveRaceRules.itemCount(GameRules.SPEED));
         assertEquals(12, LiveRaceRules.itemCount(GameRules.MEMORY));
