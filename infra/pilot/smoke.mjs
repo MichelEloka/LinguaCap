@@ -8141,13 +8141,17 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
       'La notification ouvre la conversation, sans le texte');
   }
 
-  // 4. Départ d'un élève : le principal prévenu. Accepté par le principal, l'élève lui est rattaché : il redevient
-  // autonome (fin de l'accompagnement) avant de quitter l'école, sinon 409 (SchoolRules.LEAVE_WITH_TEACHER).
+  // 4. Départ d'un élève : le principal prévenu. Accepté par le principal, l'élève lui est rattaché : « Quitter l'école »
+  // est refusé tant qu'il le suit (409, SchoolRules.LEAVE_WITH_TEACHER) ; la fin de l'accompagnement le fait sortir de
+  // l'école avec lui (EVO-103, accompaniment_ended), annoncée au principal, qui était aussi son professeur (un seul avis).
+  assert.equal((await post(`/schools/${schoolId}/leave`, ben.token, {}, 409)).message?.startsWith('Pour quitter l’école'), true,
+    'Quitter l’école en étant suivi par le principal : refusé');
   await put(`/admin/users/${ben.id}/teacher`, admin.token, { teacherId: null });
-  await done146(`/schools/${schoolId}/leave`, ben.token, {});
+  await post(`/schools/${schoolId}/leave`, ben.token, {}, 404);
   await eventually146(async () => {
-    const [left] = await notices146(head.token, 'school_member_left');
-    assert.match(left?.title ?? '', / a quitté l’école$/, 'Départ annoncé au principal');
+    const left = await notices146(head.token, 'school_learner_left');
+    assert.equal(left.length, 1, 'Un seul avis au principal, qui était aussi le professeur');
+    assert.match(left[0]?.title ?? '', / a quitté l’école$/, 'Départ annoncé au principal');
   });
 
   localSql(local.container, `delete from tracking.push_subscriptions where endpoint like 'https://fcm.googleapis.com/fcm/send/recette-146-%';
