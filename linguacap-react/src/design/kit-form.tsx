@@ -185,11 +185,17 @@ function omitField<T extends object>(props: T): Omit<T, (typeof fieldKeys)[numbe
 
 type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'>;
 
-/** Ajuste la hauteur d'une zone de texte à son contenu, entre `minRows` et `maxRows` lignes. */
+/**
+ * Ajuste la hauteur d'une zone de texte à son contenu, entre `minRows` et `maxRows` lignes. Une zone encore invisible
+ * (fenêtre ou panneau pas encore ouvert : `showModal()` vient après le premier rendu) n'a pas de taille : elle garde la
+ * hauteur de ses `rows` et se remesure dès qu'elle s'affiche ou change de largeur.
+ */
 export function useAutosize(ref: { current: HTMLTextAreaElement | null }, value: unknown, maxRows = 14) {
-  useLayoutEffect(() => {
+  const measure = useCallback(() => {
     const element = ref.current;
     if (!element) return;
+    // Invisible (display: none, fenêtre fermée) : scrollHeight vaut 0, une mesure écraserait la zone.
+    if (!element.isConnected || element.getClientRects().length === 0) { element.style.height = ''; return; }
     element.style.height = 'auto';
     const style = window.getComputedStyle(element);
     const line = parseFloat(style.lineHeight) || 22;
@@ -197,7 +203,22 @@ export function useAutosize(ref: { current: HTMLTextAreaElement | null }, value:
     const limit = line * maxRows + extra;
     element.style.height = `${Math.min(element.scrollHeight + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth), limit)}px`;
     element.style.overflowY = element.scrollHeight > limit ? 'auto' : 'hidden';
-  }, [ref, value, maxRows]);
+  }, [ref, maxRows]);
+  useLayoutEffect(() => { measure(); }, [measure, value]);
+  // Remesure à l'affichage (largeur 0 → réelle) et quand la largeur change (rotation, panneau élargi) ; un changement de
+  // hauteur seul (le nôtre) ne relance rien.
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === 'undefined') return undefined;
+    let width = element.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth === width) return;
+      width = element.clientWidth;
+      measure();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, measure]);
 }
 
 /**
