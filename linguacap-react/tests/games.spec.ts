@@ -55,6 +55,9 @@ test('Paires cachées : journal des retournements rejoué, record, défi possibl
   const round = await lastRound(page, 'memory');
   const index = (id: string) => round.items.findIndex((item) => item.id === id);
   const tiles = board.getByRole('button');
+  // Une carte cachée occupe toute sa case (pas une simple bordure de quelques pixels).
+  const cell = await tiles.first().evaluate((tile) => [tile.getBoundingClientRect().width, (tile.parentElement as HTMLElement).getBoundingClientRect().width]);
+  expect(cell[0]).toBeGreaterThan(cell[1] - 2);
   // Un coup manqué d'abord : deux tuiles de paires différentes.
   const [first, other] = [round.items[0], round.items.find((item) => item.pair !== round.items[0].pair) as MockItem];
   await tiles.nth(index(first.id)).click();
