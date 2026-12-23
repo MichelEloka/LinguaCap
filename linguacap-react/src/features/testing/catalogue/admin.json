@@ -2868,6 +2868,20 @@
       "expected": "Le tirage montre chaque élément avec sa bonne case et sa forme (« ¨-er · die Häuser ») ; on ne peut pas garder moins de 6 éléments ; l’élève reçoit l’avis « Défi LinguaKlar : Pluriels » et joue exactement les éléments gardés, avec la règle après chaque réponse."
     },
     {
+      "id": "admin.quiz-linguaklar.defi-grille",
+      "area": "quiz-linguaklar",
+      "title": "Envoyer un défi d’un jeu de grille",
+      "where": "/espace/quiz-linguaklar/defis",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Dans « Envoyer un défi », cocher un niveau, choisir « Stadt, Land, Fluss », longueur « Normal », puis cliquer « Voir le tirage ».",
+        "Décocher une colonne, puis « Envoyer le défi » pour maintenant.",
+        "Recommencer avec « Conjugaison », longueur « Court ».",
+        "Se connecter avec un élève de ce niveau."
+      ],
+      "expected": "Le tirage montre chaque colonne avec sa lettre et quelques réponses possibles (« Essen und Trinken · K : der Käse, der Kaffee… »), et chaque tableau avec ses formes ; on ne peut pas garder moins de 4 colonnes ni moins de 2 tableaux. L’élève reçoit l’avis « Défi LinguaKlar : Stadt, Land, Fluss » et joue exactement les colonnes ou les tableaux gardés."
+    },
+    {
       "id": "admin.quiz-linguaklar.reservoir-publication",
       "area": "quiz-linguaklar",
       "title": "Réservoir recalculé à la publication d’un cours",

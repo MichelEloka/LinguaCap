@@ -13,6 +13,10 @@
  *   continuent ; à la fin, podium, classement final, « Rejouer » ou « Revanche ».
  * Aucun message entre joueurs : seuls les noms courts (« Prénom I. ») et les résultats s'affichent. Écran concentré
  * (EVO-146) pendant le compte à rebours et la partie.
+ *
+ * EVO-159, jeux de grille : Stadt, Land, Fluss se joue en 2 minutes, la même lettre et les mêmes colonnes pour tous ;
+ * personne ne voit les points des autres pendant la partie (colonnes remplies seulement), puis la grille de fin montre les
+ * mots de chacun et le barème classique. Conjugaison et Déclinaison : les mêmes tableaux pour tous, cases corrigées.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -20,8 +24,8 @@ import { Check, Flame, Hourglass, LogOut, Medal, RotateCcw, Swords, Timer, Troph
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import type { ReviewCard } from '../../integration/cards';
 import {
-  checkedGame, finishRound, gameHref, gameLabels, isSortGame, notifyGamesChanged, type GameAnswer, type GameResult, type GameRound,
-  type RoundGameId,
+  checkedGame, finishRound, gameHref, gameLabels, isGridGame, isSortGame, isTableGame, notifyGamesChanged, type GameAnswer, type GameResult,
+  type GameRound, type RoundGameId,
 } from '../../integration/games';
 import { livePlayPath, remainingText } from '../../integration/live-linguaklar';
 import { clockOffset } from '../../integration/live-quiz-channel';
@@ -34,6 +38,7 @@ import { useFocusMode } from '../exchanges/focus';
 import { Podium, rankText } from '../live-quiz/live-ui';
 import { ArticlesBoard, MemoryBoard, SentenceBoard } from './GamePlayPage';
 import { useTicker } from './GameShell';
+import { CategoriesBoard, GridCorrections, LiveGridBoard, TableBoard } from './GridBoards';
 import { SortBoard } from './SortBoard';
 import { RoundScore } from './RoundScore';
 import '../live-quiz/live-quiz.css';
@@ -42,7 +47,9 @@ import './games.css';
 const CARD_GAMES = ['match', 'typing', 'listening', 'speed'] as const;
 type CardRaceGame = typeof CARD_GAMES[number];
 const isCardGame = (game: RoundGameId): game is CardRaceGame => (CARD_GAMES as readonly string[]).includes(game);
-const timedGame = (game: RoundGameId) => game === 'speed' || game === 'articles';
+const timedGame = (game: RoundGameId) => game === 'speed' || game === 'articles' || game === 'categories';
+/** Stadt, Land, Fluss : points cachés jusqu'à la fin de la course. */
+const hiddenScores = (race: LiveRace) => race.game === 'categories' && !race.over;
 
 export function LiveRacePage({ token }: { token: string }) {
   const { matchId = '' } = useParams();
@@ -197,9 +204,9 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
           <div className="gm-meters">
             <span className={`gm-meter${timedGame(game) && playing && left <= 10_000 ? ' is-low' : ''}`} role="timer"
               aria-label={timedGame(game) ? `${Math.ceil(left / 1000)} secondes restantes` : `Temps écoulé : ${clock}`}>
-              <Timer size={16} aria-hidden="true" /> {playing ? clock : timedGame(game) ? '60 s' : '0 s'}
+              <Timer size={16} aria-hidden="true" /> {playing ? clock : timedGame(game) ? `${race.raceSeconds} s` : '0 s'}
             </span>
-            {me && <span className="gm-meter" aria-live="polite"><Trophy size={16} aria-hidden="true" /> {me.score.toLocaleString('fr-FR')}</span>}
+            {me && !hiddenScores(race) && <span className="gm-meter" aria-live="polite"><Trophy size={16} aria-hidden="true" /> {me.score.toLocaleString('fr-FR')}</span>}
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => void quit()}><LogOut size={15} aria-hidden="true" /> Quitter la partie</button>
           </div>
         )}
@@ -211,7 +218,7 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
         <div className="lr-main">
           {countdown && race.startsAt && <Countdown race={race} at={Date.parse(race.startsAt) - serverNow} />}
           {playing && board && phase === 'race' && (
-            <RaceBoardFor token={token} game={game} round={board} startedAt={startedAt} deadline={deadline}
+            <RaceBoardFor token={token} game={game} round={board} startedAt={startedAt} deadline={deadline} live
               onAnswers={track} onAnswer={trackOne} onChecked={boardChecked} onDone={boardDone} />
           )}
           {phase === 'finishing' && <SkeletonCard lines={3} label="Calcul de votre score…" />}
@@ -222,7 +229,7 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
             </Callout>
           )}
           {!playing && !countdown && phase === 'race' && (
-            <RaceEnd token={token} race={race} result={result} />
+            <RaceEnd token={token} race={race} result={result} round={board} />
           )}
         </div>
         <aside className="lr-side" aria-label="Course en direct">
@@ -259,8 +266,10 @@ function Countdown({ race, at }: { race: LiveRace; at: number }) {
 }
 
 /** Plateau du jeu de la course, celui du jeu seul (EVO-157/161 : aussi les manches « tout le niveau » et les défis). */
-export function RaceBoardFor({ token, game, round, startedAt, deadline, onAnswers, onAnswer, onChecked, onDone }: {
+export function RaceBoardFor({ token, game, round, startedAt, deadline, live = false, onAnswers, onAnswer, onChecked, onDone }: {
   token: string; game: RoundGameId; round: GameRound; startedAt: number; deadline?: number; onAnswers: (answers: GameAnswer[]) => void;
+  /** Partie en direct (Stadt, Land, Fluss : barème classique annoncé). */
+  live?: boolean;
   onAnswer: (answer: Omit<GameAnswer, 'atMs'>) => void; onChecked: () => void; onDone: (answers?: GameAnswer[]) => void;
 }) {
   const doneWithout = useCallback(() => onDone([]), [onDone]);
@@ -269,6 +278,8 @@ export function RaceBoardFor({ token, game, round, startedAt, deadline, onAnswer
   if (game === 'articles') return <ArticlesBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} />;
   if (game === 'sentence') return <SentenceBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
   if (isSortGame(game)) return <SortBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
+  if (game === 'categories') return <CategoriesBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} classic={live} />;
+  if (isTableGame(game)) return <TableBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
   if (isCardGame(game)) return <CardRace game={game} round={round} deadline={deadline} onAnswer={onAnswer} onDone={doneWithAnswers} />;
   return null;
 }
@@ -310,6 +321,8 @@ function runnerText(runner: LiveRaceRunner, game: RoundGameId): string {
   if (runner.total === null) return `${done} réponse${done > 1 ? 's' : ''}`;
   if (game === 'memory') return `${done} paire${done > 1 ? 's' : ''} sur ${runner.total}`;
   if (game === 'sentence') return `${done} phrase${done > 1 ? 's' : ''} sur ${runner.total}`;
+  if (game === 'categories') return done > 1 ? `${done} colonnes remplies sur ${runner.total}` : `${done} colonne remplie sur ${runner.total}`;
+  if (isTableGame(game)) return done > 1 ? `${done} cases corrigées sur ${runner.total}` : `${done} case corrigée sur ${runner.total}`;
   return `${done} sur ${runner.total}`;
 }
 
@@ -342,7 +355,8 @@ function RunnerBoard({ race, moves }: { race: LiveRace; moves: Map<string, numbe
                 </span>
               )}
               {runner.streak >= 2 && <span className="lq-streak" title={`Série de ${runner.streak} bonnes réponses`}><Flame size={14} aria-hidden="true" />{runner.streak}</span>}
-              {runner.score.toLocaleString('fr-FR')}
+              {hiddenScores(race) ? <span className="muted" title="Points montrés à la fin">—<span className="sr-only"> points montrés à la fin</span></span>
+                : runner.score.toLocaleString('fr-FR')}
             </span>
           </li>
         );
@@ -352,7 +366,7 @@ function RunnerBoard({ race, moves }: { race: LiveRace; moves: Map<string, numbe
 }
 
 /** Fin de ma manche : mon score (record, défi en différé), puis, la course finie, le podium et la suite. */
-function RaceEnd({ token, race, result }: { token: string; race: LiveRace; result: GameResult | null }) {
+function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace; result: GameResult | null; round: GameRound | null }) {
   const playing = race.runners.filter((runner) => runner.state === 'playing' && !runner.me).length;
   const me = race.runners.find((runner) => runner.me);
   return (
@@ -369,10 +383,12 @@ function RaceEnd({ token, race, result }: { token: string; race: LiveRace; resul
           {playing ? ` ${playing === 1 ? 'Un joueur joue' : `${playing} joueurs jouent`} encore : le classement final arrive dès qu’ils ont fini.` : ' Dernières réponses…'}
         </p>
       )}
+      {race.over && race.grid && <LiveGridBoard grid={race.grid} />}
       {result ? (
         <>
           <RoundScore token={token} result={result} />
           {isCardGame(race.game) && <p className="gm-hint">Les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision.</p>}
+          {isGridGame(race.game) && <div className="gm-stage"><GridCorrections round={round} result={result} /></div>}
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

@@ -36,7 +36,9 @@ final class GameNotices {
             Map.entry("memory", "Paires cachées"), Map.entry("articles", "Der, die, das chrono"),
             Map.entry("sentence", "Phrase en désordre"), Map.entry("mystery", "Mot mystère"),
             Map.entry("genders", "Genre avancé"), Map.entry("plurals", "Pluriels"),
-            Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"));
+            Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"),
+            Map.entry("categories", "Stadt, Land, Fluss"), Map.entry("conjugation", "Conjugaison"),
+            Map.entry("declension", "Déclinaison"));
 
     private GameNotices() {}
 

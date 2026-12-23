@@ -218,6 +218,8 @@ Une catégorie masquée disparaît de la cloche, des vignettes et de l’apparei
 
 Jeux de classement (EVO-158 : Genre avancé, Pluriels, Prépositions et cas, Verbes) : aucun genre nouveau. Leurs défis en différé, parties rapides, défis en direct et défis LinguaKlar reprennent les genres ci-dessus, avec le nom du jeu dans le texte (« Défi LinguaKlar : Pluriels », « Niveau A2 · Verbes, 12 verbes : ouvert 24 heures. … »).
 
+Jeux de grille (EVO-159 : Stadt, Land, Fluss, Conjugaison, Déclinaison) : aucun genre nouveau. Leurs défis en différé, parties rapides, défis en direct et défis LinguaKlar reprennent les genres ci-dessus, avec le nom du jeu dans le texte (« Défi LinguaKlar : Stadt, Land, Fluss », « Niveau B1 · Conjugaison, 4 tableaux : ouvert 24 heures. … », « Stadt, Land, Fluss, 5 colonnes »).
+
 ## Évaluations
 
 | Événement | Genre | Catégorie | Avis | Vignette | Appareil | Lien | Texte poussé |

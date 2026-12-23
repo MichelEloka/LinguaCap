@@ -17,10 +17,13 @@ import {
   type LiveMatch, type LiveMatchInvitation, type MatchKind, type MatchOpponent, type MatchStatus, type QuizLength,
 } from './live-linguaklar';
 
-/** Jeux jouables en direct : le quiz et les jeux à manche, jeux de classement compris (EVO-158 ; pas le mot mystère du jour). */
+/**
+ * Jeux jouables en direct : le quiz et les jeux à manche, jeux de classement (EVO-158) et de grille (EVO-159) compris (pas
+ * le mot mystère du jour).
+ */
 export type LiveGame = 'quiz' | RoundGameId;
 export const liveGames: readonly LiveGame[] = ['quiz', 'memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed',
-  'genders', 'plurals', 'cases', 'verbs'];
+  'genders', 'plurals', 'cases', 'verbs', 'categories', 'conjugation', 'declension'];
 export const isLiveGame = (value: string | null | undefined): value is LiveGame => liveGames.includes(value as LiveGame);
 /** Jeu d'une adresse (`?jeu=`) : le quiz par défaut. */
 export const liveGameOf = (value: string | null | undefined): LiveGame => (isLiveGame(value) ? value : 'quiz');
@@ -43,11 +46,29 @@ export interface LiveRaceRunner {
   correct: number; score: number; streak: number; last: boolean | null; durationMs: number | null;
 }
 export type LiveRaceStatus = 'countdown' | 'playing' | 'over' | MatchStatus;
-/** Course vue par un joueur : ma manche (sans corrigé), mon résultat une fois terminée, classement en direct. */
+/**
+ * Motif des points d'une colonne de Stadt, Land, Fluss en direct (EVO-159) : alone, seul à trouver un mot (20) ; unique,
+ * un mot que personne d'autre n'a donné (10) ; shared, un mot partagé (5) ; none, rien ; solo, barème du jeu seul (10).
+ */
+export type LiveGridReason = 'alone' | 'unique' | 'shared' | 'none' | 'solo';
+export interface LiveGridMark { itemId: string; word: string | null; points: number; reason: LiveGridReason }
+/**
+ * Grille de fin de Stadt, Land, Fluss (EVO-159), une fois la course finie : lettre, colonnes et, pour chaque joueur qui a
+ * terminé (dans l'ordre du classement), ses points et le mot du cours reconnu dans chaque colonne (jamais le texte écrit) ;
+ * classic : barème classique appliqué (deux joueurs au moins).
+ */
+export interface LiveGrid {
+  letter: string | null; classic: boolean; columns: { id: string; label: string; translation: string | null; translationEn: string | null }[];
+  runners: { id: string; name: string; me: boolean; score: number; cells: LiveGridMark[] }[];
+}
+/**
+ * Course vue par un joueur : ma manche (sans corrigé), mon résultat une fois terminée, classement en direct. Stadt, Land,
+ * Fluss : points cachés pendant la course, grille de fin (`grid`) une fois la course finie.
+ */
 export interface LiveRace {
   id: string; game: RoundGameId; kind: MatchKind; levelCode: string; status: LiveRaceStatus; startsAt: string | null; endsAt: string | null;
   serverTime: string; total: number | null; raceSeconds: number; round: GameRound | null; result: GameResult | null;
-  runners: LiveRaceRunner[]; over: boolean; opponent: MatchOpponent | null; againstRecordedRun: boolean;
+  runners: LiveRaceRunner[]; over: boolean; opponent: MatchOpponent | null; againstRecordedRun: boolean; grid?: LiveGrid | null;
 }
 
 /** Avancement envoyé toutes les 2 s et à chaque réponse (le serveur relit la présence et recalcule tout). */
@@ -130,6 +151,10 @@ export function liveContentText(game: LiveGame, count: number, questionSeconds =
     case 'plurals': return `${count} nom${count > 1 ? 's' : ''} à ranger par pluriel`;
     case 'cases': return `${count} élément${count > 1 ? 's' : ''} à ranger par cas`;
     case 'verbs': return `${count} verbe${count > 1 ? 's' : ''} à classer`;
+    case 'categories': return `une lettre, ${count} colonnes, 2 minutes`;
+    // Deux phrases entières (« tableaux » : le pluriel en x ne se traduit pas comme un s).
+    case 'conjugation': return count > 1 ? `${count} tableaux de conjugaison à compléter` : `${count} tableau de conjugaison à compléter`;
+    case 'declension': return count > 1 ? `${count} tableaux de déclinaison à compléter` : `${count} tableau de déclinaison à compléter`;
     default: return `${count} mot${count > 1 ? 's' : ''} à relier`;
   }
 }

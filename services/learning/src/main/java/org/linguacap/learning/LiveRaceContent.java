@@ -51,6 +51,9 @@ final class LiveRaceContent {
             case GameRules.SENTENCE -> GameContent.poolSentenceItems(pool.sentences(), random, GameRules.SENTENCES);
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.draw(game,
                     List.of(pool), null, earlier, LiveRaceRules.itemCount(game), SortGames.MIN_ITEMS, random);
+            // EVO-159 : même lettre et mêmes colonnes, mêmes tableaux pour tous les joueurs.
+            case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> GridGames.draw(game, List.of(pool),
+                    null, earlier, LiveRaceRules.itemCount(game), GridGames.minimum(game), random);
             default -> cards(game, contents, random, sources);
         };
         if (items == null || items.isEmpty()) throw HttpError.conflict(lacking(levelCode));
@@ -59,7 +62,7 @@ final class LiveRaceContent {
 
     /**
      * Tirage du jeu sur le lexique des modules du niveau ; 409 si le lexique du niveau ne suffit pas (jeux de
-     * classement : Genre avancé et Pluriels seulement, les autres demandent le réservoir).
+     * classement : Genre avancé et Pluriels seulement, les autres demandent le réservoir ; jeux de grille : jamais).
      */
     static LiveRaceStore.Draw draw(String game, Collection<Content> contents, String levelCode, long seed) {
         Random random = new Random(seed);
@@ -71,6 +74,7 @@ final class LiveRaceContent {
             case GameRules.SENTENCE -> items = GameContent.sentenceItems(contents, random);
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> items = SortGames.draw(game,
                     contents, LiveRaceRules.itemCount(game), SortGames.MIN_ITEMS, random);
+            case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> items = null;
             default -> items = cards(game, contents, random, sources);
         }
         if (items == null || items.isEmpty()) throw HttpError.conflict(lacking(levelCode));

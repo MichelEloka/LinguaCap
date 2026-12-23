@@ -257,4 +257,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.game_pools TO lingua_catalogue
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.daily_challenges, learning.daily_challenge_plays TO lingua_learning;
 -- EVO-158 (20270119000100) : jeux de classement (genders, plurals, cases, verbs) dans les contraintes du jeu de
 -- learning.game_rounds, game_bests, challenges, live_matches et daily_challenges : aucune table nouvelle, droits existants.
+-- EVO-159 (20270120000100) : jeux de grille (categories, conjugation, declension) dans les mêmes contraintes du jeu :
+-- aucune table nouvelle, droits existants.
 COMMIT;

@@ -18,7 +18,7 @@ import org.linguacap.common.HttpError;
  */
 final class GameBoardRules {
     static final List<String> GAMES = List.of("match", "typing", "listening", "speed", "memory", "articles", "sentence",
-            "mystery", "genders", "plurals", "cases", "verbs");
+            "mystery", "genders", "plurals", "cases", "verbs", "categories", "conjugation", "declension");
     static final List<String> PERIODS = List.of("week", "all", "day");
 
     private GameBoardRules() {}

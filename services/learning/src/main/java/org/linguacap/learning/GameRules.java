@@ -60,13 +60,17 @@ final class GameRules {
     static final String PLURALS = "plurals";
     static final String CASES = "cases";
     static final String VERBS = "verbs";
+    /** EVO-159 : jeux de grille (Stadt, Land, Fluss, Conjugaison, Déclinaison), voir {@link GridGames}. */
+    static final String CATEGORIES = "categories";
+    static final String CONJUGATION = "conjugation";
+    static final String DECLENSION = "declension";
     static final List<String> GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, MYSTERY, GENDERS,
-            PLURALS, CASES, VERBS);
+            PLURALS, CASES, VERBS, CATEGORIES, CONJUGATION, DECLENSION);
     /** Jeux joués avec les cartes du jour (les cartes choisies par l'interface). */
     static final Set<String> CARD_GAMES = Set.of(MATCH, TYPING, LISTENING, SPEED);
     /** Jeux qui s'ouvrent par POST …/rounds ; le mot mystère s'ouvre seul, une fois par jour. */
     static final List<String> ROUND_GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, GENDERS,
-            PLURALS, CASES, VERBS);
+            PLURALS, CASES, VERBS, CATEGORIES, CONJUGATION, DECLENSION);
     static final List<String> PERIODS = List.of("week", "all", "day");
 
     static final int TIMED_SECONDS = 60;
@@ -111,15 +115,19 @@ final class GameRules {
      * partOfSpeech, facet), tuile de Paires (id, word = texte, lang de|fr, pair), nom de Der/die/das (word, article,
      * translation), phrase (tokens mélangés, sentence = phrase juste, translation = indice), mot mystère, élément d'un jeu
      * de classement (EVO-158, {@link SortGames} : cases dans options, bonne case dans correctIds, sentence = forme juste,
-     * explanation = la règle, kind = type de question, context = indice servi, example = phrase du cours). Les champs
-     * ajoutés après coup ne sont pas écrits quand ils sont vides (les manches déjà enregistrées gardent leur forme).
+     * explanation = la règle, kind = type de question, context = indice servi, example = phrase du cours), élément d'un
+     * jeu de grille (EVO-159, {@link GridGames} : colonne de Stadt, Land, Fluss — libellés de la catégorie, kind =
+     * catégorie, context = lettre, grid.words = mots acceptés — ou tableau — word et translation = titre, kind = type de
+     * tableau, context = temps ou modèle, explanation = la règle, grid = cases et formes justes). Les champs ajoutés après
+     * coup ne sont pas écrits quand ils sont vides (les manches déjà enregistrées gardent leur forme).
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
                 String facet, String lang, String pair, List<String> tokens, String sentence, List<Choice> options,
                 List<String> correctIds, String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String kind,
                 @JsonInclude(JsonInclude.Include.NON_NULL) String context,
-                @JsonInclude(JsonInclude.Include.NON_NULL) String example) {
+                @JsonInclude(JsonInclude.Include.NON_NULL) String example,
+                @JsonInclude(JsonInclude.Include.NON_NULL) GridGames.Grid grid) {
         /** Élément d'un jeu de mots (sans les champs du quiz). */
         Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
              String facet, String lang, String pair, List<String> tokens, String sentence) {
@@ -132,7 +140,7 @@ final class GameRules {
              String facet, String lang, String pair, List<String> tokens, String sentence, List<Choice> options,
              List<String> correctIds, String explanation) {
             this(id, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens, sentence, options,
-                    correctIds, explanation, null, null, null);
+                    correctIds, explanation, null, null, null, null);
         }
 
         /** Question du quiz d'un défi (EVO-161) : énoncé (word), réponses, corrigé et explication. */
@@ -154,12 +162,22 @@ final class GameRules {
                            String context, List<Choice> options, String answer, String solution, String explanation,
                            String example) {
             return new Item(null, word, article, translation, translationEn, null, null, null, null, null, solution,
-                    List.copyOf(options), List.of(answer), explanation, kind, context, example);
+                    List.copyOf(options), List.of(answer), explanation, kind, context, example, null);
+        }
+
+        /**
+         * Élément d'un jeu de grille (EVO-159), sans identifiant (donné au tirage) : titre (allemand, français, anglais),
+         * type (catégorie ou tableau), indice servi (lettre, temps), règle et grille.
+         */
+        static Item grid(String word, String translation, String translationEn, String kind, String context,
+                         String explanation, GridGames.Grid grid) {
+            return new Item(null, word, null, translation, translationEn, null, null, null, null, null, null, null, null,
+                    explanation, kind, context, null, grid);
         }
 
         Item withId(String value) {
             return new Item(value, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens,
-                    sentence, options, correctIds, explanation, kind, context, example);
+                    sentence, options, correctIds, explanation, kind, context, example, grid);
         }
     }
 
@@ -174,11 +192,19 @@ final class GameRules {
      * de Paires est servie (l'interface montre la paire trouvée) : le serveur rejoue lui-même le journal des
      * retournements et le temps. Jeux de classement (EVO-158) : cases dans options, kind (type de question) et context
      * (indice : phrase du cours, préposition…), écrits seulement quand ils servent (les autres jeux gardent leur forme).
+     * Jeux de grille (EVO-159) : grid, les cases d'un tableau sans leurs réponses (jamais les mots acceptés d'une colonne
+     * de Stadt, Land, Fluss).
      */
     public record ItemView(String id, String word, String article, String translation, String translationEn, String lang,
                            String pair, List<Token> tokens, List<Choice> options,
                            @JsonInclude(JsonInclude.Include.NON_NULL) String kind,
-                           @JsonInclude(JsonInclude.Include.NON_NULL) String context) {
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String context,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) GridGames.Grid grid) {
+        ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
+                 List<Token> tokens, List<Choice> options, String kind, String context) {
+            this(id, word, article, translation, translationEn, lang, pair, tokens, options, kind, context, null);
+        }
+
         ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
                  List<Token> tokens) {
             this(id, word, article, translation, translationEn, lang, pair, tokens, null);
@@ -197,8 +223,22 @@ final class GameRules {
      */
     public record Answer(String itemId, JsonNode answer, String shownCardId, Long atMs) {}
 
-    /** Correction d'un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). */
-    public record Detail(String itemId, boolean correct, String expected) {}
+    /**
+     * Correction d'un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille
+     * (EVO-159), champs écrits seulement quand ils servent : given (mot écrit dans une colonne de Stadt, Land, Fluss),
+     * note (remarque : article, « presque »), points de l'élément, answers (réponses possibles de la colonne), cells
+     * (correction de chaque case d'un tableau).
+     */
+    public record Detail(String itemId, boolean correct, String expected,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) String given,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) String note,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) Integer points,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.GridWord> answers,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells) {
+        public Detail(String itemId, boolean correct, String expected) {
+            this(itemId, correct, expected, null, null, null, null, null);
+        }
+    }
 
     /** Résultat recalculé d'une manche. */
     record Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags,
@@ -235,7 +275,7 @@ final class GameRules {
      * Phrase en désordre, quiz d'un défi, jeux de classement.
      */
     static boolean checked(String game) {
-        return SENTENCE.equals(game) || QUIZ.equals(game) || SortGames.is(game);
+        return SENTENCE.equals(game) || QUIZ.equals(game) || SortGames.is(game) || GridGames.table(game);
     }
 
     /** Jeu à une réponse par élément parmi des cases (quiz d'un défi, jeux de classement). */
@@ -243,12 +283,15 @@ final class GameRules {
         return QUIZ.equals(game) || SortGames.is(game);
     }
 
+    /** Limite d'une manche : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), sinon null. */
     static Integer timeLimitSeconds(String game) {
+        if (CATEGORIES.equals(game)) return GridGames.CATEGORY_SECONDS;
         return timed(game) ? TIMED_SECONDS : null;
     }
 
     /** Échéance d'une manche : limite du jeu plus 15 s, ou 30 minutes sans chrono. */
     static Instant expiresAt(String game, Instant startedAt) {
+        if (CATEGORIES.equals(game)) return startedAt.plusSeconds(GridGames.CATEGORY_SECONDS).plus(GRACE);
         return timed(game) ? startedAt.plusSeconds(TIMED_SECONDS).plus(GRACE) : startedAt.plus(UNTIMED);
     }
 
@@ -262,8 +305,16 @@ final class GameRules {
             case QUIZ -> new RulesView(10 * items, 10, 0, 1, null, QUIZ_SECONDS);
             case GENDERS, PLURALS, CASES, VERBS -> new RulesView(10 * items, 10, SortGames.perWrong(game), 1, null,
                     SortGames.seconds(game));
+            // EVO-159 : 10 points par mot accepté, 120 s ; un tableau se corrige une fois (10 points par case juste).
+            case CATEGORIES -> new RulesView(10 * items, 10, 0, null, GridGames.CATEGORY_SECONDS);
+            case CONJUGATION, DECLENSION -> new RulesView(10 * items, 10, 0, 1, null);
             default -> new RulesView(10 * items, 10, 0, null, null);
         };
+    }
+
+    /** Règles d'une manche d'après ses éléments : les tableaux (EVO-159) comptent leurs cases, les autres leurs éléments. */
+    static RulesView rules(String game, List<Item> items) {
+        return rules(game, GridGames.table(game) ? GridGames.inputs(items) : items.size());
     }
 
     /** Vue du joueur d'un élément. */
@@ -287,6 +338,7 @@ final class GameRules {
             case GENDERS, PLURALS, CASES, VERBS -> new ItemView(item.id(), item.word(), PLURALS.equals(game) ? item.article() : null,
                     item.translation(), item.translationEn(), null, null, null,
                     item.options() == null ? List.of() : item.options(), item.kind(), item.context());
+            case CATEGORIES, CONJUGATION, DECLENSION -> GridGames.view(game, item);
             default -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
                     null, null);
         };
@@ -309,6 +361,7 @@ final class GameRules {
             kept = bound;
         }
         if (timed(game)) kept = Math.min(kept, TIMED_SECONDS * 1000L);
+        if (CATEGORIES.equals(game)) kept = Math.min(kept, GridGames.CATEGORY_SECONDS * 1000L);
         return Math.min(kept, MAX_DURATION_MS);
     }
 

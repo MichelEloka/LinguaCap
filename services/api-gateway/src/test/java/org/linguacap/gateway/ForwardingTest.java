@@ -955,11 +955,11 @@ class ForwardingTest {
 
     /**
      * EVO-158 : les jeux de classement s'ouvrent par les routes des jeux à manche (jeton relayé comme pour les autres),
-     * et leur historique et leurs classements passent les filtres du jeu.
+     * et leur historique et leurs classements passent les filtres du jeu ; EVO-159 : les jeux de grille de même.
      */
     @Test
     void lesJeuxDeClassementSontRelayesCommeLesAutresJeux() {
-        for (String game : new String[] {"genders", "plurals", "cases", "verbs"}) {
+        for (String game : new String[] {"genders", "plurals", "cases", "verbs", "categories", "conjugation", "declension"}) {
             String rounds = "/learning/games/" + game + "/rounds";
             Stub.HEADERS.clear();
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + rounds).then().statusCode(200);

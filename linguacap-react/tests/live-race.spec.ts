@@ -190,7 +190,8 @@ test('« Partie rapide » : choix du jeu, adresse gardée, le mot mystère du jo
   const game = page.getByRole('combobox', { name: 'Jeu' });
   await expect(game).toHaveValue('quiz');
   await expect(game.locator('option')).toHaveText(['Quiz', 'Paires cachées', 'Der, die, das chrono', 'Phrase en désordre', 'Relier les mots',
-    'Écrire le mot', 'Écoute', 'Contre-la-montre', 'Genre avancé', 'Pluriels', 'Prépositions et cas', 'Verbes']);
+    'Écrire le mot', 'Écoute', 'Contre-la-montre', 'Genre avancé', 'Pluriels', 'Prépositions et cas', 'Verbes',
+    'Stadt, Land, Fluss', 'Conjugaison', 'Déclinaison']); // EVO-159 : jeux de grille en direct
   await expect(page.getByText('Le mot mystère du jour ne se joue pas en direct : c’est le même mot pour toute l’école, une partie par jour.')).toBeVisible();
   await expect(page.getByRole('radio', { name: /Normal/ })).toBeChecked();
   await game.selectOption('match');

@@ -14,6 +14,8 @@ import java.util.Map;
  *   l'équipe (…/admin : réservoirs, aperçu, programmation, annulation), sans paramètre de requête ni jeton.</li>
  *   <li>EVO-158 : jeux de classement (Genre avancé, Pluriels, Prépositions et cas, Verbes) : mêmes routes que les autres
  *   jeux à manche (ouverture, réponses vérifiées une à une, historique, classements).</li>
+ *   <li>EVO-159 : jeux de grille (Stadt, Land, Fluss, Conjugaison, Déclinaison) : de même (tableaux vérifiés un à un,
+ *   mots de Stadt, Land, Fluss envoyés à la fin).</li>
  * </ul>
  * Le jeton de l'utilisateur ne part que vers l'ouverture d'une manche (sons de l'Écoute, adresses de Médias).
  */
@@ -21,8 +23,11 @@ final class GameRoutes {
     static final String LEARNING = "learning";
     static final String TRACKING = "tracking";
     private static final String UUID_PATH = "[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}";
-    /** EVO-158 : les jeux de classement (genders, plurals, cases, verbs) s'ouvrent, s'historisent et se classent de même. */
-    private static final String SORT_GAMES = "genders|plurals|cases|verbs";
+    /**
+     * EVO-158 : les jeux de classement (genders, plurals, cases, verbs) s'ouvrent, s'historisent et se classent de même ;
+     * EVO-159 : les jeux de grille (categories, conjugation, declension) aussi.
+     */
+    private static final String SORT_GAMES = "genders|plurals|cases|verbs|categories|conjugation|declension";
     private static final String ROUND_GAMES = "(match|typing|listening|speed|memory|articles|sentence|" + SORT_GAMES + ")";
     private static final String GAMES = "match|typing|listening|speed|memory|articles|sentence|mystery|" + SORT_GAMES;
     private static final String LIMIT = "[1-9]|[1-4][0-9]|50";

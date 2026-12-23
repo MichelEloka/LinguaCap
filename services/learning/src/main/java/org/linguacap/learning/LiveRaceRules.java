@@ -76,11 +76,11 @@ final class LiveRaceRules {
 
     /**
      * Jeux jouables en direct chez Apprentissage (le quiz est chez Évaluations ; le mot mystère, jamais), jeux de
-     * classement d'EVO-158 compris.
+     * classement d'EVO-158 et jeux de grille d'EVO-159 compris.
      */
     static final List<String> GAMES = List.of(GameRules.MATCH, GameRules.TYPING, GameRules.LISTENING, GameRules.SPEED,
             GameRules.MEMORY, GameRules.ARTICLES, GameRules.SENTENCE, GameRules.GENDERS, GameRules.PLURALS,
-            GameRules.CASES, GameRules.VERBS);
+            GameRules.CASES, GameRules.VERBS, GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION);
 
     /** Noms des jeux dans les messages (comme dans « Jeux »). */
     static final Map<String, String> NAMES = Map.ofEntries(Map.entry(GameRules.MATCH, "Relier les mots"),
@@ -88,7 +88,9 @@ final class LiveRaceRules {
             Map.entry(GameRules.SPEED, "Contre-la-montre"), Map.entry(GameRules.MEMORY, "Paires cachées"),
             Map.entry(GameRules.ARTICLES, "Der, die, das chrono"), Map.entry(GameRules.SENTENCE, "Phrase en désordre"),
             Map.entry(GameRules.GENDERS, "Genre avancé"), Map.entry(GameRules.PLURALS, "Pluriels"),
-            Map.entry(GameRules.CASES, "Prépositions et cas"), Map.entry(GameRules.VERBS, "Verbes"));
+            Map.entry(GameRules.CASES, "Prépositions et cas"), Map.entry(GameRules.VERBS, "Verbes"),
+            Map.entry(GameRules.CATEGORIES, "Stadt, Land, Fluss"), Map.entry(GameRules.CONJUGATION, "Conjugaison"),
+            Map.entry(GameRules.DECLENSION, "Déclinaison"));
 
     private LiveRaceRules() {}
 
@@ -102,7 +104,8 @@ final class LiveRaceRules {
     /**
      * Éléments tirés pour une partie : 10 mots (Relier les mots en deux manches de cinq, Écrire le mot, Écoute), 40 pour
      * Contre-la-montre (60 s), 6 paires (12 cartes) pour Paires cachées, 40 noms au plus pour Der/die/das, 5 phrases,
-     * 12 éléments pour un jeu de classement (EVO-158).
+     * 12 éléments pour un jeu de classement (EVO-158), 5 colonnes de Stadt, Land, Fluss, 4 tableaux de conjugaison, 3 de
+     * déclinaison (EVO-159).
      */
     static int itemCount(String game) {
         return switch (game) {
@@ -110,6 +113,7 @@ final class LiveRaceRules {
             case GameRules.MEMORY -> 2 * GameRules.MEMORY_PAIRS;
             case GameRules.SENTENCE -> GameRules.SENTENCES;
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.ROUND_ITEMS;
+            case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> GridGames.roundItems(game);
             default -> 10;
         };
     }
@@ -120,8 +124,14 @@ final class LiveRaceRules {
         return GameRules.MEMORY.equals(game) ? items / 2 : items;
     }
 
-    /** Durée de la course : 60 s pour un jeu chronométré, 5 minutes sinon. */
+    /** Total affiché d'après les éléments : cases à remplir d'un tableau (EVO-159), sinon {@link #total(String, int)}. */
+    static Integer total(String game, List<Item> items) {
+        return GridGames.table(game) ? GridGames.inputs(items) : total(game, items.size());
+    }
+
+    /** Durée de la course : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), 5 minutes sinon. */
     static Duration limit(String game) {
+        if (GameRules.CATEGORIES.equals(game)) return Duration.ofSeconds(GridGames.CATEGORY_SECONDS);
         return GameRules.timed(game) ? Duration.ofSeconds(GameRules.TIMED_SECONDS) : UNTIMED_LIMIT;
     }
 
@@ -307,6 +317,9 @@ final class LiveRaceRules {
         long elapsed = Math.max(0, Math.min(elapsedMs, GameRules.MAX_DURATION_MS));
         if (GameRules.SENTENCE.equals(game)) return sentence(items, answers);
         if (SortGames.is(game)) return sorted(game, items, answers);
+        // EVO-159 : tableaux corrigés au fil du jeu ; Stadt, Land, Fluss : colonnes remplies, points cachés.
+        if (GridGames.table(game)) return GridGames.tableProgress(items, answers);
+        if (GameRules.CATEGORIES.equals(game)) return StadtLandFluss.progress(items, answers(answers));
         List<Answer> list = answers(answers);
         if (list.isEmpty()) return Progress.NONE;
         Set<String> flags = new LinkedHashSet<>();

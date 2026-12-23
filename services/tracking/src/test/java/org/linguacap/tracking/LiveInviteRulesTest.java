@@ -139,10 +139,12 @@ class LiveInviteRulesTest {
         assertEquals("Un élève du niveau A1 vous attend pour une partie rapide (Écoute).",
                 LiveInviteRules.matchPushBody("A1", "listening", 10), "jamais « de Écoute » : le nom du jeu entre parenthèses");
         for (String game : List.of("match", "typing", "listening", "speed", "memory", "articles", "sentence", "genders",
-                "plurals", "cases", "verbs")) {
+                "plurals", "cases", "verbs", "categories", "conjugation", "declension")) {
             assertEquals(game, LiveInviteRules.game(game));
         }
         assertEquals("quiz", LiveInviteRules.game("mystery"), "le mot mystère n'a pas de partie en direct");
+        assertEquals("Un élève du niveau A2 vous attend pour une partie rapide (Stadt, Land, Fluss).",
+                LiveInviteRules.matchPushBody("A2", "categories", 5));
     }
 
     @Test

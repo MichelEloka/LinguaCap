@@ -133,11 +133,14 @@ class GameNoticesTest {
         assertFalse(rows.stream().anyMatch(row -> row.learnerId().equals(NORA)));
         assertEquals("memory", GameBoardRules.game(null));
         // EVO-158 : les jeux de classement ont leur classement d'école et de classe, et leur nom dans les avis.
-        for (String game : List.of("genders", "plurals", "cases", "verbs")) {
+        // EVO-159 : les jeux de grille aussi.
+        for (String game : List.of("genders", "plurals", "cases", "verbs", "categories", "conjugation", "declension")) {
             assertEquals(game, GameBoardRules.game(game));
             assertTrue(GameNotices.GAMES.containsKey(game), game);
         }
         assertEquals("Prépositions et cas", GameNotices.GAMES.get("cases"));
+        assertEquals("Stadt, Land, Fluss", GameNotices.GAMES.get("categories"));
+        assertEquals("Déclinaison", GameNotices.GAMES.get("declension"));
         assertEquals(400, assertThrows(WebApplicationException.class, () -> GameBoardRules.game("cards")).getResponse().getStatus());
         assertEquals(400, assertThrows(WebApplicationException.class, () -> GameBoardRules.period("month")).getResponse().getStatus());
         assertEquals("2026-12-21", GameBoardRules.periodStart("week", OffsetDateTime.parse("2026-12-27T22:30:00Z")).toString());

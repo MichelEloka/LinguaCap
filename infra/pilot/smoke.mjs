@@ -7243,12 +7243,13 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
       on conflict do nothing;`);
   }
 
-  // 1. Accueil des jeux : 8 jeux ouverts (contenu suffisant), aucun record ni défi ; les jeux de classement (EVO-158)
-  // s'ouvrent selon les mots vus (recette dédiée plus bas).
+  // 1. Accueil des jeux : 8 jeux ouverts (contenu suffisant), aucun record ni défi ; les jeux de classement (EVO-158) et
+  // de grille (EVO-159) s'ouvrent selon les mots vus (recettes dédiées plus bas).
   const overview = await api('/learning/games', kim.token);
-  const sorting158 = ['cases', 'genders', 'plurals', 'verbs'];
+  const sorting158 = ['cases', 'genders', 'plurals', 'verbs', 'categories', 'conjugation', 'declension'];
   assert.deepEqual(overview.games.map((game) => game.game).sort(),
-    ['articles', 'cases', 'genders', 'listening', 'match', 'memory', 'mystery', 'plurals', 'sentence', 'speed', 'typing', 'verbs']);
+    ['articles', 'cases', 'categories', 'conjugation', 'declension', 'genders', 'listening', 'match', 'memory', 'mystery',
+      'plurals', 'sentence', 'speed', 'typing', 'verbs']);
   assert.ok(overview.games.every((game) => (game.available || sorting158.includes(game.game)) && game.best === null),
     'Jeux ouverts, sans record');
   assert.deepEqual([overview.challenges.received, overview.challenges.sent, overview.mystery.done], [0, 0, false]);
@@ -8950,6 +8951,303 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + `élément rangé, temps écoulé, corrections) ; record, historique, classement de la classe, défi en différé ; partie rapide `
     + `de ${names158[live158]} (avis, même tirage, avancement, score) ; défi de l’équipe ${names158[team158]} (aperçu, minimum, `
     + `partie, annulation)`);
+}
+
+// --- Jeux de grille (EVO-159) : Stadt, Land, Fluss, Conjugaison, Déclinaison -----------------------------------------
+// Un professeur et deux élèves A1 de sa classe (parcours ouvert, objectif suivi), sans leçon terminée. Les trois jeux à
+// l'accueil et sur tout le niveau A1 (réservoir du cours publié) ; seul, sans mot vu : verrouillé (409). Stadt, Land,
+// Fluss : une lettre pour toutes les colonnes, jamais les mots acceptés ; mot sans article ni umlaut accepté, article faux
+// signalé sans retirer de points, autre lettre refusée ; réponses possibles à la fin. Conjugaison et Déclinaison : cases
+// sans réponse ni règle (sauf les cases données), tableau corrigé une fois case par case (forme juste, réponse donnée,
+// règle), majuscule tolérée sauf pour la politesse, limites (404, 400, 409) ; fin : score du serveur, 10 par case juste.
+// Record, historique, classement de la classe, défi en différé (avis « Nouveau défi : Stadt, Land, Fluss ») ; partie
+// rapide en direct de Stadt, Land, Fluss (avis avec le nom du jeu, même lettre et mêmes colonnes, scores cachés pendant la
+// course, barème classique à la fin : mot partagé 5, seul à trouver 20) ; défi de l'équipe (aperçu, 2 tableaux au moins,
+// partie, annulation). Le corrigé est lu en base (jamais servi par l'API).
+{
+  const grids159 = ['categories', 'conjugation', 'declension'];
+  const names159 = { categories: 'Stadt, Land, Fluss', conjugation: 'Conjugaison', declension: 'Déclinaison' };
+  const wait159 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const eventually159 = async (check) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await check();
+      } catch (error) {
+        if (attempt >= 20) throw error;
+        await wait159(300);
+      }
+    }
+  };
+  /** Corrigé d'une manche, lu en base : identifiant → élément (mots acceptés d'une colonne, cases d'un tableau). */
+  const key159 = (roundId) => new Map(JSON.parse(localQuery(local.container, `select items::text from learning.game_rounds
+    where id = '${roundId}';`)).map((item) => [item.id, item]));
+  /** Cases à écrire d'un tableau du corrigé (les cases données ne se corrigent pas). */
+  const inputs159 = (item) => item.grid.rows.flatMap((row) => row.cells).filter((cell) => cell.given !== true);
+  /** Initiale d'un mot pour la lettre du jeu (Ä compte pour A, comme au serveur). */
+  const initial159 = (word) => ({ Ä: 'A', Ö: 'O', Ü: 'U' })[word.charAt(0).toUpperCase()] ?? word.charAt(0).toUpperCase();
+  const polite159 = (form) => /^(Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)( .*)?$/.test(form);
+  /** Tableau corrigé (400 ms d'écart au moins : la manche n'est pas « trop rapide »). */
+  const table159 = async (learner, roundId, itemId, cells, status = 200) => {
+    await wait159(400);
+    return post(`/learning/games/rounds/${roundId}/answers`, learner.token, { itemId, cells }, status);
+  };
+  const exact159 = (item, change = (cell) => cell.answer) => Object.fromEntries(inputs159(item).map((cell) => [cell.id, change(cell)]));
+  const coach159 = await createStaff('grille-prof', 'teacher');
+  const eva = await v4Learner('lk-159-eva', coach159.id);
+  const finn = await v4Learner('lk-159-finn', coach159.id);
+  for (const account of [eva, finn]) {
+    await v7Path(account, 'A2');
+    localSql(local.container, `insert into tracking.goals (enrollment_id, learner_id, level_code, last_activity_at)
+      values (gen_random_uuid(), '${account.id}', 'A1', now());`);
+  }
+  const class159 = await post('/classes', coach159.token, { mode: 'target', levelCode: 'A2', learnerIds: [eva.id, finn.id],
+    clientId: randomUUID(), name: `Grilles ${suffix}` }, 201);
+
+  // 1. Accueil : les trois jeux, tous possibles sur le niveau A1 ; seul, sans mot vu, le jeu reste verrouillé.
+  const overview159 = await api('/learning/games', eva.token);
+  assert.ok(grids159.every((game) => overview159.games.some((summary) => summary.game === game)),
+    'Les trois jeux de grille à l’accueil des jeux');
+  assert.equal(overview159.level?.levelCode, 'A1');
+  assert.ok(grids159.every((game) => overview159.level.games.includes(game)),
+    `Jeux de grille du niveau A1 : ${overview159.level.games.filter((game) => grids159.includes(game)).join(', ') || 'aucun'}`);
+  for (const summary of overview159.games.filter((item) => grids159.includes(item.game) && !item.available)) {
+    assert.equal(summary.reason, 'Terminez quelques leçons pour débloquer ce jeu.');
+    assert.equal((await post(`/learning/games/${summary.game}/rounds`, eva.token, { clientId: randomUUID() }, 409)).message,
+      summary.reason, `${names159[summary.game]} seul : les mots vus d’abord`);
+  }
+  await post('/learning/games/categories/rounds', coach159.token, { clientId: randomUUID(), source: 'level' }, 403);
+
+  // 2. Stadt, Land, Fluss sur tout le niveau : une lettre, des colonnes sans leurs mots ; mots envoyés à la fin.
+  const slfStart = Date.now();
+  const slf = await post('/learning/games/categories/rounds', eva.token, { clientId: randomUUID(), source: 'level' }, 201);
+  const columns159 = slf.items.length;
+  const letter159 = slf.items[0]?.context;
+  assert.deepEqual([slf.game, slf.status, slf.timeLimitSeconds, slf.rules.perCorrect, slf.rules.maxScore],
+    ['categories', 'open', 120, 10, 10 * columns159], 'Stadt, Land, Fluss : 120 s, 10 points par mot');
+  assert.ok(columns159 >= 4 && columns159 <= 5, `Colonnes tirées du niveau : ${columns159}`);
+  assert.ok(/^[A-Z]$/.test(letter159 ?? '') && !'CJQXY'.includes(letter159), `Lettre tirée : ${letter159}`);
+  assert.ok(slf.items.every((item) => item.context === letter159 && item.word && item.translation && item.kind
+    && !('grid' in item)), 'La même lettre pour toutes les colonnes, jamais les mots acceptés');
+  const slfKey = key159(slf.id);
+  const [col1, col2, col3] = slf.items.map((item) => slfKey.get(item.id));
+  const word1 = col1.grid.words[0];
+  const word2 = col2.grid.words[0];
+  assert.ok(word1 && word2 && [word1, word2].every((entry) => initial159(entry.word) === letter159), 'Mots du cours de la lettre');
+  const folded1 = word1.word.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+  const wrongArticle = word2.article === 'der' ? 'das' : 'der';
+  const slfDone = await post(`/learning/games/rounds/${slf.id}/finish`, eva.token, { answers: [
+    { itemId: col1.id, answer: folded1, atMs: 6_000 },
+    { itemId: col2.id, answer: `${wrongArticle} ${word2.word}`, atMs: 12_000 },
+    { itemId: col3.id, answer: 'Xylophon', atMs: 18_000 },
+  ], durationMs: Date.now() - slfStart, clientId: randomUUID() });
+  assert.deepEqual([slfDone.correct, slfDone.total, slfDone.score, slfDone.maxScore], [2, columns159, 20, 10 * columns159],
+    'Stadt, Land, Fluss : deux mots acceptés, score du serveur');
+  assert.ok(!slfDone.flags.includes('too_fast') && !slfDone.flags.includes('late'),
+    `Manche comptée (${slfDone.flags.join(', ') || 'sans drapeau'})`);
+  const slfDetail = new Map(slfDone.details.map((detail) => [detail.itemId, detail]));
+  assert.ok(slfDetail.get(col1.id).correct && slfDetail.get(col1.id).points === 10 && slfDetail.get(col1.id).given === folded1,
+    'Sans article, majuscule ni umlaut : mot accepté');
+  assert.equal(slfDetail.get(col2.id).correct, true, 'Article faux : le mot compte');
+  assert.equal(slfDetail.get(col2.id).note, `Attention à l’article : ${word2.article} ${word2.word}.`);
+  assert.deepEqual([slfDetail.get(col3.id).correct, slfDetail.get(col3.id).given, slfDetail.get(col3.id).note, slfDetail.get(col3.id).points],
+    [false, 'Xylophon', `Le mot doit commencer par la lettre ${letter159}.`, 0], 'Autre lettre : refusé, avec la règle');
+  assert.ok(slf.items.slice(3).every((item) => !slfDetail.get(item.id).correct && !('given' in slfDetail.get(item.id))),
+    'Colonne vide : aucun point');
+  assert.ok(slfDone.details.every((detail) => detail.answers?.length >= 1)
+    && slfDetail.get(col1.id).answers.some((answer) => answer.text === `${word1.article} ${word1.word}`),
+  'Réponses possibles montrées à la fin, avec leur article');
+
+  // 3. Conjugaison sur tout le niveau : cases sans réponse, tableau corrigé une fois, case par case.
+  const conjStart = Date.now();
+  const conj = await post('/learning/games/conjugation/rounds', eva.token, { clientId: randomUUID(), source: 'level' }, 201);
+  const conjKey = key159(conj.id);
+  const conjCells = conj.items.reduce((sum, item) => sum + inputs159(conjKey.get(item.id)).length, 0);
+  assert.deepEqual([conj.game, conj.status, conj.timeLimitSeconds, conj.rules.perCorrect, conj.rules.maxScore],
+    ['conjugation', 'open', null, 10, 10 * conjCells], 'Conjugaison : 10 points par case');
+  assert.ok(conj.items.length >= 2 && conj.items.length <= 4, `Tableaux tirés du niveau : ${conj.items.length}`);
+  assert.ok(conj.items.every((item) => item.kind === 'present'), 'A1 : présent seulement');
+  assert.ok(conj.items.every((item) => item.word && item.grid?.columns?.length >= 1 && item.grid.rows.length >= 3
+    && item.grid.rows.every((row) => row.label && row.cells.every((cell) => cell.id && !('note' in cell)
+      && (cell.given === true ? Boolean(cell.answer) : !('answer' in cell))))), 'Cases sans réponse ni règle');
+  const [table1, table2, ...tablesLeft] = conj.items.map((item) => conjKey.get(item.id));
+  // Majuscule en tête de chaque forme : tolérée (aucune forme de politesse dans un tableau de conjugaison).
+  const check1 = await table159(eva, conj.id, table1.id,
+    exact159(table1, (cell) => cell.answer.charAt(0).toUpperCase() + cell.answer.slice(1)));
+  assert.equal(check1.correct, true, 'Tableau juste, majuscules tolérées');
+  assert.ok(check1.cells.length === inputs159(table1).length
+    && check1.cells.every((cell, index) => cell.correct && cell.expected === inputs159(table1)[index].answer),
+  'Chaque case : sa forme juste');
+  assert.ok(typeof check1.explanation === 'string' && check1.explanation.length > 10, `Règle du tableau : « ${check1.explanation} »`);
+  assert.equal((await table159(eva, conj.id, table1.id, exact159(table1), 409)).message, 'Ce tableau est déjà corrigé.');
+  assert.equal((await table159(eva, conj.id, 'belote', {}, 404)).message, 'Tableau introuvable.');
+  assert.equal((await table159(eva, conj.id, table2.id,
+    Object.fromEntries(Array.from({ length: 41 }, (_, index) => [`x${index}`, 'a'])), 400)).message, 'Trop de cases pour ce tableau.');
+  assert.equal((await table159(eva, conj.id, table2.id, { [inputs159(table2)[0].id]: 'a'.repeat(41) }, 400)).message,
+    'Une case dépasse 40 caractères.');
+  const [wrongCell, emptyCell] = inputs159(table2);
+  const typed2 = exact159(table2);
+  typed2[wrongCell.id] = `${wrongCell.answer}x`;
+  delete typed2[emptyCell.id];
+  const check2 = await table159(eva, conj.id, table2.id, typed2);
+  const cells2 = new Map(check2.cells.map((cell) => [cell.id, cell]));
+  assert.equal(check2.correct, false, 'Deux cases fausses : tableau faux');
+  assert.deepEqual([cells2.get(wrongCell.id).correct, cells2.get(wrongCell.id).expected, cells2.get(wrongCell.id).given],
+    [false, wrongCell.answer, `${wrongCell.answer}x`], 'Case fausse : la forme juste et la réponse donnée');
+  assert.ok(typeof cells2.get(wrongCell.id).note === 'string' && cells2.get(wrongCell.id).note.length > 5,
+    `Règle courte de la case : « ${cells2.get(wrongCell.id).note} »`);
+  assert.ok(!cells2.get(emptyCell.id).correct && !('given' in cells2.get(emptyCell.id)), 'Case vide : fausse');
+  const conjRight = inputs159(table1).length + inputs159(table2).length - 2;
+  const conjDone = await post(`/learning/games/rounds/${conj.id}/finish`, eva.token,
+    { answers: [], durationMs: Date.now() - conjStart, clientId: randomUUID() });
+  assert.deepEqual([conjDone.correct, conjDone.total, conjDone.score, conjDone.maxScore],
+    [conjRight, conjCells, 10 * conjRight, 10 * conjCells], 'Conjugaison : 10 points par case juste, recalculés par le serveur');
+  assert.ok(!conjDone.flags.includes('too_fast'), `Manche comptée (${conjDone.flags.join(', ') || 'sans drapeau'})`);
+  const conjDetail = new Map(conjDone.details.map((detail) => [detail.itemId, detail]));
+  assert.ok(conjDetail.get(table1.id).correct && conjDetail.get(table1.id).points === 10 * inputs159(table1).length
+    && conjDetail.get(table1.id).cells.length === inputs159(table1).length, 'Corrections : le tableau juste');
+  assert.ok(tablesLeft.every((item) => !conjDetail.get(item.id).correct && conjDetail.get(item.id).points === 0
+    && conjDetail.get(item.id).cells.every((cell) => !cell.correct && cell.expected)), 'Tableau sans réponse : formes justes à la fin');
+
+  // 4. Déclinaison sur tout le niveau : forme de politesse sans sa majuscule signalée.
+  const declStart = Date.now();
+  const decl = await post('/learning/games/declension/rounds', eva.token, { clientId: randomUUID(), source: 'level' }, 201);
+  const declKey = key159(decl.id);
+  assert.ok(decl.items.length >= 2 && decl.items.length <= 3 && decl.items.every((item) => ['case', 'determiner', 'pronoun',
+    'adjective'].includes(item.kind) && item.grid?.rows?.length >= 1), `Déclinaison : ${decl.items.map((item) => item.kind).join(', ')}`);
+  const declTables = decl.items.map((item) => declKey.get(item.id));
+  const politeTable = declTables.find((item) => item.kind === 'pronoun');
+  assert.ok(politeTable && decl.items.find((item) => item.id === politeTable.id).grid.rows
+    .every((row) => row.cells[0].given === true && row.cells[0].answer), 'A1 : pronoms personnels, le nominatif donné');
+  const politeCell = inputs159(politeTable).find((cell) => polite159(cell.answer));
+  assert.ok(politeCell, 'Forme de politesse dans le tableau des pronoms');
+  const politeCheck = await table159(eva, decl.id, politeTable.id,
+    exact159(politeTable, (cell) => cell.id === politeCell.id ? cell.answer.toLowerCase() : cell.answer));
+  const politeResult = politeCheck.cells.find((cell) => cell.id === politeCell.id);
+  assert.deepEqual([politeCheck.correct, politeResult.correct, politeResult.expected, politeResult.note],
+    [false, false, politeCell.answer, 'Forme de politesse : toujours avec une majuscule.'], 'Politesse : la majuscule compte');
+  const otherTable = declTables.find((item) => item.id !== politeTable.id);
+  assert.equal((await table159(eva, decl.id, otherTable.id, exact159(otherTable))).correct, true, 'Tableau de déclinaison juste');
+  const declRight = inputs159(politeTable).length - 1 + inputs159(otherTable).length;
+  const declDone = await post(`/learning/games/rounds/${decl.id}/finish`, eva.token,
+    { answers: [], durationMs: Date.now() - declStart, clientId: randomUUID() });
+  assert.deepEqual([declDone.correct, declDone.score], [declRight, 10 * declRight], 'Déclinaison : score du serveur');
+
+  // 5. Record, historique, classement de la classe ; défi en différé au camarade.
+  assert.equal((await api('/learning/games', eva.token)).games.find((summary) => summary.game === 'categories').best?.score, 20,
+    'Record de Stadt, Land, Fluss');
+  assert.ok((await api('/learning/games/history?game=conjugation', eva.token)).rounds.some((item) => item.id === conjDone.roundId),
+    'Manche dans l’historique du jeu');
+  await runJob();
+  await eventually159(async () => {
+    const board = await api(`/classes/${class159.id}/leaderboards?game=categories&period=all`, finn.token);
+    assert.ok(board.game === 'categories' && board.rows.some((row) => row.learnerId === eva.id && row.score === 20),
+      'Record au classement de la classe');
+  });
+  const challenge159 = await post('/learning/challenges', eva.token, { game: 'categories', roundId: slfDone.roundId,
+    to: { kind: 'learner', id: finn.id }, dueInDays: 1, clientId: randomUUID() }, 201);
+  assert.deepEqual([challenge159.game, challenge159.targetScore], ['categories', 20], 'Score à battre : celui de la manche');
+  const received159 = await eventually159(async () => {
+    await runJob('notifications');
+    const found = (await v3Notices(finn.token)).find((item) => item.kind === 'game_challenge_received'
+      && item.link === `/espace/jeux/defis?defi=${challenge159.id}`);
+    assert.ok(found, 'Avis du défi reçu');
+    return found;
+  });
+  assert.equal(received159.title, 'Nouveau défi : Stadt, Land, Fluss');
+  const take159 = await post('/learning/games/categories/rounds', finn.token,
+    { clientId: randomUUID(), challengeId: challenge159.id, source: 'level' }, 201);
+  assert.deepEqual([take159.challenge?.challengeId, take159.challenge?.targetScore], [challenge159.id, 20],
+    'Défi relevé sur tout le niveau');
+  await post(`/learning/games/rounds/${take159.id}/abandon`, finn.token, {}, 204);
+
+  // 6. Partie rapide de Stadt, Land, Fluss : même lettre, scores cachés pendant la course, barème classique à la fin.
+  localSql(local.container, `update learning.live_matches set status = 'expired', ended_at = now()
+    where status = 'waiting' and game in ('categories', 'conjugation', 'declension');`);
+  const room159 = await post('/learning/live/matches', eva.token, { clientId: randomUUID(), game: 'categories' }, 201);
+  assert.deepEqual([room159.game, room159.kind, room159.status, room159.raceSeconds, room159.levelCode],
+    ['categories', 'quick', 'waiting', 120, 'A1'], 'Partie rapide de Stadt, Land, Fluss lancée');
+  await put('/presence', finn.token, { online: true, active: true }, 204);
+  await runJob('notifications');
+  const raceLink159 = `/espace/jeux/partie-rapide?invitation=${room159.id}&jeu=categories`;
+  assert.ok((await v3Notices(finn.token)).find((item) => item.kind === 'game_match_invite' && item.link === raceLink159)
+    ?.body.includes('(Stadt, Land, Fluss)'), 'Avis « Partie rapide » avec le nom du jeu');
+  assert.deepEqual((({ stage, present }) => [stage, present])(await post(`/learning/live/matches/${room159.id}/join`, finn.token, {})),
+    ['filling', 2], 'Deux joueurs : départ annoncé');
+  localSql(local.container, `update learning.live_matches set filled_at = now() - interval '15 seconds' where id = '${room159.id}';`);
+  assert.equal((await post(`/learning/live/matches/${room159.id}/wait`, eva.token, {})).status, 'started', 'La course part');
+  const race159 = await api(`/learning/live/matches/${room159.id}/race`, eva.token);
+  const finnRace159 = await api(`/learning/live/matches/${room159.id}/race`, finn.token);
+  assert.deepEqual(race159.round.items.map((item) => [item.id, item.word, item.context]),
+    finnRace159.round.items.map((item) => [item.id, item.word, item.context]), 'Même lettre et mêmes colonnes pour tous');
+  assert.ok(race159.round.items.every((item) => !('grid' in item)) && !('grid' in race159), 'Course sans les mots acceptés');
+  localSql(local.container, `update learning.live_matches set starts_at = starts_at - interval '30 seconds' where id = '${room159.id}';
+    update learning.game_rounds set started_at = started_at - interval '30 seconds' where match_id = '${room159.id}';`);
+  const raceKey159 = key159(race159.round.id);
+  const [live1, live2] = race159.round.items.map((item) => raceKey159.get(item.id));
+  const liveWord1 = `${live1.grid.words[0].article} ${live1.grid.words[0].word}`;
+  const evaAnswers = [{ itemId: live1.id, answer: liveWord1, atMs: 10_000 },
+    { itemId: live2.id, answer: live2.grid.words[0].word, atMs: 20_000 }];
+  const moving159 = await post(`/learning/live/matches/${room159.id}/progress`, eva.token, { answers: evaAnswers });
+  assert.deepEqual([moving159.runners.find((runner) => runner.me)?.answered, moving159.runners.every((runner) => runner.score === 0)],
+    [2, true], 'Pendant la course : colonnes remplies seulement, aucun score');
+  const evaDone = await post(`/learning/games/rounds/${race159.round.id}/finish`, eva.token,
+    { answers: evaAnswers, durationMs: 31_000, clientId: randomUUID() });
+  assert.deepEqual([evaDone.correct, evaDone.score], [2, 20], 'Score du jeu seul pour les records');
+  const half159 = await api(`/learning/live/matches/${room159.id}/race`, eva.token);
+  assert.ok(!half159.over && !('grid' in half159) && half159.runners.every((runner) => runner.score === 0),
+    'Un joueur encore en course : scores toujours cachés');
+  await post(`/learning/games/rounds/${finnRace159.round.id}/finish`, finn.token,
+    { answers: [{ itemId: live1.id, answer: liveWord1, atMs: 15_000 }], durationMs: 31_000, clientId: randomUUID() });
+  const end159 = await eventually159(async () => {
+    const view = await api(`/learning/live/matches/${room159.id}/race`, eva.token);
+    assert.ok(view.over && view.grid, 'Course close, grille de fin');
+    return view;
+  });
+  assert.deepEqual([end159.grid.letter, end159.grid.classic, end159.grid.columns.length, end159.grid.runners.length],
+    [race159.round.items[0].context, true, race159.round.items.length, 2], 'Grille de fin : barème classique entre deux joueurs');
+  const [first159, second159] = end159.grid.runners;
+  assert.deepEqual([first159.me, first159.score, second159.me, second159.score], [true, 25, false, 5],
+    'Mot partagé : 5 points chacun ; seul à trouver : 20 points');
+  assert.deepEqual(first159.cells.slice(0, 2).map((mark) => [mark.itemId, mark.word, mark.points, mark.reason]),
+    [[live1.id, liveWord1, 5, 'shared'], [live2.id, `${live2.grid.words[0].article} ${live2.grid.words[0].word}`, 20, 'alone']],
+    'Mot du cours reconnu, jamais le texte écrit');
+  assert.deepEqual(second159.cells.slice(0, 2).map((mark) => [mark.word, mark.points, mark.reason]),
+    [[liveWord1, 5, 'shared'], [null, 0, 'none']], 'Colonne sans mot : 0 point');
+  assert.deepEqual(end159.runners.map((runner) => [runner.me, runner.score]), [[true, 25], [false, 5]],
+    'Classement de la partie au barème classique');
+
+  // 7. Défi de l'équipe : aperçu de Stadt, Land, Fluss (colonne · lettre) et de Conjugaison, 2 tableaux au moins.
+  v7Chief(true);
+  const slfPreview = await post('/learning/daily-challenges/admin/preview', chief.token, { levels: ['A1'], game: 'categories', length: 'normal' });
+  const slfDraft = slfPreview.drafts.find((draft) => draft.levelCode === 'A1');
+  assert.ok(slfDraft?.id && slfDraft.game === 'categories' && slfDraft.items.length === 5 && slfDraft.minimum === 4
+    && slfDraft.items.every((item) => / · [A-Z]$/.test(item.label)), 'Aperçu : chaque colonne avec sa lettre');
+  const preview159 = await post('/learning/daily-challenges/admin/preview', chief.token, { levels: ['A1'], game: 'conjugation', length: 'short' });
+  const draft159 = preview159.drafts.find((draft) => draft.levelCode === 'A1');
+  assert.ok(draft159?.id && draft159.game === 'conjugation', 'Aperçu du défi « Conjugaison »');
+  assert.deepEqual([draft159.items.length, draft159.minimum], [2, 2], 'Défi court : 2 tableaux, 2 au moins');
+  assert.ok(draft159.items.every((item) => item.label && item.detail), 'Aperçu : le titre du tableau et les formes à trouver');
+  const send159 = (removed, status) => post('/learning/daily-challenges/admin', chief.token, { batchId: preview159.batchId,
+    drafts: [{ id: draft159.id, removed: draft159.items.slice(0, removed).map((item) => item.key) }], opensAt: null,
+    durationMinutes: 120 }, status);
+  assert.equal((await send159(1, 409)).message, 'Gardez au moins 2 tableaux dans ce défi.');
+  const sent159 = (await send159(0, 201)).challenges;
+  assert.deepEqual([sent159.length, sent159[0].game, sent159[0].itemCount, sent159[0].status], [1, 'conjugation', 2, 'open'],
+    'Défi de l’équipe ouvert');
+  const teamRound159 = await post(`/learning/daily-challenges/${sent159[0].id}/play`, finn.token, { clientId: randomUUID() }, 201);
+  assert.deepEqual([teamRound159.game, teamRound159.items.length], ['conjugation', 2], 'Les tableaux du défi');
+  const teamTable159 = key159(teamRound159.id).get(teamRound159.items[0].id);
+  const teamCheck159 = await table159(finn, teamRound159.id, teamTable159.id, exact159(teamTable159));
+  assert.ok(teamCheck159.correct && teamCheck159.cells.every((cell) => cell.correct), 'Défi : tableau corrigé case par case');
+  assert.equal((await post(`/learning/daily-challenges/admin/${sent159[0].id}/cancel`, chief.token, {})).status, 'cancelled');
+  v7Chief(false);
+
+  console.log(`✓ Jeux de grille (EVO-159) : Stadt, Land, Fluss (lettre ${letter159}, ${columns159} colonnes, ${slfDone.score}/`
+    + `${slfDone.maxScore} : sans article ni umlaut, article faux signalé, autre lettre refusée, réponses possibles), `
+    + `Conjugaison ${conjDone.score}/${conjDone.maxScore} et Déclinaison ${declDone.score}/${declDone.maxScore} sur tout le `
+    + `niveau A1 (cases sans réponse, correction case par case, politesse, 404, 400, 409) ; record, historique, classement de `
+    + `la classe, défi en différé ; partie rapide en direct (scores cachés, barème classique 25 contre 5) ; défi de l’équipe `
+    + `(aperçu, minimum, partie, annulation)`);
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

@@ -5503,6 +5503,87 @@
       "expected": "Les cases sont larges et faciles à toucher (deux colonnes pour les pluriels), le bouton « Élément suivant » prend toute la largeur ; rien ne déborde ; les couleurs der, die, das et les cases juste ou fausse restent lisibles dans les deux thèmes."
     },
     {
+      "id": "learner.jeux.stadt-land-fluss",
+      "area": "jeux",
+      "title": "Stadt, Land, Fluss : un mot par thème, avec une lettre",
+      "where": "/espace/jeux/stadt-land-fluss",
+      "condition": "élève qui a commencé des modules (assez de noms vus)",
+      "steps": [
+        "Dans « Jeux », section « Jeux de grille », ouvrir « Stadt, Land, Fluss », lire l’écran de départ, puis cliquer « Commencer ».",
+        "Lire la lettre et les colonnes (un thème de vos cours en allemand, sa traduction dessous).",
+        "Écrire un nom dans une colonne avec son article (« die Banane »), un autre sans article, un mot qui ne commence pas par la lettre, et un mot avec une faute de frappe ; passer d’une colonne à l’autre avec Entrée.",
+        "Utiliser les touches ä ö ü ß sous les colonnes, puis écrire « ae » à la place de « ä » dans un autre mot.",
+        "Cliquer « J’ai fini » (ou attendre la fin des deux minutes)."
+      ],
+      "expected": "Un mot qui ne commence pas par la lettre est signalé tout de suite (« Le mot doit commencer par la lettre … ») ; rien d’autre n’est corrigé pendant la partie. À la fin : 10 points par mot des cours de la colonne (article facultatif, majuscules sans importance, ae, oe, ue et ss acceptés) ; un article faux est signalé sans retirer de point ; une faute de frappe donne « Presque : … », sans point ; chaque colonne montre toutes les réponses possibles avec leur traduction, votre mot en vert. Le jeu n’est pas proposé à un niveau sans assez de mots."
+    },
+    {
+      "id": "learner.jeux.conjugaison",
+      "area": "jeux",
+      "title": "Conjugaison : compléter les tableaux, case par case",
+      "where": "/espace/jeux/conjugaison",
+      "condition": "élève qui a commencé des modules (assez de verbes vus) ; au niveau A2 et au-delà pour le parfait et le prétérit",
+      "steps": [
+        "Dans « Jeux de grille », ouvrir « Conjugaison » et cliquer « Commencer ».",
+        "Lire le titre (le verbe, sa traduction, le temps) et la consigne ; remplir les cases au clavier : Entrée pour la case suivante, flèches haut et bas pour changer de ligne.",
+        "Faire une faute exprès dans une case, laisser une autre vide, puis cliquer « Vérifier » (ou Entrée sur la dernière case).",
+        "Cliquer « Tableau suivant » jusqu’à la fin."
+      ],
+      "expected": "Selon votre niveau : présent (A1), parfait et prétérit (A2), formes principales (B1 et B2), toujours avec des verbes de vos cours. Après « Vérifier », chaque case est verte ou rouge, la forme juste s’affiche sous une case fausse, avec une remarque courte (« Avec du, la terminaison est -st. ») et la règle du tableau ; 10 points par case juste. Les majuscules ne comptent pas, sauf pour la politesse (Sie, Ihnen). La fin montre le score, les records et les cases fausses de chaque tableau."
+    },
+    {
+      "id": "learner.jeux.declinaison",
+      "area": "jeux",
+      "title": "Déclinaison : articles, possessifs, pronoms et adjectifs",
+      "where": "/espace/jeux/declinaison",
+      "condition": "élève qui a commencé des modules (assez de noms vus) ; au niveau A2 et au-delà pour les adjectifs",
+      "steps": [
+        "Dans « Jeux de grille », ouvrir « Déclinaison » et cliquer « Commencer ».",
+        "Compléter un tableau d’un cas (der, ein, kein, un possessif devant quatre noms des cours), un tableau de pronoms et, à partir de l’A2, les terminaisons d’un adjectif (« den neu… »).",
+        "Faire quelques fautes, vérifier chaque tableau, puis terminer."
+      ],
+      "expected": "Les cases données (pronom au nominatif, « — » pour ein au pluriel) sont grisées et ne se remplissent pas. Pour un adjectif, seule la terminaison s’écrit (un trait d’union devant est accepté). Après « Vérifier » : forme juste sous chaque case fausse, remarques et règle du tableau (« Accusatif : seul le masculin change ») ; les corrections de fin donnent la forme entière (« den blauen »)."
+    },
+    {
+      "id": "learner.jeux.grille-a-plusieurs",
+      "area": "jeux",
+      "title": "Jeux de grille en direct et en défi",
+      "where": "/espace/jeux/stadt-land-fluss",
+      "condition": "deux élèves du même niveau (le second sur un autre appareil ou navigateur)",
+      "steps": [
+        "Sur la page de « Stadt, Land, Fluss », cliquer « Partie rapide en direct » ; avec le second élève, rejoindre la partie depuis l’invitation.",
+        "Pendant la partie, regarder le classement en direct ; donner le même mot que l’autre élève dans une colonne, un mot différent dans une autre.",
+        "Après la partie, faire de même avec « Conjugaison ».",
+        "À la fin d’une partie de « Déclinaison », cliquer « Défier un camarade », garder « En différé » et lancer le défi ; le relever avec le second élève."
+      ],
+      "expected": "Stadt, Land, Fluss : la même lettre et les mêmes colonnes pour les deux, deux minutes ; pendant la partie, seules les colonnes remplies se voient, jamais les points ni les mots des autres. À la fin, « Les mots de la partie » montre le mot de chacun par colonne et le barème classique : 20 points seul dans la colonne, 10 pour un mot unique, 5 pour un mot partagé ; votre score seul (10 par mot) reste celui des records. Conjugaison : les mêmes tableaux pour tous, le classement suit les cases corrigées. Le défi en différé se relève comme celui des autres jeux."
+    },
+    {
+      "id": "learner.jeux.grille-niveau-et-defi",
+      "area": "jeux",
+      "title": "Jeux de grille sur tout le niveau et en défi du jour",
+      "where": "/espace/jeux",
+      "condition": "élève avec un parcours en cours",
+      "steps": [
+        "En bas de « Jeux », section « Tout le niveau », cliquer « Stadt, Land, Fluss » (ou « Conjugaison », « Déclinaison »), puis « Commencer » et terminer.",
+        "Un jour où le défi LinguaKlar du jour est un jeu de grille (« Conjugaison, 4 tableaux », « Stadt, Land, Fluss, 5 colonnes »), le jouer."
+      ],
+      "expected": "Sur tout le niveau, les thèmes, les verbes et les noms viennent de tous les cours publiés du niveau ; un jeu sans assez de contenu n’est pas proposé. Le défi du jour se joue sur le même plateau, une seule partie compte, et la fin donne la place au niveau et les corrections (réponses possibles, cases fausses)."
+    },
+    {
+      "id": "learner.jeux.grille-telephone",
+      "area": "jeux",
+      "title": "Jeux de grille sur téléphone, en clair, en sombre et en anglais",
+      "where": "/espace/jeux/declinaison",
+      "condition": "téléphone (ou fenêtre étroite), thème clair puis sombre ; puis interface en anglais",
+      "steps": [
+        "Jouer une partie de « Stadt, Land, Fluss » et un tableau de « Déclinaison » au toucher.",
+        "Écrire un mot qui commence par une majuscule et un mot avec ä ou ß (touches sous les champs).",
+        "Passer en thème sombre, puis l’interface en anglais (Mon profil), et recommencer."
+      ],
+      "expected": "Les champs sont grands ; le clavier ne met pas de majuscule et ne corrige rien tout seul ; les touches ä ö ü ß tiennent sur une ligne et écrivent dans le dernier champ touché sans fermer le clavier. Les tableaux à plusieurs colonnes deviennent une carte par ligne, chaque case avec son nom et son genre ; rien ne déborde. En anglais, les consignes, les traductions des thèmes et des lignes (« I », « masculine ») et les règles sont en anglais ; les mots allemands ne changent pas."
+    },
+    {
       "id": "learner.cartes.memorisation",
       "area": "cartes",
       "title": "Choisir l’exigence de mémorisation",

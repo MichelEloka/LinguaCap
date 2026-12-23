@@ -14,7 +14,8 @@
  * EVO-157 : manches « tout le niveau » (`source: 'level'`), tirées des lexiques de tous les modules du niveau en cours
  * (réservoir du simulateur, comme GamePools/LevelDraws). EVO-161 : manches des défis LinguaKlar du jour
  * (mock-daily-challenges.ts), quiz court compris (questions à choix corrigées une à une, 20 s chacune, ni record ni
- * historique).
+ * historique). EVO-159 : jeux de grille (Stadt, Land, Fluss, Conjugaison, Déclinaison), colonnes et tableaux figés de
+ * mock-grid-bank.ts, même validation que StadtLandFluss.judge et GridGames.check.
  */
 import {
   conflict, extensionState, forbidden, invalid, levelContent, notFound, now, state, today, userById, UUID, VERSIONS,
@@ -27,9 +28,11 @@ import { notify } from './mock-exchanges';
 import { checkTyped } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
-  GameRound, GamesOverview, LetterStatus, MysteryState, PlayedGameId, QuizChoice, RoundGameId, SortGameId,
+  GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterStatus, MysteryState, PlayedGameId, QuizChoice, RoundGameId,
+  SortGameId,
 } from './games';
-import { gameLabels, isSortGame, sortGameIds } from './games';
+import { gameLabels, gridGameIds, isGridGame, isSortGame, isTableGame, sortGameIds } from './games';
+import { gridCategories, gridTables, type GridBankWord } from './mock-grid-bank';
 import { sortBank } from './mock-sort-bank';
 import { pilotDayOf } from './pilot-day';
 import type { Lexicon } from './v4';
@@ -38,7 +41,13 @@ import type { Lexicon } from './v4';
 // Données
 // ---------------------------------------------------------------------------------------------------------------------
 
-interface ItemRec extends Omit<GameItem, 'pair'> {
+/** EVO-159 : grille d'un élément, corrigé compris (cases avec leur forme et leur règle, mots acceptés d'une colonne). */
+interface GridRec {
+  columns?: { label: string; hint: string | null; hintEn: string | null }[];
+  rows?: { label: string; hint: string | null; hintEn: string | null; cells: { id: string; before: string | null; answer: string; note: string | null; given: boolean }[] }[];
+  words?: GridBankWord[];
+}
+interface ItemRec extends Omit<GameItem, 'pair' | 'grid'> {
   pair?: string; sentence?: string; facet?: string; partOfSpeech?: string | null; answer?: string;
   /** EVO-154 : source du mot (« lexicon:… », « word:… ») d'un tirage commun, pour la révision d'une carte de l'élève. */
   source?: string;
@@ -46,11 +55,16 @@ interface ItemRec extends Omit<GameItem, 'pair'> {
   correctIds?: string[]; explanation?: string | null;
   /** EVO-158 : exemple du cours d'un élément d'un jeu de classement (servi avec la correction). */
   example?: string | null;
+  grid?: GridRec | null;
 }
 interface RoundRec {
   id: string; learnerId: string; game: PlayedGameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
-  finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string; attempts: Record<string, { correct: boolean; atMs: number }[]>;
+  finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string;
+  /** Essais vérifiés au fil du jeu ; tableaux (EVO-159) : cases écrites et cases justes. */
+  attempts: Record<string, { correct: boolean; atMs: number; cells?: Record<string, string>; right?: number }[]>;
   guesses: string[]; dailyWord: string | null;
+  /** EVO-159 : réponses de Stadt, Land, Fluss gardées à la fin (barème classique d'une partie en direct). */
+  answers?: GameAnswer[];
   /** EVO-154 : partie en direct de la manche (mock-live-race.ts). */
   matchId?: string | null;
 }
@@ -71,7 +85,7 @@ const DAY = 86_400_000;
 const LOCKED = 'Terminez quelques leçons pour débloquer ce jeu.';
 const CLOSED = 'Ce défi est terminé.';
 const NOT_FOUND = 'Défi introuvable.';
-const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', ...sortGameIds];
+const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', ...sortGameIds, ...gridGameIds];
 const ALL_GAMES: GameId[] = [...ROUND_GAMES, 'mystery'];
 
 function seed(): GamesData {
@@ -269,6 +283,204 @@ function sortExpected(game: SortGameId, item: ItemRec): string | null {
   return label && item.sentence ? `${label} · ${item.sentence}` : item.sentence ?? null;
 }
 
+// EVO-159 : jeux de grille (règles de GridGames, StadtLandFluss ; colonnes et tableaux figés de mock-grid-bank.ts).
+/** Secondes d'une manche de Stadt, Land, Fluss ; réponses gardées jusqu'à 120,5 s. */
+export const CATEGORY_SECONDS = 120;
+/** Éléments d'une manche seule ou d'une partie en direct (GridGames.roundItems) et au moins (GridGames.minimum). */
+export const gridRoundItems = (game: GridGameId) => (game === 'categories' ? 5 : game === 'conjugation' ? 4 : 3);
+export const gridMinimum = (game: GridGameId) => (game === 'categories' ? 4 : 2);
+/** Lettres jamais tirées (trop peu de noms des cours y commencent) ; mots au moins d'une colonne proposée. */
+const RARE_LETTERS = new Set(['Q', 'X', 'Y', 'C', 'J']);
+const MIN_COLUMN_WORDS = 8;
+/** Forme comparable (GridGames.fold) : minuscules, ä ö ü ß ramenés à ae oe ue ss. */
+const fold = (value: string) => value.toLocaleLowerCase('de').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+/** Texte nettoyé (GridGames.clean) : espaces réduits, ponctuation finale retirée. */
+const clean = (value: string | null | undefined) => (value ?? '').normalize('NFC').replace(/\s+/g, ' ').trim().replace(/[.!?¡¿…;,]+$/, '').trim();
+/** Première lettre d'un mot (Ä Ö Ü comptées comme A O U). */
+const letterOf = (word: string) => {
+  const first = word.normalize('NFC').charAt(0).toLocaleUpperCase('de');
+  return first === 'Ä' ? 'A' : first === 'Ö' ? 'O' : first === 'Ü' ? 'U' : first;
+};
+/** Articles tolérés devant un mot de Stadt, Land, Fluss (GameRules.isArticle) : der, die, das. */
+const ARTICLE_WORDS = new Set(['der', 'die', 'das']);
+const entryText = (word: GridBankWord) => `${word.article} ${word.word}`;
+const levelIndex = (levelCode: string | null) => (levelCode ? Math.min(3, LEVELS.indexOf(levelCode)) : -1);
+
+/** Lettre et colonnes d'une manche (StadtLandFluss.draw) : `wanted` colonnes, `min` au moins ; null sans lettre possible. */
+function categoryItems(levelCode: string | null, next: () => number, wanted: number, min: number): ItemRec[] | null {
+  const index = levelIndex(levelCode);
+  if (index < 0) return null;
+  const open = gridCategories(index).filter((category) => category.words.length >= MIN_COLUMN_WORDS);
+  if (open.length < min) return null;
+  const byLetter = new Map<string, Map<string, number>>();
+  for (const category of open) {
+    for (const word of category.words) {
+      const letter = letterOf(word.word);
+      if (!/^[A-Z]$/.test(letter) || RARE_LETTERS.has(letter)) continue;
+      const counts = byLetter.get(letter) ?? new Map<string, number>();
+      counts.set(category.id, (counts.get(category.id) ?? 0) + 1);
+      byLetter.set(letter, counts);
+    }
+  }
+  let target = wanted;
+  let letters: string[] = [];
+  while (!letters.length && target >= min) {
+    letters = [...byLetter.entries()].filter(([, counts]) => counts.size >= target).map(([letter]) => letter).sort();
+    if (!letters.length) target--;
+  }
+  if (!letters.length) return null;
+  const weights = letters.map((letter) => [...(byLetter.get(letter) as Map<string, number>).values()].reduce((sum, count) => sum + Math.min(count, 3), 0));
+  let roll = Math.floor(next() * weights.reduce((sum, weight) => sum + weight, 0));
+  let letter = letters[0];
+  for (const [at, weight] of weights.entries()) { if (roll < weight) { letter = letters[at]; break; } roll -= weight; }
+  const counts = byLetter.get(letter) as Map<string, number>;
+  const rich = shuffle(open.filter((category) => (counts.get(category.id) ?? 0) >= 2).map((category) => category.id), next);
+  const thin = shuffle(open.filter((category) => counts.get(category.id) === 1).map((category) => category.id), next);
+  const kept = new Set([...rich, ...thin].slice(0, target));
+  const items = open.filter((category) => kept.has(category.id)).map((category, at): ItemRec => ({
+    id: `k${at + 1}`, word: category.label, article: null, translation: category.translation, translationEn: category.translationEn, lang: null,
+    tokens: null, kind: category.id, context: letter,
+    grid: { words: category.words.filter((word) => letterOf(word.word) === letter).sort((a, b) => fold(a.word).localeCompare(fold(b.word))) },
+  }));
+  return items.length >= min ? items : null;
+}
+
+/** Ordre des types de tableaux : choix au premier tour, puis ordre d'affichage (GridConjugation, GridDeclension). */
+const TABLE_KINDS: Record<'conjugation' | 'declension', { pick: string[]; shown: string[] }> = {
+  conjugation: { pick: ['preterite', 'perfect', 'principal', 'present'], shown: ['present', 'perfect', 'preterite', 'principal'] },
+  declension: { pick: ['adjective', 'determiner', 'case', 'pronoun'], shown: ['case', 'pronoun', 'determiner', 'adjective'] },
+};
+/** Tableaux d'une manche : des types variés (un de chaque d'abord), `wanted` au plus, `min` au moins ; null s'il en manque. */
+function tableItems(game: 'conjugation' | 'declension', levelCode: string | null, next: () => number, wanted: number, min: number): ItemRec[] | null {
+  if (!levelCode) return null;
+  const tables = gridTables(levelCode, game);
+  const queues = new Map<string, typeof tables>();
+  for (const table of shuffle(tables, next)) queues.set(table.kind, [...(queues.get(table.kind) ?? []), table]);
+  const chosen: typeof tables = [];
+  const words = new Set<string>();
+  for (let pass = 0; chosen.length < wanted && [...queues.values()].some((queue) => queue.length); pass++) {
+    for (const kind of pass ? TABLE_KINDS[game].shown : TABLE_KINDS[game].pick) {
+      const queue = queues.get(kind) ?? [];
+      // Un même verbe ou un même modèle une fois par manche.
+      while (queue.length && words.has(`${queue[0].kind}|${queue[0].word}|${queue[0].context ?? ''}`)) queue.shift();
+      const table = queue.shift();
+      if (!table || chosen.length >= wanted) continue;
+      words.add(`${table.kind}|${table.word}|${table.context ?? ''}`);
+      chosen.push(table);
+    }
+  }
+  if (chosen.length < min) return null;
+  const shown = TABLE_KINDS[game].shown;
+  return chosen.sort((a, b) => shown.indexOf(a.kind) - shown.indexOf(b.kind)).map((table, at) => ({
+    id: `k${at + 1}`, word: table.word, article: null, translation: table.translation, translationEn: table.translationEn, lang: null, tokens: null,
+    kind: table.kind, context: table.context, explanation: table.explanation, grid: { columns: table.columns, rows: table.rows },
+  }));
+}
+function gridItems(game: GridGameId, levelCode: string | null, next: () => number, wanted = gridRoundItems(game), min = gridMinimum(game)) {
+  return game === 'categories' ? categoryItems(levelCode, next, wanted, min) : tableItems(game, levelCode, next, wanted, min);
+}
+/** Cases à remplir d'un tableau (GridGames.inputs). */
+const inputsOf = (item: ItemRec) => (item.grid?.rows ?? []).reduce((sum, row) => sum + row.cells.filter((cell) => !cell.given).length, 0);
+/** Grille servie (GridGames.publicGrid) : cases sans réponse ni règle, sauf les cases données ; jamais les mots d'une colonne. */
+function publicGrid(game: PlayedGameId, item: ItemRec): GameItem['grid'] {
+  if (game === 'categories' || !item.grid?.rows) return undefined;
+  return {
+    columns: item.grid.columns,
+    rows: item.grid.rows.map((row) => ({ label: row.label, hint: row.hint, hintEn: row.hintEn, cells: row.cells.map((cell) => (cell.given
+      ? { id: cell.id, ...(cell.before ? { before: cell.before } : {}), answer: cell.answer, given: true }
+      : { id: cell.id, ...(cell.before ? { before: cell.before } : {}) })) })),
+  };
+}
+
+/** Verdict d'un mot écrit dans une colonne (StadtLandFluss.judge, seule validation). */
+export function judgeWord(item: ItemRec, typed: string | null | undefined): { status: 'empty' | 'letter' | 'accepted' | 'near' | 'unknown'; entry: GridBankWord | null; note: string | null } {
+  const text = clean(typed);
+  if (!text) return { status: 'empty', entry: null, note: null };
+  const lower = text.toLocaleLowerCase('de');
+  if (ARTICLE_WORDS.has(lower)) return { status: 'empty', entry: null, note: null };
+  let article: string | null = null;
+  let rest = lower;
+  const space = lower.indexOf(' ');
+  if (space > 0 && ARTICLE_WORDS.has(lower.slice(0, space))) { article = lower.slice(0, space); rest = lower.slice(space + 1).trim(); }
+  if (!rest) return { status: 'empty', entry: null, note: null };
+  const letter = item.context ?? '';
+  if (letterOf(rest) !== letter) return { status: 'letter', entry: null, note: `Le mot doit commencer par la lettre ${letter}.` };
+  const folded = fold(rest);
+  const words = item.grid?.words ?? [];
+  for (const entry of words) {
+    const singular = fold(entry.word) === folded;
+    const plural = Boolean(entry.plural) && fold(entry.plural as string) === folded;
+    if (!singular && !plural) continue;
+    const right = article === null || (singular && article === entry.article) || (plural && article === 'die');
+    return { status: 'accepted', entry, note: right ? null : `Attention à l’article : ${singular ? entryText(entry) : `die ${entry.plural}`}.` };
+  }
+  const near = words.find((entry) => {
+    const target = fold(entry.word);
+    const allowed = target.length >= 9 ? 2 : target.length >= 4 ? 1 : 0;
+    return allowed > 0 && editDistance(folded, target) <= allowed;
+  });
+  if (near) return { status: 'near', entry: near, note: `Presque : ${entryText(near)}.` };
+  return { status: 'unknown', entry: null, note: 'Ce mot n’est pas dans les mots des cours pour cette colonne.' };
+}
+function editDistance(a: string, b: string) {
+  const row = Array.from({ length: b.length + 1 }, (_, at) => at);
+  for (let i = 1; i <= a.length; i++) {
+    let previous = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const saved = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+      previous = saved;
+    }
+  }
+  return row[b.length];
+}
+/** Réponses gardées de Stadt, Land, Fluss : première réponse non vide de chaque colonne, celles d'après 120,5 s ignorées. */
+function categoryKept(round: RoundRec, answers: GameAnswer[], flags?: Set<string>) {
+  const known = new Set(round.items.map((item) => item.id));
+  const kept = new Map<string, GameAnswer>();
+  for (const answer of answers) {
+    if (!answer || !known.has(answer.itemId) || kept.has(answer.itemId) || typeof answer.answer !== 'string' || !clean(answer.answer)) continue;
+    const at = Math.max(0, Number(answer.atMs) || 0);
+    if (at > CATEGORY_SECONDS * 1000 + 500) { flags?.add('late'); continue; }
+    kept.set(answer.itemId, { itemId: answer.itemId, answer: answer.answer, atMs: at });
+  }
+  return kept;
+}
+/** Case juste (GridGames.cellCorrect) : sans tenir compte des majuscules (sauf la politesse), ä ö ü ß ou ae oe ue ss. */
+const polite = (form: string) => /^(Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)( .*)?$/.test(form);
+function cellCorrect(answer: string, typed: string | undefined, suffix: boolean) {
+  if (typed === undefined) return false;
+  let value = clean(typed);
+  const target = clean(answer);
+  if (suffix && value.startsWith('-')) value = value.slice(1).trim();
+  if (!value || !target) return false;
+  if (polite(target) && value[0] !== target[0]) return false;
+  return fold(value) === fold(target);
+}
+/** Correction d'un tableau (GridGames.check) : chaque case, sa forme juste et sa règle courte si elle est fausse. */
+function checkTable(item: ItemRec, typed: Record<string, string>) {
+  const checks: CellCheck[] = [];
+  let right = 0;
+  for (const row of item.grid?.rows ?? []) {
+    for (const cell of row.cells) {
+      if (cell.given) continue;
+      const text = typed[cell.id];
+      const shown = text === undefined ? null : clean(text).slice(0, 40);
+      const suffix = Boolean(cell.before && /\p{L}$/u.test(cell.before));
+      const correct = cellCorrect(cell.answer, text, suffix);
+      if (correct) right++;
+      const capital = !correct && shown !== null && polite(clean(cell.answer)) && fold(shown) === fold(clean(cell.answer));
+      const note = correct ? null : capital ? 'Forme de politesse : toujours avec une majuscule.' : cell.note;
+      checks.push({ id: cell.id, correct, expected: cell.answer, ...(shown ? { given: shown } : {}), ...(note ? { note } : {}) });
+    }
+  }
+  return { correct: right === checks.length && checks.length > 0, right, cells: checks.length, checks };
+}
+/** Réponses possibles d'une colonne, montrées à la fin. */
+const columnAnswers = (item: ItemRec): GridWord[] => (item.grid?.words ?? []).map((word) => ({ text: entryText(word), translation: word.translation,
+  ...(word.translationEn ? { translationEn: word.translationEn } : {}) }));
+
 /** Vue du joueur : jamais le corrigé (article à deviner, phrase juste, paire). */
 function itemView(game: PlayedGameId, item: ItemRec): GameItem {
   const { id, word, article, translation, translationEn, lang, tokens } = item;
@@ -277,10 +489,17 @@ function itemView(game: PlayedGameId, item: ItemRec): GameItem {
     return { id, word, article: game === 'plurals' ? article : null, translation, translationEn, lang: null, pair: null, tokens: null,
       options: item.options ?? [], kind: item.kind ?? null, context: item.context ?? null };
   }
+  if (isGridGame(game)) {
+    const grid = publicGrid(game, item);
+    return { id, word, article: null, translation, translationEn, lang: null, pair: null, tokens: null, options: null, kind: item.kind ?? null,
+      context: item.context ?? null, ...(grid ? { grid } : {}) };
+  }
   if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null };
   return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
 const timed = (game: PlayedGameId) => game === 'speed' || game === 'articles';
+/** Limite d'une manche (GameRules.timeLimitSeconds) : 60 s chronométré, 120 s pour Stadt, Land, Fluss (EVO-159), sinon null. */
+const limitSeconds = (game: PlayedGameId) => (game === 'categories' ? CATEGORY_SECONDS : timed(game) ? 60 : null);
 /** Secondes par question du quiz d'un défi (GameRules.QUIZ_SECONDS). */
 export const QUIZ_SECONDS = 20;
 function rulesOf(game: PlayedGameId, count: number) {
@@ -290,24 +509,32 @@ function rulesOf(game: PlayedGameId, count: number) {
   if (game === 'mystery') return { maxScore: 600, perCorrect: 100, perWrong: 0, attempts: 6, timeLimitSeconds: null };
   if (game === 'quiz') return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: 1, timeLimitSeconds: null, questionSeconds: QUIZ_SECONDS };
   if (isSortGame(game)) return { maxScore: 10 * count, perCorrect: 10, perWrong: sortPenalty(game), attempts: 1, timeLimitSeconds: null, questionSeconds: sortSeconds(game) };
+  // EVO-159 : 10 points par mot accepté en 120 s ; tableaux : 10 par case juste (count : cases à remplir), corrigés une fois.
+  if (game === 'categories') return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: null, timeLimitSeconds: CATEGORY_SECONDS };
+  if (isTableGame(game)) return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: 1, timeLimitSeconds: null };
   return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: null, timeLimitSeconds: null };
 }
 /** Une réponse par élément, corrigée tout de suite (quiz d'un défi, jeux de classement). */
 const choiceGame = (game: PlayedGameId) => game === 'quiz' || isSortGame(game);
-/** Phrases closes (juste, ou deux essais), questions répondues et éléments rangés : reprise d'une manche (GameResource.closed). */
+/** Règles d'une manche d'après ses éléments : les tableaux comptent leurs cases (EVO-159), les autres leurs éléments. */
+const roundRules = (game: PlayedGameId, items: ItemRec[]) => rulesOf(game, isTableGame(game) ? items.reduce((sum, item) => sum + inputsOf(item), 0) : items.length);
+/**
+ * Phrases closes (juste, ou deux essais), questions répondues, éléments rangés et tableaux corrigés : reprise d'une manche
+ * (GameResource.closed).
+ */
 function closedOf(round: RoundRec): string[] {
-  if (round.game !== 'sentence' && !choiceGame(round.game)) return [];
+  if (round.game !== 'sentence' && !choiceGame(round.game) && !isTableGame(round.game)) return [];
   return round.items.filter((item) => {
     const tries = round.attempts[item.id] ?? [];
-    return tries.length > 0 && (choiceGame(round.game) || tries.some((attempt) => attempt.correct) || tries.length >= 2);
+    return tries.length > 0 && (choiceGame(round.game) || isTableGame(round.game) || tries.some((attempt) => attempt.correct) || tries.length >= 2);
   }).map((item) => item.id);
 }
 function roundView(round: RoundRec): GameRound {
   const challenge = round.challengeId ? data().challenges.find((item) => item.id === round.challengeId) : null;
   return {
     id: round.id, game: round.game, status: round.status, startedAt: round.startedAt, expiresAt: round.expiresAt,
-    timeLimitSeconds: timed(round.game) ? 60 : null, serverTime: now(), items: round.items.map((item) => itemView(round.game, item)),
-    rules: rulesOf(round.game, round.items.length), challenge: challenge ? { challengeId: challenge.id, targetScore: challenge.targetScore } : null,
+    timeLimitSeconds: limitSeconds(round.game), serverTime: now(), items: round.items.map((item) => itemView(round.game, item)),
+    rules: roundRules(round.game, round.items), challenge: challenge ? { challengeId: challenge.id, targetScore: challenge.targetScore } : null,
     closed: closedOf(round),
   };
 }
@@ -330,7 +557,8 @@ function duration(game: PlayedGameId, declared: unknown, elapsed: number, flags:
   if (!Number.isInteger(value) || value < 0 || value > 3_600_000) throw invalid('durationMs : de 0 à 3 600 000.');
   let kept = value;
   if (value > elapsed + 2000) { flags.add('clock'); kept = elapsed + 2000; }
-  return timed(game) ? Math.min(kept, 60_000) : kept;
+  const limit = limitSeconds(game);
+  return limit ? Math.min(kept, limit * 1000) : kept;
 }
 function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, elapsed: number): Outcome {
   const flags = new Set<string>();
@@ -363,6 +591,43 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
     tooFast(instants, flags);
     return { score: Math.max(0, 10 * correct + sortPenalty(round.game) * wrong), maxScore: 10 * items.length, correct, total: items.length,
       durationMs, flags: [...flags] as GameResult['flags'], details };
+  }
+  if (isTableGame(round.game)) {
+    // Tableaux (GridGames.tableOutcome) : la correction gardée de chaque tableau, 10 points par case juste.
+    let right = 0;
+    let cells = 0;
+    const instants: number[] = [];
+    const details = items.map((item) => {
+      cells += inputsOf(item);
+      const first = (round.attempts[item.id] ?? [])[0];
+      if (first) instants.push(first.atMs);
+      const check = checkTable(item, first?.cells ?? {});
+      right += check.right;
+      return { itemId: item.id, correct: check.correct, expected: null, points: 10 * check.right, cells: check.checks };
+    });
+    tooFast(instants, flags);
+    return { score: 10 * right, maxScore: 10 * cells, correct: right, total: cells, durationMs, flags: [...flags] as GameResult['flags'], details };
+  }
+  if (round.game === 'categories') {
+    // Stadt, Land, Fluss (StadtLandFluss.outcome) : 10 points par mot accepté ; trop rapide entre deux mots acceptés.
+    const kept = categoryKept(round, answers, flags);
+    let correct = 0;
+    const instants: number[] = [];
+    const details = items.map((item) => {
+      const answer = kept.get(item.id);
+      const typed = typeof answer?.answer === 'string' ? answer.answer : null;
+      const verdict = judgeWord(item, typed);
+      const accepted = verdict.status === 'accepted';
+      if (accepted) { correct++; instants.push(answer?.atMs ?? 0); }
+      const given = typed === null ? '' : clean(typed).slice(0, 40);
+      return {
+        itemId: item.id, correct: accepted, expected: !accepted && verdict.entry ? entryText(verdict.entry) : null, ...(given ? { given } : {}),
+        ...(verdict.note ? { note: verdict.note } : {}), points: accepted ? 10 : 0, answers: columnAnswers(item),
+      };
+    });
+    tooFast(instants, flags);
+    round.answers = [...kept.values()];
+    return { score: 10 * correct, maxScore: 10 * items.length, correct, total: items.length, durationMs, flags: [...flags] as GameResult['flags'], details };
   }
   if (round.game === 'sentence') {
     let score = 0;
@@ -529,6 +794,8 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
     match: entries.length >= 4, typing: entries.length >= 4, listening: entries.length >= 4, speed: entries.length >= 4,
     memory: memoryItems(entries, probe()) !== null, articles: articleItems(entries, probe()) !== null, sentence: sentenceItems(entries, probe()) !== null, mystery: true,
     ...Object.fromEntries(sortGameIds.map((game) => [game, entries.length >= 4 && sortItems(game, levelsUpTo(learnerLevel(actor)), probe()) !== null])) as Record<SortGameId, boolean>,
+    // EVO-159 : jeux de grille sur les cours du niveau suivi et des niveaux d'avant, après quelques leçons.
+    ...Object.fromEntries(gridGameIds.map((game) => [game, entries.length >= 4 && gridItems(game, learnerLevel(actor), probe()) !== null])) as Record<GridGameId, boolean>,
   };
   const store = data();
   const bestOf = (game: GameId, period: GamePeriod) => {
@@ -595,13 +862,14 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
     const entries = await gameEntries(actor, request);
     // EVO-158 : jeux de classement seuls sur les niveaux suivis (le sien et ceux d'avant), après quelques leçons.
     items = isSortGame(game) ? (entries.length >= 4 ? sortItems(game, levelsUpTo(learnerLevel(actor)), next) : null)
+      : isGridGame(game) ? (entries.length >= 4 ? gridItems(game, learnerLevel(actor), next) : null)
       : game === 'memory' ? memoryItems(entries, next) : game === 'articles' ? articleItems(entries, next) : sentenceItems(entries, next);
   }
   if (!items) throw conflict(LOCKED);
   const startedAt = new Date();
   const round: RoundRec = {
     id: newId(), learnerId: actor.id, game, items, status: 'open', startedAt: startedAt.toISOString(),
-    expiresAt: new Date(startedAt.getTime() + (timed(game) ? 75_000 : 30 * 60_000)).toISOString(), finishedAt: null, result: null,
+    expiresAt: new Date(startedAt.getTime() + (limitSeconds(game) ? (limitSeconds(game) as number) * 1000 + 15_000 : 30 * 60_000)).toISOString(), finishedAt: null, result: null,
     challengeId, clientId: body.clientId, attempts: {}, guesses: [], dailyWord: null,
   };
   store.rounds.push(round);
@@ -635,9 +903,30 @@ function answerQuiz(round: RoundRec, body: Json) {
   return { correct, attemptsLeft: 0, solution: null, correctIds: item.correctIds ?? [], explanation: item.explanation ?? null };
 }
 
+/** Tableau d'un jeu de grille (EVO-159) : cases écrites, corrigées une fois pour toutes (forme juste, règle courte). */
+function answerTable(round: RoundRec, body: Json) {
+  if (round.status !== 'open') throw conflict('Cette manche est terminée.');
+  if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
+  const item = round.items.find((candidate) => candidate.id === body.itemId);
+  if (!item) throw notFound('Tableau introuvable.');
+  const cells = body.cells && typeof body.cells === 'object' && !Array.isArray(body.cells) ? body.cells as Record<string, unknown> : {};
+  if (Object.keys(cells).length > 40) throw invalid('Trop de cases pour ce tableau.');
+  const typed: Record<string, string> = {};
+  for (const [id, text] of Object.entries(cells)) {
+    if (typeof text !== 'string') continue;
+    if (text.length > 40) throw invalid('Une case dépasse 40 caractères.');
+    typed[id] = text;
+  }
+  if ((round.attempts[item.id] ?? []).length) throw conflict('Ce tableau est déjà corrigé.');
+  const check = checkTable(item, typed);
+  round.attempts[item.id] = [{ correct: check.correct, atMs: Date.now() - Date.parse(round.startedAt), cells: typed, right: check.right }];
+  return { correct: check.correct, attemptsLeft: 0, solution: null, correctIds: null, explanation: item.explanation ?? null, cells: check.checks };
+}
+
 function answerSentence({ actor, params, body }: Context) {
   const round = mine(actor, params[0]);
   if (choiceGame(round.game)) return answerQuiz(round, body);
+  if (isTableGame(round.game)) return answerTable(round, body);
   if (round.game !== 'sentence') throw conflict('Cette manche ne se vérifie pas phrase par phrase.');
   if (round.status !== 'open') throw conflict('Cette manche est terminée.');
   if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
@@ -1037,7 +1326,7 @@ function scopes({ actor }: Context) {
 
 export const routes: Route[] = [
   ['GET', /^\/learning\/games$/, overview],
-  ['POST', /^\/learning\/games\/(match|typing|listening|speed|memory|articles|sentence|genders|plurals|cases|verbs)\/rounds$/, start],
+  ['POST', /^\/learning\/games\/(match|typing|listening|speed|memory|articles|sentence|genders|plurals|cases|verbs|categories|conjugation|declension)\/rounds$/, start],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/answers$`), answerSentence],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/finish$`), finish],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/abandon$`), abandon],
@@ -1130,6 +1419,8 @@ export async function liveItems(actor: UserRec, request: Context['request'], gam
   if (game === 'sentence') return sentenceItems(entries, next);
   // EVO-158 : les éléments du niveau de l'élève qui lance (comme LiveRaceContent : 12, 8 au moins).
   if (isSortGame(game)) { const level = learnerLevel(actor); return level && VERSIONS[level] ? sortItems(game, [level], next) : null; }
+  // EVO-159 : même lettre et mêmes colonnes, mêmes tableaux pour tous (niveau de l'élève qui lance et niveaux d'avant).
+  if (isGridGame(game)) { const level = learnerLevel(actor); return level && VERSIONS[level] ? gridItems(game, level, next) : null; }
   return cardItems(entries, next, game, game === 'speed' ? 40 : 10, 5);
 }
 
@@ -1153,7 +1444,7 @@ function cardItems(entries: Entry[], next: () => number, game: RoundGameId, want
 export function insertLiveRound(learnerId: string, game: RoundGameId, items: LiveItem[], startedAt: number, matchId: string): string {
   const round: RoundRec = {
     id: newId(), learnerId, game, items: structuredClone(items), status: 'open', startedAt: new Date(startedAt).toISOString(),
-    expiresAt: new Date(startedAt + (timed(game) ? 60_000 : 5 * 60_000) + 15_000).toISOString(), finishedAt: null, result: null,
+    expiresAt: new Date(startedAt + (limitSeconds(game) ? (limitSeconds(game) as number) * 1000 : 5 * 60_000) + 15_000).toISOString(), finishedAt: null, result: null,
     challengeId: null, clientId: newId(), attempts: {}, guesses: [], dailyWord: null, matchId,
   };
   data().rounds.push(round);
@@ -1167,6 +1458,26 @@ export function liveRound(roundId: string) {
   if (round.status === 'open' && Date.now() > Date.parse(round.expiresAt)) round.status = 'void';
   return { status: round.status, result: round.result, view: roundView(round), startedAt: Date.parse(round.startedAt) };
 }
+
+/**
+ * Mots acceptés d'une manche de Stadt, Land, Fluss terminée (EVO-159, barème classique d'une partie en direct) : colonne →
+ * mot du cours reconnu (« die Kartoffel ») ; jamais le texte écrit.
+ */
+export function liveCategoryWords(roundId: string): Map<string, string> {
+  const round = data().rounds.find((item) => item.id === roundId);
+  const found = new Map<string, string>();
+  if (!round || round.game !== 'categories' || round.status !== 'finished') return found;
+  for (const answer of round.answers ?? []) {
+    const item = round.items.find((candidate) => candidate.id === answer.itemId);
+    const verdict = item ? judgeWord(item, typeof answer.answer === 'string' ? answer.answer : null) : null;
+    if (item && verdict?.status === 'accepted' && verdict.entry) found.set(item.id, entryText(verdict.entry));
+  }
+  return found;
+}
+/** Mots acceptés d'une colonne (joueurs fictifs d'une partie en direct). */
+export const liveColumnWords = (item: LiveItem) => (item.grid?.words ?? []).map(entryText);
+/** Cases à remplir d'un tableau (joueurs fictifs d'une partie en direct). */
+export const liveTableCells = (item: LiveItem) => inputsOf(item);
 
 /** Abandon d'une manche en direct (joueur parti). */
 export function abandonLiveRound(roundId: string) {
@@ -1183,6 +1494,25 @@ export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: 
   const round = data().rounds.find((item) => item.id === roundId);
   if (!round) return none;
   const elapsed = Math.max(0, Math.min(Math.round(elapsedMs), 3_600_000));
+  if (isTableGame(round.game)) {
+    // EVO-159 (GridGames.tableProgress) : cases des tableaux corrigés, cases justes, série de tableaux sans faute.
+    const done = round.items.map((item) => ({ attempt: (round.attempts[item.id] ?? [])[0], cells: inputsOf(item) })).filter((table) => table.attempt)
+      .sort((a, b) => a.attempt.atMs - b.attempt.atMs);
+    let answered = 0;
+    let right = 0;
+    let streak = 0;
+    let last: boolean | null = null;
+    for (const table of done) {
+      const good = Math.min(table.cells, table.attempt.right ?? 0);
+      answered += table.cells;
+      right += good;
+      last = good === table.cells && table.cells > 0;
+      streak = last ? streak + 1 : 0;
+    }
+    return { answered, correct: right, score: 10 * right, streak, last };
+  }
+  // EVO-159 (StadtLandFluss.progress) : colonnes remplies seulement, points cachés jusqu'à la fin de la course.
+  if (round.game === 'categories') return { ...none, answered: categoryKept(round, answers).size };
   if (isSortGame(round.game)) {
     // EVO-158 (LiveRaceRules.sorted) : éléments rangés au serveur, dans l'ordre des réponses ; pénalité du jeu par erreur.
     const sorted = round.items.map((item) => (round.attempts[item.id] ?? [])[0]).filter(Boolean).sort((a, b) => a.atMs - b.atMs);
@@ -1231,6 +1561,9 @@ export function drawCount(game: PlayedGameId, length: DrawLength): number {
   if (game === 'sentence') return [3, 5, 8][index];
   if (game === 'quiz') return [5, 10, 20][index];
   if (isSortGame(game)) return [8, 12, 20][index];
+  if (game === 'categories') return [4, 5, 6][index];
+  if (game === 'conjugation') return [2, 4, 6][index];
+  if (game === 'declension') return [2, 3, 4][index];
   return [5, 10, 15][index];
 }
 
@@ -1292,6 +1625,11 @@ export function levelDraw(game: RoundGameId, length: DrawLength, entries: Entry[
     const level = entries[0]?.levelCode;
     return level ? sortItems(game, [level], next, count, Math.min(count, 8)) : null;
   }
+  // EVO-159 : colonnes et tableaux du niveau du réservoir (et des niveaux d'avant) ; 4 colonnes ou 2 tableaux au moins.
+  if (isGridGame(game)) {
+    const level = entries[0]?.levelCode ?? null;
+    return gridItems(game, level, next, count, Math.min(count, gridMinimum(game)));
+  }
   return cardItems(entries, next, game, count, game === 'speed' ? 10 : 5);
 }
 
@@ -1334,7 +1672,8 @@ export const seededRandom = (text: string) => random(hash(text));
  */
 export function insertDailyRound(learnerId: string, game: PlayedGameId, items: LiveItem[], closesAt: number, clientId: string): GameRound {
   const startedAt = Date.now();
-  const own = game === 'quiz' ? startedAt + items.length * (QUIZ_SECONDS + 10) * 1000 + 15_000 : startedAt + (timed(game) ? 75_000 : 30 * 60_000);
+  const limit = limitSeconds(game);
+  const own = game === 'quiz' ? startedAt + items.length * (QUIZ_SECONDS + 10) * 1000 + 15_000 : startedAt + (limit ? limit * 1000 + 15_000 : 30 * 60_000);
   const round: RoundRec = {
     id: newId(), learnerId, game, items: structuredClone(items), status: 'open', startedAt: new Date(startedAt).toISOString(),
     expiresAt: new Date(Math.max(startedAt + 1000, Math.min(own, closesAt + 15_000))).toISOString(), finishedAt: null, result: null,
@@ -1367,6 +1706,20 @@ export function previewItemsOf(game: PlayedGameId, items: LiveItem[]) {
       const label = (item.options ?? []).find((option) => item.correctIds?.includes(option.id))?.label;
       return { key: item.id, label: game === 'plurals' && item.article ? `${item.article} ${item.word ?? ''}` : item.word ?? '',
         detail: label ? `${label} · ${item.sentence ?? ''}` : item.sentence ?? null };
+    });
+  }
+  // EVO-159 (GridGames.preview) : colonne et lettre avec quelques réponses, ou titre du tableau avec les formes à trouver.
+  if (game === 'categories') {
+    return items.map((item) => {
+      const words = item.grid?.words ?? [];
+      return { key: item.id, label: `${item.word ?? ''} · ${item.context ?? ''}`, detail: `${words.slice(0, 4).map(entryText).join(', ')}${words.length > 4 ? '…' : ''}` };
+    });
+  }
+  if (isTableGame(game)) {
+    return items.map((item) => {
+      const forms = (item.grid?.rows ?? []).flatMap((row) => row.cells.filter((cell) => !cell.given).map((cell) => cell.answer));
+      return { key: item.id, label: item.context ? `${item.word ?? ''} · ${item.context}` : item.word ?? '',
+        detail: `${forms.slice(0, 8).join(', ')}${forms.length > 8 ? '…' : ''}` };
     });
   }
   if (game === 'sentence') {

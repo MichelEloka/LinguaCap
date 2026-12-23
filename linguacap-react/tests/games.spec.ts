@@ -43,8 +43,8 @@ test('accueil des jeux : entrée « Jeux », jeux de mémoire, jeux des cartes, 
   await expect(page.getByRole('link', { name: 'Jouer : Relier les mots' })).toHaveAttribute('href', '/espace/jeux/relier');
   await expect(page.getByRole('link', { name: 'En direct : Paires cachées' })).toHaveAttribute('href', '/espace/jeux/partie-rapide?jeu=memory');
   await expect(page.getByRole('link', { name: 'En direct : Der, die, das chrono' })).toHaveAttribute('href', '/espace/jeux/partie-rapide?jeu=articles');
-  // EVO-158 : plus les quatre jeux de classement, en direct sur les mots du niveau.
-  await expect(page.getByRole('link', { name: /^En direct : / })).toHaveCount(11);
+  // EVO-158 : plus les quatre jeux de classement, en direct sur les mots du niveau ; EVO-159 : plus les trois jeux de grille.
+  await expect(page.getByRole('link', { name: /^En direct : / })).toHaveCount(14);
   await expect(page.getByRole('link', { name: /Défis · 1 à relever/ })).toBeVisible();
 });
 
