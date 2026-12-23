@@ -6,8 +6,10 @@
  * n'est plus permise (réglage de l'école, camarade parti) reste lisible.
  */
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, CheckCheck, Loader2, Lock, MessageCircle, RotateCcw } from 'lucide-react';
+import { ArrowLeft, CheckCheck, Loader2, Lock, MessageCircle, RotateCcw, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Callout, Skeleton, useToast } from '../../design/kit';
+import { classmateHref } from '../../integration/classmates';
 import { useLive } from '../../integration/live';
 import {
   fetchPeerMessages, markPeerThreadRead, sendPeerMessage, type PeerMessage, type PeerPage, type PeerThread,
@@ -125,6 +127,12 @@ export function PeerThreadView({ token, learnerId, schoolName, self, onBack, onC
           {thread ? <><h2 translate="no">{name}</h2><p>{schoolName ? <>Camarade · <span translate="no">{schoolName}</span></> : 'Camarade de votre école'} <OnlineBadge id={thread.learnerId} /></p></>
             : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
         </div>
+        {/* EVO-151 : profil du camarade (progression, meilleurs scores, bilan des défis, « Défier »). */}
+        {thread && (
+          <Link className="btn btn-ghost btn-sm ex-peer-profile" to={classmateHref(thread.learnerId)} aria-label={`Voir le profil de ${name}`}>
+            <UserRound size={16} aria-hidden="true" /><span>Voir son profil</span>
+          </Link>
+        )}
       </header>
       <div className="ex-thread-body" ref={body} aria-live="polite" aria-busy={live.loading}
         onScroll={(event) => { const element = event.currentTarget; stick.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80; }}>
