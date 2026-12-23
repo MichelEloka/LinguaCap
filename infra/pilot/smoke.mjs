@@ -8141,7 +8141,9 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
       'La notification ouvre la conversation, sans le texte');
   }
 
-  // 4. Départ d'un élève : le principal prévenu.
+  // 4. Départ d'un élève : le principal prévenu. Accepté par le principal, l'élève lui est rattaché : il redevient
+  // autonome (fin de l'accompagnement) avant de quitter l'école, sinon 409 (SchoolRules.LEAVE_WITH_TEACHER).
+  await put(`/admin/users/${ben.id}/teacher`, admin.token, { teacherId: null });
   await done146(`/schools/${schoolId}/leave`, ben.token, {});
   await eventually146(async () => {
     const [left] = await notices146(head.token, 'school_member_left');
