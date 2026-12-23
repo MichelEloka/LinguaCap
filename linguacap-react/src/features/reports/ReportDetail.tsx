@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { Avatar, Callout, Chip, Drawer, Facts, Skeleton, useToast } from '../../design/kit';
+import { SelectField, TextAreaField } from '../../design/kit-form';
 import { requestApi } from '../../integration/api';
 import {
   chosenResolutions, hiddenMessageText, isClosedReport, reportCategoryLabels, reportLimits, reportNumber, reportResolutionLabels,
@@ -136,7 +137,7 @@ function ActionDrawer({ report, action, token, others, onClose, onDone }: {
     }
   }
 
-  const label = action === 'note' ? 'Note pour l’équipe' : optional ? `Message au ${who} (facultatif)` : 'Votre réponse';
+  const label = action === 'note' ? 'Note pour l’équipe' : optional ? `Message au ${who}` : 'Votre réponse';
   return (
     <Drawer title={titles[action]} description={`${reportNumber(report)} · ${targetTitle(report)}`} onClose={onClose}
       footer={<>
@@ -159,24 +160,18 @@ function ActionDrawer({ report, action, token, others, onClose, onDone }: {
           </fieldset>
         )}
         {action === 'resolve' && resolution === 'duplicate' && (
-          <div className="field">
-            <label htmlFor="rp-duplicate">Signalement d’origine</label>
-            <select id="rp-duplicate" value={duplicateOf} onChange={(event) => { setDuplicateOf(event.target.value); setError(''); }}>
-              <option value="">Choisir…</option>
-              {others.filter((item) => item.id !== report.id).map((item) => (
-                <option key={item.id} value={item.id}>{reportNumber(item)} · {targetTitle(item)}</option>
-              ))}
-            </select>
-          </div>
+          <SelectField id="rp-duplicate" label="Signalement d’origine" value={duplicateOf} onChange={(event) => { setDuplicateOf(event.target.value); setError(''); }}>
+            <option value="">Choisir…</option>
+            {others.filter((item) => item.id !== report.id).map((item) => (
+              <option key={item.id} value={item.id}>{reportNumber(item)} · {targetTitle(item)}</option>
+            ))}
+          </SelectField>
         )}
-        <div className="field">
-          <label htmlFor="rp-action-text">{label}</label>
-          <textarea id="rp-action-text" rows={action === 'reply' ? 6 : 4} maxLength={reportLimits.reply} value={text} autoFocus={action !== 'resolve'}
-            placeholder={action === 'reply' ? feature ? 'Merci pour ce retour. Nous…' : 'Merci pour votre signalement. Nous…' : action === 'note' ? 'Diagnostic, fichier en cause, personne à prévenir…'
-              : 'Ce qui a été fait, ou pourquoi aucun changement n’est prévu.'}
-            onChange={(event) => { setText(event.target.value); setError(''); }} />
-          <small className="ex-field-hint">{text.length} / {reportLimits.reply.toLocaleString('fr-FR')}</small>
-        </div>
+        <TextAreaField id="rp-action-text" label={label} optional={optional} rows={action === 'reply' ? 6 : 4} maxLength={reportLimits.reply} value={text}
+          autoFocus={action !== 'resolve'} counter={{ value: text.length, max: reportLimits.reply }}
+          placeholder={action === 'reply' ? feature ? 'Merci pour ce retour. Nous…' : 'Merci pour votre signalement. Nous…' : action === 'note' ? 'Diagnostic, fichier en cause, personne à prévenir…'
+            : 'Ce qui a été fait, ou pourquoi aucun changement n’est prévu.'}
+          onChange={(event) => { setText(event.target.value); setError(''); }} />
         {error && <p className="inline-message warning" role="alert">{error}</p>}
         <p className="rp-form-note">
           {action === 'note' ? <><EyeOff size={15} aria-hidden="true" /> Visible de l’équipe seulement.</>

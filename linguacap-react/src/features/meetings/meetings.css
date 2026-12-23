@@ -120,6 +120,9 @@
   .mt-invite-actions > *, .mt-banner-actions > *, .mt-banner-action { flex: 1 1 auto; }
   .mt-item { grid-template-columns: auto minmax(0, 1fr); padding: .8rem 1rem; }
   .mt-item-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  /* Rencontres suivantes : le bouton-icône reste à droite de la ligne plutôt que seul sur une ligne de plus. */
+  .mt-item:has(> .mt-item-actions .mt-join.is-quiet) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .mt-item:has(> .mt-item-actions .mt-join.is-quiet) > .mt-item-actions { grid-column: auto; }
   .mt-list.is-compact .mt-item { padding: .6rem 0; }
   .mt-time { min-width: 0; }
   .mt-days { padding: .25rem 1rem 1rem; }

@@ -2,7 +2,8 @@
 .jr { display: grid; gap: 1rem; min-width: 0; }
 /* Rangée compacte, comme la barre des indicateurs : libellés discrets, contrôles de 36 px, filet sous la rangée. */
 .jr-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .65rem .75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-.jr-filters > .kit-field { gap: .25rem; min-width: 128px; flex: 1 1 128px; max-width: 220px; }
+/* 160 px au moins : « Tous les auteurs », « Toutes les écoles » se lisent en entier ; deux filtres par ligne sur tablette. */
+.jr-filters > .kit-field { gap: .25rem; min-width: 160px; flex: 1 1 160px; max-width: 220px; }
 .jr-filters .kit-field-label { color: var(--muted); font-size: var(--text-xs); letter-spacing: .01em; }
 @media (min-width: 761px) and (pointer: fine) {
   .jr-filters .kit-control { min-height: 36px; padding-block: .3rem; font-size: var(--text-sm); }

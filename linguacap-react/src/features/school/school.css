@@ -190,6 +190,8 @@
   .sc-person:has(.sc-person-actions :is(button, select, a)) .sc-person-main { flex-basis: calc(100% - 36px - .85rem); }
   .sc-person-actions:has(:is(button, select, a)) { flex: 1 1 100%; justify-content: flex-start; margin-left: calc(36px + .85rem); }
   .sc-person-actions select { flex: 1 1 9rem; max-width: 16rem; }
+  /* Pastille seule (principal, rôle) : elle reste sur la ligne du nom. */
+  .sc-person:not(:has(.sc-person-actions :is(button, select, a))) .sc-person-main { flex-basis: 0; }
 }
 /* Élèves (colonne étroite) : même disposition sur ordinateur, plutôt que des actions repliées tantôt à droite, tantôt dessous. */
 .sc-people.is-stacked .sc-person:has(.sc-person-actions :is(button, select, a)) .sc-person-main { flex-basis: calc(100% - 36px - .85rem); }

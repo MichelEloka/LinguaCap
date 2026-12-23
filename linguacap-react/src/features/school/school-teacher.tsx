@@ -368,7 +368,8 @@ export function TeacherMembers({ token, school, onChange }: { token: string; sch
                 {teacher.joinedAt && <small>Membre · <time dateTime={teacher.joinedAt}>{sinceMoment(teacher.joinedAt)}</time></small>}
               </span>
               <span className="sc-person-actions">
-                <RoleBadge role={teacher.role} />
+                {/* « Professeur » va de soi dans cette liste : seul le principal porte une pastille (EVO-150). */}
+                {teacher.role === 'principal' && <RoleBadge role={teacher.role} />}
                 {principal && teacher.role !== 'principal' && (
                   <>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAction({ kind: 'principal', member: teacher })}

@@ -100,7 +100,7 @@ export function FeedbackDialog({ token, role, screen, onClose, onReportProblem }
               aria-invalid={Boolean(error) && !area || undefined} placeholder="Choisir…"
               options={areas.map((option) => ({ value: option.id, label: option.title }))} />
             <div className="fb-dialog-stars">
-              <p className="fb-label">Votre note <span>(facultative)</span></p>
+              <p className="kit-field-label">Votre note <span className="kit-field-optional">Facultative</span></p>
               <StarPicker value={stars} onChange={setStars} label="Votre note de la fonctionnalité" compact />
               {stars !== null && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStars(null)}>Retirer la note</button>}
             </div>

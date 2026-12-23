@@ -79,7 +79,7 @@ export function StarPicker({ value, onChange, label, invalid = false, compact = 
 function ReasonChips({ value, onChange }: { value: RatingReason[]; onChange: (value: RatingReason[]) => void }) {
   return (
     <fieldset className="fb-reasons">
-      <legend>Qu’est-ce qui n’allait pas ? <span>(facultatif)</span></legend>
+      <legend className="kit-field-label">Qu’est-ce qui n’allait pas ? <span className="kit-field-optional">Facultatif</span></legend>
       <div>
         {ratingReasons.map((reason) => {
           const selected = value.includes(reason);
