@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Check, Clock, X } from 'lucide-react';
 import { useToast } from '../../design/kit';
 import { activeLocale } from '../../i18n/locale';
+import { translated } from '../../i18n/translator';
 import { answerQuiz, type GameItem, type GameRound, type QuizChoice, type SentenceCheck, type SortGameId } from '../../integration/games';
 import { errorText } from '../exchanges/common';
 import { Countdown } from '../live-quiz/live-ui';
@@ -49,6 +50,13 @@ const binHints: Record<string, string> = {
   e: 'sans inflexion', 'umlaut-e': 'avec inflexion', er: 'sans inflexion', 'umlaut-er': 'avec inflexion', en: 'jamais d’inflexion',
   s: 'mots d’emprunt', none: 'même forme', umlaut: 'inflexion seule',
 };
+
+/**
+ * Une ligne de la règle, traduite (interface en anglais), ses terminaisons gardées d'un bloc : « -(e)n », « -ung » ne se
+ * coupent pas après le trait d'union en fin de ligne (trait d'union insécable). Traduite ici, avant le changement : le
+ * texte affiché ne correspond plus aux clés du dictionnaire.
+ */
+const ruleLine = (line: string) => translated(line).replace(/(^|[\s(/«“])-(?=[\p{L}(])/gu, '$1‑');
 
 /** Phrase du cours, le groupe à ranger mis en évidence (sans tenir compte de la majuscule en début de phrase). */
 function marked(sentence: string, group: string): ReactNode {
@@ -193,7 +201,7 @@ export function SortBoard({ token, round, onDone, onChecked }: {
           {reveal.check.solution && <p className="gm-sort-solution" lang="de" translate="no">{reveal.check.solution}</p>}
           {lines.length > 0 && (
             <div className="gm-sort-rule">
-              {lines.map((line, at) => <p key={at} className={at ? 'muted' : undefined}>{line}</p>)}
+              {lines.map((line, at) => <p key={at} className={at ? 'muted' : undefined}>{ruleLine(line)}</p>)}
             </div>
           )}
           {reveal.check.example && (
