@@ -7326,8 +7326,8 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     return post(`/learning/games/rounds/${sentence.id}/answers`, kim.token, { itemId: item.id, order }, status);
   };
   const shuffled = sentence.items[0].tokens.map((token) => token.id);
-  assert.deepEqual(await check(sentences[0], shuffled), { correct: false, attemptsLeft: 1, solution: null });
-  assert.deepEqual(await check(sentences[0], orderOf(sentences[0])), { correct: true, attemptsLeft: 0, solution: null });
+  assert.deepEqual(await check(sentences[0], shuffled), { correct: false, attemptsLeft: 1, solution: null, correctIds: null, explanation: null });
+  assert.deepEqual(await check(sentences[0], orderOf(sentences[0])), { correct: true, attemptsLeft: 0, solution: null, correctIds: null, explanation: null });
   await check(sentences[0], orderOf(sentences[0]), 409);
   await check(sentences[1], ['k0'], 400);
   for (const item of sentences.slice(1)) assert.equal((await check(item, orderOf(item))).correct, true);
