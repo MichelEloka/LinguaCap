@@ -55969,7 +55969,11 @@
               "speed",
               "memory",
               "articles",
-              "sentence"
+              "sentence",
+              "genders",
+              "plurals",
+              "cases",
+              "verbs"
             ]
           },
           "opponentId": {
@@ -56161,7 +56165,11 @@
               "speed",
               "memory",
               "articles",
-              "sentence"
+              "sentence",
+              "genders",
+              "plurals",
+              "cases",
+              "verbs"
             ]
           },
           "raceSeconds": {
@@ -56268,7 +56276,11 @@
               "speed",
               "memory",
               "articles",
-              "sentence"
+              "sentence",
+              "genders",
+              "plurals",
+              "cases",
+              "verbs"
             ]
           },
           "raceSeconds": {
@@ -56399,7 +56411,11 @@
               "speed",
               "memory",
               "articles",
-              "sentence"
+              "sentence",
+              "genders",
+              "plurals",
+              "cases",
+              "verbs"
             ]
           },
           "kind": {
@@ -56680,9 +56696,13 @@
           "memory",
           "articles",
           "sentence",
-          "mystery"
+          "mystery",
+          "genders",
+          "plurals",
+          "cases",
+          "verbs"
         ],
-        "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour). Les cartes classiques n’ont ni score ni classement."
+        "description": "Jeux notés (lot B) : match (Associer, ancien « Paires » d’EVO-068), typing (Écrire le mot), listening (Écoute), speed (Contre-la-montre, 60 s), memory (Paires, mémoire), articles (Der, die, das chrono, 60 s), sentence (Phrase en désordre), mystery (Mot mystère du jour), et les jeux de classement (EVO-158) : genders (Genre avancé), plurals (Pluriels), cases (Prépositions et cas), verbs (Verbes). Les cartes classiques n’ont ni score ni classement."
       },
       "PlayedGameId": {
         "type": "string",
@@ -56695,6 +56715,10 @@
           "articles",
           "sentence",
           "mystery",
+          "genders",
+          "plurals",
+          "cases",
+          "verbs",
           "quiz"
         ],
         "description": "Jeu d’une manche jouée : les jeux notés, et quiz (quiz court d’un défi LinguaKlar, EVO-161 : jamais une manche seule, ni record, ni historique, ni classement de jeu)."
@@ -56708,7 +56732,11 @@
           "speed",
           "memory",
           "articles",
-          "sentence"
+          "sentence",
+          "genders",
+          "plurals",
+          "cases",
+          "verbs"
         ],
         "description": "Jeux qui s’ouvrent par une manche."
       },
@@ -56942,7 +56970,7 @@
           "tokens",
           "options"
         ],
-        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux.",
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements). Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question.",
         "properties": {
           "id": {
             "type": "string"
@@ -57037,12 +57065,30 @@
                   "$ref": "#/components/schemas/QuizChoice"
                 },
                 "minItems": 2,
-                "maxItems": 6
+                "maxItems": 8
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "preposition",
+              "rection",
+              "object",
+              "place",
+              "group",
+              "separable",
+              "auxiliary",
+              "strength"
+            ],
+            "description": "Jeux de classement (EVO-158), absent sinon : type de question. Prépositions et cas : preposition (préposition seule, avec la case mixte), rection (verbe ou adjectif + préposition), object (verbe et cas de son complément), place (verbe de position ou de déplacement suivi d’une préposition mixte : wo ? ou wohin ?), group (groupe d’une phrase du cours). Verbes : separable, auxiliary (haben ou sein), strength (fort, faible ou mixte). Absent pour Genre avancé et Pluriels."
+          },
+          "context": {
+            "type": "string",
+            "description": "Jeux de classement (EVO-158), absent sinon : indice servi avec l’élément (phrase du cours où se trouve le groupe, préposition d’une rection…), jamais la réponse."
           }
         }
       },
@@ -57112,7 +57158,7 @@
                 "type": "null"
               }
             ],
-            "description": "Quiz d’un défi (EVO-161) : temps par question (20 s) ; null pour les autres jeux."
+            "description": "Quiz d’un défi (EVO-161) : temps par question (20 s) ; jeux de classement (EVO-158) : temps par élément (12 s pour Genre avancé, 15 s pour les autres) ; null pour les autres jeux."
           }
         }
       },
@@ -57509,7 +57555,7 @@
                 "type": "null"
               }
             ],
-            "description": "Quiz d’un défi (EVO-161) : bonne réponse, une fois la question répondue ; null pour une phrase."
+            "description": "Quiz d’un défi (EVO-161) et jeux de classement (EVO-158) : bonne réponse (bonne case), une fois l’élément répondu ; null pour une phrase."
           },
           "explanation": {
             "oneOf": [
@@ -57519,7 +57565,12 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Jeux de classement (EVO-158) : la règle en une phrase simple, puis ses exceptions courantes (une par ligne)."
+          },
+          "example": {
+            "type": "string",
+            "description": "Jeux de classement (EVO-158), absent sinon : phrase du cours publié où se trouve l’élément, quand il y en a une."
           }
         }
       },
@@ -59541,9 +59592,13 @@
           "speed",
           "memory",
           "articles",
-          "sentence"
+          "sentence",
+          "genders",
+          "plurals",
+          "cases",
+          "verbs"
         ],
-        "description": "Jeu d’un défi : quiz court (questions de la banque publiée du niveau et de ses cours, 20 s chacune) ou un des sept jeux à manche, tiré du réservoir du cours publié du niveau (EVO-157). Jamais le Mot mystère."
+        "description": "Jeu d’un défi : quiz court (questions de la banque publiée du niveau et de ses cours, 20 s chacune) ou un des jeux à manche (les sept d’EVO-157 et les quatre jeux de classement d’EVO-158), tiré du réservoir du cours publié du niveau. Jamais le Mot mystère."
       },
       "DailyLength": {
         "type": "string",
