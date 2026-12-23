@@ -8056,7 +8056,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   await done146(`/schools/${schoolId}/requests/${ben.id}/accept`, head.token, {});
   await eventually146(async () => {
     const accepted = await notices146(ana.token, 'school_request_accepted');
-    assert.equal(accepted[0]?.title, `Votre demande pour rejoindre ${schoolName} est acceptée`, 'Demande acceptée annoncée');
+    assert.equal(accepted[0]?.title, `Votre demande pour rejoindre « ${schoolName} » est acceptée`, 'Demande acceptée annoncée');
     assert.equal(accepted[0]?.link, '/espace/ecole');
     assert.equal((await api('/notifications/summary', head.token)).todo.some((item) => item.kind === 'school_requests'), false,
       'Plus rien à traiter');
