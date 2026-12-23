@@ -1,0 +1,137 @@
+/* Paires cachées (EVO-147) : grandes cartes qui remplissent l'écran, retournement en 3D, liste des paires de la fin.
+   Hauteur des cartes : la place laissée sous l'en-tête du jeu (--mem-room) partagée entre les rangées, bornée par la
+   largeur de la carte (ni bande étroite, ni carte en hauteur démesurée) ; colonnes selon le nombre de cartes et le sens
+   de l'écran. Thème sombre par les jetons ; aucun mouvement quand l'appareil demande de les réduire. */
+
+/* Le cadre du jeu s'élargit pour ce plateau (les autres jeux gardent 52 rem). */
+.gm-shell:has(.gm-mem) { width: min(100%, 76rem); }
+
+.gm-mem { --mem-gap: var(--s-3); --mem-room: calc(100dvh - 19.75rem); --mem-flip: 340ms; gap: var(--s-4); container-type: inline-size; }
+
+/* Bandeau : paires trouvées, coups, coups de pouce, avancement, puis coup de pouce et son. */
+.gm-mem-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); min-width: 0; min-height: 2.5rem; }
+.gm-mem-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-5); margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.gm-mem-stat { display: inline-flex; align-items: baseline; gap: .4rem; white-space: nowrap; }
+.gm-mem-stat strong { color: var(--ink); font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; }
+.gm-mem-pips { display: flex; flex: 1 1 6rem; gap: 4px; max-width: 14rem; margin-inline: auto; }
+.gm-mem-pips span { flex: 1 1 0; height: 6px; border-radius: var(--r-full); background: var(--sunken); transition: background-color var(--t-base) ease; }
+.gm-mem-pips span.is-on { background: var(--brand); }
+.gm-mem-tools { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; }
+.gm-mem-hint { animation: gm-mem-in var(--t-base) var(--ease) both; }
+.gm-mem-cost { color: var(--muted); font-variant-numeric: tabular-nums; }
+.gm-mem-sound[aria-pressed='true'] { color: var(--brand-700); }
+@keyframes gm-mem-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* Plateau */
+.gm-mem-board { --cols: 4; --rows: 3;
+  --card-w: calc((100cqi - (var(--cols) - 1) * var(--mem-gap)) / var(--cols));
+  --card-h: calc((var(--mem-room) - (var(--rows) - 1) * var(--mem-gap)) / var(--rows));
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: clamp(calc(var(--card-w) * .62), var(--card-h), min(calc(var(--card-w) * 1.3), 15rem));
+  gap: var(--mem-gap); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.gm-mem-board.is-16 { --rows: 4; }
+.gm-mem-board.is-20 { --cols: 5; --rows: 4; }
+@media (orientation: portrait) {
+  .gm-mem-board.is-12 { --cols: 3; --rows: 4; }
+  .gm-mem-board.is-20 { --cols: 4; --rows: 5; }
+}
+.gm-mem-board > li { display: grid; min-width: 0; min-height: 0; }
+
+/* Carte : le bouton ne tourne pas (anneau de focus net), sa doublure porte le dos et la face. */
+.gm-mem-card { position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: var(--r-lg);
+  color: var(--ink); background: none; font: inherit; cursor: pointer; perspective: 1100px; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-fast) ease; }
+.gm-mem-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.gm-mem-card:not(.is-shown):hover { transform: translateY(-1px); }
+.gm-mem-card[aria-disabled='true'] { cursor: default; }
+.gm-mem-inner { position: absolute; inset: 0; border-radius: inherit; transform-style: preserve-3d; transition: transform var(--mem-flip) var(--ease); }
+.gm-mem-card.is-shown .gm-mem-inner { transform: rotateY(180deg); }
+.gm-mem-face { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
+  gap: .3em; min-width: 0; padding: max(.75rem, 12%) max(.4rem, 7%);
+  border: 1px solid var(--line-strong); border-radius: inherit; overflow: hidden; text-align: center;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+/* Dos : papier gris et miniature du logo en creux. */
+.gm-mem-back { background: var(--surface-2); transition: border-color var(--t-fast) ease; }
+.gm-mem-card:not(.is-shown):hover .gm-mem-back { border-color: var(--ink-2); }
+.gm-mem-mark { width: clamp(1.5rem, 26%, 3.25rem); height: auto; color: var(--line-strong); opacity: .7; --mark-stem: var(--surface-2); --mark-wave: var(--surface-2); }
+
+/* Face : mot allemand (serif, article à sa couleur) ou traduction ; le texte ne se lit qu'une fois la carte retournée. */
+.gm-mem-front { transform: rotateY(180deg); border-color: var(--brand); background: var(--surface); box-shadow: inset 0 0 0 1px var(--brand);
+  font-size: clamp(.8rem, 2.2vw, 1.4rem); transition: background-color var(--t-base) ease, border-color var(--t-base) ease, box-shadow var(--t-base) ease; }
+.gm-mem-front > * { visibility: hidden; transition: visibility 0s linear var(--mem-flip); }
+.gm-mem-card.is-shown .gm-mem-front > * { visibility: visible; transition-delay: 0s; }
+.gm-mem-word { max-width: 100%; color: var(--ink); font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; -webkit-hyphens: manual; hyphens: manual; }
+.gm-mem-front.is-de .gm-mem-word { font-family: var(--font-display); font-weight: 600; }
+.gm-mem-article { padding: .1em .55em; border-radius: var(--r-sm); font-size: max(11px, .45em); font-weight: 600; line-height: 1.35; }
+.gm-mem-article.is-der { color: var(--der); background: var(--der-50); }
+.gm-mem-article.is-die { color: var(--die); background: var(--die-50); }
+.gm-mem-article.is-das { color: var(--das); background: var(--das-50); }
+.gm-mem-check { position: absolute; top: max(.4rem, 5%); right: max(.4rem, 5%); width: clamp(.8rem, 9%, 1.1rem); height: auto; color: var(--brand); }
+
+/* États : trouvée (accent discret, toujours lisible), ratée (brique), montrée par le coup de pouce (filet pointillé). */
+.gm-mem-card.is-found .gm-mem-front { border-color: var(--brand-100); background: var(--brand-50); box-shadow: none; }
+.gm-mem-card.is-wrong .gm-mem-front { border-color: var(--danger); background: var(--danger-50); box-shadow: inset 0 0 0 1px var(--danger); }
+.gm-mem-card.is-peek .gm-mem-front { border: 2px dashed var(--brand); box-shadow: none; }
+.gm-mem-card.is-wrong .gm-mem-inner { animation: gm-mem-shake 300ms ease var(--mem-flip); }
+.gm-mem-card.is-new .gm-mem-inner { animation: gm-mem-match 360ms var(--ease) var(--mem-flip); }
+@keyframes gm-mem-shake {
+  0%, 100% { transform: rotateY(180deg); }
+  25% { transform: rotateY(180deg) translateX(-3px); }
+  75% { transform: rotateY(180deg) translateX(3px); }
+}
+@keyframes gm-mem-match { 0%, 100% { transform: rotateY(180deg); } 45% { transform: rotateY(180deg) scale(1.03); } }
+
+/* Taille de la partie (écran de départ) */
+.gm-mem-sizes { width: min(100%, 32rem); text-align: left; }
+.gm-mem-sizes .kit-choices-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Paires de la partie (fin) */
+.gm-mem-pairs { display: grid; gap: var(--s-2); width: min(100%, 42rem); min-width: 0; text-align: left; }
+.gm-mem-pairs h3 { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.gm-mem-pairs ul { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.gm-mem-pairs li { display: grid; grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1fr) auto; grid-template-areas: 'listen de meaning state';
+  align-items: center; gap: .25rem var(--s-3); min-height: 3.25rem; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.gm-mem-listen { grid-area: listen; }
+.gm-mem-listen[aria-pressed='true'] { color: var(--brand-700); }
+.gm-mem-pair-de { grid-area: de; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem; min-width: 0; }
+.gm-mem-pair-de .gm-mem-article { font-size: var(--text-xs); }
+.gm-mem-pair-de strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.gm-mem-pair-de small { flex-basis: 100%; color: var(--muted); font-size: var(--text-sm); }
+.gm-mem-pair-meaning { grid-area: meaning; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.gm-mem-pair-state { grid-area: state; display: inline-flex; align-items: center; color: var(--brand); font-size: var(--text-sm); white-space: nowrap; }
+.gm-mem-pairs li.is-missed .gm-mem-pair-state { color: var(--muted); }
+
+/* Téléphones et tablettes tactiles : place prise par la barre du bas, cartes plus serrées. */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .gm-mem { --mem-room: calc(100dvh - 21rem); --mem-gap: var(--s-2); gap: var(--s-3); }
+}
+/* Partie en direct (EVO-154) : sous 900 px, le classement passe au-dessus du plateau ; le plateau se réduit d'autant
+   (--lr-runners : nombre de joueurs ; lignes du classement sans barre d'avancement) pour tenir dans l'écran avec lui. */
+@media (max-width: 900px) {
+  .lr-layout.is-playing:has(.gm-mem) .lr-progress { display: none; }
+  .lr-layout.is-playing .gm-mem { --mem-room: calc(100dvh - 25.5rem - var(--lr-runners, 2) * 3.25rem); }
+}
+@media (min-width: 600px) and (max-width: 900px) {
+  .lr-layout.is-playing .gm-mem-board.is-12 { --cols: 4; --rows: 3; }
+}
+
+/* Téléphones : le plateau quitte son cadre pour donner toute la largeur aux cartes. */
+@media (max-width: 480px) {
+  .gm-stage.gm-mem { --mem-room: calc(100dvh - 20.5rem); padding: 0; border: 0; border-radius: 0; background: none; }
+  .gm-mem-pips { display: none; }
+  /* Coup de pouce : l'ampoule et le coût (le nom reste lu et en infobulle) ; coups de pouce comptés à la fin. */
+  .gm-mem-hint-label, .gm-mem-stat.is-hints { display: none; }
+  .gm-mem-stats { gap: var(--s-1) var(--s-4); }
+  .gm-mem-stat strong { font-size: 1.3rem; }
+  .gm-mem-sizes .kit-choice { justify-content: center; padding: .7rem .5rem; text-align: center; }
+  .gm-mem-sizes .kit-choice-check { display: none; }
+  .gm-mem-pairs li { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'listen de state' '. meaning meaning'; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-mem-inner, .gm-mem-card, .gm-mem-front, .gm-mem-front > *, .gm-mem-pips span { transition: none; }
+  .gm-mem-card.is-wrong .gm-mem-inner, .gm-mem-card.is-new .gm-mem-inner, .gm-mem-hint { animation: none; }
+  .gm-mem-card:not(.is-shown):hover { transform: none; }
+}

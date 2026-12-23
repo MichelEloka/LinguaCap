@@ -10,10 +10,12 @@ import { BookOpenCheck, Play } from 'lucide-react';
 import { Callout, SkeletonCard } from '../../design/kit';
 import { useLive } from '../../integration/live';
 import {
-  fetchGames, gameLabels, gamesHref, slugGame, startRound, type GameResult, type GameRound, type GamesOverview, type RoundGameId,
+  fetchGames, gameLabels, gamesHref, slugGame, startRound, type GameResult, type GameRound, type GamesOverview, type MemorySize,
+  type RoundGameId,
 } from '../../integration/games';
 import { errorText, newClientId } from '../exchanges/common';
 import { GameOver } from './GameOver';
+import { MemorySizePicker } from './MemoryGame';
 import { RoundCorrections } from './RoundCorrections';
 import { RoundPlay } from './RoundPlay';
 import './games.css';
@@ -21,7 +23,7 @@ import './daily.css';
 
 /** Contenu d'une manche normale tirée du niveau (LevelDraws, longueur normale). */
 const levelContent: Record<RoundGameId, string> = {
-  memory: 'Six paires mot allemand et traduction, tirées de tous les cours du niveau.',
+  memory: 'Des paires mot allemand et traduction, tirées de tous les cours du niveau : 6, 8 ou 10 paires, au choix.',
   articles: 'Soixante secondes pour donner l’article de trente noms du niveau.',
   sentence: 'Cinq phrases des cours et des exercices du niveau à remettre dans l’ordre.',
   match: 'Dix mots du niveau à relier à leur traduction.',
@@ -53,6 +55,8 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
   const [round, setRound] = useState<GameRound | null>(null);
   const [result, setResult] = useState<GameResult | null>(null);
   const [failure, setFailure] = useState('');
+  // EVO-147 : taille de Paires cachées (null : serveur sans choix de taille, six paires).
+  const [pairs, setPairs] = useState<MemorySize | null>(null);
   const label = gameLabels[game].label;
   const level = live.data?.level ?? null;
   const possible = level ? level.games.includes(game) : false;
@@ -61,7 +65,7 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
     setPhase('loading');
     setFailure('');
     try {
-      setRound(await startRound(token, game, { clientId: newClientId(), source: 'level' }));
+      setRound(await startRound(token, game, { clientId: newClientId(), source: 'level', ...(game === 'memory' && pairs ? { pairs } : {}) }));
       setPhase('playing');
     } catch (error) {
       setFailure(errorText(error));
@@ -98,7 +102,7 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
           <Callout tone="info" title="Pas encore assez de contenu">
             <p>{`Les cours du niveau ${level.levelCode} n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre.`}</p>
           </Callout>
-        ) : null}
+        ) : game === 'memory' ? <MemorySizePicker sizes={level.memoryPairs} value={pairs} onChange={setPairs} /> : null}
         {failure && <div role="alert"><Callout tone="warning" title="Partie impossible pour le moment"><p>{failure}</p></Callout></div>}
         <button type="button" className="btn btn-primary btn-lg" onClick={() => void begin()} disabled={phase === 'loading' || live.loading || !possible}>
           <Play size={18} aria-hidden="true" /> {phase === 'loading' ? 'Préparation…' : 'Commencer'}

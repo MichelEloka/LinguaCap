@@ -39,7 +39,8 @@ import { cardGameBoards } from '../cards/CardGames';
 import { errorText, newClientId } from '../exchanges/common';
 import { useFocusMode } from '../exchanges/focus';
 import { Podium, rankText } from '../live-quiz/live-ui';
-import { ArticlesBoard, MemoryBoard, SentenceBoard } from './GamePlayPage';
+import { ArticlesBoard, SentenceBoard } from './GamePlayPage';
+import { MemoryBoard, MemoryPairs } from './MemoryGame';
 import { useTicker } from './GameShell';
 import { CategoriesBoard, GridCorrections, LiveGridBoard, TableBoard } from './GridBoards';
 import { AnagramsBoard, LetterCorrections, LettersBoard, LongestBoard } from './LetterBoards';
@@ -218,7 +219,7 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
       {playing && timedGame(game) && (
         <div className="gm-track" aria-hidden="true"><span style={{ width: `${(left / (race.raceSeconds * 1000)) * 100}%` }} /></div>
       )}
-      <div className={`lr-layout${playing || countdown ? ' is-playing' : ''}`}>
+      <div className={`lr-layout${playing || countdown ? ' is-playing' : ''}`} style={{ '--lr-runners': String(race.runners.length) } as CSSProperties}>
         <div className="lr-main">
           {countdown && race.startsAt && <Countdown race={race} at={Date.parse(race.startsAt) - serverNow} />}
           {playing && board && phase === 'race' && (
@@ -401,6 +402,7 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
           {isCardGame(race.game) && <p className="gm-hint">Les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision.</p>}
           {isGridGame(race.game) && <div className="gm-stage"><GridCorrections token={token} round={round} result={result} /></div>}
           {isLetterGame(race.game) && <div className="gm-stage"><LetterCorrections token={token} round={round} result={result} /></div>}
+          {race.game === 'memory' && <div className="gm-stage"><MemoryPairs round={round} result={result} /></div>}
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

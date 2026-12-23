@@ -34,9 +34,9 @@ import { checkTyped } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
   GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterGameId, LetterProposal, LetterStatus, MysteryState, PlayedGameId,
-  QuizChoice, RoundGameId, SortGameId,
+  MemorySize, QuizChoice, RoundGameId, SortGameId,
 } from './games';
-import { gameLabels, gridGameIds, isGridGame, isLetterGame, isSortGame, isTableGame, letterGameIds, sortGameIds } from './games';
+import { gameLabels, gridGameIds, memorySizes, isGridGame, isLetterGame, isSortGame, isTableGame, letterGameIds, sortGameIds } from './games';
 import { gridCategories, gridTables, type GridBankWord } from './mock-grid-bank';
 import {
   addReport, columnExtras, keyOf, knownExtra, letterLexicon, loadCourseLibrary, pendingOf, reportsToday, roundReports, REPORTS_PER_DAY,
@@ -206,13 +206,31 @@ const readable = (entries: Entry[]) => {
     return true;
   });
 };
+/** EVO-147 (GameContent.memoryPool) : textes assez courts pour une carte (mot 24, traduction 32, anglais 40 caractères). */
+const memoryPool = (entries: Entry[]) => readable(entries).filter((entry) => entry.word.trim().length <= 24
+  && entry.translation.trim().length <= 32 && (entry.translationEn?.trim().length ?? 0) <= 40);
+/** EVO-147 (GameContent.memorySizes) : tailles de Paires cachées possibles (6, 8, 10 paires de traductions différentes). */
+function memorySizesOf(entries: Entry[]): MemorySize[] {
+  const count = new Set(memoryPool(entries).map((entry) => translationKey(entry.translation))).size;
+  return memorySizes.filter((size) => size <= count);
+}
+/** EVO-147 (GameRules.memoryPairs) : taille demandée ; 400 pour un autre jeu ou une autre valeur. */
+function memoryPairsOf(game: RoundGameId, value: unknown): number {
+  if (value === undefined || value === null) return 6;
+  if (game !== 'memory') throw invalid('pairs ne sert qu’à Paires cachées.');
+  if (!memorySizes.includes(value as MemorySize)) throw invalid('Paires cachées : 6, 8 ou 10 paires.');
+  return value as number;
+}
+const memoryLacking = (pairs: number) => `Pas encore assez de mots différents pour ${pairs} paires : choisissez moins de paires.`;
+/** Tuiles de Paires cachées ; la tuile allemande garde le pluriel et le son du cours (EVO-147). */
 function memoryItems(entries: Entry[], next: () => number, pairs = 6): ItemRec[] | null {
   const translations = new Set<string>();
-  const chosen = shuffle(readable(entries).filter((entry) => entry.word.length <= 40 && entry.translation.length <= 60), next)
+  const chosen = shuffle(memoryPool(entries), next)
     .filter((entry) => !translations.has(translationKey(entry.translation)) && Boolean(translations.add(translationKey(entry.translation)))).slice(0, pairs);
   if (chosen.length < pairs) return null;
   const tiles = chosen.flatMap((entry, index) => [
-    { id: '', word: entry.word, article: entry.article, translation: null, translationEn: null, lang: 'de' as const, tokens: null, pair: `p${index + 1}` },
+    { id: '', word: entry.word, article: entry.article, translation: null, translationEn: null, lang: 'de' as const, tokens: null, pair: `p${index + 1}`,
+      plural: entry.plural?.trim() || null, audio: entry.audio?.url ? entry.audio : null },
     { id: '', word: entry.translation, article: null, translation: null, translationEn: entry.translationEn, lang: 'fr' as const, tokens: null, pair: `p${index + 1}` },
   ]);
   return shuffle(tiles, next).map((tile, index) => ({ ...tile, id: `t${index + 1}` }));
@@ -930,7 +948,11 @@ function itemView(game: PlayedGameId, item: ItemRec): GameItem {
     return { id, word: null, article: anagram ? article : null, translation: anagram ? translation : null, translationEn: anagram ? translationEn : null,
       lang: null, pair: null, tokens: null, options: null, kind: anagram ? item.kind ?? null : null, context: item.context ?? null, goal: letterGoal(game, item) };
   }
-  if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null };
+  // EVO-147 : pluriel et son du cours sur la tuile allemande (absents sinon).
+  if (game === 'memory') {
+    return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null,
+      ...(lang === 'de' && item.plural ? { plural: item.plural } : {}), ...(lang === 'de' && item.audio?.url ? { audio: item.audio } : {}) };
+  }
   return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
 const timed = (game: PlayedGameId) => game === 'speed' || game === 'articles';
@@ -940,7 +962,8 @@ const limitSeconds = (game: PlayedGameId) => (game === 'categories' ? CATEGORY_S
 export const QUIZ_SECONDS = 20;
 function rulesOf(game: PlayedGameId, count: number) {
   if (timed(game)) return { maxScore: 10 * count, perCorrect: 10, perWrong: -5, attempts: null, timeLimitSeconds: 60 };
-  if (game === 'memory') return { maxScore: 100 * Math.floor(count / 2), perCorrect: 100, perWrong: -10, attempts: null, timeLimitSeconds: null };
+  // EVO-147 : score ramené à six paires, 600 au plus quelle que soit la taille du plateau.
+  if (game === 'memory') return { maxScore: 600, perCorrect: 100, perWrong: -10, attempts: null, timeLimitSeconds: null };
   if (game === 'sentence') return { maxScore: 20 * count, perCorrect: 20, perWrong: 0, attempts: 2, timeLimitSeconds: null };
   if (game === 'mystery') return { maxScore: 600, perCorrect: 100, perWrong: 0, attempts: 6, timeLimitSeconds: null };
   if (game === 'quiz') return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: 1, timeLimitSeconds: null, questionSeconds: QUIZ_SECONDS };
@@ -982,7 +1005,50 @@ function roundView(round: RoundRec): GameRound {
 // Notation (comme GameRules.java)
 // ---------------------------------------------------------------------------------------------------------------------
 
-interface Outcome { score: number; maxScore: number; correct: number; total: number; durationMs: number; flags: GameResult['flags']; details: GameDetail[] }
+interface Outcome {
+  score: number; maxScore: number; correct: number; total: number; durationMs: number; flags: GameResult['flags']; details: GameDetail[];
+  /** EVO-147, Paires cachées : coups joués et coups de pouce pris. */
+  moves?: number; hints?: number;
+}
+export const MEMORY_HINT = 'hint';
+/**
+ * Paires rejouées (GameRules.memoryReplay) : coups de deux tuiles distinctes encore cachées ; EVO-147 : « hint », coup de
+ * pouce compté après trois coups manqués d'affilée (depuis la dernière paire ou le dernier coup de pouce), ignoré sinon.
+ */
+export function memoryReplay(items: { id: string; pair?: string | null }[], answers: GameAnswer[]) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const allPairs = new Set(items.map((item) => item.pair)).size;
+  const matched = new Set<string>();
+  const found = new Set<string>();
+  const moves: boolean[] = [];
+  const times: number[] = [];
+  let hints = 0;
+  let missed = 0;
+  let first: string | null = null;
+  for (const flip of answers) {
+    if (flip?.itemId === MEMORY_HINT) {
+      if (missed >= 3 && found.size < allPairs) { hints++; missed = 0; }
+      continue;
+    }
+    const tile = byId.get(flip?.itemId);
+    if (!tile || matched.has(tile.id)) continue;
+    if (first === null) { first = tile.id; continue; }
+    if (first === tile.id) continue;
+    times.push(Math.max(0, Number(flip.atMs) || 0));
+    const other = byId.get(first) as { id: string; pair?: string | null };
+    const pair = Boolean(other.pair) && other.pair === tile.pair;
+    if (pair) { matched.add(other.id); matched.add(tile.id); found.add(tile.pair as string); }
+    moves.push(pair);
+    missed = pair ? 0 : missed + 1;
+    first = null;
+  }
+  let streak = 0;
+  for (let index = moves.length - 1; index >= 0 && moves[index]; index--) streak++;
+  return { found, moves, times, hints, streak };
+}
+/** GameRules.memoryScore : max(0, 100·paires − 10·coups manqués − 20·coups de pouce − ⌊s/2⌋) × 6 / paires du plateau. */
+export const memoryScore = (pairs: number, found: number, moves: number, hints: number, durationMs: number) =>
+  (pairs <= 0 ? 0 : Math.floor(Math.max(0, 100 * found - 10 * (moves - found) - 20 * hints - Math.floor(durationMs / 2000)) * 6 / pairs));
 
 function tooFast(instants: number[], flags: Set<string>) {
   let previous = 0;
@@ -1087,29 +1153,14 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
   }
   if (answers.length > 400) throw invalid('Trop de réponses pour cette manche.');
   if (round.game === 'memory') {
-    const byId = new Map(items.map((item) => [item.id, item]));
-    const matched = new Set<string>();
-    const found = new Set<string>();
-    let moves = 0;
-    let first: string | null = null;
-    const times: number[] = [];
-    for (const flip of answers) {
-      const tile = byId.get(flip?.itemId);
-      if (!tile || matched.has(tile.id)) continue;
-      if (first === null) { first = tile.id; continue; }
-      if (first === tile.id) continue;
-      moves++;
-      times.push(Math.max(0, Number(flip.atMs) || 0));
-      const other = byId.get(first) as ItemRec;
-      if (other.pair === tile.pair) { matched.add(other.id); matched.add(tile.id); found.add(tile.pair as string); }
-      first = null;
-    }
-    tooFast(times, flags);
+    const replay = memoryReplay(items, answers);
+    tooFast(replay.times, flags);
     const pairs = [...new Set(items.map((item) => item.pair as string))];
     return {
-      score: Math.max(0, 100 * found.size - 10 * (moves - found.size) - Math.floor(durationMs / 2000)), maxScore: 100 * pairs.length,
-      correct: found.size, total: pairs.length, durationMs, flags: [...flags] as GameResult['flags'],
-      details: pairs.map((pair) => ({ itemId: pair, correct: found.has(pair), expected: null })),
+      score: memoryScore(pairs.length, replay.found.size, replay.moves.length, replay.hints, durationMs), maxScore: 600,
+      correct: replay.found.size, total: pairs.length, durationMs, flags: [...flags] as GameResult['flags'],
+      details: pairs.map((pair) => ({ itemId: pair, correct: replay.found.has(pair), expected: null })),
+      moves: replay.moves.length, hints: replay.hints,
     };
   }
   const known = new Set(items.map((item) => item.id));
@@ -1218,6 +1269,7 @@ function complete(actor: UserRec, round: RoundRec, outcome: Outcome): GameResult
     roundId: round.id, game: round.game, score: outcome.score, maxScore: outcome.maxScore, correct: outcome.correct, total: outcome.total,
     durationMs: outcome.durationMs, flags: outcome.flags, personalBest, previousBest: previous,
     weekBest: find('week')?.score ?? null, details: outcome.details, challenge,
+    ...(outcome.moves !== undefined ? { moves: outcome.moves, hints: outcome.hints ?? 0 } : {}),
   };
   Object.assign(round, { status: 'finished', finishedAt: now(), result });
   signal();
@@ -1235,7 +1287,7 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
   const probe = () => random(0);
   const open: Record<GameId, boolean> = {
     match: entries.length >= 4, typing: entries.length >= 4, listening: entries.length >= 4, speed: entries.length >= 4,
-    memory: memoryItems(entries, probe()) !== null, articles: articleItems(entries, probe()) !== null, sentence: sentenceItems(entries, probe()) !== null, mystery: true,
+    memory: memorySizesOf(entries).length > 0, articles: articleItems(entries, probe()) !== null, sentence: sentenceItems(entries, probe()) !== null, mystery: true,
     ...Object.fromEntries(sortGameIds.map((game) => [game, entries.length >= 4 && sortItems(game, levelsUpTo(learnerLevel(actor)), probe()) !== null])) as Record<SortGameId, boolean>,
     // EVO-159 : jeux de grille sur les cours du niveau suivi et des niveaux d'avant, après quelques leçons.
     ...Object.fromEntries(gridGameIds.map((game) => [game, entries.length >= 4 && gridItems(game, learnerLevel(actor), probe()) !== null])) as Record<GridGameId, boolean>,
@@ -1253,9 +1305,10 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
   const levelCode = learnerLevel(actor);
   const pool = levelCode ? await levelEntries(request, levelCode) : [];
   return {
-    level: levelCode ? { levelCode, games: ROUND_GAMES.filter((game) => levelDraw(game, 'short', pool, random(0)) !== null) } : null,
+    level: levelCode ? { levelCode, games: ROUND_GAMES.filter((game) => levelDraw(game, 'short', pool, random(0)) !== null), memoryPairs: memorySizesOf(pool) } : null,
     games: ALL_GAMES.map((game) => ({
       game, available: open[game], reason: open[game] ? null : LOCKED, best: bestOf(game, 'all'), weekBest: bestOf(game, 'week'),
+      ...(game === 'memory' ? { pairs: memorySizesOf(entries) } : {}),
       todayPlayed: store.rounds.filter((round) => round.learnerId === actor.id && round.game === game && round.status === 'finished' && !!round.finishedAt && pilotDayOf(round.finishedAt) === day).length,
     })),
     mystery: { available: true, done: mystery?.status === 'finished', solved: Boolean(mystery?.result && mystery.result.score > 0), tries: mystery?.guesses.length ?? 0 },
@@ -1268,6 +1321,7 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
   const game = params[0] as RoundGameId;
   if (!ROUND_GAMES.includes(game)) throw invalid('Jeu inconnu.');
   if (!isUuid(body.clientId)) throw invalid('clientId invalide.');
+  const pairs = memoryPairsOf(game, body.pairs);
   const store = data();
   const replay = store.rounds.find((round) => round.learnerId === actor.id && round.clientId === body.clientId);
   if (replay) {
@@ -1292,7 +1346,9 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
     if (Array.isArray(body.cardIds) && body.cardIds.length) throw invalid('cardIds ne sert qu’aux jeux de cartes du jour.');
     const levelCode = learnerLevel(actor);
     if (!levelCode) throw conflict('Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau.');
-    items = levelDraw(game, 'normal', await levelEntries(request, levelCode), next);
+    const pool = await levelEntries(request, levelCode);
+    items = game === 'memory' ? memoryItems(pool, next, pairs) : levelDraw(game, 'normal', pool, next);
+    if (!items && game === 'memory' && pairs > 6 && memoryItems(pool, random(0)) !== null) throw conflict(memoryLacking(pairs));
     if (!items) throw conflict(`Les cours du niveau ${levelCode} n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre.`);
   } else if (['match', 'typing', 'listening', 'speed'].includes(game)) {
     const ids = Array.isArray(body.cardIds) ? body.cardIds as unknown[] : [];
@@ -1311,7 +1367,8 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
     items = isSortGame(game) ? (entries.length >= 4 ? sortItems(game, levelsUpTo(learnerLevel(actor)), next) : null)
       : isGridGame(game) ? (entries.length >= 4 ? gridItems(game, learnerLevel(actor), next) : null)
       : isLetterGame(game) ? (entries.length >= 4 ? letterItems(game, learnerLevel(actor), next) : null)
-      : game === 'memory' ? memoryItems(entries, next) : game === 'articles' ? articleItems(entries, next) : sentenceItems(entries, next);
+      : game === 'memory' ? memoryItems(entries, next, pairs) : game === 'articles' ? articleItems(entries, next) : sentenceItems(entries, next);
+    if (!items && game === 'memory' && pairs > 6 && memoryItems(entries, random(0)) !== null) throw conflict(memoryLacking(pairs));
   }
   if (!items) throw conflict(LOCKED);
   const startedAt = new Date();
@@ -1947,7 +2004,8 @@ function keptAnswers(round: RoundRec, answers: GameAnswer[]): GameAnswer[] {
 export async function liveItems(actor: UserRec, request: Context['request'], game: RoundGameId, seedText: string): Promise<LiveItem[] | null> {
   const entries = await gameEntries(actor, request);
   const next = random(hash(seedText));
-  if (game === 'memory') return memoryItems(entries, next);
+  // EVO-147 : comme LiveRaceResource (GameRules.view), le direct ne sert pas l'adresse du son.
+  if (game === 'memory') return memoryItems(entries, next)?.map((tile) => ({ ...tile, audio: null })) ?? null;
   if (game === 'articles') return articleItems(entries, next);
   if (game === 'sentence') return sentenceItems(entries, next);
   // EVO-158 : les éléments du niveau de l'élève qui lance (comme LiveRaceContent : 12, 8 au moins).
@@ -2098,7 +2156,12 @@ export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: 
   }
   if (!answers.length) return none;
   const outcome = scoreRound(round, answers.slice(0, 400), elapsed, elapsed);
-  if (round.game === 'memory') return { answered: outcome.correct, correct: outcome.correct, score: outcome.score, streak: 0, last: null };
+  // EVO-147 : paires trouvées d'affilée et justesse du dernier coup (LiveRaceRules.progress).
+  if (round.game === 'memory') {
+    const replay = memoryReplay(round.items, answers.slice(0, 400));
+    return { answered: outcome.correct, correct: outcome.correct, score: outcome.score, streak: replay.streak,
+      last: replay.moves.length ? replay.moves[replay.moves.length - 1] : null };
+  }
   const right = new Map(outcome.details.map((detail) => [detail.itemId, detail.correct]));
   let streak = 0;
   let last: boolean | null = null;
@@ -2161,7 +2224,7 @@ export async function levelEntries(request: Context['request'], levelCode: strin
       entries.push({
         ref: `lexicon:${levelCode}/${module.id}/${entry.id}`, word: entry.word, article: entry.article, translation: entry.translation,
         translationEn: entry.translationEn ?? null, example: entry.example, partOfSpeech: entry.partOfSpeech, levelCode: level.code,
-        moduleId: module.id, plural: entry.plural,
+        moduleId: module.id, plural: entry.plural, audio: null,
       });
     }
   }
