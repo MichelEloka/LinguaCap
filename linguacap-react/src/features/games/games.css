@@ -52,7 +52,9 @@
 
 /* Paires */
 .gm-memory { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
-.gm-tile { position: relative; display: grid; place-items: center; min-height: 5.4rem; padding: .5rem; border: 1px solid var(--line-strong);
+/* Chaque carte occupe toute sa case, cachée ou retournée (sinon une carte cachée, vide, se réduit à sa bordure). */
+.gm-memory > li { display: grid; min-width: 0; }
+.gm-tile { position: relative; display: grid; place-items: center; width: 100%; min-height: 5.4rem; padding: .5rem; border: 1px solid var(--line-strong);
   border-radius: var(--r-md); color: var(--ink); background: var(--surface-2); font-weight: 600; text-align: center; overflow-wrap: anywhere;
   cursor: pointer; transition: transform var(--t-fast) ease, background var(--t-fast) ease, border-color var(--t-fast) ease; }
 .gm-tile:focus-visible { outline: none; box-shadow: var(--ring); }
