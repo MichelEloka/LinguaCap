@@ -83,13 +83,30 @@ final class GridGames {
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Grid(List<Header> columns, List<Line> rows, List<Entry> words) {
+    public record Grid(List<Header> columns, List<Line> rows, List<Entry> words, List<Entry> lexicon) {
+        Grid(List<Header> columns, List<Line> rows, List<Entry> words) {
+            this(columns, rows, words, null);
+        }
+
         static Grid table(List<Header> columns, List<Line> rows) {
             return new Grid(List.copyOf(columns), List.copyOf(rows), null);
         }
 
         static Grid words(List<Entry> words) {
             return new Grid(null, null, List.copyOf(words));
+        }
+
+        /**
+         * EVO-160 : mots d'une colonne de Stadt, Land, Fluss, ceux des cours (words) et ceux du lexique LinguaKlar de ce
+         * thème (lexicon : mots de l'équipe et signalements acceptés, figés au tirage).
+         */
+        static Grid words(List<Entry> words, List<Entry> lexicon) {
+            return new Grid(null, null, List.copyOf(words), lexicon == null || lexicon.isEmpty() ? null : List.copyOf(lexicon));
+        }
+
+        /** Mots du lexique d'une colonne (jamais null). */
+        List<Entry> extra() {
+            return lexicon == null ? List.of() : lexicon;
         }
     }
 
@@ -137,20 +154,35 @@ final class GridGames {
         }
     }
 
-    /** Mot accepté d'une colonne de Stadt, Land, Fluss (nom du cours, avec son article et son pluriel). */
+    /**
+     * Mot accepté d'une colonne de Stadt, Land, Fluss (nom du cours, avec son article et son pluriel) ; EVO-160 : forme
+     * acceptée d'un jeu de lettres (« Häuser »), base : le mot du lexique dont elle vient (« das Haus ») quand elle en
+     * diffère.
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Entry(String word, String article, String plural, String translation, String translationEn) {
+    public record Entry(String word, String article, String plural, String translation, String translationEn, String base) {
+        Entry(String word, String article, String plural, String translation, String translationEn) {
+            this(word, article, plural, translation, translationEn, null);
+        }
+
         String text() {
             return article == null ? word : article + " " + word;
         }
     }
 
-    /** Mot d'une réponse possible montrée à la fin (« die Kartoffel », traduction). */
+    /**
+     * Mot d'une réponse possible montrée à la fin (« die Kartoffel », traduction) ; EVO-160 (jeux de lettres) : base (mot
+     * dont vient la forme), points du mot et found (trouvé par le joueur), écrits seulement quand ils servent.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record GridWord(String text, String translation, String translationEn) {
+    public record GridWord(String text, String translation, String translationEn, String base, Integer points, Boolean found) {
+        GridWord(String text, String translation, String translationEn) {
+            this(text, translation, translationEn, null, null, null);
+        }
+
         static GridWord of(Entry entry) {
-            return new GridWord(entry.text(), entry.translation(), entry.translationEn());
+            return new GridWord(entry.text(), entry.translation(), entry.translationEn(), entry.base(), null, null);
         }
     }
 
@@ -171,12 +203,21 @@ final class GridGames {
      */
     static List<Item> draw(String game, Collection<GamePools.Pool> pools, Set<String> seen,
                            Collection<GamePools.Pool> earlier, int wanted, int min, Random random) {
+        return draw(game, pools, seen, earlier, Lexicon.Extras.NONE, wanted, min, random);
+    }
+
+    /**
+     * Tirage avec les lignes du lexique LinguaKlar (EVO-160) : Stadt, Land, Fluss accepte aussi, dans chaque colonne, les
+     * mots actifs du lexique de ce thème jusqu'au niveau, et plus les mots des cours masqués par l'équipe.
+     */
+    static List<Item> draw(String game, Collection<GamePools.Pool> pools, Set<String> seen,
+                           Collection<GamePools.Pool> earlier, Lexicon.Extras extras, int wanted, int min, Random random) {
         if (!is(game) || pools == null || pools.isEmpty()) return null;
         List<GamePools.Pool> all = union(pools, earlier);
         String level = level(pools);
         if (level == null) return null;
         List<Item> items = switch (game) {
-            case CATEGORIES -> StadtLandFluss.draw(all, seen, wanted, min, random);
+            case CATEGORIES -> StadtLandFluss.draw(all, seen, extras, level, wanted, min, random);
             case CONJUGATION -> GridConjugation.draw(all, seen, level, wanted, min, random);
             default -> GridDeclension.draw(all, seen, level, wanted, min, random);
         };
@@ -189,7 +230,12 @@ final class GridGames {
     /** Le jeu se joue-t-il sur ces réservoirs (au moins le minimum du jeu) ? */
     static boolean available(String game, Collection<GamePools.Pool> pools, Set<String> seen,
                              Collection<GamePools.Pool> earlier) {
-        return draw(game, pools, seen, earlier, minimum(game), minimum(game), new Random(0)) != null;
+        return available(game, pools, seen, earlier, Lexicon.Extras.NONE);
+    }
+
+    static boolean available(String game, Collection<GamePools.Pool> pools, Set<String> seen,
+                             Collection<GamePools.Pool> earlier, Lexicon.Extras extras) {
+        return draw(game, pools, seen, earlier, extras, minimum(game), minimum(game), new Random(0)) != null;
     }
 
     /** Éléments d'une manche seule ou d'une partie en direct : 5 colonnes, 4 tableaux de conjugaison, 3 de déclinaison. */
@@ -410,7 +456,8 @@ final class GridGames {
     static DailyService.PreviewItem preview(String game, Item item) {
         Grid grid = item.grid();
         if (CATEGORIES.equals(game)) {
-            List<Entry> all = grid == null || grid.words() == null ? List.of() : grid.words();
+            List<Entry> all = new ArrayList<>(grid == null || grid.words() == null ? List.of() : grid.words());
+            if (grid != null) all.addAll(grid.extra());
             List<String> words = all.stream().limit(4).map(Entry::text).toList();
             return new DailyService.PreviewItem(item.id(), item.word() + " · " + item.context(),
                     String.join(", ", words) + (all.size() > words.size() ? "…" : ""));

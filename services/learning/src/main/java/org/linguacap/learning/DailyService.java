@@ -48,6 +48,7 @@ public class DailyService {
     @Inject PathStore paths;
     @Inject IdentityClient identities;
     @Inject ServiceClient services;
+    @Inject LexiconService lexicon;
 
     @ConfigProperty(name = "lingua.services.assessment")
     String assessmentUrl;
@@ -66,18 +67,20 @@ public class DailyService {
         GamePools.Pool pool = pools.level(caller, languageId, level);
         // EVO-158 : les mots des niveaux d'avant aident les règles des jeux de classement.
         // EVO-159 : aussi les jeux de grille (mots acceptés et verbes des niveaux d'avant).
+        // EVO-160 : jeux de lettres aussi, avec les lignes du lexique LinguaKlar (mots de l'équipe et signalements acceptés).
         List<GamePools.Pool> earlier = pool == null || !DailyRules.RANDOM.equals(choice) && !SortGames.is(choice)
-                && !GridGames.is(choice) ? List.of() : pools.earlier(caller, languageId, level);
+                && !GridGames.is(choice) && !LetterGames.is(choice) ? List.of() : pools.earlier(caller, languageId, level);
+        Lexicon.Extras extras = lexicon.extras(languageId);
         List<String> possible = new ArrayList<>();
         if (DailyRules.RANDOM.equals(choice)) {
-            possible.addAll(pool == null ? List.of() : LevelDraws.availableGames(pool, earlier));
+            possible.addAll(pool == null ? List.of() : LevelDraws.availableGames(pool, earlier, extras));
             possible.add(DailyRules.QUIZ);
         } else {
             possible.add(choice);
         }
         while (!possible.isEmpty()) {
             String game = DailyRules.RANDOM.equals(choice) ? DailyRules.pick(possible, previous, random) : choice;
-            Drawn drawn = drawGame(caller, pool, earlier, level, game, length, random);
+            Drawn drawn = drawGame(caller, pool, earlier, extras, level, game, length, random);
             if (drawn != null) return drawn;
             possible.remove(game);
             if (!DailyRules.RANDOM.equals(choice)) break;
@@ -85,13 +88,13 @@ public class DailyService {
         return null;
     }
 
-    private Drawn drawGame(UUID caller, GamePools.Pool pool, List<GamePools.Pool> earlier, String level, String game,
-                           String length, Random random) {
+    private Drawn drawGame(UUID caller, GamePools.Pool pool, List<GamePools.Pool> earlier, Lexicon.Extras extras,
+                           String level, String game, String length, Random random) {
         if (DailyRules.QUIZ.equals(game)) {
             List<Item> questions = quizItems(caller, level, LevelDraws.count(DailyRules.QUIZ, length));
             return questions == null ? null : new Drawn(game, questions, Map.of(), pool == null ? null : pool.versionId());
         }
-        LevelDraws.Draw draw = LevelDraws.draw(game, length, pool, earlier, random);
+        LevelDraws.Draw draw = LevelDraws.draw(game, length, pool, earlier, extras, random);
         return draw == null ? null : new Drawn(game, draw.items(), draw.sources(), pool.versionId());
     }
 
@@ -418,7 +421,8 @@ public class DailyService {
                 GamePools.Pool pool = pools.level(actorId, LibraryContent.LEGACY_LANGUAGE, summary.levelCode());
                 if (pool != null) {
                     games.addAll(LevelDraws.availableGames(pool,
-                            pools.earlier(actorId, LibraryContent.LEGACY_LANGUAGE, summary.levelCode())));
+                            pools.earlier(actorId, LibraryContent.LEGACY_LANGUAGE, summary.levelCode()),
+                            lexicon.extras(LibraryContent.LEGACY_LANGUAGE)));
                 }
             } catch (WebApplicationException unavailable) {
                 // Réservoir illisible : le niveau reste listé, ses jeux non.
@@ -513,6 +517,8 @@ public class DailyService {
                         SortGames.answerLabel(item) + " · " + item.sentence()));
                 // EVO-159 : colonne (catégorie et lettre, quelques réponses possibles) ou tableau (titre, formes justes).
                 case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> list.add(GridGames.preview(game, item));
+                // EVO-160 : lettres du tirage, plus long mot possible (ou mot attendu) et mots possibles.
+                case GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS -> list.add(LetterGames.preview(game, item));
                 case GameRules.SENTENCE -> list.add(new PreviewItem(item.id(), item.sentence(),
                         item.word() == null || item.word().isEmpty() ? emptyToNull(item.translation())
                                 : item.word() + (item.translation() == null || item.translation().isEmpty() ? ""

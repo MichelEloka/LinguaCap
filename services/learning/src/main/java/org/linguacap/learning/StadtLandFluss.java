@@ -65,11 +65,19 @@ final class StadtLandFluss {
 
     /** Mots de chaque colonne dans ces réservoirs (le premier gagne : même ordre que le cours), vus ou non. */
     static Map<String, List<Member>> members(Collection<GamePools.Pool> pools, Set<String> seen) {
+        return members(pools, seen, Set.of());
+    }
+
+    /** Mots de chaque colonne, sans les mots des cours masqués par l'équipe (EVO-160 : identités du lexique). */
+    static Map<String, List<Member>> members(Collection<GamePools.Pool> pools, Set<String> seen, Set<String> hidden) {
         Map<String, Map<String, Member>> byCategory = new LinkedHashMap<>();
         for (Category category : GridCategories.ALL) byCategory.put(category.id(), new LinkedHashMap<>());
         for (GamePools.Pool pool : pools) {
             for (GamePools.Word word : pool.words()) {
                 if (word.article() == null || word.word() == null || word.translation() == null) continue;
+                if (!hidden.isEmpty() && hidden.contains(Lexicon.identity(SortGames.nfc(word.word()).strip(), word.article()))) {
+                    continue;
+                }
                 String text = SortGames.nfc(word.article()).strip() + " " + SortGames.nfc(word.word()).strip();
                 boolean drawable = GridGames.seen(pool, word, seen);
                 for (Category category : GridCategories.ALL) {
@@ -116,7 +124,22 @@ final class StadtLandFluss {
      * si aucune lettre n'a de réponse dans assez de colonnes.
      */
     static List<Item> draw(Collection<GamePools.Pool> pools, Set<String> seen, int wanted, int min, Random random) {
-        Map<String, List<Member>> members = members(pools, seen);
+        return draw(pools, seen, Lexicon.Extras.NONE, null, wanted, min, random);
+    }
+
+    /**
+     * Tirage avec le lexique LinguaKlar (EVO-160) : la lettre et les colonnes se tirent toujours sur les mots des cours ;
+     * chaque colonne accepte en plus (grid.lexicon) les mots actifs du lexique de son thème jusqu'au niveau
+     * ({@code levelCode} : celui du tirage) ; les mots des cours masqués par l'équipe ne comptent plus.
+     */
+    static List<Item> draw(Collection<GamePools.Pool> pools, Set<String> seen, Lexicon.Extras extras, String levelCode,
+                           int wanted, int min, Random random) {
+        Lexicon.Extras rows = extras == null ? Lexicon.Extras.NONE : extras;
+        Map<String, List<Member>> members = members(pools, seen, Lexicon.hidden(rows));
+        // Mots du lexique avec un thème (lignes de l'équipe, signalements acceptés, mots des cours complétés) ; sans ligne
+        // en base, aucun : les colonnes restent celles des cours.
+        List<Lexicon.Word> themed = rows.rows().isEmpty() || levelCode == null ? List.of()
+                : Lexicon.words(pools, null, rows, levelCode, false).stream().filter(word -> !word.themes().isEmpty()).toList();
         List<Category> open = GridCategories.ALL.stream()
                 .filter(category -> members.get(category.id()).size() >= GridCategories.MIN_WORDS).toList();
         if (open.size() < min) return null;
@@ -181,8 +204,11 @@ final class StadtLandFluss {
                 if (letter(member.entry().word()) == letter) accepted.add(member.entry());
             }
             accepted.sort(Comparator.comparing(entry -> GridGames.fold(entry.word())));
+            Set<String> known = new HashSet<>();
+            accepted.forEach(entry -> known.add(key(entry.word())));
+            List<Entry> lexicon = themed.isEmpty() ? List.of() : Lexicon.column(themed, category.id(), letter, known);
             items.add(Item.grid(category.german(), category.french(), category.english(), category.id(), shown, null,
-                    GridGames.Grid.words(accepted)));
+                    GridGames.Grid.words(accepted, lexicon)));
         }
         return items.size() >= min ? List.copyOf(items) : null;
     }
@@ -198,10 +224,11 @@ final class StadtLandFluss {
     }
 
     /**
-     * Seule validation d'un mot écrit dans une colonne (point de branchement d'EVO-160 : le lexique et le signalement
-     * « ce mot existe » s'ajoutent ici, après les mots des cours). Vide : empty ; autre lettre : letter ; mot du cours de
-     * la colonne (sans majuscules, article facultatif, ä ö ü ß ou ae oe ue ss, singulier ou pluriel) : accepted, avec une
-     * remarque si l'article écrit est faux ; à une lettre près (deux dès 9 lettres) : near ; sinon unknown.
+     * Seule validation d'un mot écrit dans une colonne, dans cet ordre : 1. vide : empty ; 2. autre lettre : letter ;
+     * 3. mot du cours de la colonne (sans majuscules, article facultatif, ä ö ü ß ou ae oe ue ss, singulier ou pluriel) :
+     * accepted, avec une remarque si l'article écrit est faux ; 3 bis (EVO-160) : mot actif du lexique LinguaKlar de ce
+     * thème (grid.lexicon, figé au tirage), de même ; 4. à une lettre près (deux dès 9 lettres) : near ; sinon unknown. Un
+     * mot near ou unknown peut être signalé « ce mot existe » à la fin ({@link #reportable}).
      */
     static Judgement judge(Item column, String typed) {
         String text = GridGames.clean(typed == null ? "" : typed);
@@ -222,6 +249,31 @@ final class StadtLandFluss {
         }
         String folded = GridGames.fold(rest);
         List<Entry> words = column.grid() == null || column.grid().words() == null ? List.of() : column.grid().words();
+        // 3. Mots des cours de la colonne.
+        Judgement found = accepted(words, folded, article);
+        if (found != null) return found;
+        // 3 bis (EVO-160). Mots actifs du lexique LinguaKlar de ce thème (équipe, signalements acceptés), figés au tirage.
+        List<Entry> lexicon = column.grid() == null ? List.of() : column.grid().extra();
+        found = accepted(lexicon, folded, article);
+        if (found != null) return found;
+        // 4. Presque, ou inconnu (un mot inconnu peut être signalé « ce mot existe » à la fin de la partie).
+        List<Entry> all = new ArrayList<>(words);
+        all.addAll(lexicon);
+        Entry near = null;
+        for (Entry entry : all) {
+            String target = GridGames.fold(entry.word());
+            int allowed = target.length() >= 9 ? 2 : target.length() >= 4 ? 1 : 0;
+            if (allowed > 0 && GameRules.editDistance(folded, target) <= allowed) {
+                near = entry;
+                break;
+            }
+        }
+        if (near != null) return new Judgement(NEAR, near, "Presque : " + near.text() + ".");
+        return new Judgement(UNKNOWN, null, "Ce mot n’est pas dans les mots des cours pour cette colonne.");
+    }
+
+    /** Mot accepté parmi ces mots (singulier ou pluriel, article facultatif), remarque si l'article écrit est faux. */
+    private static Judgement accepted(List<Entry> words, String folded, String article) {
         for (Entry entry : words) {
             boolean singular = GridGames.fold(entry.word()).equals(folded);
             boolean plural = entry.plural() != null && GridGames.fold(entry.plural()).equals(folded);
@@ -233,17 +285,23 @@ final class StadtLandFluss {
                     : "Attention à l’article : " + (singular ? entry.text() : "die " + entry.plural()) + ".";
             return new Judgement(ACCEPTED, entry, note);
         }
-        Entry near = null;
-        for (Entry entry : words) {
-            String target = GridGames.fold(entry.word());
-            int allowed = target.length() >= 9 ? 2 : target.length() >= 4 ? 1 : 0;
-            if (allowed > 0 && GameRules.editDistance(folded, target) <= allowed) {
-                near = entry;
-                break;
-            }
+        return null;
+    }
+
+    /** Verdict qui peut se signaler « ce mot existe » (EVO-160) : un mot de la bonne lettre refusé (inconnu ou presque). */
+    static boolean reportable(Judgement judgement) {
+        return judgement != null && (UNKNOWN.equals(judgement.status()) || NEAR.equals(judgement.status()));
+    }
+
+    /** Mot écrit sans son article (« die Hand » → « Hand »), nettoyé ; null s'il est vide. */
+    static String bare(String typed) {
+        String text = GridGames.clean(typed == null ? "" : typed);
+        if (text.isEmpty()) return null;
+        int space = text.indexOf(' ');
+        if (space > 0 && GameRules.isArticle(text.substring(0, space).toLowerCase(Locale.GERMAN))) {
+            text = text.substring(space + 1).strip();
         }
-        if (near != null) return new Judgement(NEAR, near, "Presque : " + near.text() + ".");
-        return new Judgement(UNKNOWN, null, "Ce mot n’est pas dans les mots des cours pour cette colonne.");
+        return text.isEmpty() ? null : text;
     }
 
     /** Clé d'un mot reconnu (même mot au singulier ou au pluriel). */
@@ -303,7 +361,8 @@ final class StadtLandFluss {
             details.add(new GameRules.Detail(item.id(), judgement.accepted(),
                     judgement.accepted() ? null : judgement.entry() == null ? null : judgement.entry().text(),
                     given == null || given.isEmpty() ? null : given, judgement.note(),
-                    judgement.accepted() ? GridGames.POINTS : 0, answers(item), null));
+                    judgement.accepted() ? GridGames.POINTS : 0, answers(item), null, null,
+                    reportable(judgement) ? Boolean.TRUE : null));
         }
         instants.sort(Long::compare);
         GameRules.tooFast(instants, flags);
@@ -314,7 +373,12 @@ final class StadtLandFluss {
     /** Réponses possibles d'une colonne, montrées à la fin. */
     static List<GridGames.GridWord> answers(Item item) {
         if (item.grid() == null || item.grid().words() == null) return List.of();
-        return item.grid().words().stream().map(GridGames.GridWord::of).toList();
+        if (item.grid().extra().isEmpty()) return item.grid().words().stream().map(GridGames.GridWord::of).toList();
+        // EVO-160 : les mots du lexique de la colonne avec ceux des cours, dans l'ordre alphabétique.
+        List<Entry> all = new ArrayList<>(item.grid().words());
+        all.addAll(item.grid().extra());
+        all.sort(Comparator.comparing(entry -> GridGames.fold(entry.word())));
+        return all.stream().map(GridGames.GridWord::of).toList();
     }
 
     /**

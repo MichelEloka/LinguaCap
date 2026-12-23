@@ -22,7 +22,9 @@ import org.linguacap.learning.GameRules.Item;
  *   ({@link SortGames}), 8 au moins quand le niveau en a moins ; les mots des niveaux d'avant ({@code earlier}) aident
  *   les règles (noms composés, genre des noms d'une phrase) ;</li>
  *   <li>jeux de grille (EVO-159) : Stadt, Land, Fluss en 4, 5 ou 6 colonnes, Conjugaison en 2, 4 ou 6 tableaux,
- *   Déclinaison en 2, 3 ou 4 tableaux ({@link GridGames}), les mots des niveaux d'avant compris.</li>
+ *   Déclinaison en 2, 3 ou 4 tableaux ({@link GridGames}), les mots des niveaux d'avant compris ;</li>
+ *   <li>jeux de lettres (EVO-160) : Moisson de mots en un tirage, Mot-fleuve en 3, 5 ou 8 tirages, Lettres mêlées en 5,
+ *   8 ou 12 mots ({@link LetterGames}), mots acceptés du lexique LinguaKlar jusqu'au niveau.</li>
  * </ul>
  * Le quiz (EVO-161) ne se tire pas ici : ses questions viennent d'Évaluations (banque du niveau et cours).
  */
@@ -56,6 +58,7 @@ final class LevelDraws {
             case DailyRules.QUIZ -> new int[] {5, 10, 20}[index];
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.LENGTHS[index];
             case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> GridGames.count(game, index);
+            case GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS -> LetterGames.count(game, index);
             default -> new int[] {5, 10, 15}[index];
         };
     }
@@ -67,6 +70,15 @@ final class LevelDraws {
 
     /** Tirage avec les réservoirs des niveaux d'avant, pour les règles des jeux de classement. */
     static Draw draw(String game, String length, GamePools.Pool pool, Collection<GamePools.Pool> earlier, Random random) {
+        return draw(game, length, pool, earlier, Lexicon.Extras.NONE, random);
+    }
+
+    /**
+     * Tirage avec les lignes du lexique LinguaKlar (EVO-160) : mots de l'équipe et signalements acceptés (Stadt, Land,
+     * Fluss, jeux de lettres), mots des cours masqués écartés.
+     */
+    static Draw draw(String game, String length, GamePools.Pool pool, Collection<GamePools.Pool> earlier,
+                     Lexicon.Extras extras, Random random) {
         if (pool == null) return null;
         int count = count(game, length);
         if (SortGames.is(game)) {
@@ -75,9 +87,14 @@ final class LevelDraws {
             return sorted == null ? null : new Draw(sorted, Map.of());
         }
         if (GridGames.is(game)) {
-            List<Item> grid = GridGames.draw(game, List.of(pool), null, earlier, count,
+            List<Item> grid = GridGames.draw(game, List.of(pool), null, earlier, extras, count,
                     Math.min(count, GridGames.minimum(game)), random);
             return grid == null ? null : new Draw(grid, Map.of());
+        }
+        if (LetterGames.is(game)) {
+            List<Item> letters = LetterGames.draw(game, List.of(pool), null, earlier, extras, count,
+                    Math.min(count, LetterGames.minimum(game)), random);
+            return letters == null ? null : new Draw(letters, Map.of());
         }
         List<Content> contents = GamePools.contents(pool);
         Map<String, String> sources = new LinkedHashMap<>();
@@ -98,7 +115,11 @@ final class LevelDraws {
     }
 
     static boolean available(String game, GamePools.Pool pool, Collection<GamePools.Pool> earlier) {
-        return draw(game, SHORT, pool, earlier, new Random(0)) != null;
+        return available(game, pool, earlier, Lexicon.Extras.NONE);
+    }
+
+    static boolean available(String game, GamePools.Pool pool, Collection<GamePools.Pool> earlier, Lexicon.Extras extras) {
+        return draw(game, SHORT, pool, earlier, extras, new Random(0)) != null;
     }
 
     /** Jeux jouables sur ce réservoir, dans l'ordre des jeux. */
@@ -108,6 +129,11 @@ final class LevelDraws {
 
     /** Jeux jouables sur ce réservoir, les mots des niveaux d'avant aidant les règles des jeux de classement. */
     static List<String> availableGames(GamePools.Pool pool, Collection<GamePools.Pool> earlier) {
-        return GAMES.stream().filter(game -> available(game, pool, earlier)).toList();
+        return availableGames(pool, earlier, Lexicon.Extras.NONE);
+    }
+
+    /** Jeux jouables, avec les lignes du lexique LinguaKlar (EVO-160). */
+    static List<String> availableGames(GamePools.Pool pool, Collection<GamePools.Pool> earlier, Lexicon.Extras extras) {
+        return GAMES.stream().filter(game -> available(game, pool, earlier, extras)).toList();
     }
 }

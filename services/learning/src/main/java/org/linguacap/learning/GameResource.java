@@ -70,6 +70,7 @@ public class GameResource {
     @Inject PathStore paths;
     @Inject CardStore cards;
     @Inject GamePools pools;
+    @Inject LexiconService lexicon;
 
     // ---------------------------------------------------------------------------------------------------------------
     // Accueil
@@ -104,6 +105,8 @@ public class GameResource {
                     case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> sorting.available(game);
                     // EVO-159 : jeux de grille, sur les réservoirs des mots déjà vus.
                     case GameRules.CATEGORIES, GameRules.CONJUGATION, GameRules.DECLENSION -> sorting.gridAvailable(game);
+                    // EVO-160 : jeux de lettres, mot de base déjà vu, mots acceptés du lexique LinguaKlar.
+                    case GameRules.LETTERS, GameRules.LONGEST, GameRules.ANAGRAMS -> sorting.lettersAvailable(game);
                     default -> cards;
                 };
                 games.add(new GameSummary(game, available, available ? null : GameRules.LOCKED, best(all.get(game)),
@@ -128,7 +131,8 @@ public class GameResource {
         try {
             GamePools.Pool pool = pools.level(learnerId, languageId, level);
             return pool == null ? null
-                    : new LevelSummary(level, LevelDraws.availableGames(pool, pools.earlier(learnerId, languageId, level)));
+                    : new LevelSummary(level, LevelDraws.availableGames(pool, pools.earlier(learnerId, languageId, level),
+                            lexicon.extras(languageId)));
         } catch (WebApplicationException unavailable) {
             return null;
         }
@@ -161,12 +165,15 @@ public class GameResource {
             earlier.addAll(pools.earlier(learnerId, languageId, levels.last()));
             earlier.addAll(seenPools);
         }
-        return new SortSource(seenPools, seen, earlier, contents);
+        return new SortSource(seenPools, seen, earlier, contents, lexicon.extras(languageId));
     }
 
-    /** Sources d'une manche d'un jeu de classement tirée des cours vus (EVO-158). */
+    /**
+     * Sources d'une manche d'un jeu de classement tirée des cours vus (EVO-158) ; extras (EVO-160) : lignes du lexique
+     * LinguaKlar (mots de l'équipe, signalements acceptés, mots des cours masqués).
+     */
     record SortSource(List<GamePools.Pool> pools, Set<String> seen, List<GamePools.Pool> earlier,
-                      Collection<Content> contents) {
+                      Collection<Content> contents, Lexicon.Extras extras) {
         List<Item> draw(String game, int wanted, int min, Random random) {
             if (!pools.isEmpty()) return SortGames.draw(game, pools, seen, earlier, wanted, min, random);
             return contents.isEmpty() ? null : SortGames.draw(game, contents, wanted, min, random);
@@ -181,11 +188,20 @@ public class GameResource {
          * les mots des cours jusqu'au niveau sont acceptés dans Stadt, Land, Fluss. Sans réservoir : pas de jeu de grille.
          */
         List<Item> drawGrid(String game, int wanted, int min, Random random) {
-            return pools.isEmpty() ? null : GridGames.draw(game, pools, seen, earlier, wanted, min, random);
+            return pools.isEmpty() ? null : GridGames.draw(game, pools, seen, earlier, extras, wanted, min, random);
         }
 
         boolean gridAvailable(String game) {
-            return !pools.isEmpty() && GridGames.available(game, pools, seen, earlier);
+            return !pools.isEmpty() && GridGames.available(game, pools, seen, earlier, extras);
+        }
+
+        /** EVO-160 : manche d'un jeu de lettres, mot de base parmi les mots déjà vus. Sans réservoir : pas de jeu. */
+        List<Item> drawLetters(String game, int wanted, int min, Random random) {
+            return pools.isEmpty() ? null : LetterGames.draw(game, pools, seen, earlier, extras, wanted, min, random);
+        }
+
+        boolean lettersAvailable(String game) {
+            return !pools.isEmpty() && LetterGames.available(game, pools, seen, earlier, extras);
         }
     }
 
@@ -256,6 +272,7 @@ public class GameResource {
             RoundRow round = mine(connection, roundId, learnerId);
             if (GameRules.choices(round.game())) return new Object[] {quizAnswer(connection, round, request, now)};
             if (GridGames.table(round.game())) return new Object[] {tableAnswer(connection, round, request, now)};
+            if (LetterGames.is(round.game())) return new Object[] {letterAnswer(connection, round, request, now)};
             if (!GameRules.SENTENCE.equals(round.game())) throw HttpError.conflict("Cette manche ne se vérifie pas phrase par phrase.");
             if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
             if (now.isAfter(round.expiresAt().toInstant())) {
@@ -362,6 +379,44 @@ public class GameResource {
     }
 
     /**
+     * Jeu de lettres (EVO-160) : un mot proposé (word) pour un tirage, jugé par {@link LetterGames#judge} sur les mots du
+     * lexique figés au tirage ; le coup gardé ({ word, status, correct, points, atMs }) sert au bilan, recalculé à la fin.
+     * Une faute de frappe (lettres absentes du tirage, moins de 3 lettres) n'est pas gardée ; null si la manche est échue.
+     */
+    private static SentenceCheck letterAnswer(Connection connection, RoundRow round, SentenceAnswer request, Instant now)
+            throws SQLException {
+        if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
+        if (now.isAfter(round.expiresAt().toInstant())) {
+            GameStore.setStatus(connection, round.id(), "void", now);
+            DailyStore.voidPlay(connection, round.id(), now);
+            return null;
+        }
+        Item item = round.items().stream().filter(candidate -> candidate.id().equals(request.itemId())).findFirst()
+                .orElseThrow(() -> HttpError.notFound("Tirage introuvable."));
+        if (request.word() != null && request.word().length() > GameRules.MAX_TEXT) {
+            throw HttpError.badRequest("Un mot de 120 caractères au plus.");
+        }
+        ObjectNode answers = round.answers() != null && round.answers().isObject() ? (ObjectNode) round.answers().deepCopy()
+                : GameStore.JSON.createObjectNode();
+        ObjectNode attempts = answers.has("attempts") && answers.get("attempts").isObject()
+                ? (ObjectNode) answers.get("attempts") : answers.putObject("attempts");
+        long elapsed = Duration.between(round.startedAt().toInstant(), now).toMillis();
+        LetterGames.Turn turn = LetterGames.turn(round.game(), item, attempts.get(item.id()), request.word(), elapsed);
+        if (turn.kept()) {
+            ArrayNode list = attempts.has(item.id()) && attempts.get(item.id()).isArray()
+                    ? (ArrayNode) attempts.get(item.id()) : attempts.putArray(item.id());
+            ObjectNode attempt = list.addObject();
+            if (turn.proposal().text() == null) attempt.putNull("word");
+            else attempt.put("word", turn.proposal().text());
+            attempt.put("status", turn.proposal().status()).put("correct", turn.correct()).put("points", turn.points())
+                    .put("atMs", elapsed);
+            GameStore.saveAnswers(connection, round.id(), answers);
+        }
+        return new SentenceCheck(turn.correct(), turn.attemptsLeft(), turn.solution(), null, null, null, null,
+                turn.proposal());
+    }
+
+    /**
      * Fin d'une manche : score recalculé à partir des réponses (jamais d'un score envoyé), records, défi. Rejouable : la
      * même réponse revient. 409 pour une manche abandonnée ou échue.
      */
@@ -397,6 +452,9 @@ public class GameResource {
                     ? GridGames.tableOutcome(round.game(), round.items(), round.answers(), request.durationMs(), elapsed)
                     : GameRules.CATEGORIES.equals(round.game())
                     ? StadtLandFluss.outcome(round.items(), request.answers(), request.durationMs(), elapsed)
+                    // EVO-160 : jeux de lettres, coups gardés au fil du jeu et rejugés.
+                    : LetterGames.is(round.game())
+                    ? LetterGames.outcome(round.game(), round.items(), round.answers(), request.durationMs(), elapsed)
                     : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
             JsonNode answers = checked ? round.answers()
                     : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
@@ -429,6 +487,34 @@ public class GameResource {
             return null;
         });
         return Response.noContent().build();
+    }
+
+    /**
+     * EVO-160 : « ce mot existe » — signale un mot refusé dans la correction d'une manche terminée de l'élève (jeux de
+     * lettres, Stadt, Land, Fluss), avec un sens facultatif (140 caractères). 201 ; 409 si le mot n'a pas été refusé dans
+     * cette partie, s'il est déjà signalé ou déjà au lexique, si la partie date de plus de 7 jours ou après 10
+     * signalements dans la journée.
+     */
+    @POST
+    @Path("/rounds/{roundId}/word-reports")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response reportWord(@PathParam("roundId") String roundValue, LexiconService.ReportRequest request) {
+        UUID learnerId = actor.id();
+        UUID roundId = required(roundValue, ROUND_NOT_FOUND);
+        JsonNode me = learner(learnerId);
+        LexiconService.LearnerReport report = lexicon.report(learnerId, language(me), LiveRaceResource.level(paths, learnerId),
+                roundId, request);
+        return Response.status(Response.Status.CREATED).entity(report).build();
+    }
+
+    /** Mots signalés de cette manche (en attente de l'équipe) et signalements encore possibles aujourd'hui. */
+    @GET
+    @Path("/rounds/{roundId}/word-reports")
+    public LexiconService.RoundReports wordReports(@PathParam("roundId") String roundValue) {
+        UUID learnerId = actor.id();
+        UUID roundId = required(roundValue, ROUND_NOT_FOUND);
+        learner(learnerId);
+        return lexicon.roundReports(learnerId, roundId);
     }
 
     /** Dernières manches terminées (20 par défaut, 50 au plus), d'un jeu ou de tous. */
@@ -687,6 +773,12 @@ public class GameResource {
             if (grid == null) throw HttpError.conflict(GameRules.LOCKED);
             return grid;
         }
+        if (LetterGames.is(game)) {
+            List<Item> letters = sortSource(learnerId, languageId, contents).drawLetters(game, LetterGames.roundItems(game),
+                    LetterGames.minimum(game), random);
+            if (letters == null) throw HttpError.conflict(GameRules.LOCKED);
+            return letters;
+        }
         List<Item> items = switch (game) {
             case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
             case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
@@ -703,9 +795,10 @@ public class GameResource {
     private List<Item> levelItems(UUID learnerId, String languageId, String level, String game, long seed) {
         if (level == null) throw HttpError.conflict(NO_LEVEL);
         GamePools.Pool pool = pools.level(learnerId, languageId, level);
-        List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game) ? pools.earlier(learnerId, languageId, level)
-                : List.of();
-        LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, earlier, new Random(seed));
+        List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game) || LetterGames.is(game)
+                ? pools.earlier(learnerId, languageId, level) : List.of();
+        LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, earlier, lexicon.extras(languageId),
+                new Random(seed));
         if (draw == null) throw HttpError.conflict(levelLacking(level));
         return draw.items();
     }
@@ -745,6 +838,10 @@ public class GameResource {
         for (Item item : round.items()) {
             JsonNode list = attempts.path(item.id());
             if (!list.isArray() || list.isEmpty()) continue;
+            if (LetterGames.is(round.game())) {
+                if (LetterGames.closed(round.game(), list)) closed.add(item.id());
+                continue;
+            }
             boolean solved = false;
             for (JsonNode attempt : list) solved |= attempt.path("correct").asBoolean(false);
             if (GameRules.choices(round.game()) || GridGames.table(round.game()) || solved
@@ -834,13 +931,17 @@ public class GameResource {
      * Phrase (itemId, order), question du quiz d'un défi (itemId, choice : null quand le temps est écoulé) ou tableau d'un
      * jeu de grille (EVO-159 : itemId, cells — identifiant de case → texte écrit).
      */
-    public record SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells) {
+    public record SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells, String word) {
         public SentenceAnswer(String itemId, List<String> order) {
-            this(itemId, order, null, null);
+            this(itemId, order, null, null, null);
         }
 
         public SentenceAnswer(String itemId, List<String> order, String choice) {
-            this(itemId, order, choice, null);
+            this(itemId, order, choice, null, null);
+        }
+
+        public SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells) {
+            this(itemId, order, choice, cells, null);
         }
     }
 
@@ -850,13 +951,20 @@ public class GameResource {
      * (forme juste : « die Häuser », « mit + Dat. », « ist angekommen ») et example (phrase du cours), ce dernier écrit
      * seulement quand il existe (la réponse des autres jeux garde sa forme). Tableau d'un jeu de grille (EVO-159) : cells,
      * la correction de chaque case (forme juste, réponse donnée, règle courte d'une case fausse), et la règle du tableau
-     * dans explanation.
+     * dans explanation. Jeu de lettres (EVO-160) : word, la proposition corrigée (statut, mot reconnu, points, remarque) ;
+     * solution, le plus long mot possible (Mot-fleuve) ou le mot attendu (Lettres mêlées) d'un élément clos.
      */
     public record SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
                                 String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String example,
-                                @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells) {
+                                @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) LetterGames.Proposal word) {
         public SentenceCheck(boolean correct, int attemptsLeft, String solution) {
-            this(correct, attemptsLeft, solution, null, null, null, null);
+            this(correct, attemptsLeft, solution, null, null, null, null, null);
+        }
+
+        public SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
+                             String explanation, String example, List<GridGames.CellCheck> cells) {
+            this(correct, attemptsLeft, solution, correctIds, explanation, example, cells, null);
         }
 
         public SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,

@@ -77,7 +77,14 @@ class LiveRaceRulesTest {
         assertEquals(400, status(() -> LiveRaceRules.game(GameRules.MYSTERY)));
         assertEquals(400, status(() -> LiveRaceRules.game("quiz")));
         assertEquals(400, status(() -> LiveRaceRules.game(null)));
-        assertEquals(14, LiveRaceRules.GAMES.size());
+        assertEquals(17, LiveRaceRules.GAMES.size(), "jeux de lettres compris (EVO-160)");
+        assertEquals(1, LiveRaceRules.itemCount(GameRules.LETTERS));
+        assertEquals(5, LiveRaceRules.itemCount(GameRules.LONGEST));
+        assertEquals(8, LiveRaceRules.itemCount(GameRules.ANAGRAMS));
+        assertEquals(T0.toInstant().plusSeconds(135), LiveRaceRules.expiresAt(GameRules.LETTERS, T0.toInstant()),
+                "Moisson de mots : 120 s et 15 s de grâce");
+        assertEquals(T0.toInstant().plusSeconds(315), LiveRaceRules.expiresAt(GameRules.ANAGRAMS, T0.toInstant()),
+                "Lettres mêlées : 5 minutes et 15 s de grâce");
         assertEquals(10, LiveRaceRules.itemCount(GameRules.MATCH));
         assertEquals(40, LiveRaceRules.itemCount(GameRules.SPEED));
         assertEquals(12, LiveRaceRules.itemCount(GameRules.MEMORY));
