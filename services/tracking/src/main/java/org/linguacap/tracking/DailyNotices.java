@@ -41,9 +41,12 @@ final class DailyNotices {
     static final String KIND_RESULTS = "game_daily_results";
     static final String PAGE = "/espace/jeux/defi-du-jour";
     /** Noms des jeux dans les avis, comme dans « Jeux » (le quiz court d'un défi : « Quiz »). */
-    static final Map<String, String> GAME_NAMES = Map.of("quiz", "Quiz", "match", "Relier les mots", "typing",
-            "Écrire le mot", "listening", "Écoute", "speed", "Contre-la-montre", "memory", "Paires cachées", "articles",
-            "Der, die, das chrono", "sentence", "Phrase en désordre");
+    static final Map<String, String> GAME_NAMES = Map.ofEntries(Map.entry("quiz", "Quiz"),
+            Map.entry("match", "Relier les mots"), Map.entry("typing", "Écrire le mot"), Map.entry("listening", "Écoute"),
+            Map.entry("speed", "Contre-la-montre"), Map.entry("memory", "Paires cachées"),
+            Map.entry("articles", "Der, die, das chrono"), Map.entry("sentence", "Phrase en désordre"),
+            Map.entry("genders", "Genre avancé"), Map.entry("plurals", "Pluriels"),
+            Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"));
 
     private DailyNotices() {}
 
@@ -177,7 +180,9 @@ final class DailyNotices {
             case "quiz" -> name + ", " + items + " questions";
             case "memory" -> name + ", " + items + " paires";
             case "sentence" -> name + ", " + items + " phrases";
-            case "articles" -> name + ", " + items + " noms";
+            case "articles", "genders", "plurals" -> name + ", " + items + " noms";
+            case "verbs" -> name + ", " + items + " verbes";
+            case "cases" -> name + ", " + items + " éléments";
             default -> name + ", " + items + " mots";
         };
     }

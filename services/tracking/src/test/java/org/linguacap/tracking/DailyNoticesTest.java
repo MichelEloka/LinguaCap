@@ -38,6 +38,12 @@ class DailyNoticesTest {
         assertEquals("Phrase en désordre, 5 phrases", DailyNotices.what("sentence", 5));
         assertEquals("Der, die, das chrono, 30 noms", DailyNotices.what("articles", 30));
         assertEquals("Écoute, 10 mots", DailyNotices.what("listening", 10));
+        // EVO-158 : jeux de classement.
+        assertEquals("Genre avancé, 12 noms", DailyNotices.what("genders", 12));
+        assertEquals("Pluriels, 8 noms", DailyNotices.what("plurals", 8));
+        assertEquals("Prépositions et cas, 12 éléments", DailyNotices.what("cases", 12));
+        assertEquals("Verbes, 20 verbes", DailyNotices.what("verbs", 20));
+        assertEquals("Défi LinguaKlar : Prépositions et cas", DailyNotices.openedTeamTitle("cases"));
         assertEquals("Quiz", DailyNotices.what("inconnu", 0));
         assertEquals("Le défi du niveau A1 (Écrire le mot) a été annulé par l’équipe LinguaKlar.",
                 DailyNotices.cancelledBody("A1", "typing"));

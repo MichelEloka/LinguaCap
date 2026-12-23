@@ -31,9 +31,12 @@ final class GameNotices {
     static final String CATEGORY = "game";
     static final int MAX_RECIPIENTS = 2000;
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEEE d MMMM 'à' H'h'mm", Locale.FRENCH);
-    static final Map<String, String> GAMES = Map.of("match", "Relier les mots", "typing", "Écrire le mot", "listening", "Écoute",
-            "speed", "Contre-la-montre", "memory", "Paires cachées", "articles", "Der, die, das chrono", "sentence",
-            "Phrase en désordre", "mystery", "Mot mystère");
+    static final Map<String, String> GAMES = Map.ofEntries(Map.entry("match", "Relier les mots"),
+            Map.entry("typing", "Écrire le mot"), Map.entry("listening", "Écoute"), Map.entry("speed", "Contre-la-montre"),
+            Map.entry("memory", "Paires cachées"), Map.entry("articles", "Der, die, das chrono"),
+            Map.entry("sentence", "Phrase en désordre"), Map.entry("mystery", "Mot mystère"),
+            Map.entry("genders", "Genre avancé"), Map.entry("plurals", "Pluriels"),
+            Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"));
 
     private GameNotices() {}
 
