@@ -687,8 +687,10 @@ final class LetterGames {
                     item.sentence() + (item.translation() == null ? "" : " (" + item.translation() + ")"));
         }
         int count = words(item).size();
-        return new DailyService.PreviewItem(item.id(), letters, "Le plus long : " + solution(game, item) + " · " + count
-                + (count > 1 ? " mots possibles" : " mot possible"));
+        // Un gabarit entier par accord : l'interface anglaise traduit le texte d'un bloc.
+        String detail = count > 1 ? "Le plus long : %s · %d mots possibles".formatted(solution(game, item), count)
+                : "Le plus long : %s · %d mot possible".formatted(solution(game, item), count);
+        return new DailyService.PreviewItem(item.id(), letters, detail);
     }
 
     /** Lettres en capitales séparées (ß reste ß). */

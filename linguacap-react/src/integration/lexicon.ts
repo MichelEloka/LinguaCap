@@ -51,7 +51,7 @@ export const lexiconAdminPath = '/espace/quiz-linguaklar/lexique';
 export const sourceLabels: Record<LexiconSource, string> = { course: 'Cours', team: 'Équipe', report: 'Signalement' };
 export const stateLabels: Record<LexiconState, string> = { active: 'Actif', hidden: 'Masqué' };
 export const partLabels: Record<LexiconPart, string> = {
-  noun: 'Nom', verb: 'Verbe', adjective: 'Adjectif', adverb: 'Adverbe', preposition: 'Préposition', conjunction: 'Conjonction', pronoun: 'Pronom',
+  noun: 'Nom commun', verb: 'Verbe', adjective: 'Adjectif', adverb: 'Adverbe', preposition: 'Préposition', conjunction: 'Conjonction', pronoun: 'Pronom',
   number: 'Nombre', expression: 'Expression', other: 'Autre',
 };
 export const lexiconParts = Object.keys(partLabels) as LexiconPart[];

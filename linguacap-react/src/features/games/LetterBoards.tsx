@@ -86,7 +86,8 @@ const firstOpen = (round: GameRound, from: number) => {
   return index;
 };
 const typo = (proposal: LetterProposal | null | undefined) => proposal?.status === 'letters' || proposal?.status === 'short' || proposal?.status === 'empty';
-const pointsText = (points: number) => `${points} point${points > 1 ? 's' : ''}`;
+/** Points marqués, toujours des dizaines ; « Aucun point » plutôt que « 0 point » (lu « 0 item » en anglais). */
+const pointsText = (points: number) => (points > 0 ? `${points} points` : 'Aucun point');
 /** Champ prêt à écrire sur un ordinateur ; sur un téléphone, les tuiles d'abord (le clavier ne s'ouvre pas tout seul). */
 const finePointer = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
 
@@ -398,7 +399,7 @@ export function LongestBoard({ token, round, onDone, onChecked }: {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const partLabels: Record<string, string> = {
-  noun: 'Nom', verb: 'Verbe', adjective: 'Adjectif', adverb: 'Adverbe', preposition: 'Préposition', conjunction: 'Conjonction', pronoun: 'Pronom',
+  noun: 'Nom commun', verb: 'Verbe', adjective: 'Adjectif', adverb: 'Adverbe', preposition: 'Préposition', conjunction: 'Conjonction', pronoun: 'Pronom',
   number: 'Nombre', expression: 'Expression', other: 'Mot',
 };
 
@@ -485,7 +486,7 @@ export function AnagramsBoard({ token, round, onDone, onChecked }: {
         <p className="gm-ana-facts">
           {part && <span className="gm-ana-part">{part}</span>}
           {item.article && <span className="gm-ana-article" lang="de" translate="no">{item.article}</span>}
-          <span>{`${letters.length} lettres`}</span>
+          <span>{`Mot de ${letters.length} lettres`}</span>
         </p>
       </div>
       {phase !== 'reveal' ? (
@@ -524,7 +525,7 @@ export function AnagramsBoard({ token, round, onDone, onChecked }: {
 function MiniTiles({ item }: { item: GameItem }) {
   const letters = lettersOf(item);
   return (
-    <span className="gm-mini-tiles" role="img" aria-label={`Lettres : ${letters.map(tileText).join(' ')}`}>
+    <span className="gm-mini-tiles" role="img" aria-label={`Lettres du tirage : ${letters.map(tileText).join(' ')}`}>
       {letters.map((letter, at) => <span key={at} aria-hidden="true" translate="no">{tileText(letter)}</span>)}
     </span>
   );

@@ -140,7 +140,10 @@ function WordsPanel({ token, level, onLevel, version, onPending, onThemes }: {
         <Segmented label="Niveau du lexique" value={level} onChange={(value) => { onLevel(value); resetPage(); }}
           options={(data?.levels.map((item) => item.levelCode) ?? LEVEL_CODES.slice(0, 4)).map((code) => ({ value: code, label: code }))} />
         {levelInfo && (
-          <p className="lx-level-facts muted">{`Mots qui entrent au niveau ${level} (les niveaux suivants les gardent) · ${plural(levelInfo.added, 'mot ajouté', 'mots ajoutés')} · ${plural(levelInfo.hidden, 'masqué', 'masqués')}${levelInfo.reports ? ` · ${plural(levelInfo.reports, 'mot signalé', 'mots signalés')}` : ''}`}</p>
+          <p className="lx-level-facts muted">{[`Mots qui entrent au niveau ${level} (les niveaux suivants les gardent)`,
+            ...(levelInfo.added ? [plural(levelInfo.added, 'mot ajouté', 'mots ajoutés')] : []),
+            ...(levelInfo.hidden ? [plural(levelInfo.hidden, 'mot masqué', 'mots masqués')] : []),
+            ...(levelInfo.reports ? [plural(levelInfo.reports, 'mot signalé', 'mots signalés')] : [])].join(' · ')}</p>
         )}
       </div>
       <div className="qb-toolbar lx-toolbar">
@@ -175,12 +178,12 @@ function WordsPanel({ token, level, onLevel, version, onPending, onThemes }: {
                   {word.state === 'hidden' && <Badge tone="amber">{stateLabels.hidden}</Badge>}
                   <span className="lq-lk-actions">
                     {(word.source !== 'course' || word.article) && (
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(word)} aria-label={`${word.source === 'course' ? 'Régler les thèmes de' : 'Modifier'} « ${shownWord(word)} »`}>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(word)} aria-label={word.source === 'course' ? `Régler les thèmes de « ${shownWord(word)} »` : `Modifier « ${shownWord(word)} »`}>
                         <Pencil size={15} aria-hidden="true" /> {word.source === 'course' ? 'Thèmes' : 'Modifier'}
                       </button>
                     )}
                     <button type="button" className="btn btn-ghost btn-sm" disabled={busy === word.key} onClick={() => { void toggle(word); }}
-                      aria-label={`${word.state === 'active' ? 'Masquer' : 'Rétablir'} « ${shownWord(word)} »`}>
+                      aria-label={word.state === 'active' ? `Masquer « ${shownWord(word)} »` : `Rétablir « ${shownWord(word)} »`}>
                       {word.state === 'active' ? <EyeOff size={15} aria-hidden="true" /> : <RotateCcw size={15} aria-hidden="true" />}
                       {word.state === 'active' ? ' Masquer' : ' Rétablir'}
                     </button>
@@ -418,7 +421,7 @@ function ReportsPanel({ token, onPending, onThemes, onDecided }: {
                 {group.known && (
                   <small className="muted">{`Déjà au lexique : ${shownWord(group.known)} (${sourceLabels[group.known.source].toLocaleLowerCase('fr')}, niveau ${group.known.levelCode}${group.known.state === 'hidden' ? ', masqué' : ''})`}</small>
                 )}
-                <small className="muted">{`Signalé ${parisWhen(group.lastAt)}`}</small>
+                <small className="muted">{`Dernier signalement : ${parisWhen(group.lastAt)}`}</small>
               </span>
               <span className="lq-lk-actions">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRefusing(group)} aria-label={`Refuser « ${group.word} »`}>
