@@ -8577,7 +8577,13 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
 {
   const learner161 = async (label, level) => {
     const account = await v4Learner(label);
-    await v7Path(account, level === 'A1' ? 'A2' : 'B1');
+    const path = await v7Path(account, level === 'A1' ? 'A2' : 'B1');
+    // Débutant déclaré : parcours A1 → cible. Niveau en cours = première étape prévue ; un élève d'un autre niveau a ses
+    // étapes inférieures retirées (une étape « completed » exigerait une inscription).
+    if (level !== 'A1') {
+      localSql(local.container, `update learning.path_steps set status = 'withdrawn'
+        where path_id = '${path.id}' and level_code < '${level}';`);
+    }
     localSql(local.container, `insert into tracking.goals (enrollment_id, learner_id, level_code, last_activity_at)
       values (gen_random_uuid(), '${account.id}', '${level}', now());`);
     return account;
@@ -8598,7 +8604,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   const games161 = await api('/learning/games', ida.token);
   assert.equal(games161.level?.levelCode, 'A1', 'Jeux sur tout le niveau en cours de l’élève');
   assert.ok(games161.level.games.length >= 3, `Jeux possibles sur le niveau A1 : ${games161.level.games.join(', ')}`);
-  assert.ok(Number(localQuery(local.container, `select count(*) from catalogue.game_pools where level_code = 'A1';`)) >= 1,
+  assert.ok(Number(localQuery(local.container, `select count(*) from catalogue.game_pools p join catalogue.levels l on l.id = p.level_id where l.code = 'A1';`)) >= 1,
     'Réservoir du cours publié A1 enregistré au Catalogue');
   const levelGame = games161.level.games[0];
   const levelRound = await post(`/learning/games/${levelGame}/rounds`, ida.token, { clientId: randomUUID(), source: 'level' }, 201);
