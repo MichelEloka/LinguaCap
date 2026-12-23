@@ -8635,7 +8635,8 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   }
   assert.ok(!(await v3Notices(kim.token)).some((item) => item.link === dailyLink), 'Pas d’avis aux élèves d’un autre niveau');
   const pushed161 = Number(localQuery(local.container, `select
-    (select count(*) from tracking.push_queue where recipient_id = '${ida.id}' and kind = 'game_daily')
+    (select count(*) from tracking.push_queue q join tracking.notifications n on n.id = q.notification_id
+      where q.recipient_id = '${ida.id}' and n.kind = 'game_daily')
     + (select count(*) from tracking.push_bursts where user_id = '${ida.id}' and 'Défi LinguaKlar du jour' = any(titles));`));
   if (quiet161) assert.equal(pushed161, 0, 'Heures calmes (21 h à 8 h) : l’avis seul, sans notification');
   else assert.ok(pushed161 >= 1, 'Notification du défi à l’élève qui a un appareil');
