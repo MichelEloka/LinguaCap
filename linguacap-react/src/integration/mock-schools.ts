@@ -101,6 +101,8 @@ interface SchoolData {
   invitations: Record<string, string>;
   /** Absent d'un état enregistré avant la vague 2 : créé à la première lecture. */
   teacherInvitations?: TeacherInvitationRec[];
+  /** EVO-145 : fil de l'école lu jusqu'à (`<école>:<lecteur>` → date de la publication), comme tracking.school_wall_reads. */
+  wallReads?: Record<string, string>;
 }
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -969,8 +971,32 @@ function wall({ actor, params, query }: Context) {
   const more = start + WALL_PAGE < posts.length;
   return {
     posts: page.map((post) => postView(actor, school, post, moderator)), nextCursor: more && page.length ? cursorOf(page[page.length - 1]) : null,
-    canPost: role !== 'admin', canModerate: moderator,
+    canPost: role !== 'admin', canModerate: moderator, unread: role === 'admin' ? 0 : wallUnread(school, actor.id),
   };
+}
+
+/**
+ * Publications des autres membres, visibles, non lues (EVO-145, comme SchoolStore.wallUnread) : après la dernière lue, sinon
+ * l'arrivée dans l'école, et sur 14 jours au plus.
+ */
+const WALL_UNREAD_DAYS = 14;
+function wallUnread(school: SchoolRec, readerId: string) {
+  const member = school.members.find((item) => item.id === readerId);
+  const floor = new Date(Date.now() - WALL_UNREAD_DAYS * 86_400_000).toISOString();
+  const since = [data().wallReads?.[`${school.id}:${readerId}`] ?? member?.joinedAt ?? '', floor].sort().at(-1) ?? floor;
+  return data().wall.filter((post) => post.schoolId === school.id && post.authorId !== readerId && !post.hidden && post.createdAt > since).length;
+}
+function readWall({ actor, body, params }: Context) {
+  const { school, role } = view(actor, params[0]);
+  if (!school.settings.wallEnabled) throw conflict('Le fil de l’école est désactivé.');
+  if (typeof body.upTo !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.upTo)) throw invalid('Indiquez la publication lue (upTo).');
+  const post = data().wall.find((item) => item.id === body.upTo && item.schoolId === school.id);
+  if (!post) throw notFound('Publication introuvable.');
+  if (role === 'admin') return { unread: 0 };
+  const reads = (data().wallReads ??= {});
+  const key = `${school.id}:${actor.id}`;
+  if (!reads[key] || reads[key] < post.createdAt) reads[key] = post.createdAt;
+  return { unread: wallUnread(school, actor.id) };
 }
 
 function publish({ actor, body, params }: Context) {
@@ -1161,7 +1187,7 @@ const withPeers = (context: Context) => mapNext<Json>(context, (summary) => {
   const count = data().peers.filter((item) => item.toId === context.actor.id && !item.readAt).length;
   if (!count) return;
   const todo = Array.isArray(summary.todo) ? summary.todo : [];
-  return { ...summary, total: Number(summary.total ?? 0) + count, todo: [...todo, { kind: 'peers', count, link: '/espace/ecole?onglet=messages', detail: null }] };
+  return { ...summary, total: Number(summary.total ?? 0) + count, todo: [...todo, { kind: 'peers', count, link: '/espace/messages?onglet=personnes', detail: null }] };
 });
 
 /** EVO-146 : cloche du principal, demandes d'adhésion en attente dans son école (`school_requests`). */
@@ -1296,6 +1322,7 @@ export const routes: Route[] = [
   ['GET', new RegExp(`${SCHOOL}/ranking$`), ranking],
   ['GET', new RegExp(`${SCHOOL}/wall$`), wall],
   ['POST', new RegExp(`${SCHOOL}/wall$`), publish],
+  ['POST', new RegExp(`${SCHOOL}/wall/read$`), readWall],
   ['POST', new RegExp(`${SCHOOL}/wall/${UUID}/hide$`), hidePost],
   ['GET', /^\/me\/ranking$/, rankingSetting],
   ['PUT', /^\/me\/ranking$/, saveRankingSetting],

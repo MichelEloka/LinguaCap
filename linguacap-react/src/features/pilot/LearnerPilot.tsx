@@ -160,7 +160,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       {/* Lot C (EVO-122) : quiz en direct (rejoindre, jouer). */}
       <Route path="quiz/rejoindre" element={lazyPage(<LiveJoinPage token={token} />)} />
       <Route path="quiz/jouer/:gameId" element={lazyPage(<LivePlayerScreen token={token} />)} />
-      <Route path="messages" element={lazyPage(<MessagesPage token={token} side="learner" />)} />
+      <Route path="messages" element={lazyPage(<MessagesPage token={token} side="learner" profile={profile} />)} />
       <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="learner" />)} />
       <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner />)} />
       <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />

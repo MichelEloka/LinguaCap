@@ -79,8 +79,8 @@ test('temps réel : écran revisité affiché sans rechargement, message reçu a
   const navigation = page.getByRole('navigation', { name: 'Sections de l’application' });
   await navigation.getByRole('link', { name: /Mes messages/ }).click();
   await expect(page).toHaveURL(/\/espace\/messages/);
-  // Liste chargée (sur ordinateur, le premier fil s'ouvre alors) avant de repartir.
-  await expect(page.getByRole('region', { name: 'Conversations' })).toBeVisible();
+  // Liste chargée (sur ordinateur, le premier fil s'ouvre alors) avant de repartir ; EVO-145 : liste de l'onglet « Personnes ».
+  await expect(page.getByRole('region', { name: 'Liste des personnes' }).getByRole('list', { name: 'Conversations' })).toBeVisible();
   await expect(page).toHaveURL(/fil=/);
   await navigation.getByRole('link', { name: /Aujourd’hui/ }).click();
   await expect(streakCard(page)).toBeVisible();

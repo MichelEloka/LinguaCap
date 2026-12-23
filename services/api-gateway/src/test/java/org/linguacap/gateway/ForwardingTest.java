@@ -846,8 +846,8 @@ class ForwardingTest {
                     .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
             nothingRelayed(refused);
         }
-        for (String written : new String[] {school + "/wall", school + "/wall/" + WORD_ID + "/hide", "/peers/" + USER_ID + "/messages",
-                "/peers/" + USER_ID + "/read"}) {
+        for (String written : new String[] {school + "/wall", school + "/wall/" + WORD_ID + "/hide", school + "/wall/read",
+                "/peers/" + USER_ID + "/messages", "/peers/" + USER_ID + "/read"}) {
             Stub.HEADERS.clear();
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
             assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);

@@ -66,9 +66,9 @@ const CalendarPage = lazy(() => import('../calendar/CalendarPage').then((module)
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
 
-function LearnerDetail({ admin, teacher, token }: { admin: boolean; teacher: boolean; token: string }) {
+function LearnerDetail({ admin, teacher, token, teamWriter }: { admin: boolean; teacher: boolean; token: string; teamWriter: boolean }) {
   const { learnerId = '' } = useParams();
-  return <LearnerSheetPage key={learnerId} learnerId={learnerId} token={token} canMessage={!admin} canRelease={teacher} askFeedback={teacher} />;
+  return <LearnerSheetPage key={learnerId} learnerId={learnerId} token={token} canMessage={!admin} canRelease={teacher} askFeedback={teacher} teamWriter={teamWriter} />;
 }
 
 function StaffSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
@@ -166,7 +166,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {educator && <>
           <Route path="eleves" element={<LearnersPage admin={admin} token={token} />} />
           <Route path="eleves/demandes" element={lazyPage(<RequestsPage admin={admin} token={token} />)} />
-          <Route path="eleves/:learnerId" element={<LearnerDetail admin={admin} teacher={profile.role === 'teacher'} token={token} />} />
+          <Route path="eleves/:learnerId" element={<LearnerDetail admin={admin} teacher={profile.role === 'teacher'} token={token} teamWriter={admin && hasRight(profile, 'messages.team')} />} />
           {/* Lien de la cloche (« À traiter » teacher_requests) : onglet « Demandes de suivi » de « Élèves ». */}
           <Route path="demandes" element={<Navigate to="/espace/eleves/demandes" replace />} />
           <Route path="alertes" element={<AlertsPage admin={admin} token={token} />} />
@@ -184,7 +184,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}
         {allowed('corrections') && <Route path="corrections/*" element={<StaffSection title="Corrections" description="Copies d’évaluation, missions et répétitions orales remises, les plus anciennes d’abord."><GradingPanel token={token} role={profile.role} /></StaffSection>} />}
-        {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" groups={!admin} />)} />}
+        {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" groups={!admin} profile={profile} />)} />}
         {allowed('questions') && <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="staff" />)} />}
         {allowed('ressources') && <Route path="ressources/*" element={lazyPage(<ResourcesPage token={token} profile={profile} />)} />}
         {/* File des signalements pour l'administration et la permission Catalogue ; « Mes signalements » pour les autres. */}

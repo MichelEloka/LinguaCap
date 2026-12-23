@@ -40,6 +40,7 @@ import { chosenResolutions, hiddenMessageText, reportLimits } from './reports';
 import type { LibraryActivity } from './v2';
 import { pilotToday } from './pilot-day';
 import { ensureTesting, isTester, markRetest } from './mock-testing';
+import { messageHidden } from './mock-messaging';
 
 type Json = Record<string, unknown>;
 
@@ -149,8 +150,8 @@ function link(report: ReportRecord, actor: UserRec, mine: boolean) {
   }
   if (report.targetKind === 'message') return '/espace/messages';
   if (report.targetKind === 'question_message') return '/espace/questions';
-  if (report.targetKind === 'peer_message') return mine ? '/espace/ecole?onglet=messages' : null;
-  if (report.targetKind === 'wall_post') return mine ? '/espace/ecole?onglet=fil' : null;
+  if (report.targetKind === 'peer_message') return mine ? '/espace/messages?onglet=personnes' : null;
+  if (report.targetKind === 'wall_post') return mine ? '/espace/messages?onglet=ecole' : null;
   if (report.targetKind === 'group_message') return mine ? '/espace/messages' : null;
   return null;
 }
@@ -710,7 +711,11 @@ async function act(context: Context, action: string) {
       if (!isAdmin(actor)) throw forbidden('Seule l’administration modère les messages.');
       const messageId = report.messageId ?? report.questionMessageId ?? report.groupMessageId;
       if (!messageId) throw conflict('Ce signalement ne porte pas sur un message.');
-      data().hidden[messageId] ??= { at: now(), by: actor.id };
+      if (!data().hidden[messageId]) {
+        data().hidden[messageId] = { at: now(), by: actor.id };
+        // EVO-145 : son auteur l'apprend (une fois).
+        messageHidden(messageId, actor.id);
+      }
       // Chaque signalement encore ouvert sur ce message est résolu « masqué par la modération », avec un avis.
       const others = data().reports.filter((item) => open(item.status) && (item.messageId ?? item.questionMessageId ?? item.groupMessageId) === messageId);
       for (const item of others) await close(item, actor, 'resolved', 'moderated', null, MODERATED_TEXT, request);

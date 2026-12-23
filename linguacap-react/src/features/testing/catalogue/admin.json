@@ -982,9 +982,9 @@
       "steps": [
         "Ouvrir « Messages ».",
         "Basculer entre « Tous » et « Non lus ».",
-        "Taper un nom dans « Rechercher un élève »."
+        "Taper un nom dans « Rechercher une personne »."
       ],
-      "expected": "La « Boîte de réception » liste les conversations ouvertes avec les élèves ; le filtre et la recherche réduisent la liste.",
+      "expected": "La liste montre les conversations ouvertes : celles des élèves et, pour l’administration, les conversations « L’équipe LinguaKlar » des professeurs, suiveurs et comptes de l’équipe (leur profil sous le nom) ; le filtre et la recherche réduisent la liste.",
       "condition": "Administration ou permission « Correction »",
       "only": "correction"
     },
@@ -1001,6 +1001,43 @@
       "expected": "Le message apparaît aussitôt dans le fil, puis « Lu » quand l’élève l’a lu. L’administration écrit au nom de « L’équipe LinguaKlar ».",
       "condition": "Administration ou permission « Correction » ; une conversation existante",
       "only": "correction"
+    },
+    {
+      "id": "admin.messages.nouveau-message",
+      "area": "messages",
+      "title": "Écrire à n’importe quel compte au nom de l’équipe LinguaKlar",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages », puis « Nouveau message ».",
+        "Chercher un compte par son nom ou son adresse, ou filtrer « Élèves », « Professeurs », « Suiveurs », « Équipe ».",
+        "Choisir le compte, écrire et envoyer."
+      ],
+      "expected": "La conversation « L’équipe LinguaKlar » du compte s’ouvre (élève, mineur compris, professeur, principal, suiveur ou équipe ; jamais un administrateur). Le compte reçoit un avis et une notification « Nouveau message de l’équipe LinguaKlar », sans le texte ; il lit « L’équipe LinguaKlar » comme auteur, l’administration voit le nom de l’administrateur (le supra reste « L’équipe LinguaKlar »). Le journal garde l’envoi, comme pour les élèves.",
+      "condition": "Supra administrateur, chef administrateur ou droit « Écrire aux utilisateurs »"
+    },
+    {
+      "id": "admin.messages.ecrire-fiche",
+      "area": "messages",
+      "title": "Écrire depuis la fiche d’un compte",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Dans « Utilisateurs », ouvrir la fiche d’un professeur, d’un suiveur ou d’un élève et cliquer « Écrire » sous son nom.",
+        "Dans « Élèves », ouvrir la fiche d’un élève et cliquer « Écrire »."
+      ],
+      "expected": "Depuis « Utilisateurs », « Messages » s’ouvre sur la conversation « L’équipe LinguaKlar » du compte ; depuis la fiche d’un élève, l’onglet des messages s’ouvre sur la conversation de l’équipe, le champ prêt à l’écriture.",
+      "condition": "Supra administrateur, chef administrateur ou droit « Écrire aux utilisateurs »"
+    },
+    {
+      "id": "admin.messages.sans-droit",
+      "area": "messages",
+      "title": "Lire les conversations de l’équipe sans le droit d’écrire",
+      "where": "/espace/messages",
+      "steps": [
+        "Avec un administrateur qui n’a pas le droit « Écrire aux utilisateurs », ouvrir « Messages », puis une conversation.",
+        "Ouvrir la fiche d’un compte dans « Utilisateurs »."
+      ],
+      "expected": "Les conversations restent lisibles, avec l’encadré « Vous lisez cette conversation sans y écrire : il faut le droit « Écrire aux utilisateurs ». » ; ni « Nouveau message » ni « Écrire » ne s’affichent, et leurs messages ne comptent pas dans ses non-lus.",
+      "condition": "Administrateur sans le droit « Écrire aux utilisateurs »"
     },
     {
       "id": "admin.messages.echec-envoi",
@@ -2584,6 +2621,19 @@
       ],
       "expected": "Sans ces droits, l’onglet « Certificats » n’apparaît pas et les copies d’examen de passage sont en lecture seule. Une fois accordés, l’onglet apparaît, la correction des examens de passage est ouverte et « À traiter » les compte.",
       "condition": "Supra administrateur ou chef administrateur"
+    },
+    {
+      "id": "admin.droits.ecrire-utilisateurs",
+      "area": "droits",
+      "title": "Donner ou retirer le droit « Écrire aux utilisateurs »",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Avec le supra ou le chef administrateur, ouvrir la fiche d’un administrateur, section des droits.",
+        "Dans « Messages », cocher « Écrire aux utilisateurs » et enregistrer.",
+        "Avec cet administrateur, ouvrir « Messages », puis recommencer en décochant le droit."
+      ],
+      "expected": "Le droit est enregistré et inscrit au journal ; l’administrateur voit « Nouveau message » et « Écrire », et peut répondre dans les conversations de l’équipe. Sans le droit, il les lit seulement. Le supra et le chef l’ont d’office.",
+      "condition": "Supra ou chef administrateur ; un autre administrateur"
     },
     {
       "id": "admin.indicateurs.consulter",

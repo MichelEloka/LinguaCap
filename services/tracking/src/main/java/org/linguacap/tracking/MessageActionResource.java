@@ -32,10 +32,12 @@ public class MessageActionResource {
     @Inject MessageExtras extras;
     @Inject GroupService groups;
     @Inject MessageFiles files;
+    @Inject PeerResource peers;
 
     /**
      * « … est en train d'écrire » (204) : signal éphémère aux autres participants de la conversation ouverte, au plus un
      * toutes les 2,5 secondes par auteur ; seulement si l'appelant peut y écrire (403 sinon). Rien n'est enregistré.
+     * peerId (EVO-145) : conversation entre deux élèves d'une école (« peer:<auteur> » chez l'autre élève).
      */
     @POST
     @Path("/typing")
@@ -46,6 +48,10 @@ public class MessageActionResource {
         if (request.groupId() != null && !request.groupId().isBlank()) {
             UUID groupId = ExchangeRules.uuid(request.groupId(), "Groupe invalide.");
             groups.typing(caller, groupId);
+            return Response.noContent().build();
+        }
+        if (request.peerId() != null && !request.peerId().isBlank()) {
+            peers.typing(request.peerId());
             return Response.noContent().build();
         }
         UUID learnerId = MessageResource.learnerId(request.learnerId());
@@ -202,16 +208,27 @@ public class MessageActionResource {
             Access access = ExchangeRules.followerThread(caller, learnerId, followerId, active, null);
             return new Thread(new Learner(learnerId, "", null, null, null, false), access);
         }
-        if (caller.follower()) throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
+        // EVO-144 : un suiveur n'écrit qu'à ses élèves suivis et dans son propre fil avec l'équipe.
+        boolean ownTeam = caller.id().equals(learnerId) && ExchangeRules.TEAM.equals(channel);
+        if (caller.follower() && !ownTeam) {
+            throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
+        }
         if (caller.learner() && !caller.id().equals(learnerId)) {
             throw HttpError.forbidden("Ces messages appartiennent à un autre élève.");
         }
-        Learner learner = directory.learner(learnerId);
+        Learner learner = directory.owner(learnerId, channel);
         return new Thread(learner, ExchangeRules.thread(caller, learner.team(), channel));
     }
 
-    /** Conversation où l'on écrit : fil (learnerId, channel, followerId pour le canal follower) ou groupe (groupId). */
-    public record TypingRequest(String learnerId, String channel, String followerId, String groupId) {}
+    /**
+     * Conversation où l'on écrit : fil (learnerId, channel, followerId pour le canal follower), groupe (groupId) ou
+     * conversation entre élèves (peerId : l'autre élève, EVO-145).
+     */
+    public record TypingRequest(String learnerId, String channel, String followerId, String groupId, String peerId) {
+        public TypingRequest(String learnerId, String channel, String followerId, String groupId) {
+            this(learnerId, channel, followerId, groupId, null);
+        }
+    }
 
     /** emoji : la réaction choisie, ou null pour retirer la sienne. */
     public record ReactionRequest(String emoji) {}

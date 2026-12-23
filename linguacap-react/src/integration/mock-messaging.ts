@@ -29,6 +29,17 @@ type Source = (id: string, actor: UserRec) => MessageHandle | null;
 const sources: Source[] = [];
 export function registerMessageSource(source: Source) { sources.push(source); }
 
+/**
+ * EVO-145 : message masqué par la modération (mock-reports) ; la source qui le tient prévient son auteur, comme
+ * `MessageNotices.hidden` de Suivi (avis sans le texte du message, jamais à qui masque).
+ */
+type HiddenListener = (id: string, actorId: string) => void;
+const hiddenListeners: HiddenListener[] = [];
+export function onMessageHidden(listener: HiddenListener) { hiddenListeners.push(listener); }
+export function messageHidden(id: string, actorId: string) { for (const listener of hiddenListeners) listener(id, actorId); }
+/** Genre et titre de l'avis à l'auteur (catégorie « Compte », non masquable). */
+export const HIDDEN_NOTICE = { kind: 'account_message_hidden', title: 'Votre message a été masqué' } as const;
+
 interface ReactionRecord { messageId: string; userId: string; emoji: string; at: string }
 interface FileRecord {
   id: string; ownerId: string; name: string; mimeType: string; size: number; kind: AttachmentKind;
@@ -200,6 +211,11 @@ export const routes: Route[] = [
     const groupId = body.groupId;
     if (typeof groupId === 'string') {
       if (!uuid.test(groupId)) throw invalid('Groupe invalide.');
+      return undefined;
+    }
+    // EVO-145 : conversation entre élèves de l'école (signal `peer:<appelant>` chez le camarade).
+    if (body.peerId !== undefined) {
+      if (typeof body.peerId !== 'string' || !uuid.test(body.peerId)) throw invalid('Camarade invalide.');
       return undefined;
     }
     if (typeof body.learnerId !== 'string' || !uuid.test(body.learnerId)) throw invalid('Sélectionnez un élève avec un identifiant valide.');

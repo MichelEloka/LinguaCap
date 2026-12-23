@@ -239,4 +239,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.game_invitations TO lingua_trac
 -- l'effacement d'un compte comme les versions de cours ; DELETE pour abandonner un brouillon, un déclencheur garde les
 -- versions publiées et retirées).
 GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.quiz_banks TO lingua_catalogue;
+-- EVO-144 et EVO-145 (20270110000100, 20270110000200) : droit « messages.team » (valeur de identity.account_rights),
+-- fil de l'équipe de tout compte (rôle d'auteur « account ») et droit projeté (account_flags.team_writer) : droits
+-- existants ; lecture du fil de l'école par chaque membre (effacement : sort E).
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.school_wall_reads TO lingua_tracking;
 COMMIT;

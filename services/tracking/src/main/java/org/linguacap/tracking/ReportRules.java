@@ -45,8 +45,8 @@ final class ReportRules {
     static final String WALL_POST = "wall_post";
     /** Message d'un groupe de discussion (EVO-129) : l'administration le lit alors en entier. */
     static final String GROUP_MESSAGE = "group_message";
-    /** Écran des groupes : la messagerie. */
-    static final String GROUPS_LINK = "/espace/messages";
+    /** Écran des groupes : l'onglet « Groupes » des conversations (EVO-145). */
+    static final String GROUPS_LINK = "/espace/messages?onglet=groupes";
     static final String BUG = "bug";
     /** Proposition d'amélioration d'un testeur : cible feature seulement. */
     static final String IDEA = "idea";
@@ -395,9 +395,12 @@ final class ReportRules {
 
     // --- Avis au signaleur (catégorie « report ») ------------------------------------------------------------------
 
-    /** Écran de l'école (EVO-100) : messages entre élèves ou fil. */
-    static final String PEERS_LINK = "/espace/ecole?onglet=messages";
-    static final String WALL_LINK = "/espace/ecole?onglet=fil";
+    /**
+     * Messages entre élèves et fil de l'école (EVO-100), dans les conversations depuis EVO-145 : onglets « Personnes » et
+     * « École » (anciens onglets de « Mon école », dont les adresses redirigent ici).
+     */
+    static final String PEERS_LINK = "/espace/messages?onglet=personnes";
+    static final String WALL_LINK = "/espace/messages?onglet=ecole";
 
     static String link(UUID reportId) {
         return "/espace/signalements?report=" + reportId;

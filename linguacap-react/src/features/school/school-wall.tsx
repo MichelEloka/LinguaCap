@@ -1,15 +1,18 @@
 /**
  * Fil de l'école (EVO-100) : publications des membres, plus récentes d'abord, 30 par page. Publication idempotente
  * (`clientId`) ; masquage par les professeurs de l'école (texte remplacé pour les élèves) ; signalement d'une
- * publication d'un autre membre à l'équipe LinguaKlar.
+ * publication d'un autre membre à l'équipe LinguaKlar. EVO-145 : onglet « École » des messages
+ * (`/espace/messages?onglet=ecole`) ; le fil affiché est marqué lu jusqu'à sa publication la plus récente (non-lus de
+ * l'onglet).
  */
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { EyeOff, Megaphone, Send } from 'lucide-react';
 import { Badge, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { useLive } from '../../integration/live';
-import { fetchWall, hideWallPost, publishOnWall, type SchoolDetail, type WallPage, type WallPost } from '../../integration/schools';
+import { fetchWall, hideWallPost, markWallRead, publishOnWall, type SchoolDetail, type WallPage, type WallPost } from '../../integration/schools';
 import { ModeratedText, ReportLink } from '../reports/ReportActions';
+import { notifyAttentionChanged } from '../exchanges/attention';
 import { errorText, newClientId, sinceMoment } from '../exchanges/common';
 import { ConfirmDialog } from './school-parts';
 
@@ -46,8 +49,22 @@ function PostItem({ token, post, onHide }: { token: string; post: WallPost; onHi
   );
 }
 
-export function WallPanel({ token, school }: { token: string; school: SchoolDetail }) {
+export function WallPanel({ token, school }: { token: string; school: Pick<SchoolDetail, 'id'> }) {
   const live = useLive<WallPage>(`school:wall:${school.id}`, () => fetchWall(token, school.id), { kinds: ['school'] });
+  const { mutate } = live;
+  // Fil affiché : lu jusqu'à la publication la plus récente.
+  const newest = live.data?.posts[0]?.id ?? null;
+  const unread = live.data?.unread ?? 0;
+  useEffect(() => {
+    if (!newest || !unread) return;
+    let active = true;
+    markWallRead(token, school.id, newest).then((left) => {
+      if (!active) return;
+      mutate((current) => (current ? { ...current, unread: left } : current as unknown as WallPage));
+      notifyAttentionChanged();
+    }, () => undefined);
+    return () => { active = false; };
+  }, [token, school.id, newest, unread, mutate]);
   const [older, setOlder] = useState<{ posts: WallPost[]; nextCursor: string | null } | null>(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);

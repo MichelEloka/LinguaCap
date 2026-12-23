@@ -27,7 +27,7 @@ import { streakSummary } from './mock-streak';
 import { followerMeetings } from './mock-meetings';
 import { conflict, extensionState, fixedId, forbidden, IDS, invalid, mockAccounts, newId, notFound, now, parentalConsentRequired, state, userById, UUID } from './mock-api';
 import type { ExchangeRole, NotificationSummary, Thread, ThreadMessage } from './exchanges';
-import { FORMER_FOLLOWER, messageLimits } from './exchanges';
+import { FORMER_FOLLOWER, messageLimits, messagePreview } from './exchanges';
 import type {
   FollowedList, FollowerEndReason, FollowerInviterRole, FollowerLink, FollowerLinkStatus, FollowerRelation, FollowerView, FollowStatus,
   LearnerFollowers,
@@ -529,7 +529,7 @@ function threadView(actor: UserRec, learner: UserRec, followerId: string, viewer
     title: viewer === 'learner' ? followerName : viewer === 'admin' ? `Suiveur · ${followerName}` : learner.displayName,
     counterpart: viewer === 'follower' ? learnerCounterpart : followerCounterpart,
     lastMessage: last ? { id: last.id, authorRole: last.authorRole, sentAt: last.sentAt,
-      preview: last.deletedAt ? 'Message supprimé' : last.text.replace(/\s+/g, ' ').slice(0, messageLimits.preview) } : null,
+      preview: last.deletedAt ? 'Message supprimé' : messagePreview(last.text) } : null,
     unread: unreadFor(actor.id, learner.id, followerId, messages), canWrite: writable, readOnlyReason: reason,
   };
 }
@@ -577,12 +577,16 @@ async function listThreads({ actor, query, next, request }: Context) {
   const learnerId = query.get('learnerId');
   if (isFollower(actor)) {
     if (learnerId) throw forbidden('Cet élève n’est pas suivi par votre compte.');
-    const threads = await followerThreads(actor, null, request);
+    // EVO-144 : sa conversation avec l'équipe LinguaKlar (servie par mock-exchanges dès qu'elle a un message).
+    const own = (await next() as { threads: Thread[] }).threads.filter((thread) => thread.channel === 'team')
+      .map((thread) => ({ ...thread, followerId: null }));
+    const threads = [...own, ...await followerThreads(actor, null, request)];
     const at = (thread: Thread) => thread.lastMessage?.sentAt ?? '';
     return { threads: threads.sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0) || at(b).localeCompare(at(a))) };
   }
   const result = await next() as { threads: Thread[] };
-  const extra = actor.role === 'learner' || (learnerId && isAdmin(actor)) ? await followerThreads(actor, learnerId, request) : [];
+  const learnerThreads = !learnerId || userById(learnerId)?.role === 'learner';
+  const extra = actor.role === 'learner' || (learnerId && isAdmin(actor) && learnerThreads) ? await followerThreads(actor, learnerId, request) : [];
   return { threads: [...result.threads.map((thread) => ({ ...thread, followerId: null })), ...extra] };
 }
 
@@ -655,8 +659,10 @@ async function summary({ actor, next, request }: Context) {
   const unread = (await followerThreads(actor, null, request)).reduce((sum, thread) => sum + thread.unread, 0);
   // Cloche du suiveur (comme Suivi) : « messages » seulement dans « À traiter », plus ses avis non lus.
   if (isFollower(actor)) {
-    const todo = unread ? [{ kind: 'messages' as const, count: unread, link: '/espace/messages' }] : [];
-    return { ...result, todo, unavailable: [], total: unread + result.unreadUpdates };
+    // Plus les non-lus de sa conversation avec l'équipe (EVO-144), comptés par mock-exchanges.
+    const messages = unread + (result.todo.find((item) => item.kind === 'messages')?.count ?? 0);
+    const todo = messages ? [{ kind: 'messages' as const, count: messages, link: '/espace/messages' }] : [];
+    return { ...result, todo, unavailable: [], total: messages + result.unreadUpdates };
   }
   if (!unread) return result;
   const todo = result.todo.find((item) => item.kind === 'messages');

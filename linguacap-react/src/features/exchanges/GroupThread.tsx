@@ -17,7 +17,7 @@ import {
 import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
 import { notifyAttentionChanged } from './attention';
 import { errorText, fullMoment, newClientId, PersonAvatar, plural, shortMoment } from './common';
-import { excerptOf, jumpToMessage, ReplyQuote, TypingIndicator, useTypingPeople, useTypingSender } from './MessageParts';
+import { excerptOf, jumpToMessage, ReplyQuote, RowTyping, rowTypingLabel, TypingIndicator, useTypingPeople, useTypingSender } from './MessageParts';
 import { MessageBubble, MessageComposer, toggledReactions, type BubbleMessage } from './ThreadView';
 import { GroupInfo } from './GroupPanels';
 import './exchanges.css';
@@ -316,16 +316,19 @@ export function GroupThread({ token, groupId, onBack, onChange, onLeft }: {
 }
 
 /** Ligne d'un groupe dans la liste des conversations. */
-export function GroupRow({ group, current, onOpen, preview }: { group: GroupSummary; current: boolean; onOpen: () => void; preview: string }) {
+/** Groupe dans la liste ; `typing` (EVO-145) : « Prénom écrit… » à la place de l'heure le temps du signal. */
+export function GroupRow({ group, current, onOpen, preview, typing = null }: {
+  group: GroupSummary; current: boolean; onOpen: () => void; preview: string; typing?: { count: number; name: string | null } | null;
+}) {
   return (
     <li>
       <button type="button" className={`ex-row${group.unread ? ' is-unread' : ''}${group.closed ? ' is-closed' : ''}`} aria-pressed={current}
-        onClick={onOpen} aria-label={`Groupe ${group.name}${group.unread ? `, ${plural(group.unread, 'message non lu', 'messages non lus')}` : ''}`}>
+        onClick={onOpen} aria-label={`Groupe ${group.name}${group.unread ? `, ${plural(group.unread, 'message non lu', 'messages non lus')}` : ''}${typing ? `, ${rowTypingLabel(typing)}` : ''}`}>
         <span className="ex-row-avatar"><GroupAvatar group={group} size={44} />{group.unread > 0 && <i aria-hidden="true" />}</span>
         <span className="ex-row-main">
           <span className="ex-row-top">
             <strong translate="no">{group.name}</strong>
-            {group.lastMessage && <time dateTime={group.lastMessage.sentAt}>{shortMoment(group.lastMessage.sentAt)}</time>}
+            {typing ? <RowTyping group={typing} /> : group.lastMessage && <time dateTime={group.lastMessage.sentAt}>{shortMoment(group.lastMessage.sentAt)}</time>}
           </span>
           <small className="ex-row-role"><Users size={12} aria-hidden="true" /> {plural(group.memberCount, 'membre')}</small>
           <span className="ex-row-preview">

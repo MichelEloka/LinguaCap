@@ -129,6 +129,8 @@ tr:hover .admin-open, tr.is-selected .admin-open { color: var(--ink); background
   font-variation-settings: 'opsz' 28; }
 .admin-identity small { overflow: hidden; color: var(--muted); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
 .admin-identity-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; }
+/* EVO-144 : « Écrire » ouvre la conversation « L'équipe LinguaKlar » du compte. */
+.admin-identity-write { justify-self: start; margin-top: .55rem; }
 .admin-sheet .kit-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .admin-sheet .kit-facts dd { font-size: var(--text-sm); }
 .admin-sheet-section { display: grid; gap: .9rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);

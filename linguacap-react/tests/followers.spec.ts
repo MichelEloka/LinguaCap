@@ -120,8 +120,10 @@ test('fil élève ↔ suiveur dans les deux sens : titres selon le point de vue,
   const again = page.getByRole('region', { name: 'Conversation avec Léa Durand' });
   await expect(again.getByText(answer)).toBeVisible();
   await expect(again.getByText('Lu', { exact: true })).toBeVisible();
-  // Le suiveur ne voit que ses fils avec l'élève.
-  await expect(page.getByRole('list', { name: 'Conversations' }).getByRole('button')).toHaveCount(1);
+  // Le suiveur ne voit que ses fils avec l'élève, et sa conversation avec l'équipe LinguaKlar quand elle lui a écrit (EVO-144).
+  const rows = page.getByRole('list', { name: 'Conversations' }).getByRole('button');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'L’équipe LinguaKlar' })).toHaveCount(1);
 });
 
 test('fil fermé : « Ne plus suivre », bandeau chez l’élève, « Ancien suiveur » d’un compte supprimé', async ({ page }) => {

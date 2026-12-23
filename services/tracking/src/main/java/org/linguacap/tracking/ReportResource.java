@@ -52,6 +52,7 @@ public class ReportResource {
     @Inject ExchangeStore exchanges;
     @Inject SchoolStore schools;
     @Inject GroupService groups;
+    @Inject Pushes pushes;
     @Inject ServiceClient services;
     @Inject ObjectMapper json;
 
@@ -203,7 +204,10 @@ public class ReportResource {
         Viewer viewer = viewer();
         ReportRow row = handled(viewer, reportId(id));
         ReportRules.checkHide(viewer, row.targetKind());
-        return detail(viewer, store.hideMessage(row.id(), viewer));
+        ReportRow hidden = store.hideMessage(row.id(), viewer);
+        // EVO-145 : l'avis à l'auteur du message masqué part aussitôt sur son appareil s'il n'est pas connecté.
+        if (pushes != null) pushes.dispatch(ExchangeStore.PUSH_WAIT);
+        return detail(viewer, hidden);
     }
 
     /** Signalement vu par son auteur (réponses et clôture lues). */
@@ -270,10 +274,12 @@ public class ReportResource {
             ExchangeRules.followerThread(caller, message.learnerId(), message.followerId(), link != null && link.active(),
                     null);
         } else {
-            if (caller.follower()) {
+            // EVO-144 : un suiveur lit son propre fil avec l'équipe, aucun autre.
+            boolean ownTeam = caller.id().equals(message.learnerId()) && ExchangeRules.TEAM.equals(message.channel());
+            if (caller.follower() && !ownTeam) {
                 throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
             }
-            Learner learner = directory.learner(message.learnerId());
+            Learner learner = directory.owner(message.learnerId(), message.channel());
             ExchangeRules.thread(caller, learner.team(), message.channel());
         }
         if (message.hiddenAt() != null && !caller.admin()) throw HttpError.notFound("Ce message est introuvable.");

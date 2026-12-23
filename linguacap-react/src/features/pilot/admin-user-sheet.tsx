@@ -7,7 +7,7 @@
  * EVO-102 : échéance du suiveur d'un élève de moins de 15 ans (`minor`) et pièce d'identité d'un suiveur (`identityCheck`).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, Award, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, Gamepad2, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Mail, Megaphone, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, Award, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, Gamepad2, GraduationCap, HeartHandshake, History, Hourglass, IdCard, KeyRound, Mail, Megaphone, MessageSquare, MessagesSquare, PenLine, Power, Quote, School, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
@@ -33,6 +33,7 @@ import { AdminTeacherReviews } from '../directory/teacher-reviews';
 import { FollowersManager } from '../follower/FollowersManager';
 import { FollowedLinks } from '../follower/FollowedLinks';
 import { parseFollowerLink } from '../../integration/followers';
+import { teamThreadLink } from '../../integration/exchanges';
 import type { AdminUser } from './AccountsPilot';
 import { formatDate, formatRelative, getError, RoleBadge, SheetSection, StateBadge, SwitchRow, TestingBadges } from './admin-common';
 import '../profile/profile.css';
@@ -170,6 +171,7 @@ const rightGroups: { group: RightGroup; label: string; icon: typeof UserPlus }[]
   { group: 'identities', label: 'Pièces d’identité', icon: IdCard },
   { group: 'certificates', label: 'Certificats', icon: Award },
   { group: 'games', label: 'Jeux', icon: Gamepad2 },
+  { group: 'messages', label: 'Messages', icon: MessagesSquare },
 ];
 
 /**
@@ -317,6 +319,9 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
     : target && isChiefAdmin(target) ? 'Destituez d’abord le chef administrateur pour changer son rôle.'
     : refusal(user?.role === 'admin' ? 'admins.appoint' : 'accounts.role', 'admins.appoint');
   const callerIsSuper = isSuperAdmin(caller);
+  // EVO-144 : écrire au nom de l'équipe à tout compte ouvert qui n'est pas administrateur (droit « Écrire aux utilisateurs »).
+  const canWrite = Boolean(user && user.role !== 'admin' && (user.status === 'active' || user.status === 'disabled')
+    && hasRight(caller, 'messages.team'));
   const [deletionOverride, setDeletionOverride] = useState<{ value: AccountDeletion | null } | null>(null);
   const deletion = deletionOverride ? deletionOverride.value : parseDeletion(detail?.deletion ?? null);
   const minor = user?.role === 'learner' ? parseMinorStatus(detail?.minor) : undefined;
@@ -351,6 +356,11 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
                     </Badge>
                   )}
                 </span>
+                {canWrite && (
+                  <Link className="btn btn-soft btn-sm admin-identity-write" to={teamThreadLink(user.id)}>
+                    <MessageSquare size={16} aria-hidden="true" /> Écrire
+                  </Link>
+                )}
               </div>
             </div>
             <Facts items={[

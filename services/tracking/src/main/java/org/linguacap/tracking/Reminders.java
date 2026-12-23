@@ -298,7 +298,8 @@ class Reminders {
                 from tracking.encouragements e
                 left join tracking.message_reads r on r.learner_id = e.learner_id and r.channel = e.channel
                      and r.reader_id = e.learner_id
-                where e.channel in ('teacher', 'reviewer', 'team') and e.author_role <> 'learner' and e.hidden_at is null
+                where e.channel in ('teacher', 'reviewer', 'team') and e.author_role not in ('learner', 'account')
+                  and e.hidden_at is null
                   and e.sent_at < ? and e.sent_at >= ? and e.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)
                   and exists (select 1 from tracking.learner_contacts c where c.learner_id = e.learner_id) and
                 """ + NOT_MUTED.formatted("e.learner_id") + " order by e.learner_id, e.sent_at desc, e.id")) {

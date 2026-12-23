@@ -88,6 +88,9 @@
 .rp-link:hover, .rp-link:focus-visible { background: var(--danger-50); color: var(--danger); }
 .rp-hidden-text { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted) !important; font-style: italic; }
 .rp-hidden-original { opacity: .55; text-decoration: line-through; text-decoration-color: var(--subtle); }
+/* Adresse web dans un message (EVO-145) : soulignée, coupée n’importe où plutôt que de déborder de la bulle. */
+.rp-web-link { color: var(--brand); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; word-break: break-word; }
+.rp-web-link:hover { text-decoration-thickness: 2px; }
 .rp-hidden-flag { display: inline-flex; align-items: center; gap: .25rem; color: var(--muted); font-size: .7rem; font-weight: 600; }
 .ex-msg.rp-is-hidden .ex-bubble { background: var(--surface-2); border-style: dashed; box-shadow: none; }
 

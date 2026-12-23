@@ -369,10 +369,11 @@ class Pushes {
         List<Queued> messageRows = queued.stream().filter(item -> item.message() != null).toList();
         Map<String, Item> messages = new LinkedHashMap<>();
         if (!messageRows.isEmpty()) {
-            record Message(UUID id, UUID recipient, String channel, UUID author, boolean toLearner) {}
+            record Message(UUID id, UUID recipient, String channel, UUID author, boolean toLearner, UUID learner,
+                           UUID follower) {}
             List<Message> found = new ArrayList<>();
             try (var query = connection.prepareStatement("""
-                    select q.recipient, e.id, e.channel, e.author_id, q.to_learner
+                    select q.recipient, e.id, e.channel, e.author_id, q.to_learner, e.learner_id, e.follower_id
                     from unnest(?::uuid[], ?::uuid[], ?::boolean[]) as q(recipient, message_id, to_learner)
                     join tracking.encouragements e on e.id = q.message_id
                     where e.hidden_at is null
@@ -391,7 +392,8 @@ class Pushes {
                     while (rows.next()) {
                         found.add(new Message(rows.getObject("id", UUID.class), rows.getObject("recipient", UUID.class),
                                 rows.getString("channel"), rows.getObject("author_id", UUID.class),
-                                rows.getBoolean("to_learner")));
+                                rows.getBoolean("to_learner"), rows.getObject("learner_id", UUID.class),
+                                rows.getObject("follower_id", UUID.class)));
                     }
                 }
             }
@@ -400,8 +402,10 @@ class Pushes {
             Map<UUID, ExchangeStore.Person> people = ExchangeStore.people(connection, authors);
             for (Message message : found) {
                 ExchangeStore.Person author = people.get(message.author());
+                // EVO-145 : l'envoi ouvre la conversation elle-même.
                 messages.put(message.recipient() + ":" + message.id(), PushRules.message(message.id(), message.channel(),
-                        message.toLearner(), author == null ? null : author.name()));
+                        message.toLearner(), author == null ? null : author.name(),
+                        PushRules.threadLink(message.learner(), message.channel(), message.follower())));
             }
         }
 

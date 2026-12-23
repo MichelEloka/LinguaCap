@@ -930,13 +930,36 @@
       "title": "Parcourir la boîte de réception des messages",
       "where": "/espace/messages",
       "steps": [
-        "Ouvrir « Messages ».",
+        "Ouvrir « Messages », onglet « Personnes ».",
         "Cliquer sur « Non lus (…) » puis « Tous ».",
-        "Chercher un élève avec « Rechercher un élève ».",
+        "Chercher avec « Rechercher une personne ».",
         "Ouvrir un fil, recharger la page, puis cliquer sur « Afficher les messages précédents »."
       ],
-      "expected": "La boîte indique « … messages non lus » ou « Tout est lu », les non-lus en premier ; sur ordinateur, le premier fil s’ouvre seul. Le fil choisi reste ouvert après rechargement et les anciens messages se chargent.",
+      "expected": "L’onglet « Personnes » compte les messages non lus, les non-lus en premier ; sur ordinateur, le premier fil s’ouvre seul. Le fil choisi reste ouvert après rechargement et les anciens messages se chargent.",
       "condition": "« Afficher les messages précédents » seulement pour un long fil"
+    },
+    {
+      "id": "teacher.messages.onglets",
+      "area": "messages",
+      "title": "Retrouver ses conversations par onglet",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages ».",
+        "Passer de « Personnes » à « Groupes », puis à « École »."
+      ],
+      "expected": "« Personnes » : vos élèves et l’équipe LinguaKlar ; « Groupes » : vos groupes et les conversations de classe ; « École » : le fil de votre école, avec ses nouvelles publications comptées sur l’onglet (absent sans école). Chaque onglet porte ses non-lus ; la page s’ouvre sur le premier qui en a."
+    },
+    {
+      "id": "teacher.messages.equipe-linguaklar",
+      "area": "messages",
+      "title": "Lire et répondre à un message de l’équipe LinguaKlar",
+      "where": "/espace/messages",
+      "steps": [
+        "Après un message de l’équipe, ouvrir l’avis de la cloche (ou la notification de l’appareil).",
+        "Lire le message, puis répondre dans la même conversation."
+      ],
+      "expected": "L’avis « Nouveau message de l’équipe LinguaKlar » (sans le texte du message) ouvre la conversation « L’équipe LinguaKlar » dans « Messages », onglet « Personnes » ; le message est signé « L’équipe LinguaKlar ». Votre réponse part dans la même conversation et l’équipe voit « Lu ».",
+      "condition": "L’équipe LinguaKlar vous a écrit"
     },
     {
       "id": "teacher.messages.envoyer",
@@ -986,6 +1009,18 @@
         "Cliquer sur « Signaler ce message », remplir puis envoyer."
       ],
       "expected": "Le panneau « Signaler un problème » s’ouvre sur ce message ; après l’envoi, « Signalement envoyé » s’affiche avec son numéro."
+    },
+    {
+      "id": "teacher.messages.message-masque",
+      "area": "messages",
+      "title": "Être prévenu qu’un de ses messages a été masqué",
+      "where": "/espace/notifications",
+      "steps": [
+        "Écrire un message à un élève (ou une réponse à une question sur le cours).",
+        "Depuis le compte de l’élève, le signaler ; depuis l’administration, choisir « Masquer le message » dans le signalement.",
+        "Revenir sur votre compte et ouvrir « Notifications »."
+      ],
+      "expected": "Un avis « Votre message a été masqué » arrive, sans le texte du message, avec le lien de la conversation (ou de « Questions » pour une réponse) ; une vignette l’annonce si vous êtes connecté, sinon la notification part sur l’appareil."
     },
     {
       "id": "teacher.messages.groupe-classe",
@@ -1526,17 +1561,17 @@
         "Ouvrir l’onglet « Réglages ».",
         "Changer « Qui répond aux demandes des élèves », puis activer ou couper le code d’invitation, le fil, les messages entre élèves, le classement et la visibilité dans la recherche."
       ],
-      "expected": "Chaque changement affiche « Réglage enregistré. » et prend effet aussitôt pour les membres (onglets « Fil de l’école » et « Classement » masqués quand ils sont coupés).",
+      "expected": "Chaque changement affiche « Réglage enregistré. » et prend effet aussitôt pour les membres (onglet « École » des messages et onglet « Classement » masqués quand ils sont coupés).",
       "condition": "Principal de l’école"
     },
     {
       "id": "teacher.ecole.fil",
       "area": "ecole",
       "title": "Publier sur le fil et le modérer",
-      "where": "/espace/ecole?onglet=fil",
+      "where": "/espace/messages?onglet=ecole",
       "steps": [
-        "Publier un message sur le fil.",
-        "Sous la publication d’un élève, cliquer sur « Masquer » et confirmer."
+        "Ouvrir « Messages », onglet « École », et publier un message sur le fil.",
+        "Sous la publication d’un élève, cliquer sur « Masquer » et confirmer."
       ],
       "expected": "La publication apparaît en tête du fil. Une publication masquée est remplacée pour tous par un texte de modération.",
       "condition": "Fil activé par l’école"
@@ -2036,7 +2071,7 @@
         "Lire la rubrique « À traiter ».",
         "Cliquer tour à tour sur chaque ligne."
       ],
-      "expected": "Selon le cas : contrats à décider, remises à corriger (« Copies, missions et répétitions »), questions d’élèves, messages non lus (« Vos élèves vous ont écrit ») et demandes de suivi ; chaque ligne ouvre Contrats, Corrections, Questions, Messages ou Demandes de suivi. Sans rien : « Rien à traiter »."
+      "expected": "Selon le cas : contrats à décider, remises à corriger (« Copies, missions et répétitions »), questions d’élèves, messages non lus (« Vos élèves ou l’équipe LinguaKlar vous ont écrit ») et demandes de suivi ; chaque ligne ouvre Contrats, Corrections, Questions, Messages ou Demandes de suivi. Sans rien : « Rien à traiter »."
     },
     {
       "id": "teacher.notifications.avis",

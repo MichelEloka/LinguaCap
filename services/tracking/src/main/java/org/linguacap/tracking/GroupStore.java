@@ -138,7 +138,9 @@ class GroupStore {
         for (UUID member : new LinkedHashSet<>(memberIds)) {
             if (!member.equals(creatorId)) insertMember(connection, id, member, GroupRules.MEMBER, creatorId);
         }
-        event(connection, id, creatorId, "created", null, name);
+        UUID created = event(connection, id, creatorId, "created", null, name);
+        // EVO-145 : chaque membre ajouté à la création l'apprend (avis, vignette, appareil).
+        MessageNotices.added(connection, id, name, creatorId, memberIds, created);
         return group(connection, id);
     }
 
@@ -262,7 +264,7 @@ class GroupStore {
 
     static List<UUID> addMembers(Connection connection, UUID groupId, UUID actorId, Collection<UUID> memberIds)
             throws SQLException {
-        lockGroup(connection, groupId);
+        GroupRow group = lockGroup(connection, groupId);
         Map<UUID, Member> current = new HashMap<>();
         for (Member member : members(connection, groupId)) current.put(member.memberId(), member);
         List<UUID> added = new ArrayList<>();
@@ -270,7 +272,9 @@ class GroupStore {
         if (current.size() + added.size() > GroupRules.MAX_MEMBERS) throw HttpError.conflict(GroupRules.TOO_MANY);
         for (UUID id : added) {
             insertMember(connection, groupId, id, GroupRules.MEMBER, actorId);
-            event(connection, groupId, actorId, "added", id, null);
+            UUID event = event(connection, groupId, actorId, "added", id, null);
+            // EVO-145 : le membre ajouté par un autre l'apprend ; un groupe tenu (classe, école) suit les siens sans avis.
+            if (!group.managed()) MessageNotices.added(connection, groupId, group.name(), actorId, List.of(id), event);
         }
         return added;
     }
@@ -287,7 +291,7 @@ class GroupStore {
     }
 
     static void removeMember(Connection connection, UUID groupId, UUID actorId, UUID memberId) throws SQLException {
-        lockGroup(connection, groupId);
+        GroupRow group = lockGroup(connection, groupId);
         String role;
         try (var delete = connection.prepareStatement(
                 "delete from tracking.chat_group_members where group_id = ? and member_id = ? returning role")) {
@@ -298,7 +302,9 @@ class GroupStore {
                 role = rows.getString(1);
             }
         }
-        event(connection, groupId, actorId, memberId.equals(actorId) ? "left" : "removed", memberId, null);
+        UUID event = event(connection, groupId, actorId, memberId.equals(actorId) ? "left" : "removed", memberId, null);
+        // EVO-145 : le membre retiré par un autre l'apprend (jamais celui qui part de lui-même).
+        if (!group.managed()) MessageNotices.removed(connection, group.name(), actorId, memberId, event);
         if (GroupRules.OWNER.equals(role)) handOver(connection, groupId);
     }
 
@@ -657,24 +663,32 @@ class GroupStore {
         });
     }
 
-    /** Événement d'un groupe (« a rejoint », « a quitté »…), affiché dans le fil ; sans auteur pour un changement tenu. */
-    static void event(Connection connection, UUID groupId, UUID actorId, String event, UUID subjectId, String text)
+    /**
+     * Événement d'un groupe (« a rejoint », « a quitté »…), affiché dans le fil ; sans auteur pour un changement tenu.
+     * Renvoie son identifiant : la source des avis qu'il entraîne (EVO-145).
+     */
+    static UUID event(Connection connection, UUID groupId, UUID actorId, String event, UUID subjectId, String text)
             throws SQLException {
+        UUID id;
         try (var insert = connection.prepareStatement("""
                 insert into tracking.chat_group_messages (group_id, author_id, kind, event, subject_id, text)
-                values (?, ?, 'event', ?, ?, ?)
+                values (?, ?, 'event', ?, ?, ?) returning id
                 """)) {
             insert.setObject(1, groupId);
             insert.setObject(2, actorId);
             insert.setString(3, event);
             insert.setObject(4, subjectId);
             insert.setString(5, text == null ? "" : ExchangeRules.clip(text, 2000));
-            insert.executeUpdate();
+            try (var rows = insert.executeQuery()) {
+                rows.next();
+                id = rows.getObject(1, UUID.class);
+            }
         }
         try (var touch = connection.prepareStatement("update tracking.chat_groups set updated_at = now() where id = ?")) {
             touch.setObject(1, groupId);
             touch.executeUpdate();
         }
+        return id;
     }
 
     // --- Aides ----------------------------------------------------------------------------------------------------

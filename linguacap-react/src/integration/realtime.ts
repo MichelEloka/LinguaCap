@@ -95,7 +95,8 @@ export function deliverSignal(payload: unknown): void {
   }
   if (kind === 'typing') {
     const id = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-    const shape = new RegExp(`^(${id}/(teacher|reviewer|team)|${id}/follower/${id}|group:${id})$`);
+    // EVO-145 : `peer:<élève qui écrit>`, conversation entre deux élèves de la même école.
+    const shape = new RegExp(`^(${id}/(teacher|reviewer|team)|${id}/follower/${id}|group:${id}|peer:${id})$`);
     if (typeof conversation !== 'string' || !shape.test(conversation) || typeof user !== 'string' || !uuid.test(user)) return;
     signal.conversation = conversation;
     signal.user = user;

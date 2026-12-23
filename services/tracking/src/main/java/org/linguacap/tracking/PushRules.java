@@ -435,6 +435,25 @@ final class PushRules {
      * un proche reçoit le message d'un élève.
      */
     static Item message(UUID id, String channel, boolean toLearner, String authorName) {
+        return message(id, channel, toLearner, authorName, MESSAGES_LINK);
+    }
+
+    static final String MESSAGES_LINK = "/espace/messages";
+
+    /**
+     * Lien d'un fil (EVO-145) : la conversation elle-même dans « Messages », onglet « Personnes »
+     * ({@code ?fil=<titulaire>/<canal>}, ou {@code <élève>/follower/<suiveur>}).
+     */
+    static String threadLink(UUID learnerId, String channel, UUID followerId) {
+        if (learnerId == null || channel == null) return MESSAGES_LINK;
+        String key = ExchangeRules.FOLLOWER.equals(channel)
+                ? followerId == null ? null : learnerId + "/follower/" + followerId
+                : learnerId + "/" + channel;
+        return key == null ? MESSAGES_LINK : MESSAGES_LINK + "?fil=" + key;
+    }
+
+    /** Message non lu, ouvert sur son fil ({@link #threadLink}). */
+    static Item message(UUID id, String channel, boolean toLearner, String authorName, String link) {
         String who;
         if (toLearner && ExchangeRules.TEAM.equals(channel)) {
             who = "l’équipe LinguaKlar";
@@ -450,7 +469,7 @@ final class PushRules {
             };
         }
         return new Item(id, ExchangeRules.truncate("Nouveau message " + ExchangeRules.of(who), 120),
-                "Ouvrez vos messages pour le lire et répondre.", "/espace/messages", true, true);
+                "Ouvrez vos messages pour le lire et répondre.", link == null ? MESSAGES_LINK : link, true, true);
     }
 
     /** Un envoi pour les éléments d'un compte (ordre d'arrivée) ; null s'il n'y en a aucun. */

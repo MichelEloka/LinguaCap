@@ -3,11 +3,14 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // « Mon école » (EVO-098 à EVO-101) sur le simulateur (`npm run dev:mock`) : École des Tilleuls (couleur marine, code
 // DEUTSCH2), principal Marie Weber (`professeur`), élèves Nora (`eleve-parcours`), Chloé, Samuel et Lina (moins de 15 ans),
 // demandes de Mehdi (élève) et de Thomas (professeur) ; Hugo (`eleve-autonome`) sans école. Voir mock-schools.ts.
+// Depuis EVO-145, le fil de l'école et les messages entre élèves sont dans les conversations (onglets « École » et
+// « Personnes » de /espace/messages) ; les anciens onglets de « Mon école » y redirigent.
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 const sections = (page: Page) => page.getByRole('navigation', { name: 'Sections de l’application' });
 const tabs = (page: Page) => page.getByRole('tablist', { name: 'Sections de l’école' });
+const conversationTabs = (page: Page) => page.getByRole('tablist', { name: 'Conversations' });
 const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const palette = (page: Page) => page.evaluate(() => document.documentElement.getAttribute('data-palette'));
 
@@ -36,7 +39,7 @@ test('principal : présentation, code d’invitation, couleur appliquée tout de
   await sections(page).getByRole('link', { name: 'Mon école' }).click();
   await expect(page.getByRole('heading', { name: 'École des Tilleuls', level: 1 })).toBeVisible();
   await expect.poll(() => palette(page)).toBe('marine');
-  await expect(tabs(page).getByRole('tab')).toHaveText(['Présentation', 'Membres', 'Classes', /Demandes/, 'Fil de l’école', 'Classement', 'Journal', 'Réglages']);
+  await expect(tabs(page).getByRole('tab')).toHaveText(['Présentation', 'Membres', 'Classes', /Demandes/, 'Classement', 'Journal', 'Réglages']);
 
   // Code d'invitation lisible, copiable, renouvelable par le principal.
   const code = page.getByRole('status', { name: 'Code d’invitation' });
@@ -122,8 +125,8 @@ test('principal : membres et référents, demandes acceptées ou refusées, rég
 });
 
 test('professeur : fil modéré et classement en lecture ; transmission du rôle, départ, création d’une école', async ({ page }) => {
-  await openSchool(page, 'professeur');
-  await tabs(page).getByRole('tab', { name: 'Fil de l’école' }).click();
+  await page.goto('/espace/messages?as=professeur&reset=1&onglet=ecole');
+  await expect(conversationTabs(page).getByRole('tab', { name: /École/ })).toHaveAttribute('aria-selected', 'true');
   const posts = page.getByRole('list', { name: 'Publications du fil' });
   // Le professeur voit le texte d'une publication masquée, avec la mention.
   await expect(posts.getByText('Publication hors sujet, masquée par la modération.')).toBeVisible();
@@ -134,6 +137,7 @@ test('professeur : fil modéré et classement en lecture ; transmission du rôle
   await page.getByRole('dialog', { name: 'Masquer la publication' }).getByRole('button', { name: 'Masquer' }).click();
   await expect(page.getByText('Publication masquée.')).toBeVisible();
 
+  await page.goto('/espace/ecole');
   await tabs(page).getByRole('tab', { name: 'Classement' }).click();
   await page.getByRole('radiogroup', { name: 'Période du classement' }).getByRole('radio', { name: 'Cette semaine' }).click();
   const ranks = page.getByRole('list', { name: 'Classement de la semaine' });
@@ -191,7 +195,7 @@ test('élève sans école : code d’invitation, puis demande retirée ; la coul
   await page.getByRole('button', { name: 'Rejoindre l’école' }).click();
   await expect(page.getByRole('heading', { name: 'École des Tilleuls', level: 1 })).toBeVisible();
   await expect.poll(() => palette(page)).toBe('marine');
-  await expect(tabs(page).getByRole('tab')).toHaveText(['Camarades', 'Classement', 'Fil de l’école', 'Messages', 'L’école']);
+  await expect(tabs(page).getByRole('tab')).toHaveText(['Camarades', 'Classement', 'L’école']);
   await expect(page.getByRole('list', { name: 'Élèves de l’école' }).getByText('Hugo P. (vous)')).toBeVisible();
 
   // Départ de l'élève depuis l'onglet « L’école » : la page revient au choix d'une école, l'espace reprend le vert.
@@ -223,8 +227,8 @@ test('élève : camarades, classement par niveau visé, fil et signalement, pré
   await expect(progress.getByRole('listitem')).toHaveCount(1);
   await expect(progress.getByText('Chloé M.')).toBeVisible();
 
-  // Fil : publication, puis signalement de celle d'un camarade.
-  await tabs(page).getByRole('tab', { name: 'Fil de l’école' }).click();
+  // Fil (onglet « École » des conversations) : publication, puis signalement de celle d'un camarade.
+  await page.goto('/espace/messages?onglet=ecole');
   const posts = page.getByRole('list', { name: 'Publications du fil' });
   await expect(posts.getByText('Message masqué par la modération')).toBeVisible();
   await expect(posts.getByText('Publication hors sujet')).toHaveCount(0);
@@ -257,17 +261,21 @@ test('élève : messages entre élèves (cloche, lu, envoi, signalement), lectur
   await page.getByRole('button', { name: /^Notifications/ }).click();
   const bell = page.getByRole('dialog', { name: 'Notifications' });
   await bell.getByRole('link', { name: /Messages de vos camarades/ }).click();
-  await expect(page).toHaveURL(/\/espace\/ecole\?onglet=messages/);
+  // EVO-145 : la conversation entre camarades est dans « Mes messages », onglet « Personnes ».
+  await expect(page).toHaveURL(/\/espace\/messages\?onglet=personnes/);
+  await expect(conversationTabs(page).getByRole('tab', { name: /Personnes/ })).toHaveAttribute('aria-selected', 'true');
   const threads = page.getByRole('list', { name: 'Conversations' });
-  await expect(threads.getByText('1 non lus').or(threads.locator('.ws-badge'))).toBeVisible();
-  await threads.getByRole('button', { name: /Chloé M\./ }).click();
+  await threads.getByRole('button', { name: /^Chloé M\./ }).click();
   const conversation = page.getByRole('region', { name: 'Conversation avec Chloé M.' });
   await expect(conversation.getByText('Enregistre-toi chaque jour')).toBeVisible();
-  await expect(threads.locator('.ws-badge')).toHaveCount(0);
-  await conversation.getByLabel('Message à Chloé M.').fill('Merci du conseil !');
-  await conversation.getByRole('button', { name: 'Envoyer le message' }).click();
+  await expect(conversation.getByText('Camarade · École des Tilleuls')).toBeVisible();
+  // Lue : plus de non-lu sur sa ligne.
+  await expect(threads.getByRole('button', { name: 'Chloé M.', exact: true })).toBeVisible();
+  await conversation.getByRole('textbox', { name: 'Message', exact: true }).fill('Merci du conseil !');
+  await conversation.getByRole('button', { name: 'Envoyer', exact: true }).click();
   await expect(conversation.getByText('Merci du conseil !')).toBeVisible();
-  await conversation.getByRole('button', { name: 'Signaler le message de Chloé M.' }).click();
+  await conversation.getByRole('button', { name: 'Actions sur le message de Chloé M.' }).first().click();
+  await conversation.getByRole('menuitem', { name: 'Signaler ce message' }).click();
   const report = page.getByRole('dialog', { name: 'Signaler un problème' });
   await expect(report.getByText('Message de Chloé M.')).toBeVisible();
   await report.getByLabel('Décrivez le problème').fill('Message déplacé.');
@@ -275,20 +283,29 @@ test('élève : messages entre élèves (cloche, lu, envoi, signalement), lectur
   await expect(page.getByText('Merci, l’équipe va regarder.')).toBeVisible();
   await page.getByRole('dialog', { name: 'Signalement envoyé' }).getByText('Fermer', { exact: true }).click();
 
-  // Nouvelle conversation depuis « Camarades ».
+  // Nouvelle conversation depuis « Camarades » de « Mon école » : elle s'ouvre dans les conversations.
+  await page.goto('/espace/ecole');
   await tabs(page).getByRole('tab', { name: 'Camarades' }).click();
   await page.getByRole('button', { name: 'Écrire à Samuel N.' }).click();
+  await expect(page).toHaveURL(/\/espace\/messages\?onglet=personnes&eleve=/);
   const samuel = page.getByRole('region', { name: 'Conversation avec Samuel N.' });
-  await expect(samuel.getByText('Écrivez le premier message à Samuel N.')).toBeVisible();
+  await expect(samuel.getByText('Écrivez à Samuel')).toBeVisible();
 
-  // Le principal coupe les messages entre élèves : la conversation reste lisible, en lecture seule.
+  // Le principal coupe les messages entre élèves : la conversation reste lisible, en lecture seule. L'ancien lien de
+  // « Mon école » (onglet « Messages ») mène à la même conversation.
   await page.goto('/espace/ecole?as=professeur&onglet=reglages');
   await page.getByRole('checkbox', { name: /^Messages entre élèves/ }).uncheck();
   await expect(page.getByText('Réglage enregistré.')).toBeVisible();
   await page.goto('/espace/ecole?as=eleve-parcours&onglet=messages&eleve=00000000-0000-4000-8000-00000000ec21');
-  await expect(page.getByText('Les messages entre élèves sont désactivés dans cette école : vos conversations restent lisibles.')).toBeVisible();
-  await expect(page.getByText('Conversation en lecture seule')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Conversation avec Chloé M.' }).getByLabel('Message à Chloé M.')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/espace\/messages\?onglet=personnes&eleve=00000000-0000-4000-8000-00000000ec21/);
+  const chloe = page.getByRole('region', { name: 'Conversation avec Chloé M.' });
+  await expect(chloe.getByText('Les messages entre élèves sont désactivés dans cette école.')).toBeVisible();
+  await expect(chloe.getByText('Enregistre-toi chaque jour')).toBeVisible();
+  await expect(chloe.getByRole('textbox', { name: 'Message', exact: true })).toHaveCount(0);
+  // Ancien onglet « Fil de l’école » : l'onglet « École » des conversations.
+  await page.goto('/espace/ecole?onglet=fil');
+  await expect(page).toHaveURL(/\/espace\/messages\?onglet=ecole/);
+  await expect(page.getByRole('list', { name: 'Publications du fil' })).toBeVisible();
 });
 
 test('invitation d’un élève dans l’école ; logo dans la barre du haut sur téléphone', async ({ page }) => {
@@ -307,8 +324,8 @@ test('invitation d’un élève dans l’école ; logo dans la barre du haut sur
   await expect(page.getByRole('heading', { name: 'École des Tilleuls', level: 1 })).toBeVisible();
   await expect(page.locator('.ws-top').getByRole('img', { name: 'École des Tilleuls' })).toBeVisible();
   await expect.poll(() => horizontalOverflow(page)).toBeLessThanOrEqual(0);
-  await tabs(page).getByRole('tab', { name: 'Messages' }).click();
-  await page.getByRole('list', { name: 'Conversations' }).getByRole('button', { name: /Chloé M\./ }).click();
+  await page.goto('/espace/messages?onglet=personnes');
+  await page.getByRole('list', { name: 'Conversations' }).getByRole('button', { name: /^Chloé M\./ }).click();
   await expect(page.getByRole('region', { name: 'Conversation avec Chloé M.' })).toBeVisible();
   await expect.poll(() => horizontalOverflow(page)).toBeLessThanOrEqual(0);
 });

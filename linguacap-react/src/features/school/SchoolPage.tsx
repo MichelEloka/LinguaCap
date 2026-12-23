@@ -1,10 +1,11 @@
 /**
- * « Mon école » (EVO-098 à EVO-101), page `/espace/ecole` de l'élève et du professeur, onglet choisi par `?onglet=`
- * (`fil` et `messages` : liens des avis et des signalements, `?eleve=` ouvre une conversation).
+ * « Mon école » (EVO-098 à EVO-101), page `/espace/ecole` de l'élève et du professeur, onglet choisi par `?onglet=`.
+ * EVO-145 : le fil de l'école et les messages entre élèves sont dans les messages (onglets « École » et « Personnes ») ;
+ * les anciennes adresses (`?onglet=fil`, `?onglet=messages[&eleve=]`, liens d'avis déjà envoyés) y mènent.
  * - Sans école : rejoindre (code, recherche et demande) ou, pour un professeur, créer une école.
  * - Demande en attente : l'école demandée, retrait possible.
- * - Membre : professeur (présentation, membres, demandes, réglages du principal, fil modéré, classement en lecture,
- *   journal) ; élève (camarades, classement, fil, messages entre élèves, présentation de l'école).
+ * - Membre : professeur (présentation, membres, demandes, réglages du principal, classement en lecture, journal) ; élève
+ *   (camarades, classement, présentation de l'école).
  * La page relit l'école à chaque signal `school` (adhésion, réglages, fil, classement) et relance la lecture du profil
  * quand l'école, le rôle, la couleur ou le logo du profil ne sont plus à jour.
  * Vague 2 (EVO-103 à EVO-106) : le professeur est averti, avant de rejoindre ou de créer une école, que ses élèves l'y
@@ -13,8 +14,8 @@
  * l'élève dont le professeur enseigne dans l'école la quitte par « Mon contrat ».
  */
 import { useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpenText, Inbox, MessagesSquare, Megaphone, NotebookTabs, School, Settings2, Trophy, Users, UsersRound } from 'lucide-react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { BookOpenText, Inbox, NotebookTabs, School, Settings2, Trophy, Users, UsersRound } from 'lucide-react';
 import { SchoolClassesPanel } from '../classes/class-parts';
 import '../classes/classes.css';
 import { PageHeading } from '../../components/ui';
@@ -28,10 +29,9 @@ import { errorText } from '../exchanges/common';
 import { NoSchool, PendingSchool, ReceivedInvitations } from './school-join';
 import { memberCounts, refreshProfile, RoleBadge, SchoolMark } from './school-parts';
 import { ClassmatesPanel, RankingPanel } from './school-ranking';
-import { PeersPanel } from './school-peers';
 import { LeaveCard, TeacherMembers, TeacherPresentation, TeacherRequests, TeacherSettings } from './school-teacher';
-import { WallPanel } from './school-wall';
 import { GamesLinks } from '../games/GamesLinks';
+import { peerThreadLink, SCHOOL_WALL_LINK } from '../../integration/exchanges';
 import './school.css';
 
 const signatureOf = (school: { id: string; status?: string; role?: string; color: string; logoUrl: string | null; name: string } | null) => (
@@ -96,11 +96,28 @@ function SchoolInfo({ token, school, viewer, onChange }: {
   );
 }
 
-type TabId = 'presentation' | 'membres' | 'demandes' | 'reglages' | 'camarades' | 'classement' | 'fil' | 'messages' | 'journal' | 'classes';
+type TabId = 'presentation' | 'membres' | 'demandes' | 'reglages' | 'camarades' | 'classement' | 'journal' | 'classes';
+
+/** Anciennes adresses du fil et des messages entre élèves (EVO-145) : vers les onglets « École » et « Personnes » des messages. */
+function movedTab(search: URLSearchParams): string | null {
+  const tab = search.get('onglet');
+  if (tab === 'fil') return SCHOOL_WALL_LINK;
+  if (tab !== 'messages') return null;
+  const peer = search.get('eleve');
+  return peer && /^[0-9a-f-]{36}$/i.test(peer) ? peerThreadLink(peer) : '/espace/messages?onglet=personnes';
+}
 
 export function SchoolPage({ token, profile }: { token: string; profile: Profile }) {
+  const [search] = useSearchParams();
+  const moved = movedTab(search);
+  if (moved) return <Navigate to={moved} replace />;
+  return <SchoolSections token={token} profile={profile} />;
+}
+
+function SchoolSections({ token, profile }: { token: string; profile: Profile }) {
   const live = useLive<SchoolDetail | null>(`school:mine:${profile.id}`, () => fetchMySchool(token), { kinds: ['school', 'accounts'] });
   const [search, setSearch] = useSearchParams();
+  const navigate = useNavigate();
   const school = live.data;
   useProfileSync(profile, school);
   const teacher = profile.role === 'teacher';
@@ -145,27 +162,21 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
     // Lot A (EVO-120) : classes de l'école.
     { id: 'classes', label: 'Classes', icon: <Users size={16} aria-hidden="true" /> },
     { id: 'demandes', label: 'Demandes', icon: <Inbox size={16} aria-hidden="true" />, count: school.requests?.length || undefined },
-    ...(settings?.wallEnabled ? [{ id: 'fil', label: 'Fil de l’école', icon: <Megaphone size={16} aria-hidden="true" /> }] : []),
     ...(settings?.rankingEnabled ? [{ id: 'classement', label: 'Classement', icon: <Trophy size={16} aria-hidden="true" /> }] : []),
     { id: 'journal', label: 'Journal', icon: <NotebookTabs size={16} aria-hidden="true" /> },
     ...(principal ? [{ id: 'reglages', label: 'Réglages', icon: <Settings2 size={16} aria-hidden="true" /> }] : []),
   ] : [
     { id: 'camarades', label: 'Camarades', icon: <UsersRound size={16} aria-hidden="true" /> },
     ...(settings?.rankingEnabled ? [{ id: 'classement', label: 'Classement', icon: <Trophy size={16} aria-hidden="true" /> }] : []),
-    ...(settings?.wallEnabled ? [{ id: 'fil', label: 'Fil de l’école', icon: <Megaphone size={16} aria-hidden="true" /> }] : []),
-    { id: 'messages', label: 'Messages', icon: <MessagesSquare size={16} aria-hidden="true" /> },
     { id: 'presentation', label: 'L’école', icon: <School size={16} aria-hidden="true" /> },
   ];
   const asked = search.get('onglet') as TabId | null;
   const tab = (tabs.some((item) => item.id === asked) ? asked : tabs[0].id) as TabId;
-  const choose = (id: string, extra?: Record<string, string>) => {
+  const choose = (id: string) => {
     const next = new URLSearchParams(search);
     next.set('onglet', id);
-    next.delete('eleve');
-    for (const [key, value] of Object.entries(extra ?? {})) next.set(key, value);
     setSearch(next, { replace: true });
   };
-  const peer = search.get('eleve');
 
   // Journal de l'école (EVO-099) : actions des professeurs de l'école, filtrables par professeur, élève et dates.
   const journal = (
@@ -193,7 +204,6 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
             {tab === 'classes' && <SchoolClassesPanel token={token} schoolId={school.id} />}
             {tab === 'demandes' && <TeacherRequests token={token} school={school} onChange={change} />}
             {tab === 'reglages' && <TeacherSettings token={token} school={school} onChange={change} />}
-            {tab === 'fil' && <WallPanel token={token} school={school} />}
             {tab === 'classement' && <RankingPanel token={token} school={school} learner={false} />}
             {tab === 'classement' && <GamesLinks schoolId={school.id} teacher />}
             {tab === 'journal' && journal}
@@ -203,14 +213,9 @@ export function SchoolPage({ token, profile }: { token: string; profile: Profile
             {tab === 'camarades' && (profile.classCount ?? 0) > 0 && (
               <p className="cl-hint"><Link className="text-link" to="/espace/classes">Mes classes</Link> : vos camarades de classe et le classement de chaque classe.</p>
             )}
-            {tab === 'camarades' && <ClassmatesPanel token={token} school={school} onWrite={(learnerId) => choose('messages', { eleve: learnerId })} />}
+            {tab === 'camarades' && <ClassmatesPanel token={token} school={school} onWrite={(learnerId) => navigate(peerThreadLink(learnerId))} />}
             {tab === 'classement' && <RankingPanel token={token} school={school} learner />}
             {tab === 'classement' && <GamesLinks schoolId={school.id} teacher={false} />}
-            {tab === 'fil' && <WallPanel token={token} school={school} />}
-            {tab === 'messages' && (
-              <PeersPanel token={token} school={school} selected={peer}
-                onSelect={(learnerId) => choose('messages', learnerId ? { eleve: learnerId } : undefined)} />
-            )}
             {tab === 'presentation' && <SchoolInfo token={token} school={school} viewer={profile} onChange={change} />}
           </>
         )}

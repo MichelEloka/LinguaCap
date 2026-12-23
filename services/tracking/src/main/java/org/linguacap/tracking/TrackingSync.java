@@ -415,7 +415,7 @@ class TrackingSync {
                 try (var resumed = connection.prepareStatement("""
                         update tracking.encouragements set resumed_at = ?
                         where learner_id = ? and sent_at <= ? and (resumed_at is null or resumed_at > ?)
-                          and author_role <> 'learner'
+                          and author_role not in ('learner', 'account')
                         """)) {
                     resumed.setObject(1, event.occurredAt());
                     resumed.setObject(2, event.learnerId());

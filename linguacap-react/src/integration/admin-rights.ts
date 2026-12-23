@@ -11,20 +11,20 @@ export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
   | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage' | 'signups.open'
   | 'signups.immediate' | 'schools.manage' | 'identities.verify' | 'certificates.verify' | 'certificates.grade'
-  | 'certificates.exempt' | 'quizzes.linguaklar';
+  | 'certificates.exempt' | 'quizzes.linguaklar' | 'messages.team';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage', 'signups.open',
   'signups.immediate', 'schools.manage', 'identities.verify', 'certificates.verify', 'certificates.grade', 'certificates.exempt',
-  'quizzes.linguaklar'];
+  'quizzes.linguaklar', 'messages.team'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
 
 export const rankNames: Record<AdminRank, string> = { super: 'Supra administrateur', chief: 'Chef administrateur' };
 
-export type RightGroup = 'invite' | 'accounts' | 'admins' | 'ads' | 'schools' | 'identities' | 'certificates' | 'games';
+export type RightGroup = 'invite' | 'accounts' | 'admins' | 'ads' | 'schools' | 'identities' | 'certificates' | 'games' | 'messages';
 
 /** Libellé et explication de chaque droit, regroupés pour la fiche d'un compte. */
 export const rightDetails: Record<AdminRight, { title: string; description: string; group: RightGroup }> = {
@@ -58,6 +58,9 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   'certificates.exempt': { title: 'Exempter un professeur du certificat', description: 'Donner le titre de professeur sans certificat, jusqu’à un niveau choisi, avec un motif', group: 'certificates' },
   // EVO-140 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
   'quizzes.linguaklar': { title: 'Quiz LinguaKlar', description: 'Programmer et annuler les quiz ouverts à tous les élèves d’un niveau, au nom de LinguaKlar', group: 'games' },
+  // EVO-144 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne. Sans lui,
+  // les conversations « L'équipe LinguaKlar » se lisent sans y écrire.
+  'messages.team': { title: 'Écrire aux utilisateurs', description: 'Écrire à n’importe quel compte dans sa conversation « L’équipe LinguaKlar » et y répondre', group: 'messages' },
 };
 
 export interface RightsHolder {

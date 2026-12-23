@@ -871,10 +871,68 @@
       "title": "Voir mes conversations et les messages non lus",
       "where": "/espace/messages",
       "steps": [
-        "Ouvrir « Mes messages ».",
+        "Ouvrir « Mes messages », onglet « Personnes ».",
         "Lire la liste des conversations."
       ],
-      "expected": "La liste montre selon le cas « Votre professeur référent », « Votre correcteur », l’équipe (« Compte, parcours, application ») et vos suiveurs, avec le nombre de non lus."
+      "expected": "La liste « Personnes » montre selon le cas « Votre professeur référent », « Votre correcteur », l’équipe (« Compte, parcours, application »), vos suiveurs et vos camarades d’école, avec le nombre de non lus ; les onglets « Groupes » et « École » comptent leurs propres non-lus."
+    },
+    {
+      "id": "learner.messages.onglets",
+      "area": "messages",
+      "title": "Passer d’un onglet à l’autre : Personnes, Groupes, École",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Mes messages ».",
+        "Lire les onglets et leurs compteurs, puis passer de « Personnes » à « Groupes », puis à « École ».",
+        "Dans « Personnes » et « Groupes », essayer la recherche et le filtre « Non lus »."
+      ],
+      "expected": "« Personnes » réunit le professeur, l’équipe LinguaKlar, les suiveurs et les camarades de l’école ; « Groupes », les groupes de discussion et les conversations de classe ; « École », le fil de l’école. L’adresse indique l’onglet (?onglet=personnes, groupes ou ecole) ; sans école, l’onglet « École » n’apparaît pas. Sur téléphone, les trois onglets tiennent sur la largeur."
+    },
+    {
+      "id": "learner.messages.onglet-par-defaut",
+      "area": "messages",
+      "title": "Arriver sur l’onglet qui a des messages non lus",
+      "where": "/espace/messages",
+      "steps": [
+        "Avoir un message non lu dans un groupe seulement (rien de nouveau dans « Personnes »).",
+        "Ouvrir « Mes messages » depuis le menu."
+      ],
+      "expected": "La page s’ouvre sur « Groupes » ; sans aucun non-lu, elle s’ouvre sur « Personnes ». Un lien qui désigne un onglet ou une conversation (avis, notification) est toujours respecté.",
+      "condition": "Membre d’au moins un groupe"
+    },
+    {
+      "id": "learner.messages.liste-en-train-d-ecrire",
+      "area": "messages",
+      "title": "Voir dans la liste qui est en train d’écrire",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Mes messages » et regarder la liste (sur téléphone, sans ouvrir de conversation).",
+        "Demander à votre professeur ou à un camarade d’écrire sans envoyer ; puis à un membre d’un groupe, dans l’onglet « Groupes »."
+      ],
+      "expected": "À droite de la conversation, à la place de l’heure, « est en train d’écrire… » s’affiche avec trois points animés (« Prénom écrit… » ou « 2 personnes écrivent… » pour un groupe) ; l’heure revient quelques secondes après la dernière frappe. Avec « Réduire les animations » du système, les points restent immobiles."
+    },
+    {
+      "id": "learner.messages.liens",
+      "area": "messages",
+      "title": "Ouvrir une adresse web reçue dans un message",
+      "where": "/espace/messages",
+      "steps": [
+        "Envoyer ou recevoir un message qui contient une adresse commençant par https://, et un mot très long.",
+        "Cliquer l’adresse."
+      ],
+      "expected": "L’adresse est soulignée et s’ouvre dans un nouvel onglet ; la ponctuation qui la suit n’en fait pas partie. Une adresse ou un mot très long passe à la ligne sans déborder de la bulle, y compris sur téléphone."
+    },
+    {
+      "id": "learner.messages.anciens-liens",
+      "area": "messages",
+      "title": "Suivre un ancien lien vers les messages de « Mon école »",
+      "where": "/espace/ecole?onglet=messages",
+      "steps": [
+        "Ouvrir un ancien avis « Messages de vos camarades » (ou l’adresse /espace/ecole?onglet=messages).",
+        "Ouvrir ensuite l’adresse /espace/ecole?onglet=fil."
+      ],
+      "expected": "Le premier lien mène à « Mes messages », onglet « Personnes » (sur la conversation du camarade quand le lien la désigne) ; le second, à l’onglet « École ».",
+      "condition": "Élève membre d’une école"
     },
     {
       "id": "learner.messages.ecrire-professeur",
@@ -996,6 +1054,18 @@
         "Choisir le problème, le décrire et cliquer « Envoyer »."
       ],
       "expected": "« Signalement envoyé » confirme l’envoi. Si la modération retient le message, il s’affiche « Message masqué par la modération »."
+    },
+    {
+      "id": "learner.messages.message-masque",
+      "area": "messages",
+      "title": "Être prévenu qu’un de ses messages a été masqué",
+      "where": "/espace/notifications",
+      "steps": [
+        "Écrire un message à votre professeur (ou dans un groupe, ou à un camarade d’école).",
+        "Depuis un autre compte de la conversation, le signaler ; depuis l’administration, ouvrir le signalement et choisir « Masquer le message ».",
+        "Revenir sur votre compte et ouvrir « Notifications »."
+      ],
+      "expected": "Un avis « Votre message a été masqué » explique que la modération l’a retiré à la suite d’un signalement, sans en citer le texte, et ouvre la conversation où il se trouvait (« Message masqué par la modération » à sa place). Un seul avis même si le message est masqué une seconde fois ; jamais pour l’administrateur qui masque."
     },
     {
       "id": "learner.messages.questions-cours",
@@ -1122,6 +1192,19 @@
         "Cliquer « Quitter le groupe » et confirmer."
       ],
       "expected": "Le groupe disparaît de votre liste ; les autres membres lisent « Prénom N. a quitté le groupe »."
+    },
+    {
+      "id": "learner.messages.groupe-ajout-retrait",
+      "area": "messages",
+      "title": "Être prévenu d’un ajout à un groupe ou d’un retrait",
+      "where": "/espace/notifications",
+      "steps": [
+        "Depuis le compte de votre professeur, créer un groupe de discussion avec vous, ou vous ajouter à un groupe existant.",
+        "Revenir sur votre compte : ouvrir la cloche, puis « Notifications ».",
+        "Depuis le compte du professeur, vous retirer du groupe ; revenir sur votre compte."
+      ],
+      "expected": "Un avis « Ajout au groupe « <groupe> » » nomme qui vous a ajouté et ouvre le groupe dans l’onglet « Groupes » ; après le retrait, « Retrait du groupe « <groupe> » » mène à l’onglet « Groupes », où le groupe n’apparaît plus. Connecté, une vignette l’annonce ; hors connexion, la notification part sur l’appareil. Rien pour celui qui ajoute ou retire, rien quand on quitte soi-même un groupe, rien pour la conversation d’une classe (elle suit la classe).",
+      "condition": "Élève qui a un professeur référent ou une école"
     },
     {
       "id": "learner.exercices.niveau",
@@ -2028,7 +2111,7 @@
         "Dans « J’ai un code d’invitation », saisir le code donné par l’école (avec ou sans tiret, en minuscules ou en majuscules).",
         "Cliquer sur « Rejoindre l’école »."
       ],
-      "expected": "« Bienvenue à … ! » s’affiche ; la page montre l’école avec ses onglets « Camarades », « Classement », « Fil de l’école », « Messages » et « L’école ». L’espace prend la couleur de l’école. Un code inconnu affiche un message clair.",
+      "expected": "« Bienvenue à … ! » s’affiche ; la page montre l’école avec ses onglets « Camarades », « Classement » et « L’école » ; le fil de l’école et les messages entre camarades se trouvent dans « Mes messages » (onglets « École » et « Personnes »). L’espace prend la couleur de l’école. Un code inconnu affiche un message clair.",
       "condition": "Compte élève sans école ; code d’invitation de l’école activé"
     },
     {
@@ -2084,19 +2167,31 @@
       "id": "learner.ecole.fil",
       "area": "ecole",
       "title": "Publier sur le fil de l’école",
-      "where": "/espace/ecole?onglet=fil",
+      "where": "/espace/messages?onglet=ecole",
       "steps": [
-        "Ouvrir l’onglet « Fil de l’école ».",
-        "Écrire un message dans « Publier sur le fil », puis cliquer sur « Publier »."
+        "Ouvrir « Mes messages », onglet « École ».",
+        "Écrire un message dans « Publier sur le fil », puis cliquer sur « Publier »."
       ],
-      "expected": "« Publié sur le fil de l’école. » s’affiche ; la publication apparaît en tête du fil, pour les professeurs et les élèves de l’école.",
+      "expected": "« Publié sur le fil de l’école. » s’affiche ; la publication apparaît en tête du fil, pour les professeurs et les élèves de l’école.",
+      "condition": "Fil activé par l’école"
+    },
+    {
+      "id": "learner.ecole.fil-non-lus",
+      "area": "ecole",
+      "title": "Compter les nouvelles publications du fil de l’école",
+      "where": "/espace/messages?onglet=ecole",
+      "steps": [
+        "Avec un camarade ou un professeur de l’école, publier sur le fil.",
+        "Ouvrir « Mes messages » : lire le compteur de l’onglet « École », puis ouvrir l’onglet."
+      ],
+      "expected": "L’onglet « École » compte les publications des 14 derniers jours que vous n’avez pas vues (les vôtres exceptées) ; à l’ouverture de l’onglet, son compteur et celui de « Mes messages » disparaissent.",
       "condition": "Fil activé par l’école"
     },
     {
       "id": "learner.ecole.signaler-publication",
       "area": "ecole",
       "title": "Signaler une publication du fil",
-      "where": "/espace/ecole?onglet=fil",
+      "where": "/espace/messages?onglet=ecole",
       "steps": [
         "Sous la publication d’un camarade, cliquer sur « Signaler ».",
         "Décrire le problème, puis « Envoyer »."
@@ -2113,17 +2208,17 @@
         "Dans l’onglet « Camarades », cliquer sur « Écrire » à côté d’un camarade.",
         "Écrire un message, puis l’envoyer avec le bouton ou la touche Entrée."
       ],
-      "expected": "La conversation s’ouvre dans l’onglet « Messages » et le message y apparaît. Le camarade le voit dans sa cloche (« Messages de vos camarades »), puis vous voyez « Lu » quand il l’a ouvert.",
+      "expected": "La conversation s’ouvre dans « Mes messages », onglet « Personnes », et le message y apparaît. Le camarade le voit dans sa cloche (« Messages de vos camarades »), puis vous voyez « Lu » quand il l’a ouvert.",
       "condition": "Messages entre élèves activés par l’école ; vous et votre camarade avez 15 ans ou plus"
     },
     {
       "id": "learner.ecole.messages-recus",
       "area": "ecole",
       "title": "Lire le message d’un camarade",
-      "where": "/espace/ecole?onglet=messages",
+      "where": "/espace/messages?onglet=personnes",
       "steps": [
-        "Ouvrir la cloche, puis « Messages de vos camarades ».",
-        "Ouvrir la conversation marquée d’une pastille."
+        "Ouvrir la cloche, puis « Messages de vos camarades ».",
+        "Dans l’onglet « Personnes », ouvrir la conversation marquée d’une pastille."
       ],
       "expected": "Le message s’affiche ; la pastille de la conversation disparaît et la cloche se met à jour.",
       "condition": "Un camarade vous a écrit"
@@ -2132,10 +2227,10 @@
       "id": "learner.ecole.signaler-message",
       "area": "ecole",
       "title": "Signaler le message d’un camarade",
-      "where": "/espace/ecole?onglet=messages",
+      "where": "/espace/messages?onglet=personnes",
       "steps": [
-        "Dans une conversation, sous un message reçu, cliquer sur « Signaler ».",
-        "Décrire le problème, puis « Envoyer »."
+        "Dans la conversation avec un camarade, ouvrir « ⋯ » sur un message reçu, puis « Signaler ce message ».",
+        "Décrire le problème, puis « Envoyer »."
       ],
       "expected": "La fenêtre cite le message et son auteur ; après l’envoi, « Merci, l’équipe va regarder. » s’affiche.",
       "condition": "Un camarade vous a écrit"
@@ -2144,23 +2239,23 @@
       "id": "learner.ecole.messages-coupes",
       "area": "ecole",
       "title": "Conversations quand l’école coupe les messages entre élèves",
-      "where": "/espace/ecole?onglet=messages",
+      "where": "/espace/messages?onglet=personnes",
       "steps": [
-        "Ouvrir l’onglet « Messages », puis une conversation."
+        "Ouvrir « Mes messages », onglet « Personnes », puis la conversation avec un camarade."
       ],
-      "expected": "Un rappel indique que les messages entre élèves sont désactivés ; les conversations restent lisibles avec « Conversation en lecture seule », sans champ pour écrire. Le bouton « Écrire » disparaît des camarades.",
+      "expected": "La conversation reste lisible, sans champ pour écrire, avec un encadré qui en donne la raison. Le bouton « Écrire » disparaît des camarades.",
       "condition": "Le principal a désactivé « Messages entre élèves »"
     },
     {
       "id": "learner.ecole.moins-de-15-ans",
       "area": "ecole",
       "title": "Messages entre élèves avant 15 ans",
-      "where": "/espace/ecole?onglet=messages",
+      "where": "/espace/messages?onglet=personnes",
       "steps": [
-        "Ouvrir l’onglet « Camarades », puis cliquer sur « Écrire » à côté d’un camarade.",
-        "Envoyer un message, puis ouvrir l’onglet « Messages »."
+        "Dans « Mon école », onglet « Camarades », cliquer sur « Écrire » à côté d’un camarade.",
+        "Envoyer un message, puis revenir à « Mes messages », onglet « Personnes »."
       ],
-      "expected": "Comme pour un élève de 15 ans ou plus : le bouton « Écrire » apparaît à côté des camarades, le message part et la conversation figure dans l’onglet « Messages » ; vos camarades peuvent vous répondre (mêmes droits à tout âge depuis le 22/12/2026).",
+      "expected": "Comme pour un élève de 15 ans ou plus : le bouton « Écrire » apparaît à côté des camarades, le message part et la conversation figure dans « Mes messages », onglet « Personnes » ; vos camarades peuvent vous répondre (mêmes droits à tout âge depuis le 22/12/2026).",
       "condition": "Élève de moins de 15 ans membre d’une école"
     },
     {

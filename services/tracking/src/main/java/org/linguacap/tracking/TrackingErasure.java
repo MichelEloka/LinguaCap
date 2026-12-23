@@ -305,8 +305,8 @@ public class TrackingErasure {
 
     /**
      * Écoles (EVO-099 à EVO-101) : journal anonymisé (A : noms « Compte supprimé », identifiants à null) ; publications du
-     * fil, messages entre élèves envoyés ou reçus et leurs accusés, adhésions projetées, état du compte et réglage du
-     * classement effacés (E).
+     * fil et jusqu'où elle l'a lu (EVO-145), messages entre élèves envoyés ou reçus et leurs accusés, adhésions projetées,
+     * état du compte et réglage du classement effacés (E).
      */
     private static void eraseSchools(Connection connection, UUID userId, Map<String, Integer> counts) throws SQLException {
         int journal = update(connection, """
@@ -320,6 +320,9 @@ public class TrackingErasure {
                 """, JournalRules.DELETED, userId);
         counts.put("tracking.activity_log", journal);
         counts.put("tracking.wall_posts", update(connection, "delete from tracking.wall_posts where author_id = ?", userId));
+        // EVO-145 : jusqu'où la personne a lu le fil de son école (E).
+        counts.put("tracking.school_wall_reads", update(connection,
+                "delete from tracking.school_wall_reads where reader_id = ?", userId));
         counts.put("tracking.peer_reads", update(connection,
                 "delete from tracking.peer_reads where reader_id = ? or other_id = ?", userId, userId));
         counts.put("tracking.peer_messages", update(connection,

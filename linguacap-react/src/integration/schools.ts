@@ -158,7 +158,8 @@ export interface WallPost {
   mine: boolean;
   canHide: boolean;
 }
-export interface WallPage { posts: WallPost[]; nextCursor: string | null; canPost: boolean; canModerate: boolean }
+/** `unread` (EVO-145) : publications des autres membres non lues, sur 14 jours au plus (0 pour l'administration). */
+export interface WallPage { posts: WallPost[]; nextCursor: string | null; canPost: boolean; canModerate: boolean; unread: number }
 
 export interface PeerLastMessage { id: string; mine: boolean; preview: string; sentAt: string }
 export interface PeerThread {
@@ -388,7 +389,7 @@ export function parseWallPage(value: unknown): WallPage {
   const data = record(value);
   return {
     posts: list(data.posts).map(parseWallPost), nextCursor: textOrNull(data.nextCursor), canPost: data.canPost === true,
-    canModerate: data.canModerate === true,
+    canModerate: data.canModerate === true, unread: count(data.unread),
   };
 }
 
@@ -604,6 +605,11 @@ export async function saveRankingSetting(token: string, hidden: boolean): Promis
 export async function fetchWall(token: string, schoolId: string, cursor?: string | null): Promise<WallPage> {
   const query = cursor ? `?cursor=${id(cursor)}` : '';
   return parseWallPage(await requestApi(`/schools/${id(schoolId)}/wall${query}`, token));
+}
+
+/** EVO-145 : fil de l'école lu jusqu'à une publication (la plus récente affichée) ; renvoie les non-lus restants. */
+export async function markWallRead(token: string, schoolId: string, upTo: string): Promise<number> {
+  return count(record(await requestApi(`/schools/${id(schoolId)}/wall/read`, token, { method: 'POST', body: { upTo } })).unread);
 }
 
 export async function publishOnWall(token: string, schoolId: string, message: string, clientId: string): Promise<WallPost> {

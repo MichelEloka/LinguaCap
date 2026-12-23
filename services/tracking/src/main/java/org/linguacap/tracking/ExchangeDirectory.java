@@ -51,15 +51,32 @@ class ExchangeDirectory {
     /**
      * Élève vu par Identités : nom, photo, professeur référent, correcteur désigné et droit de correction de l'appelant ;
      * schoolTeacher (EVO-098) : l'appelant est professeur actif de l'école active de l'élève (écoles projetées par Suivi).
+     * role (EVO-144) : « learner », ou le rôle du titulaire d'un fil de l'équipe qui n'est pas élève (teacher, staff,
+     * follower), sans équipe ni droit de correction.
      */
     record Learner(UUID id, String name, String photoUrl, UUID teacherId, UUID reviewerId, boolean canGrade,
-                   boolean schoolTeacher) {
+                   boolean schoolTeacher, String role) {
+        Learner(UUID id, String name, String photoUrl, UUID teacherId, UUID reviewerId, boolean canGrade,
+                boolean schoolTeacher) {
+            this(id, name, photoUrl, teacherId, reviewerId, canGrade, schoolTeacher, ExchangeRules.LEARNER);
+        }
+
         Learner(UUID id, String name, String photoUrl, UUID teacherId, UUID reviewerId, boolean canGrade) {
-            this(id, name, photoUrl, teacherId, reviewerId, canGrade, false);
+            this(id, name, photoUrl, teacherId, reviewerId, canGrade, false, ExchangeRules.LEARNER);
+        }
+
+        /** Titulaire d'un fil de l'équipe qui n'est pas élève (EVO-144). */
+        static Learner account(UUID id, String name, String photoUrl, String role) {
+            return new Learner(id, name, photoUrl, null, null, false, false, role);
+        }
+
+        /** Le titulaire n'est pas élève : seul son fil de l'équipe existe. */
+        boolean account() {
+            return !ExchangeRules.LEARNER.equals(role);
         }
 
         Team team() {
-            return new Team(id, teacherId, reviewerId, canGrade, schoolTeacher);
+            return account() ? Team.account(id) : new Team(id, teacherId, reviewerId, canGrade, schoolTeacher);
         }
     }
 
@@ -92,7 +109,11 @@ class ExchangeDirectory {
         String role = me.path("role").asText("");
         // La permission Correction ne vaut que pour le personnel : jamais pour un élève ni pour un suiveur.
         boolean staff = ExchangeRules.STAFF_ROLES.contains(role);
-        caller = new Caller(id, role, staff && Permissions.has(me, Permissions.CORRECTION));
+        // EVO-144 : écrire au nom de l'équipe, droit messages.team de l'administrateur (relu à chaque requête).
+        boolean teamWriter = teamWriter(me);
+        caller = new Caller(id, role, staff && Permissions.has(me, Permissions.CORRECTION), teamWriter);
+        // Droit projeté pour les envois push des messages écrits à l'équipe (tracking.account_flags.team_writer).
+        if (ExchangeRules.ADMIN.equals(role) && schools != null) schools.markTeamWriter(id, teamWriter);
         // Supra administrateur (EVO-069) : invisible des autres comptes, ses messages portent le nom de l'équipe.
         boolean hidden = "super".equals(me.path("adminRank").asText(""));
         store.remember(List.of(new Person(id, hidden ? HIDDEN_NAME : me.path("displayName").asText(""), role,
@@ -101,6 +122,60 @@ class ExchangeDirectory {
         if (hidden && schools != null) schools.markSuper(id);
         return caller;
     }
+
+    /** Administrateur qui écrit aux utilisateurs au nom de l'équipe : droit messages.team dans /v1/me (EVO-144). */
+    static boolean teamWriter(JsonNode me) {
+        if (me == null || !ExchangeRules.ADMIN.equals(me.path("role").asText(""))) return false;
+        for (JsonNode right : me.path("rights")) if (ExchangeRules.TEAM_RIGHT.equals(right.asText())) return true;
+        return false;
+    }
+
+    /**
+     * Titulaire d'un fil (EVO-144) : l'appelant lui-même s'il n'est pas élève (son fil de l'équipe), sinon l'élève lu chez
+     * Identités ; pour l'administration et le fil de l'équipe, tout autre compte (GET /v1/admin/users/{id}) : professeur,
+     * principal, suiveur, personnel, jamais un administrateur (il fait partie de l'équipe). 404 sinon. Un compte qui
+     * n'est pas élève n'a que le fil de l'équipe (les autres canaux : 404 par ExchangeRules).
+     */
+    Learner owner(UUID ownerId, String channel) {
+        Caller current = caller();
+        if (current.id().equals(ownerId) && !current.learner()) {
+            if (current.admin()) throw HttpError.notFound(ADMIN_HAS_NO_THREAD);
+            return Learner.account(ownerId, me.path("displayName").asText(""), text(me, "photoUrl"), current.role());
+        }
+        Learner learner = learners(List.of(ownerId)).get(ownerId);
+        if (learner != null) return learner;
+        if (current.admin() && ExchangeRules.TEAM.equals(channel)) {
+            Learner account = account(ownerId);
+            if (account != null) return account;
+        }
+        throw HttpError.notFound("Élève introuvable.");
+    }
+
+    /** Administrateur sur son propre fil de l'équipe : il n'en a pas, il en fait partie (EVO-144). */
+    static final String ADMIN_HAS_NO_THREAD = "Un administrateur fait partie de l’équipe : il n’a pas de conversation avec elle.";
+
+    /**
+     * Compte qui n'est pas élève, lu chez Identités pour l'administration (GET /v1/admin/users/{id}) ; null s'il est
+     * inconnu, invisible (supra administrateur), administrateur, en attente ou effacé. Son nom et sa photo sont retenus.
+     */
+    Learner account(UUID accountId) {
+        var result = services.exchange(identityUrl, "/v1/admin/users/" + accountId, "GET", caller().id(), null, "", "",
+                false, "");
+        if (result.status() == 404 || result.status() == 403) return null;
+        if (result.status() != 200 || result.body() == null || !result.body().isObject()) {
+            throw HttpError.unavailable("Les comptes sont momentanément indisponibles.");
+        }
+        JsonNode user = result.body().path("user");
+        String role = user.path("role").asText("");
+        String status = user.path("status").asText("");
+        if (!ACCOUNT_ROLES.contains(role) || !("active".equals(status) || "disabled".equals(status))) return null;
+        Learner account = Learner.account(accountId, user.path("displayName").asText(""), text(user, "photoUrl"), role);
+        store.remember(List.of(new Person(accountId, account.name(), role, account.photoUrl())));
+        return account;
+    }
+
+    /** Comptes qui ne sont pas élèves et qui ont un fil de l'équipe (EVO-144) : jamais un administrateur. */
+    static final Set<String> ACCOUNT_ROLES = Set.of("teacher", "staff", "follower");
 
     /**
      * Élèves de l'école de l'appelant professeur (membre actif d'une école active, plan §2), d'après les écoles

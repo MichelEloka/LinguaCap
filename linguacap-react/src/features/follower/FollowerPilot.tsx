@@ -36,7 +36,7 @@ export function FollowerPilot({ token, profile, onProfileChange }: {
       <Route index element={<FollowerHome token={token} profile={profile} />} />
       <Route path="suivi/:learnerId" element={lazyPage(<FollowerSummaryPage token={token} profile={profile} />)} />
       <Route path="suivi" element={<Navigate to="/espace" replace />} />
-      <Route path="messages" element={lazyPage(<MessagesPage token={token} side="follower" />)} />
+      <Route path="messages" element={lazyPage(<MessagesPage token={token} side="follower" profile={profile} />)} />
       <Route path="notifications" element={lazyPage(<NotificationsPage token={token} role="follower" />)} />
       <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
       <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />

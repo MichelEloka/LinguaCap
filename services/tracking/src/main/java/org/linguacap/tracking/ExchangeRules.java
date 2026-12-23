@@ -20,9 +20,16 @@ import org.linguacap.common.HttpError;
  * qui répond à une question, textes, débits, ancres d'une question et liens.
  *
  * <p>Messagerie encadrée (Q4) : élève ↔ professeur référent (canal {@code teacher}) ; élève autonome ↔ correcteur
- * désigné ({@code reviewer}) ; tout élève ↔ « L'équipe LinguaKlar » ({@code team}, tout administrateur lit et répond) ;
- * jamais élève ↔ élève ni professeur ↔ professeur. L'administration lit les autres fils sans y écrire. Un fil dont le
- * canal est fermé (élève devenu autonome, correcteur retiré) reste lisible par l'élève, sans écriture.
+ * désigné ({@code reviewer}) ; tout élève ↔ « L'équipe LinguaKlar » ({@code team}) ; jamais élève ↔ élève ni
+ * professeur ↔ professeur. L'administration lit les autres fils sans y écrire. Un fil dont le canal est fermé (élève
+ * devenu autonome, correcteur retiré) reste lisible par l'élève, sans écriture.
+ *
+ * <p>« L'équipe LinguaKlar » (EVO-144) : tout compte qui n'est pas administrateur (élève, mineur compris, professeur,
+ * principal d'école, suiveur, personnel) a un fil {@code team}, partagé par toute l'administration ; le titulaire qui
+ * n'est pas élève y écrit avec le rôle d'auteur {@code account}. Écrire au nom de l'équipe demande le droit
+ * {@code messages.team} (« Écrire aux utilisateurs », supra et chef administrateurs d'office, délégable) ; sans lui,
+ * l'administrateur lit ces fils sans y écrire et n'y participe pas (ni non-lus ni accusé de lecture). Un
+ * administrateur n'a pas de fil de l'équipe : il en fait partie.
  *
  * <p>Questions (Q8) : le professeur référent répond aux questions de l'élève accompagné, le correcteur désigné à celles
  * de l'élève autonome, l'administration à celles de l'élève autonome sans correcteur ; l'administration les lit toutes.
@@ -43,6 +50,10 @@ final class ExchangeRules {
 
     static final String LEARNER = "learner";
     static final String ADMIN = "admin";
+    /** Rôle d'auteur du titulaire d'un fil de l'équipe qui n'est pas élève (EVO-144). */
+    static final String ACCOUNT = "account";
+    /** Droit d'Identités « Écrire aux utilisateurs » (EVO-144), lu dans /v1/me (champ rights). */
+    static final String TEAM_RIGHT = "messages.team";
     /** Rôles du personnel, liste positive : le suiveur, l'élève et tout rôle inconnu n'en font pas partie. */
     static final Set<String> STAFF_ROLES = Set.of(TEACHER, "staff", ADMIN);
 
@@ -63,6 +74,11 @@ final class ExchangeRules {
     static final int OPEN_PER_ELEMENT = 5;
 
     static final String TEAM_NAME = "L’équipe LinguaKlar";
+    /** Administrateur sans le droit messages.team dans un fil de l'équipe (EVO-144) : raison de la lecture seule. */
+    static final String TEAM_READ_ONLY =
+            "Vous lisez cette conversation sans y écrire : il faut le droit « Écrire aux utilisateurs ».";
+    /** Compte qui n'est pas élève : seul son fil avec l'équipe existe (EVO-144). */
+    static final String ACCOUNT_TEAM_ONLY = "Ce compte n’a qu’une conversation : celle avec l’équipe LinguaKlar.";
     /** Auteur du personnel dont le compte a été effacé (EVO-049) : son nom n'est plus connu de Suivi. */
     static final String FORMER_STAFF = "Ancien membre de l’équipe";
     /** Suiveur dont le compte a été effacé (EVO-049) : ses messages restent, sans son nom. */
@@ -113,10 +129,16 @@ final class ExchangeRules {
     private ExchangeRules() {}
 
     /**
-     * Appelant : identifiant, rôle chez Identités (learner, teacher, staff, admin, follower) et permission Correction
-     * (jamais pour un rôle hors du personnel).
+     * Appelant : identifiant, rôle chez Identités (learner, teacher, staff, admin, follower), permission Correction
+     * (jamais pour un rôle hors du personnel) et teamWriter (EVO-144) : administrateur qui a le droit messages.team,
+     * relu à chaque requête dans /v1/me.
      */
-    record Caller(UUID id, String role, boolean correction) {
+    record Caller(UUID id, String role, boolean correction, boolean teamWriter) {
+        /** Sans droits lus (tests, appelants internes) : un administrateur écrit au nom de l'équipe. */
+        Caller(UUID id, String role, boolean correction) {
+            this(id, role, correction, ADMIN.equals(role));
+        }
+
         boolean learner() {
             return LEARNER.equals(role);
         }
@@ -144,9 +166,19 @@ final class ExchangeRules {
      * schoolTeacher (EVO-098, plan §2) : l'appelant est professeur (ou principal) actif de l'école active de l'élève,
      * d'après les écoles projetées par Suivi.
      */
-    record Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade, boolean schoolTeacher) {
+    record Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade, boolean schoolTeacher,
+                boolean account) {
+        Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade, boolean schoolTeacher) {
+            this(learnerId, teacherId, reviewerId, canGrade, schoolTeacher, false);
+        }
+
         Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade) {
-            this(learnerId, teacherId, reviewerId, canGrade, false);
+            this(learnerId, teacherId, reviewerId, canGrade, false, false);
+        }
+
+        /** Titulaire d'un fil de l'équipe qui n'est pas élève (EVO-144) : professeur, principal, suiveur, personnel. */
+        static Team account(UUID ownerId) {
+            return new Team(ownerId, null, null, false, false, true);
         }
 
         /** Le professeur appelant parle au nom de l'équipe enseignante : référent, ou professeur de l'école de l'élève. */
@@ -194,10 +226,14 @@ final class ExchangeRules {
 
     /**
      * Accès au fil d'un élève et d'un canal de l'équipe (teacher, reviewer, team) ; 403 pour un tiers (autre élève, autre
-     * professeur, suiveur, compte sans droit). Le canal follower passe par {@link #followerThread}.
+     * professeur, suiveur, compte sans droit). Le canal follower passe par {@link #followerThread}. Fil de l'équipe
+     * d'un compte qui n'est pas élève (EVO-144) : son titulaire y écrit (rôle account), l'administration y écrit avec le
+     * droit messages.team, sinon le lit seulement ; les autres canaux n'existent pas pour lui (404).
      */
     static Access thread(Caller caller, Team team, String channel) {
         if (FOLLOWER.equals(channel)) throw HttpError.badRequest("Le fil d’un suiveur se lit avec son followerId.");
+        if (team.account() && !TEAM.equals(channel)) throw HttpError.notFound(ACCOUNT_TEAM_ONLY);
+        if (team.account() && caller.id().equals(team.learnerId())) return new Access(true, ACCOUNT, null, true);
         if (caller.follower()) throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
         if (caller.id().equals(team.learnerId())) {
             boolean open = open(team, channel);
@@ -215,14 +251,18 @@ final class ExchangeRules {
                 }
             }
             default -> {
-                if (caller.admin()) return new Access(true, ADMIN, null, true);
+                if (caller.admin()) {
+                    return caller.teamWriter() ? new Access(true, ADMIN, null, true)
+                            : new Access(false, ADMIN, TEAM_READ_ONLY, false);
+                }
             }
         }
         if (caller.admin()) return new Access(false, ADMIN, "L’administration consulte ce fil sans y écrire.", false);
         throw HttpError.forbidden(switch (channel) {
             case TEACHER -> "Ce fil est réservé à l’élève et à son professeur référent.";
             case REVIEWER -> "Ce fil est réservé à l’élève et à son correcteur désigné.";
-            default -> "Ce fil est réservé à l’élève et à l’équipe LinguaKlar.";
+            default -> team.account() ? "Cette conversation est réservée à son titulaire et à l’équipe LinguaKlar."
+                    : "Ce fil est réservé à l’élève et à l’équipe LinguaKlar.";
         });
     }
 
@@ -277,9 +317,12 @@ final class ExchangeRules {
         };
     }
 
-    /** Côté d'un message : l'élève, ou l'équipe pédagogique (professeur, correcteur, administration). */
+    /**
+     * Côté d'un message : le titulaire du fil (l'élève, ou le compte qui n'est pas élève dans son fil de l'équipe), ou
+     * l'équipe pédagogique (professeur, correcteur, suiveur, administration).
+     */
     static boolean learnerSide(String authorRole) {
-        return LEARNER.equals(authorRole);
+        return LEARNER.equals(authorRole) || ACCOUNT.equals(authorRole);
     }
 
     /** Qui répond aux questions de l'élève : teacher, reviewer ou admin (Q8). */

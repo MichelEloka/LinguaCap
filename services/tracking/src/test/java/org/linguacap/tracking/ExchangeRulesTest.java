@@ -85,6 +85,62 @@ class ExchangeRulesTest {
         assertEquals("admin", ExchangeRules.thread(new Caller(ADMIN, "admin", false), ACCOMPANIED, "team").authorRole());
     }
 
+    // --- L'équipe LinguaKlar écrit à tout compte (EVO-144) -------------------------------------------------------
+
+    private static Caller admin(boolean teamWriter) {
+        return new Caller(ADMIN, "admin", false, teamWriter);
+    }
+
+    @Test
+    void sansLeDroitÉcrireAuxUtilisateursLAdministrateurLitLeFilDeLÉquipeSansYÉcrire() {
+        Access writer = ExchangeRules.thread(admin(true), ACCOMPANIED, "team");
+        assertTrue(writer.write());
+        assertTrue(writer.participant());
+        assertEquals("admin", writer.authorRole());
+        Access reader = ExchangeRules.thread(admin(false), ACCOMPANIED, "team");
+        assertFalse(reader.write(), "Droit messages.team absent : lecture seule, aussi pour le fil d’un élève");
+        assertFalse(reader.participant(), "Ni non-lus ni accusé de lecture sans le droit");
+        assertEquals(ExchangeRules.TEAM_READ_ONLY, reader.readOnlyReason());
+        assertTrue(reader.readOnlyReason().contains("Écrire aux utilisateurs"));
+        assertEquals(403, status(() -> ExchangeRules.requireWrite(reader)), "Écrire sans le droit : 403");
+        assertTrue(new Caller(ADMIN, "admin", false).teamWriter(), "Sans droits lus, un administrateur écrit (tests)");
+        assertFalse(new Caller(TEACHER, "teacher", false).teamWriter());
+    }
+
+    @Test
+    void unCompteQuiNEstPasÉlèveÉchangeSeulementAvecLÉquipe() {
+        Team account = Team.account(TEACHER);
+        Access own = ExchangeRules.thread(new Caller(TEACHER, "teacher", false), account, "team");
+        assertTrue(own.write(), "Le professeur répond dans sa conversation avec l’équipe");
+        assertEquals("account", own.authorRole());
+        assertTrue(own.participant());
+        Access follower = ExchangeRules.thread(follower(FOLLOWER), Team.account(FOLLOWER), "team");
+        assertTrue(follower.write(), "Un suiveur répond à l’équipe dans son propre fil");
+        assertEquals("account", follower.authorRole());
+        assertEquals(404, status(() -> ExchangeRules.thread(new Caller(TEACHER, "teacher", false), account, "teacher")),
+                "Aucun autre canal pour un compte qui n’est pas élève");
+        assertEquals(404, status(() -> ExchangeRules.thread(admin(true), account, "reviewer")));
+        assertTrue(ExchangeRules.thread(admin(true), account, "team").write());
+        assertFalse(ExchangeRules.thread(admin(false), account, "team").write());
+        assertEquals(403, status(() -> ExchangeRules.thread(new Caller(OTHER_TEACHER, "teacher", false), account, "team")),
+                "Un autre professeur ne lit pas cette conversation");
+        assertEquals(403, status(() -> ExchangeRules.thread(learner(LEARNER), account, "team")));
+        assertEquals(403, status(() -> ExchangeRules.thread(follower(OTHER_FOLLOWER), Team.account(FOLLOWER), "team")));
+        assertTrue(ExchangeRules.learnerSide("account"), "Le titulaire est du côté de l’élève");
+        assertTrue(ExchangeRules.learnerSide("learner"));
+        assertFalse(ExchangeRules.learnerSide("admin"));
+    }
+
+    @Test
+    void leDroitÉcrireAuxUtilisateursSeLitDansLesDroitsDeMe() throws Exception {
+        assertTrue(ExchangeDirectory.teamWriter(JSON.readTree("{\"role\":\"admin\",\"rights\":[\"invite\",\"messages.team\"]}")));
+        assertFalse(ExchangeDirectory.teamWriter(JSON.readTree("{\"role\":\"admin\",\"rights\":[\"invite\"]}")));
+        assertFalse(ExchangeDirectory.teamWriter(JSON.readTree("{\"role\":\"admin\"}")), "Identités sans le droit : refus");
+        assertFalse(ExchangeDirectory.teamWriter(JSON.readTree("{\"role\":\"teacher\",\"rights\":[\"messages.team\"]}")),
+                "Réservé à l’administration");
+        assertFalse(ExchangeDirectory.teamWriter(null));
+    }
+
     @Test
     void leCorrecteurDésignéÉcritÀLÉlèveAutonomeAvecLaPermissionCorrection() {
         Caller reviewer = new Caller(REVIEWER, "staff", true);
