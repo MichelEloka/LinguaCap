@@ -29,6 +29,7 @@ import { withClassesLink } from '../classes/classes-navigation';
 import { withLiveQuizLink } from '../live-quiz/live-quiz-navigation';
 import { withCalendarLink } from '../calendar/calendar-navigation';
 import { withGamesLink } from '../games/games-navigation';
+import { groupedLearnerLinks } from './learner-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
 import { TesterProvider } from '../testing/tester-context';
 import { AdsProvider } from '../ads/ads';
@@ -594,11 +595,13 @@ export function ConnectedPage() {
     // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
     // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
     // EVO-153 : « Mon calendrier » (élève) et « Calendrier » (professeur), avant les rencontres.
-    const links = withTestsLink(withCalendarLink(withLiveQuizLink(withClassesLink(withSchoolLink(profile.role === 'learner'
+    // EVO-150 : le menu de l'élève, une fois complet, est rangé en trois groupes (learner-navigation.ts).
+    const allLinks = withTestsLink(withCalendarLink(withLiveQuizLink(withClassesLink(withSchoolLink(profile.role === 'learner'
       // EVO-137 : « Mes rencontres » pour l'élève accompagné seulement (les rencontres se font avec son professeur référent).
       ? withGamesLink(withDirectoryLink(learnerLinks.filter((link) => link.path !== '/espace/rencontres' || profile.teacherId), profile), profile)
       : profile.role === 'follower' ? followerLinks
       : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile), profile), profile), profile), profile);
+    const links = profile.role === 'learner' ? groupedLearnerLinks(allLinks) : allLinks;
     // Logo de l'école (EVO-098), pour un membre actif seulement.
     const school = profile.school?.status === 'active' ? profile.school : null;
     // « Signalements » est une entrée de la navigation pour qui traite la file ; les autres retrouvent les leurs par le menu.

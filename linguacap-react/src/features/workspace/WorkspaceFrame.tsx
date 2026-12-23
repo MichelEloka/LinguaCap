@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Bell, ChevronLeft, Ellipsis, Flag, Inbox, LogOut, MessageSquareHeart, MessagesSquare, PanelLeftClose, PanelLeftOpen, Smartphone, UserRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -18,6 +18,10 @@ export interface WorkspaceLink {
   end?: boolean;
   /** Libellé court pour la barre de navigation mobile. */
   short?: string;
+  /** Groupe du menu (élève : « Apprendre », « Mon suivi », « Ensemble ») : titre au-dessus de son premier lien. */
+  group?: string;
+  /** Raccourci de la barre du bas (téléphone). Sans aucun `tab` dans la liste : les quatre premiers liens. */
+  tab?: boolean;
 }
 
 const COLLAPSED_KEY = 'linguacap.sidebar.collapsed';
@@ -56,7 +60,8 @@ const sectionViews = [/^\/espace\/exercices\/[^/]+$/, /^\/espace\/eleves\/demand
  * Cadre de l'application connectée : barre latérale repliable (bureau), barre supérieure avec la cloche des notifications
  * (`bell`) et le menu du compte (« Mon profil », notifications, « Signaler un problème », « Mes signalements »,
  * déconnexion, « Installer l'application »), barre de navigation en bas de l'écran (mobile) et panneau « Plus » pour les sections suivantes. La barre du
- * bas montre les quatre premiers liens et met les suivants sous « Plus » (cinq liens au plus : tous). Le logo ramène à la
+ * bas montre les liens marqués `tab` (sinon les quatre premiers ; cinq liens au plus : tous) et met les autres sous « Plus » ;
+ * un lien peut porter un `group`, titré dans le menu (élève, EVO-150). Le logo ramène à la
  * page principale de l'espace ; la page vitrine n'est accessible qu'après déconnexion. `photoUrl` : photo du compte (sinon
  * ses initiales).
  *
@@ -107,8 +112,10 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   const moreOpen = moreAt === pathname;
   const home = links[0]?.path ?? '/espace';
   const active = links.find(({ path, end }) => pathname === path || (!end && pathname.startsWith(path + '/')));
-  const mobileCount = links.length > 5 ? 4 : links.length;
-  const inMore = !!active && links.indexOf(active) >= mobileCount;
+  const chosenTabs = links.filter((link) => link.tab);
+  const tabLinks = chosenTabs.length ? chosenTabs : links.slice(0, links.length > 5 ? 4 : links.length);
+  const moreLinks = links.filter((link) => !tabLinks.includes(link));
+  const inMore = !!active && !tabLinks.includes(active);
   // Téléphones : plein écran pour les écrans de travail ; bouton de retour hors des pages principales des sections.
   const focus = isFocusScreen(pathname);
   const detail = focus || !active || (pathname !== active.path && !sectionViews.some((pattern) => pattern.test(pathname)));
@@ -196,7 +203,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   return (
     <div className={`ws${collapsed ? ' is-collapsed' : ''}${detail ? ' is-detail' : ''}${focus ? ' is-focus' : ''}${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
       {moreOpen && <button className="ws-scrim" type="button" onClick={() => { setMoreAt(null); moreButton.current?.focus(); }} aria-label="Fermer le panneau de navigation" />}
-      <aside ref={navigation} className={`ws-sidebar${moreOpen ? ' is-open' : ''}`} id="workspace-navigation">
+      <aside ref={navigation} className={`ws-sidebar${moreOpen ? ' is-open' : ''}${links.some((link) => link.group) ? ' has-groups' : ''}`} id="workspace-navigation">
         <div className="ws-brand-row">
           <Link to={home} className="ws-brand" aria-label="LinguaKlar, page principale" onClick={() => setMoreAt(null)}>
             <Logo className="ws-logo" size={26} />
@@ -211,14 +218,23 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
         </div>
         <p className="ws-context">{title}</p>
         <nav className="ws-nav" aria-label="Sections de l’application">
-          {links.map(({ path, label, icon: Icon, end }, index) => (
-            <NavLink to={path} end={end} key={path} onClick={() => setMoreAt(null)} title={collapsed ? label : undefined}
-              className={index < mobileCount ? 'is-tab' : undefined}>
-              <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>{label}</span>
-              {badge(path)}
-            </NavLink>
-          ))}
+          {links.map((link, index) => {
+            const { path, label, icon: Icon, end, group } = link;
+            // Titre de groupe ; masqué dans la feuille « Plus » quand tous ses liens sont dans la barre du bas.
+            const heading = group && group !== links[index - 1]?.group ? group : null;
+            const tabsOnly = heading !== null && links.every((other) => other.group !== heading || tabLinks.includes(other));
+            return (
+              <Fragment key={path}>
+                {heading && <p className={`ws-nav-group${tabsOnly ? ' is-tabs-only' : ''}`}>{heading}</p>}
+                <NavLink to={path} end={end} onClick={() => setMoreAt(null)} title={collapsed ? label : undefined}
+                  className={tabLinks.includes(link) ? 'is-tab' : undefined}>
+                  <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{label}</span>
+                  {badge(path)}
+                </NavLink>
+              </Fragment>
+            );
+          })}
         </nav>
         <div className="ws-sidebar-foot">
           {account}
@@ -275,16 +291,16 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
         <div className="ws-content" key={active?.path ?? pathname.split('/').slice(0, 3).join('/')}>{children}</div>
         {installGuide && <InstallDrawer onClose={() => setInstallGuide(false)} />}
         <nav className="ws-tabbar" aria-label="Raccourcis mobiles">
-          {links.slice(0, mobileCount).map(({ path, label, short, icon: Icon, end }) => (
+          {tabLinks.map(({ path, label, short, icon: Icon, end }) => (
             <NavLink to={path} end={end} key={path}>
               <i className="ws-tab-icon"><Icon size={22} strokeWidth={1.8} aria-hidden="true" /></i><span>{short ?? label}</span>{badge(path)}
             </NavLink>
           ))}
-          {links.length > mobileCount && (
+          {moreLinks.length > 0 && (
             <button ref={moreButton} type="button" className={inMore ? 'is-active' : undefined} onClick={() => setMoreAt(moreOpen ? null : pathname)}
               aria-expanded={moreOpen} aria-controls="workspace-navigation">
               <i className="ws-tab-icon"><Ellipsis size={22} aria-hidden="true" /></i><span>Plus</span>
-              {links.slice(mobileCount).some(({ path }) => badges.get(path)) && <b className="ws-badge is-dot" aria-hidden="true" />}
+              {moreLinks.some(({ path }) => badges.get(path)) && <b className="ws-badge is-dot" aria-hidden="true" />}
             </button>
           )}
         </nav>

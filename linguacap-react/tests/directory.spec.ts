@@ -200,7 +200,10 @@ test('390 px : annuaire, fiche en feuille du bas, demandes du professeur, sans d
   await expect(learnerBar.getByRole('link')).toHaveText([/Aujourd’hui/, /Planning/, /Bibliothèque/, /Messages/]);
   await learnerBar.getByRole('button', { name: 'Plus' }).click();
   const sections = page.getByRole('navigation', { name: 'Sections de l’application' });
-  await expect(sections.getByRole('link')).toHaveText([/Exercices/, /Mes cartes/, /Jeux/, /Mon contrat/, /Mon calendrier/, /Professeurs/, /Mon école/, /Mes progrès/, /Mon carnet de mots/]);
+  // EVO-150 : menu en groupes (« Apprendre », « Mon suivi », « Ensemble ») ; la feuille ne titre que les groupes qui
+  // y ont des liens.
+  await expect(sections.getByRole('link')).toHaveText([/Exercices/, /Mes cartes/, /Jeux/, /Mon carnet de mots/, /Mon calendrier/, /Mes progrès/, /Mon contrat/, /Professeurs/, /Mon école/]);
+  await expect(sections.locator('.ws-nav-group:visible')).toHaveText(['Apprendre', 'Mon suivi', 'Ensemble']);
   // Bouton du panneau (le fond assombri peut être recouvert par le panneau selon la hauteur des polices).
   await page.getByRole('button', { name: 'Fermer le menu' }).click();
   await expect(learnerBar.getByRole('button', { name: 'Plus' })).toHaveAttribute('aria-expanded', 'false');

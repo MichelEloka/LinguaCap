@@ -24,6 +24,11 @@
 .ws-context { margin: 1.5rem .7rem .5rem; color: var(--subtle); font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ws-nav { display: grid; gap: 1px; }
+/* Groupes du menu de l'élève (EVO-150) : même titre discret que le rôle, qui s'efface alors (le fil d'Ariane le donne). */
+.ws-sidebar.has-groups .ws-context { display: none; }
+.ws-nav-group { margin: 1.1rem .7rem .3rem; color: var(--subtle); font-size: .6875rem; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-nav-group:first-child { margin-top: 1.5rem; }
 .ws-nav a { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 38px; padding: .45rem .7rem; border-radius: var(--r-md);
   color: var(--ink-2); font-weight: 500; font-size: var(--text-md); white-space: nowrap; transition: background var(--t-fast) ease, color var(--t-fast) ease; }
 .ws-nav a svg { color: var(--subtle); transition: color var(--t-fast) ease; }
@@ -64,6 +69,9 @@
   .ws.is-collapsed .ws-school-logo { display: none; }
   .ws.is-collapsed .ws-brand-row { justify-content: center; padding: 0; }
   .ws.is-collapsed .ws-nav { margin-top: 1.5rem; }
+  /* Barre repliée : le titre d'un groupe devient un fin séparateur. */
+  .ws.is-collapsed .ws-nav-group { height: 1px; margin: .5rem .9rem; background: var(--line); font-size: 0; }
+  .ws.is-collapsed .ws-nav-group:first-child { display: none; }
   .ws.is-collapsed .ws-nav a { justify-content: center; padding-inline: 0; }
   .ws.is-collapsed .ws-nav .ws-badge { position: absolute; top: 7px; right: 12px; min-width: 8px; height: 8px; padding: 0; font-size: 0;
     background: var(--brand); box-shadow: 0 0 0 2px var(--paper); }
@@ -138,6 +146,10 @@
     border-radius: var(--r-lg); background: var(--surface-2); font-size: var(--text-sm); line-height: 1.25; text-align: center; white-space: normal;
     -webkit-touch-callout: none; user-select: none; }
   .ws-nav a.is-tab { display: none; }
+  /* Feuille « Plus » : le titre d'un groupe sur toute la largeur, absent si tous ses liens sont dans la barre du bas. */
+  .ws-nav-group { grid-column: 1 / -1; margin: .55rem .15rem -.1rem; }
+  .ws-nav-group:first-child { margin-top: .1rem; }
+  .ws-nav-group.is-tabs-only { display: none; }
   .ws-nav a svg { width: 24px; height: 24px; color: var(--ink-2); }
   .ws-nav a:active { background: var(--sunken); }
   .ws-nav a[aria-current="page"] { border-color: var(--brand); background: var(--brand-50); box-shadow: none; }
