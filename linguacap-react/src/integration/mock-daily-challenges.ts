@@ -13,7 +13,8 @@
  * - Administration (droit « Quiz LinguaKlar ») : aperçu par niveau (corrigé compris, éléments à retirer), programmation,
  *   annulation.
  * `localStorage['linguacap-mock-daily-game']` = un jeu (`quiz`, `memory`…) : jeu des défis du jour créés ensuite ;
- * `localStorage['linguacap-mock-daily-team']` = `open` : un défi de l'équipe (Der, die, das chrono) déjà ouvert au niveau.
+ * `localStorage['linguacap-mock-daily-team']` = `open` : un défi de l'équipe déjà ouvert au niveau (Der, die, das chrono,
+ * ou Paires cachées quand le niveau n'a pas assez de noms).
  */
 import type { Context, Route, UserRec } from './mock-api';
 import { conflict, extensionState, forbidden, invalid, newId, notFound, UUID, VERSIONS } from './mock-api';
@@ -190,7 +191,9 @@ async function ensureDaily(request: Context['request'], level: string) {
   if (!store.challenges.some((item) => item.kind === 'daily' && item.levelCode === level)) await create(addDays(day, -1));
   if (!daily(day)) await create(day);
   if (flag('linguacap-mock-daily-team') === 'open' && !store.challenges.some((item) => item.kind === 'team' && item.levelCode === level)) {
-    const drawn = await draw(request, level, 'articles', 'short', null, seededRandom(`team|${level}`));
+    // Der, die, das chrono si le niveau a assez de noms, sinon Paires cachées (A1 du simulateur).
+    const drawn = await draw(request, level, 'articles', 'short', null, seededRandom(`team|${level}`))
+      ?? await draw(request, level, 'memory', 'short', null, seededRandom(`team|${level}`));
     if (drawn) {
       const opens = Date.now() - 2 * HOUR;
       const challenge = newChallenge({ kind: 'team', state: 'scheduled', levelCode: level, game: drawn.game, length: 'short', items: drawn.items,
@@ -379,9 +382,10 @@ async function notices({ actor, request }: Context) {
       const row = board.find((item) => item.learnerId === actor.id);
       if (!row) continue;
       challenge.resultsNoticed.push(actor.id);
+      const points = (row.score ?? 0) > 1 ? 'points' : 'point';
       notify(actor.id, 'game_daily_results', 'Résultats du défi LinguaKlar', board.length <= 1
-        ? `Niveau ${challenge.levelCode} · ${gameName(challenge.game)} : seul joueur classé, ${row.score} points.`
-        : `Niveau ${challenge.levelCode} · ${gameName(challenge.game)} : place ${row.rank} sur ${board.length}, ${row.score} points.`,
+        ? `Niveau ${challenge.levelCode} · ${gameName(challenge.game)} : seul joueur classé, ${row.score} ${points}.`
+        : `Niveau ${challenge.levelCode} · ${gameName(challenge.game)} : place ${row.rank} sur ${board.length}, ${row.score} ${points}.`,
       link(challenge.id), actor.id, challenge.id);
     }
   }

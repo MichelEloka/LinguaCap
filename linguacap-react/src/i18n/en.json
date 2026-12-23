@@ -14902,5 +14902,8 @@
  ": seul joueur classé,": ": only ranked player,",
  "Niveau {0} · {1} : place {2} sur {3}, {4} points.": "Level {0} · {1}: rank {2} of {3}, {4} points.",
  "a programmé un défi LinguaKlar": "scheduled a LinguaKlar challenge",
- "a annulé un défi LinguaKlar": "cancelled a LinguaKlar challenge"
+ "a annulé un défi LinguaKlar": "cancelled a LinguaKlar challenge",
+ "Gardez au moins {0} au niveau {1}.": "Keep at least {0} at level {1}.",
+ "Niveau {0} · {1} : seul joueur classé, {2} point.": "Level {0} · {1}: only ranked player, {2} point.",
+ "Niveau {0} · {1} : place {2} sur {3}, {4} point.": "Level {0} · {1}: rank {2} of {3}, {4} point."
 }

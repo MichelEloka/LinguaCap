@@ -214,7 +214,7 @@ function SendForm({ token, levels, onScheduled }: {
     event.preventDefault();
     if (!shown) { setProblem('Voyez d’abord le tirage : vous envoyez ce que vous avez vérifié.'); return; }
     if (!sendable.length) { setProblem('Aucun niveau n’a de quoi tirer ce défi : changez de jeu ou de longueur.'); return; }
-    if (short.length) { setProblem(`Gardez au moins ${short[0].minimum} éléments au niveau ${short[0].levelCode}.`); return; }
+    if (short.length) { setProblem(`Gardez au moins ${unitsText(short[0].game, short[0].minimum)} au niveau ${short[0].levelCode}.`); return; }
     if (when === 'later' && !opensAt) { setProblem('Indiquez la date et l’heure d’ouverture.'); return; }
     setBusy('schedule');
     setProblem('');
@@ -302,11 +302,14 @@ function SendForm({ token, levels, onScheduled }: {
 
 /** Éléments gardés d'un tirage (paires pour Paires cachées : la clé est la paire). */
 const keptOf = (draft: DailyPreviewDraft, removed: string[]) => draft.items.filter((item) => !removed.includes(item.key)).length;
+/** « 5 paires », « 1 question », « 3 phrases », « 10 éléments » : ce que compte un tirage. */
+const unitsText = (game: DailyGame | null, count: number) => (game === 'memory' ? plural(count, 'paire', 'paires')
+  : game === 'quiz' ? plural(count, 'question', 'questions') : game === 'sentence' ? plural(count, 'phrase', 'phrases')
+    : plural(count, 'élément', 'éléments'));
 
 function DraftPreview({ draft, removed, onToggle }: { draft: DailyPreviewDraft; removed: string[]; onToggle: (key: string, keep: boolean) => void }) {
   const kept = keptOf(draft, removed);
-  const counted = draft.game === 'memory' ? plural(kept, 'paire', 'paires') : draft.game === 'quiz' ? plural(kept, 'question', 'questions')
-    : draft.game === 'sentence' ? plural(kept, 'phrase', 'phrases') : plural(kept, 'élément', 'éléments');
+  const counted = unitsText(draft.game, kept);
   return (
     <section className="dc-draft" aria-label={`Tirage du niveau ${draft.levelCode}`}>
       <header>

@@ -194,11 +194,19 @@ final class DailyNotices {
         return "Résultats du défi LinguaKlar";
     }
 
-    /** « Niveau A2 · Paires cachées : place 3 sur 41, 540 points. » ; seul joueur : « … : 1 joueur, 540 points. ». */
+    /**
+     * « Niveau A2 · Paires cachées : place 3 sur 41, 540 points. » ; seul joueur : « … : seul joueur classé, 540 points. » ;
+     * « 0 point », « 1 point » au singulier (chaque phrase écrite en entier pour sa traduction).
+     */
     static String resultsBody(String level, String game, int rank, int players, int score) {
         String name = GAME_NAMES.get(game(game));
-        if (players <= 1) return "Niveau " + level + " · " + name + " : seul joueur classé, " + score + " points.";
-        return "Niveau " + level + " · " + name + " : place " + rank + " sur " + players + ", " + score + " points.";
+        if (players <= 1) {
+            return score > 1 ? "Niveau " + level + " · " + name + " : seul joueur classé, " + score + " points."
+                    : "Niveau " + level + " · " + name + " : seul joueur classé, " + score + " point.";
+        }
+        return score > 1
+                ? "Niveau " + level + " · " + name + " : place " + rank + " sur " + players + ", " + score + " points."
+                : "Niveau " + level + " · " + name + " : place " + rank + " sur " + players + ", " + score + " point.";
     }
 
     private static OffsetDateTime instant(String value) {

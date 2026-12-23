@@ -45,6 +45,8 @@ class DailyNoticesTest {
                 DailyNotices.resultsBody("A2", "speed", 3, 41, 540));
         assertEquals("Niveau A2 · Contre-la-montre : seul joueur classé, 120 points.",
                 DailyNotices.resultsBody("A2", "speed", 1, 1, 120));
+        assertEquals("Niveau A1 · Quiz : place 7 sur 9, 0 point.", DailyNotices.resultsBody("A1", "quiz", 7, 9, 0));
+        assertEquals("Niveau A1 · Quiz : seul joueur classé, 1 point.", DailyNotices.resultsBody("A1", "quiz", 1, 1, 1));
         for (String text : new String[] {DailyNotices.openedDailyTitle(), DailyNotices.cancelledTitle(),
                 DailyNotices.resultsTitle(), DailyNotices.openedBody(true, "C1", "match", 15)}) {
             assertTrue(text.length() <= 300, text);
