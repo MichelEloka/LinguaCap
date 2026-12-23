@@ -133,6 +133,12 @@ class DailyRulesTest {
         assertThrows(WebApplicationException.class, () -> DailyRules.opening("2026-12-23T09:00:00Z", now));
         assertThrows(WebApplicationException.class, () -> DailyRules.opening("2027-03-01T10:00:00Z", now));
         assertThrows(WebApplicationException.class, () -> DailyRules.opening("demain", now));
+        // Maintenant à la nanoseconde : ouverture à la milliseconde inférieure, jamais après l'instant de l'envoi.
+        Instant precise = Instant.parse("2026-12-23T10:00:00.123456789Z");
+        assertEquals(Instant.parse("2026-12-23T10:00:00.123Z"), DailyRules.opening(null, precise));
+        assertEquals(Instant.parse("2026-12-23T10:00:00.123Z"), DailyRules.opening("2026-12-23T09:59:00Z", precise));
+        assertEquals("open", DailyRules.status(DailyRules.SCHEDULED, DailyRules.opening(null, precise),
+                precise.plusSeconds(3600), precise));
         assertEquals(Duration.ofHours(24), DailyRules.duration(null));
         assertEquals(Duration.ofHours(1), DailyRules.duration(60));
         assertEquals(Duration.ofDays(7), DailyRules.duration(7 * 24 * 60));

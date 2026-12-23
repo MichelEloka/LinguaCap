@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -181,9 +182,14 @@ final class DailyRules {
         return List.copyOf(levels);
     }
 
-    /** Ouverture d'un défi de l'équipe : maintenant (null) ou dans les 60 jours (400 sinon). */
+    /**
+     * Ouverture d'un défi de l'équipe : maintenant (null) ou dans les 60 jours (400 sinon). « Maintenant » est arrondi à
+     * la milliseconde inférieure : la base garde des microsecondes et arrondirait sinon parfois vers le haut, et un défi
+     * envoyé tout de suite se relirait « à venir » pendant une fraction de microseconde.
+     */
     static Instant opening(String value, Instant now) {
-        if (value == null || value.isBlank()) return now;
+        Instant start = now.truncatedTo(ChronoUnit.MILLIS);
+        if (value == null || value.isBlank()) return start;
         Instant at;
         try {
             at = java.time.OffsetDateTime.parse(value).toInstant();
@@ -192,7 +198,7 @@ final class DailyRules {
         }
         if (at.isBefore(now.minus(PAST_TOLERANCE))) throw HttpError.badRequest("Choisissez une ouverture à venir.");
         if (at.isAfter(now.plus(ADMIN_HORIZON))) throw HttpError.badRequest("Choisissez une ouverture dans les 60 jours.");
-        return at.isBefore(now) ? now : at;
+        return at.isBefore(now) ? start : at;
     }
 
     /** Durée d'un défi de l'équipe, en minutes : de 1 h à 7 jours (400 sinon). */
