@@ -2,14 +2,18 @@
  * Corrections d'une manche jouée hors de l'écran habituel du jeu (EVO-157 tout le niveau, EVO-161 défi) : les éléments
  * manqués et la bonne réponse, douze au plus (jeux de classement EVO-158 : la forme juste). Paires cachées et
  * Contre-la-montre n'en ont pas (rien à corriger mot à mot). Jeux de grille (EVO-159) : GridCorrections (réponses
- * possibles de chaque colonne, cases fausses de chaque tableau).
+ * possibles de chaque colonne, cases fausses de chaque tableau). Jeux de lettres (EVO-160) : LetterCorrections (mots
+ * écrits, mots possibles). `token` : un mot refusé de Stadt, Land, Fluss ou d'un jeu de lettres peut se signaler
+ * « ce mot existe ».
  */
-import { isGridGame, isSortGame, type GameResult, type GameRound } from '../../integration/games';
+import { isGridGame, isLetterGame, isSortGame, type GameResult, type GameRound } from '../../integration/games';
 import { GridCorrections } from './GridBoards';
+import { LetterCorrections } from './LetterBoards';
 
-export function RoundCorrections({ round, result }: { round: GameRound | null; result: GameResult }) {
+export function RoundCorrections({ token, round, result }: { token?: string; round: GameRound | null; result: GameResult }) {
   if (!round || result.game === 'memory' || result.game === 'speed' || result.game === 'mystery') return null;
-  if (isGridGame(result.game)) return <GridCorrections round={round} result={result} />;
+  if (isGridGame(result.game)) return <GridCorrections token={token} round={round} result={result} />;
+  if (isLetterGame(result.game)) return <LetterCorrections token={token} round={round} result={result} />;
   const byId = new Map(round.items.map((item) => [item.id, item]));
   const wrong = result.details.filter((detail) => !detail.correct && detail.expected).slice(0, 12);
   if (!wrong.length) return null;

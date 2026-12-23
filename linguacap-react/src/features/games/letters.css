@@ -1,0 +1,107 @@
+/* Jeux de lettres (EVO-160) : Moisson de mots, Mot-fleuve, Lettres mêlées ; « Ce mot existe ? ». Grandes tuiles au toucher
+   (48 px, deux rangées sur un téléphone), champ pour l'allemand, aucune barre de défilement horizontale ; thème sombre
+   par les variables du thème. */
+
+.gm-letters { justify-items: stretch; }
+.gm-letters-task { margin: 0; color: var(--ink-2); font-size: var(--text-sm); overflow-wrap: break-word; }
+.gm-letters-scale, .gm-letters-tries { margin: 0; color: var(--muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.gm-letters-tries { padding: .15rem .6rem; border: 1px solid var(--line-strong); border-radius: var(--r-full); color: var(--ink-2); font-weight: 600; }
+
+/* Tuiles */
+.gm-rack { display: grid; gap: var(--s-3); min-width: 0; }
+.gm-letter-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-width: 0; padding: var(--s-3);
+  border-radius: var(--r-lg); background: var(--surface-2); }
+.gm-letter-tile { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 1px solid var(--line-strong);
+  border-bottom-width: 3px; border-radius: var(--r-md); color: var(--ink); background: var(--surface); font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 600; line-height: 1; cursor: pointer; touch-action: manipulation; user-select: none;
+  transition: transform var(--t-fast) ease, border-color var(--t-fast) ease, background var(--t-fast) ease, opacity var(--t-fast) ease; }
+.gm-letter-tile:hover:not(:disabled) { border-color: var(--ink-2); transform: translateY(-1px); }
+.gm-letter-tile:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 1px; }
+.gm-letter-tile:focus-visible { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
+.gm-letter-tile.is-used { opacity: .35; cursor: default; border-bottom-width: 1px; }
+.gm-letter-tile:disabled:not(.is-used) { opacity: .6; cursor: default; }
+
+/* Champ et boutons */
+.gm-rack-row { display: flex; gap: var(--s-2); min-width: 0; }
+.gm-rack-input { flex: 1 1 auto; font-size: 1.3rem; letter-spacing: .02em; }
+.gm-rack-input.is-off { border-color: var(--warning); }
+.gm-rack-send { flex: none; }
+.gm-rack-off { margin: 0; color: var(--warning-700); font-size: var(--text-sm); overflow-wrap: break-word; }
+.gm-rack-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.gm-rack-keys .sx-keys { justify-content: flex-start; }
+.gm-rack-keys .sx-key { max-width: 44px; }
+
+/* Dernier mot envoyé (Moisson) */
+.gm-letters-last { display: grid; gap: .15rem; min-height: 2.6rem; align-content: center; padding: .4rem .75rem; border-radius: var(--r-md);
+  background: transparent; }
+.gm-letters-last p { display: flex; align-items: center; gap: .45rem; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.gm-letters-last small { color: var(--ink-2); font-size: var(--text-sm); }
+.gm-letters-last.is-right { background: var(--success-50); }
+.gm-letters-last.is-right svg { color: var(--success); }
+.gm-letters-last.is-same { background: var(--surface-2); }
+.gm-letters-last.is-wrong { background: var(--danger-50); }
+.gm-letters-last.is-wrong svg { color: var(--danger); }
+.gm-letters-last.is-typo { background: var(--warning-50); }
+.gm-letters-last.is-typo svg { color: var(--warning-700); }
+
+/* Mots trouvés */
+.gm-found { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.gm-found li { display: inline-flex; align-items: baseline; gap: .35rem; padding: .25rem .6rem; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface-2); min-width: 0; }
+.gm-found li span { font-family: var(--font-display); font-weight: 600; overflow-wrap: anywhere; }
+.gm-found li small { color: var(--brand-700); font-size: var(--text-xs); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Lettres mêlées : indices */
+.gm-ana-clue { display: grid; justify-items: center; gap: .35rem; padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface-2); text-align: center; }
+.gm-ana-meaning { display: inline-flex; align-items: center; gap: .45rem; margin: 0; font-family: var(--font-display); font-size: clamp(1.2rem, 3.6vw, 1.55rem);
+  overflow-wrap: anywhere; }
+.gm-ana-meaning svg { flex: none; color: var(--muted); }
+.gm-ana-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.gm-ana-part, .gm-ana-article { padding: .05rem .55rem; border: 1px solid var(--line-strong); border-radius: var(--r-full); color: var(--ink-2); font-weight: 600; }
+.gm-letters-solution { margin: 0; overflow-wrap: anywhere; }
+.gm-letters-solution span { color: var(--muted); }
+.gm-letters-solution strong { font-family: var(--font-display); }
+
+/* Corrections */
+.gm-letters-fix { width: min(100%, 52rem); }
+.gm-letters-fix-list > li.is-wide { grid-column: 1 / -1; }
+.gm-mini-tiles { display: inline-flex; flex-wrap: wrap; gap: .2rem; }
+.gm-mini-tiles span { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  background: var(--surface); font-family: var(--font-display); font-size: .95rem; font-weight: 600; }
+.gm-proposals { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.gm-proposals li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; min-width: 0; }
+.gm-proposal-word { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; font-family: var(--font-display); font-size: 1.02rem; overflow-wrap: anywhere; }
+.gm-proposals li > b { color: var(--brand-700); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.gm-proposals li > small { color: var(--muted); font-size: var(--text-xs); }
+.gm-proposals li.is-accepted .gm-proposal-word svg { color: var(--success); }
+.gm-proposals li.is-unknown .gm-proposal-word svg { color: var(--danger); }
+.gm-proposals li.is-pass .gm-proposal-word, .gm-proposals li.is-found .gm-proposal-word { color: var(--muted); font-family: var(--font-body); font-size: var(--text-sm); }
+.gm-proposal-note { flex-basis: 100%; }
+.gm-possible li span b { margin-left: .15rem; color: var(--muted); font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600; }
+.gm-possible-more { justify-self: start; }
+
+/* « Ce mot existe ? » */
+.gm-report-button { display: inline-flex; align-items: center; gap: .3rem; min-height: 2rem; padding: .15rem .6rem; border: 1px dashed var(--line-strong);
+  border-radius: var(--r-full); color: var(--ink-2); background: transparent; font: inherit; font-size: var(--text-xs); font-weight: 600; cursor: pointer; }
+.gm-report-button:hover { border-style: solid; border-color: var(--ink-2); color: var(--ink); }
+.gm-report-button:focus-visible { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
+.gm-report-sent { display: inline-flex; align-items: center; gap: .3rem; color: var(--brand-700); font-size: var(--text-xs); font-weight: 600; }
+.gm-report-form { display: grid; gap: var(--s-4); }
+.gm-report-word { display: grid; gap: .15rem; margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-2); }
+.gm-report-word span { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+.gm-report-word strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  .gm-letter-tiles { gap: .4rem; padding: var(--s-2); }
+  .gm-letter-tile { width: 3rem; height: 3rem; font-size: 1.45rem; }
+  .gm-rack-row { flex-wrap: wrap; }
+  .gm-rack-send { flex: 1 1 100%; justify-content: center; }
+  .gm-rack-tools .btn { flex: 1 1 auto; justify-content: center; }
+  .gm-report-button { min-height: 2.75rem; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .gm-letter-tile:hover:not(:disabled) { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-letter-tile { transition: none; }
+}

@@ -305,7 +305,8 @@ const keptOf = (draft: DailyPreviewDraft, removed: string[]) => draft.items.filt
 /** « 5 paires », « 1 question », « 3 phrases », « 10 éléments » : ce que compte un tirage. */
 const unitsText = (game: DailyGame | null, count: number) => (game === 'memory' ? plural(count, 'paire', 'paires')
   : game === 'quiz' ? plural(count, 'question', 'questions') : game === 'sentence' ? plural(count, 'phrase', 'phrases')
-    : plural(count, 'élément', 'éléments'));
+    : game === 'letters' || game === 'longest' ? plural(count, 'tirage', 'tirages') : game === 'anagrams' ? plural(count, 'mot', 'mots')
+      : plural(count, 'élément', 'éléments'));
 
 function DraftPreview({ draft, removed, onToggle }: { draft: DailyPreviewDraft; removed: string[]; onToggle: (key: string, keep: boolean) => void }) {
   const kept = keptOf(draft, removed);

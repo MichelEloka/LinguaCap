@@ -57,6 +57,7 @@ const QuizBanksPage = lazy(() => import('../live-quiz/QuizBanksPage').then((modu
 const QuizBankEditorPage = lazy(() => import('../live-quiz/QuizBankEditor').then((module) => ({ default: module.QuizBankEditorPage })));
 // EVO-161 : défis LinguaKlar (défi du jour, défis de l'équipe ; même droit « Quiz LinguaKlar »).
 const DailyAdminPage = lazy(() => import('../live-quiz/DailyAdminPage').then((module) => ({ default: module.DailyAdminPage })));
+const LexiconAdminPage = lazy(() => import('../live-quiz/LexiconAdminPage').then((module) => ({ default: module.LexiconAdminPage })));
 // Lot B (EVO-121) : défis lancés à une classe ou à l'école, classements des jeux (professeur).
 const ChallengesPage = lazy(() => import('../games/ChallengesPage').then((module) => ({ default: module.ChallengesPage })));
 const BoardsPage = lazy(() => import('../games/BoardsPage').then((module) => ({ default: module.BoardsPage })));
@@ -183,6 +184,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         {allowed('quiz-linguaklar') && <Route path="quiz-linguaklar/banques" element={lazyPage(<QuizBanksPage token={token} />)} />}
         {allowed('quiz-linguaklar') && <Route path="quiz-linguaklar/banques/:bankId" element={lazyPage(<QuizBankEditorPage token={token} />)} />}
         {allowed('quiz-linguaklar') && <Route path="quiz-linguaklar/defis" element={lazyPage(<DailyAdminPage token={token} />)} />}
+        {allowed('quiz-linguaklar') && <Route path="quiz-linguaklar/lexique" element={lazyPage(<LexiconAdminPage token={token} />)} />}
         {admin && <Route path="indicateurs" element={<StaffSection title="Indicateurs" description="Usages du pilote par période, niveau, cadence et type de parcours."><KpiPanel token={token} /></StaffSection>} />}
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}

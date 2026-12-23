@@ -10,25 +10,34 @@
  * - la course est finie quand plus personne ne joue, ou à l'échéance (limite + 15 s) : une manche encore ouverte devient
  *   nulle (« temps écoulé ») ;
  * - Stadt, Land, Fluss (EVO-159) : points cachés pendant la course, puis barème classique entre les joueurs qui ont
- *   terminé (20 seul à trouver, 10 mot différent, 5 mot partagé ; seul : 10 par mot), grille de fin comprise.
+ *   terminé (20 seul à trouver, 10 mot différent, 5 mot partagé ; seul : 10 par mot), grille de fin comprise ;
+ * - jeux de lettres (EVO-160) : Moisson de mots en 120 s (mots trouvés sur les mots possibles), Mot-fleuve et Lettres
+ *   mêlées en 5 minutes au plus (tirages ou mots clos).
  * Délais divisés par `localStorage['linguacap-live-speed']` (tests : 10), comme les salles.
  */
 import { newId } from './mock-api';
 import {
-  abandonLiveRound, insertLiveRound, liveCategoryWords, liveColumnWords, liveProgress, liveRound, liveTableCells, type LiveItem,
+  abandonLiveRound, harvestPoints, insertLiveRound, liveCategoryWords, liveColumnWords, liveLetterLengths, liveLetterTotal, liveProgress, liveRound,
+  liveTableCells, longestPoints, type LiveItem,
 } from './mock-games';
 import { speed } from './mock-live-quiz';
-import { isSortGame, isTableGame, type GameAnswer, type RoundGameId } from './games';
+import { isLetterGame, isSortGame, isTableGame, type GameAnswer, type RoundGameId } from './games';
 import type { LiveGrid, LiveGridMark, LiveRace, LiveRaceRunner, RunnerState } from './live-race';
 import type { MatchKind, MatchOpponent } from './live-linguaklar';
 
 const COUNTDOWN = 5000;
 const timedGame = (game: RoundGameId) => game === 'speed' || game === 'articles';
-/** Durée de la course : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss, 5 minutes sinon (LiveRaceRules.limit). */
-export const raceSeconds = (game: RoundGameId) => (timedGame(game) ? 60 : game === 'categories' ? 120 : 300);
-/** Éléments à jouer (null pour un jeu chronométré, paires pour Paires cachées, cases à remplir pour un tableau). */
+/**
+ * Durée de la course : 60 s pour un jeu chronométré, 120 s pour Stadt, Land, Fluss et Moisson de mots (EVO-160),
+ * 5 minutes sinon (LiveRaceRules.limit).
+ */
+export const raceSeconds = (game: RoundGameId) => (timedGame(game) ? 60 : game === 'categories' || game === 'letters' ? 120 : 300);
+/**
+ * Éléments à jouer (null pour un jeu chronométré, paires pour Paires cachées, cases à remplir pour un tableau, mots
+ * possibles pour Moisson de mots).
+ */
 const totalOf = (game: RoundGameId, items: LiveItem[]) => (timedGame(game) ? null : game === 'memory' ? Math.floor(items.length / 2)
-  : isTableGame(game) ? items.reduce((sum, item) => sum + liveTableCells(item), 0) : items.length);
+  : isTableGame(game) ? items.reduce((sum, item) => sum + liveTableCells(item), 0) : isLetterGame(game) ? liveLetterTotal(game, items) : items.length);
 
 interface Step { at: number; answered: number; correct: number; score: number; streak: number; last: boolean }
 interface RunnerRec {
@@ -55,6 +64,7 @@ function planOf(game: RoundGameId, items: LiveItem[], startsAt: number, index: n
   const scale = 1 / speed();
   const limit = raceSeconds(game) * 1000;
   if (game === 'categories' || isTableGame(game)) return gridPlan(game, items, next, scale, limit);
+  if (isLetterGame(game)) return letterPlan(game, items, next, scale, limit);
   const goal = timedGame(game) ? Number.POSITIVE_INFINITY : totalOf(game, items) ?? items.length;
   const plan: Step[] = [];
   let at = 0;
@@ -106,6 +116,47 @@ function gridPlan(game: RoundGameId, items: LiveItem[], next: () => number, scal
     plan.push({ at: at * scale, answered, correct, score: 10 * correct, streak, last: right === cells });
   }
   return { plan, end: Math.min(at, limit) * scale, found };
+}
+
+/**
+ * Plan d'un joueur fictif d'un jeu de lettres (EVO-160) : Moisson — un mot toutes les 5 à 10 s, les plus courts d'abord,
+ * jusqu'à quatre sur dix des mots possibles ; Mot-fleuve — un tirage en 12 à 30 s, un mot du lexique sept fois sur dix ;
+ * Lettres mêlées — un mot en 6 à 15 s, trouvé trois fois sur quatre (parfois au second essai).
+ */
+function letterPlan(game: RoundGameId, items: LiveItem[], next: () => number, scale: number, limit: number) {
+  const plan: Step[] = [];
+  let at = 0;
+  let answered = 0;
+  let correct = 0;
+  let score = 0;
+  let streak = 0;
+  if (game === 'letters') {
+    const lengths = items.flatMap(liveLetterLengths).sort((a, b) => a - b);
+    const goal = Math.max(1, Math.round(lengths.length * (0.25 + next() * 0.15)));
+    for (const length of lengths.slice(0, goal)) {
+      at += 5000 + next() * 5000;
+      if (at > limit) break;
+      answered++;
+      correct++;
+      score += harvestPoints(length);
+      plan.push({ at: at * scale, answered, correct, score, streak: 0, last: true });
+    }
+    return { plan, end: Math.min(limit, at + 4000) * scale };
+  }
+  for (const item of items) {
+    at += game === 'longest' ? 12_000 + next() * 18_000 : 6000 + next() * 9000;
+    if (at > limit) break;
+    const lengths = liveLetterLengths(item).sort((a, b) => b - a);
+    const right = next() < (game === 'longest' ? 0.7 : 0.75) && lengths.length > 0;
+    answered++;
+    if (right) {
+      correct++;
+      score += game === 'longest' ? longestPoints(lengths[Math.min(lengths.length - 1, Math.floor(next() * 3))], lengths[0]) : next() < 0.8 ? 20 : 10;
+    }
+    streak = right ? streak + 1 : 0;
+    plan.push({ at: at * scale, answered, correct, score, streak, last: right });
+  }
+  return { plan, end: Math.min(at, limit) * scale };
 }
 
 /**

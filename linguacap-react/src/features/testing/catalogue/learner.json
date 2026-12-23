@@ -5584,6 +5584,75 @@
       "expected": "Les champs sont grands ; le clavier ne met pas de majuscule et ne corrige rien tout seul ; les touches ä ö ü ß tiennent sur une ligne et écrivent dans le dernier champ touché sans fermer le clavier. Les tableaux à plusieurs colonnes deviennent une carte par ligne, chaque case avec son nom et son genre ; rien ne déborde. En anglais, les consignes, les traductions des thèmes et des lignes (« I », « masculine ») et les règles sont en anglais ; les mots allemands ne changent pas."
     },
     {
+      "id": "learner.jeux.lettres-moisson",
+      "area": "jeux",
+      "title": "Moisson de mots : tous les mots d’un tirage de neuf lettres",
+      "where": "/espace/jeux/moisson-de-mots",
+      "condition": "élève avec un parcours en cours",
+      "steps": [
+        "Dans « Jeux », section « Jeux de lettres », ouvrir « Moisson de mots », puis cliquer « Commencer ».",
+        "Écrire au clavier un mot du tirage, puis toucher des lettres pour en former un autre ; valider avec Entrée ou « Valider ».",
+        "Écrire un mot avec ä, ö, ü ou ß sous la forme ae, oe, ue ou ss ; écrire un nom avec son article (« der Tee »).",
+        "Proposer un mot déjà trouvé, un mot de deux lettres, un mot avec une lettre absente du tirage, puis un mot inventé.",
+        "Cliquer « Mélanger », puis « J’ai fini » (ou laisser passer les deux minutes)."
+      ],
+      "expected": "Neuf lettres, deux minutes. Un mot juste s’ajoute à « Mots trouvés » avec ses points (3 lettres : 10, jusqu’à 100 pour 9 lettres et plus) ; la casse et l’article ne comptent pas, ae, oe, ue et ss valent ä, ö, ü et ß quand le tirage a la lettre. Un mot déjà trouvé, trop court ou impossible avec ces lettres est signalé sans rien coûter. Un mot inconnu affiche « Pas dans le lexique LinguaKlar » et se signalera à la fin. À la fin : le score, le record, la place dans l’école et la classe, et tous les mots possibles du tirage, ceux trouvés marqués."
+    },
+    {
+      "id": "learner.jeux.lettres-fleuve-melees",
+      "area": "jeux",
+      "title": "Mot-fleuve et Lettres mêlées",
+      "where": "/espace/jeux/mot-fleuve",
+      "condition": "élève avec un parcours en cours",
+      "steps": [
+        "Ouvrir « Mot-fleuve », « Commencer » ; à chaque tirage, proposer le mot le plus long possible ; laisser une fois le temps s’écouler.",
+        "Ouvrir « Lettres mêlées » (/espace/jeux/lettres-melees), « Commencer » ; retrouver un mot au premier essai, un autre au second, puis cliquer « Je passe » sur un troisième."
+      ],
+      "expected": "Mot-fleuve : cinq tirages, 40 secondes et un seul essai chacun ; 10 points par lettre, 30 de plus pour le plus long, puis le plus long mot du tirage s’affiche ; un temps écoulé donne « Temps écoulé » et 0 point. Lettres mêlées : la traduction (et l’article pour un nom) sert d’indice ; 20 points au premier essai, 10 au second ; « Je passe » montre le mot. Un autre mot du lexique formé avec toutes les lettres est accepté. À la fin, chaque tirage ou mot avec la bonne réponse."
+    },
+    {
+      "id": "learner.jeux.lettres-signaler",
+      "area": "jeux",
+      "title": "Signaler un mot refusé : « Ce mot existe ? »",
+      "where": "/espace/jeux/moisson-de-mots",
+      "condition": "élève ; puis un administrateur avec le droit « Quiz LinguaKlar »",
+      "steps": [
+        "Dans une partie de « Moisson de mots », proposer un vrai mot allemand refusé (« Pas dans le lexique LinguaKlar »), puis terminer.",
+        "Dans les corrections, à côté du mot refusé, cliquer « Ce mot existe ? », écrire son sens (facultatif), puis « Signaler le mot ».",
+        "Recommencer avec le même mot, puis avec un mot refusé de « Stadt, Land, Fluss ».",
+        "L’administrateur accepte le premier mot dans « Lexique des jeux » ; rejouer un tirage où il peut se former."
+      ],
+      "expected": "Le bouton n’apparaît qu’à côté des mots refusés et le panneau dit combien de signalements restent aujourd’hui (10 par jour). Après l’envoi, la ligne affiche « Signalé à l’équipe » ; un second signalement du même mot est refusé poliment. À la décision, l’élève reçoit un avis (vignette et notification) : « Mot accepté : … » avec « Les scores déjà enregistrés ne changent pas », ou « Mot signalé non retenu » avec le motif. Le mot accepté compte dès la partie suivante, pour tous ; l’ancien score, le record et les classements ne changent pas. Un mot signalé n’apparaît à aucun autre élève avant d’être accepté."
+    },
+    {
+      "id": "learner.jeux.lettres-a-plusieurs",
+      "area": "jeux",
+      "title": "Jeux de lettres en direct, en défi, sur tout le niveau et en défi du jour",
+      "where": "/espace/jeux",
+      "condition": "deux élèves du même niveau (le second sur un autre appareil ou navigateur)",
+      "steps": [
+        "Sur la carte « Moisson de mots », cliquer « En direct » ; avec le second élève, rejoindre la partie depuis l’invitation.",
+        "À la fin d’une partie de « Lettres mêlées », cliquer « Défier un camarade », garder « En différé » et lancer le défi ; le relever avec le second élève.",
+        "Dans « Partie rapide », choisir « Mot-fleuve » et défier directement le second élève.",
+        "En bas de « Jeux », section « Tout le niveau », jouer « Moisson de mots ».",
+        "Un jour où le défi LinguaKlar du jour est un jeu de lettres, le jouer."
+      ],
+      "expected": "En direct, les mêmes lettres et les mêmes mots pour tous (deux à quatre joueurs) ; le classement suit les mots trouvés, jamais les mots des autres pendant la partie. Le défi en différé et le défi direct se relèvent comme ceux des autres jeux, avec avis et notification. Sur tout le niveau, les tirages viennent de tous les cours publiés du niveau ; un jeu de lettres sans assez de mots au niveau n’est pas proposé. Le défi du jour se joue une seule fois et donne la place au niveau."
+    },
+    {
+      "id": "learner.jeux.lettres-telephone",
+      "area": "jeux",
+      "title": "Jeux de lettres sur téléphone, en clair, en sombre et en anglais",
+      "where": "/espace/jeux/moisson-de-mots",
+      "condition": "téléphone (ou fenêtre étroite), thème clair puis sombre ; puis interface en anglais",
+      "steps": [
+        "Jouer une « Moisson de mots » en touchant les lettres, puis au clavier du téléphone.",
+        "Écrire un mot avec ä ou ß avec les touches sous le champ.",
+        "Passer en thème sombre, puis l’interface en anglais (Mon profil), et jouer « Lettres mêlées »."
+      ],
+      "expected": "Les lettres sont de grandes tuiles faciles à toucher, une lettre utilisée se grise ; le clavier ne met pas de majuscule et ne corrige rien tout seul ; les touches ä ö ü ß tiennent sur une ligne. Pendant la partie, le menu se replie (mode partie) ; rien ne déborde. En anglais, les consignes, les avis et les traductions sont en anglais ; les mots allemands ne changent pas."
+    },
+    {
       "id": "learner.cartes.memorisation",
       "area": "cartes",
       "title": "Choisir l’exigence de mémorisation",

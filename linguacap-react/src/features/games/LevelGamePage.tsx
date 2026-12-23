@@ -35,6 +35,9 @@ const levelContent: Record<RoundGameId, string> = {
   categories: 'Une lettre et cinq thèmes des cours du niveau : un mot par colonne en deux minutes.',
   conjugation: 'Quatre tableaux de conjugaison des verbes du niveau, selon ce que vos cours enseignent.',
   declension: 'Trois tableaux de déclinaison du niveau : articles, possessifs, pronoms ou adjectifs.',
+  letters: 'Neuf lettres tirées d’un mot du niveau : deux minutes pour écrire tous les mots allemands que vous y trouvez.',
+  longest: 'Cinq tirages de lettres : à chaque fois, le mot le plus long possible en 40 secondes.',
+  anagrams: 'Huit mots du niveau aux lettres mélangées, à remettre dans l’ordre avec leur traduction pour indice.',
 };
 
 export function LevelGamePage({ token }: { token: string }) {
@@ -68,7 +71,7 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
 
   if (phase === 'over' && result) {
     return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }}
-      details={<RoundCorrections round={round} result={result} />} />;
+      details={<RoundCorrections token={token} round={round} result={result} />} />;
   }
   if (phase === 'playing' && round) {
     return (

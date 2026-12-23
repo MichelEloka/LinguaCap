@@ -21,10 +21,10 @@ import { conflict, extensionState, forbidden, invalid, newId, notFound, UUID, VE
 import { activeRightsOf } from './mock-admins';
 import { notify } from './mock-exchanges';
 import {
-  drawCount, insertDailyRound, learnerLevel, levelDraw, levelEntries, levelQuizItems, liveRound, liveTableCells, poolCounts, previewItemsOf,
-  roundClientUsed, seededRandom, voidRound, type DrawLength, type LiveItem,
+  drawCount, insertDailyRound, learnerLevel, letterScoreOf, levelDraw, levelEntries, levelQuizItems, liveLetterTotal, liveRound, liveTableCells,
+  poolCounts, previewItemsOf, roundClientUsed, seededRandom, voidRound, type DrawLength, type LiveItem,
 } from './mock-games';
-import { gameLabels, isGridGame, isSortGame, isTableGame, type GameRound, type RoundGameId } from './games';
+import { gameLabels, isGridGame, isLetterGame, isSortGame, isTableGame, type GameRound, type RoundGameId } from './games';
 import { parisDate, parisToIso } from './live-linguaklar';
 import type {
   DailyAdminChallenge, DailyAdminLevel, DailyAdminOverview, DailyBoardRow, DailyChallenge, DailyDetail, DailyGame, DailyLength,
@@ -56,9 +56,9 @@ const DAY = 24 * HOUR;
 const GRACE = 15_000;
 const RECENT = 7 * DAY;
 const GAMES: DailyGame[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', 'genders', 'plurals', 'cases', 'verbs',
-  'categories', 'conjugation', 'declension', 'quiz'];
+  'categories', 'conjugation', 'declension', 'letters', 'longest', 'anagrams', 'quiz'];
 const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', 'genders', 'plurals', 'cases', 'verbs',
-  'categories', 'conjugation', 'declension'];
+  'categories', 'conjugation', 'declension', 'letters', 'longest', 'anagrams'];
 const FAKES = ['Emma B.', 'Lucas M.', 'Inès K.', 'Hugo P.', 'Zoé R.', 'Nathan D.'];
 const NOT_FOUND = 'Défi introuvable.';
 const CLOSED = 'Ce défi est fermé : retrouvez son classement, un nouveau défi arrive chaque jour à 17 h.';
@@ -85,6 +85,8 @@ const units = (challenge: Pick<ChallengeRec, 'game' | 'items'>) => (challenge.ga
   ? new Set(challenge.items.map((item) => item.pair)).size : challenge.items.length);
 /** Score maximal d'une manche (GameRules.rules ; tableaux : 10 points par case). */
 function maxOf(game: DailyGame, items: LiveItem[]) {
+  // EVO-160 : jeux de lettres (LetterGames.maxScore) : mots possibles, plus long mot de chaque tirage, 20 par mot.
+  if (isLetterGame(game)) return letterScoreOf(game, items);
   if (game === 'memory') return 100 * Math.floor(items.length / 2);
   if (game === 'sentence') return 20 * items.length;
   return 10 * (isTableGame(game) ? cellsOf(items) : items.length);
@@ -160,8 +162,9 @@ function seedFakes(challenge: ChallengeRec, count: number) {
   if (until <= challenge.opensAt) return;
   const next = seededRandom(`fakes|${challenge.id}`);
   const max = maxOf(challenge.game, challenge.items);
-  // Bilan d'une partie : cases des tableaux (GridGames.tableOutcome), sinon éléments.
-  const total = isTableGame(challenge.game) ? cellsOf(challenge.items) : units(challenge);
+  // Bilan d'une partie : cases des tableaux (GridGames.tableOutcome), mots possibles d'une moisson (EVO-160), sinon éléments.
+  const total = isTableGame(challenge.game) ? cellsOf(challenge.items) : challenge.game === 'letters' ? liveLetterTotal('letters', challenge.items)
+    : units(challenge);
   const shares = [0.9, 0.8, 0.8, 0.7, 0.6, 0.5];
   for (let index = 0; index < count; index++) {
     const share = shares[index % shares.length];
@@ -360,6 +363,9 @@ function what(game: DailyGame, count: number) {
   const noun = game === 'quiz' ? 'questions' : game === 'memory' ? 'paires' : game === 'sentence' ? 'phrases'
     : game === 'articles' || game === 'genders' || game === 'plurals' ? 'noms' : game === 'verbs' ? 'verbes' : game === 'cases' ? 'éléments'
       : game === 'categories' ? 'colonnes' : game === 'conjugation' || game === 'declension' ? 'tableaux' : 'mots';
+  // EVO-160 (DailyNotices) : un tirage de Moisson de 2 minutes, des tirages de Mot-fleuve.
+  if (game === 'letters') return `${gameName(game)}, ${count} ${count > 1 ? 'tirages' : 'tirage'} de 2 minutes`;
+  if (game === 'longest') return `${gameName(game)}, ${count} tirages`;
   return `${gameName(game)}, ${count} ${noun}`;
 }
 const link = (id: string) => `/espace/jeux/defi-du-jour?defi=${id}`;
@@ -476,14 +482,15 @@ async function preview({ actor, body, request }: Context): Promise<DailyPreview>
  * 4 colonnes, 2 tableaux).
  */
 const minimum = (game: DailyGame) => (game === 'speed' || game === 'articles' ? 10 : game === 'sentence' ? 2 : isSortGame(game) ? 6
-  : game === 'categories' ? 4 : isGridGame(game) ? 2 : 3);
+  : game === 'categories' ? 4 : isGridGame(game) ? 2 : game === 'letters' ? 1 : game === 'longest' ? 2 : 3);
 function keep(game: DailyGame, items: LiveItem[], removed: string[]) {
   if (!removed.length) return items;
   const kept = items.filter((item) => !removed.includes(game === 'memory' ? item.pair as string : item.id));
   const count = game === 'memory' ? new Set(kept.map((item) => item.pair)).size : kept.length;
   if (count < minimum(game)) {
     throw conflict(`Gardez au moins ${minimum(game)} ${game === 'memory' ? 'paires' : game === 'sentence' ? 'phrases' : game === 'quiz' ? 'questions'
-      : game === 'categories' ? 'colonnes' : isGridGame(game) ? 'tableaux' : 'éléments'} dans ce défi.`);
+      : game === 'categories' ? 'colonnes' : isGridGame(game) ? 'tableaux' : game === 'anagrams' ? 'mots' : game === 'letters' ? 'tirage'
+        : game === 'longest' ? 'tirages' : 'éléments'} dans ce défi.`);
   }
   return kept;
 }

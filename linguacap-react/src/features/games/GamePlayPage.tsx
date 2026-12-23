@@ -4,17 +4,18 @@
  * Mot mystère du jour (MysteryGame). `?defi=<id>` relève un défi. Jouables au clavier (boutons, Tab, Entrée, chiffres)
  * et au toucher. EVO-154 : les jeux de cartes ont aussi leur page ici (CardGamePage) ; les plateaux servent aux parties
  * en direct (LiveRacePage), qui suivent les réponses au fil du jeu (`onAnswers`, `onChecked`). EVO-159 : jeux de grille
- * (GridBoards : Stadt, Land, Fluss, Conjugaison, Déclinaison).
+ * (GridBoards : Stadt, Land, Fluss, Conjugaison, Déclinaison). EVO-160 : jeux de lettres (LetterBoards : Moisson de mots,
+ * Mot-fleuve, Lettres mêlées), un mot refusé pouvant se signaler « ce mot existe » dans la correction.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { CaseUpper, Check, Copy, LayoutGrid, Play, RotateCcw, Rows3, Shuffle, Signpost, Split, Table2, Tags, Timer, X } from 'lucide-react';
+import { CaseUpper, Check, Copy, LayoutGrid, Play, Puzzle, RotateCcw, Rows3, Shuffle, Signpost, Split, Table2, Tags, Timer, Waves, Wheat, X } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { newClientId } from '../exchanges/common';
 import { errorText } from '../cards/cards-data';
 import {
-  abandonRound, cardGameIds, checkSentence, finishRound, gameLabels, gridGameIds, isGridGame, isSortGame, notifyGamesChanged, slugGame,
-  sortGameIds, startRound, type GameAnswer, type GameId, type GridGameId, type SortGameId,
+  abandonRound, cardGameIds, checkSentence, finishRound, gameLabels, gridGameIds, isGridGame, isLetterGame, isSortGame, letterGameIds, notifyGamesChanged,
+  slugGame, sortGameIds, startRound, type GameAnswer, type GameId, type GridGameId, type LetterGameId, type SortGameId,
   type GameItem, type GameResult, type GameRound,
 } from '../../integration/games';
 import { CardGamePage, type CardRoundGame } from './CardGamePage';
@@ -22,14 +23,15 @@ import { OtherModes } from './GameModes';
 import { GameOver } from './GameOver';
 import { GameShell, useRoundClock, useTicker } from './GameShell';
 import { CategoriesBoard, TableBoard } from './GridBoards';
+import { AnagramsBoard, LettersBoard, LongestBoard } from './LetterBoards';
 import { MysteryGame } from './MysteryGame';
 import { RoundCorrections } from './RoundCorrections';
 import { SortBoard } from './SortBoard';
 import { useFocusMode } from '../exchanges/focus';
 import './games.css';
 
-type RoundGame = 'memory' | 'articles' | 'sentence' | SortGameId | GridGameId;
-const roundGames: readonly GameId[] = ['memory', 'articles', 'sentence', ...sortGameIds, ...gridGameIds];
+type RoundGame = 'memory' | 'articles' | 'sentence' | SortGameId | GridGameId | LetterGameId;
+const roundGames: readonly GameId[] = ['memory', 'articles', 'sentence', ...sortGameIds, ...gridGameIds, ...letterGameIds];
 
 export function GamePlayPage({ token }: { token: string }) {
   const { slug } = useParams();
@@ -53,6 +55,9 @@ const intro: Record<RoundGame, { icon: typeof Timer; text: string; keys: string 
   categories: { icon: CaseUpper, text: 'Une lettre tirée au sort et cinq thèmes de vos cours : écrivez un nom allemand par colonne, commençant par cette lettre, en deux minutes. 10 points par mot trouvé dans les mots de vos cours ; à la fin, toutes les réponses possibles.', keys: 'Clavier : Entrée pour la colonne suivante. L’article est facultatif ; ä, ö, ü et ß peuvent s’écrire ae, oe, ue et ss.' },
   conjugation: { icon: Rows3, text: 'Quatre tableaux à compléter avec les verbes de vos cours : présent, parfait, prétérit ou formes principales selon votre niveau. Chaque case est corrigée : 10 points par case juste, la forme juste et la règle pour les autres.', keys: 'Clavier : Entrée pour la case suivante, flèches haut et bas pour changer de ligne ; Entrée sur la dernière case pour vérifier.' },
   declension: { icon: Table2, text: 'Trois tableaux à compléter : articles, kein et possessifs, pronoms personnels ou terminaisons des adjectifs, cas par cas. Chaque case est corrigée : 10 points par case juste, la forme juste et la règle pour les autres.', keys: 'Clavier : Entrée pour la case suivante, flèches haut et bas pour changer de ligne ; Entrée sur la dernière case pour vérifier.' },
+  letters: { icon: Wheat, text: 'Neuf lettres tirées d’un mot de vos cours : en deux minutes, écrivez tous les mots allemands que vous y trouvez, trois lettres au moins. Plus le mot est long, plus il rapporte, de 10 à 100 points. À la fin, tous les mots possibles.', keys: 'Touchez les lettres ou écrivez au clavier, Entrée pour valider. L’article est facultatif ; ä, ö, ü et ß peuvent s’écrire ae, oe, ue et ss.' },
+  longest: { icon: Waves, text: 'Cinq tirages de lettres : à chaque fois, 40 secondes pour écrire le mot le plus long possible. 10 points par lettre, 30 de plus pour le plus long ; le plus long mot du tirage s’affiche ensuite.', keys: 'Touchez les lettres ou écrivez au clavier, Entrée pour proposer le mot.' },
+  anagrams: { icon: Puzzle, text: 'Les lettres d’un mot de vos cours sont mélangées : retrouvez le mot, sa traduction pour indice. Deux essais par mot : 20 points au premier, 10 au second.', keys: 'Touchez les lettres ou écrivez au clavier, Entrée pour vérifier ; « Je passe » pour le mot suivant.' },
 };
 
 function RoundRunner({ token, game, challengeId }: { token: string; game: RoundGame; challengeId: string | null }) {
@@ -105,7 +110,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={isSortGame(game) || isGridGame(game) ? <RoundCorrections round={round} result={result} /> : <Corrections game={game} round={round} result={result} />} />;
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={isSortGame(game) || isGridGame(game) || isLetterGame(game) ? <RoundCorrections token={token} round={round} result={result} /> : <Corrections game={game} round={round} result={result} />} />;
   }
   if ((phase === 'playing' || phase === 'finishing') && round) {
     return (
@@ -116,6 +121,9 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
           : isSortGame(game) ? <SortBoard token={token} round={round} onDone={() => void finish([])} />
           : game === 'categories' ? <CategoriesBoard round={round} startedAt={clock.startedAt} onDone={finish} />
           : isGridGame(game) ? <TableBoard token={token} round={round} onDone={() => void finish([])} />
+          : game === 'letters' ? <LettersBoard token={token} round={round} startedAt={clock.startedAt} onDone={() => void finish([])} />
+          : game === 'longest' ? <LongestBoard token={token} round={round} onDone={() => void finish([])} />
+          : game === 'anagrams' ? <AnagramsBoard token={token} round={round} onDone={() => void finish([])} />
           : <SentenceBoard token={token} round={round} onDone={() => void finish([])} />}
       </GameShell>
     );

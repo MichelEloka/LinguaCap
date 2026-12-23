@@ -10,7 +10,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   AlarmClock, ArrowRight, Award, Bell, BellOff, FileBadge, GraduationCap, ShieldOff, ShieldX, TimerOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
   FlaskConical, History, Hourglass, IdCard, LogOut, MailPlus, MessageCircle, MessageSquareHeart, MessageSquareReply, Route as RouteIcon, School, Settings2, ShieldCheck, UserPlus, UserRoundCheck, UserRoundX, UsersRound, Video,
-  Ban, Clapperboard, Crown, DoorClosed, Dumbbell, Eye, EyeOff, Gamepad2, Inbox, KeyRound, Mic, Newspaper, RotateCcw, Undo2, UserCog, type LucideIcon,
+  Ban, Clapperboard, Crown, DoorClosed, Dumbbell, Eye, EyeOff, Gamepad2, Inbox, KeyRound, Mic, Newspaper, RotateCcw, SpellCheck, Undo2, UserCog, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -32,12 +32,15 @@ import './exchanges.css';
  * EVO-108 à EVO-111 : `language_certificates`, certificats de langue à vérifier (droit « certificates.verify ») ;
  * `certification_grading`, examens de passage à corriger par un correcteur indépendant (droit « certificates.grade ») ;
  * `teacher_applications`, demandes pour devenir professeur.
+ * EVO-160 : `word_reports`, mots signalés « ce mot existe » à relire (droit « Quiz LinguaKlar »).
  */
-type AccountTodoKind = 'signups' | 'deletions' | 'minors' | 'identity_checks' | 'language_certificates' | 'certification_grading' | 'teacher_applications';
+type AccountTodoKind = 'signups' | 'deletions' | 'minors' | 'identity_checks' | 'language_certificates' | 'certification_grading' | 'teacher_applications'
+  | 'word_reports';
 type BellKind = TodoKind | AccountTodoKind;
 const accountUnavailable: Record<AccountTodoKind, string> = {
   signups: 'Demandes d’inscription', deletions: 'Suppressions', minors: 'Élèves sans suiveur', identity_checks: 'Pièces d’identité',
   language_certificates: 'Certificats de langue', certification_grading: 'Examens de passage', teacher_applications: 'Demandes pour devenir professeur',
+  word_reports: 'Mots signalés',
 };
 const unavailableText = (kind: string) => (unavailableLabels as Record<string, string | undefined>)[kind] ?? accountUnavailable[kind as AccountTodoKind] ?? 'Une source';
 
@@ -55,6 +58,8 @@ const todoIcons: Record<BellKind, LucideIcon> = {
   signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical, feedback: MessageSquareHeart, peers: UsersRound,
   minors: Hourglass, identity_checks: IdCard, school_invitations: MailPlus,
   language_certificates: FileBadge, certification_grading: Award, teacher_applications: GraduationCap,
+  // EVO-160 : mots signalés « ce mot existe » à relire.
+  word_reports: SpellCheck,
   // EVO-146 : demandes d'adhésion en attente dans l'école du principal.
   school_requests: Inbox,
 };
@@ -158,6 +163,7 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   language_certificates: { title: 'Certificats de langue à vérifier', hint: 'Déposés par des professeurs, à contrôler sur le site de l’organisme' },
   certification_grading: { title: 'Examens de passage à corriger', hint: 'Écrit et oral, en correcteur indépendant' },
   teacher_applications: { title: 'Demandes pour devenir professeur', hint: 'Élèves titulaires d’un certificat LinguaKlar B1 ou plus' },
+  word_reports: { title: 'Mots signalés à relire', hint: 'Des élèves pensent que ces mots existent : lexique LinguaKlar des jeux' },
   school_requests: { title: 'Demandes d’adhésion', hint: 'Des élèves ou des professeurs demandent à rejoindre votre école' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.

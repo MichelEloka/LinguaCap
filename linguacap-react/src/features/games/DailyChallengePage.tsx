@@ -316,7 +316,7 @@ function DailyOver({ token, challenge, round, result, onBoard, onBack }: {
           {result.flags.includes('late') && <li className="is-warning">Les réponses données après le temps imparti ne comptent pas.</li>}
         </ul>
         {!tooFast && <p className="gm-muted">{`Votre place peut encore changer jusqu’à la fermeture du défi, ${parisWhen(challenge.closesAt)} : vous recevrez alors votre résultat.`}</p>}
-        <RoundCorrections round={round} result={result} />
+        <RoundCorrections token={token} round={round} result={result} />
         <div className="gm-actions">
           <button type="button" className="btn btn-primary" onClick={onBoard}><ListOrdered size={16} aria-hidden="true" /> Voir le classement</button>
           <Link className="btn btn-outline" to="/espace/jeux">Tous les jeux</Link>
