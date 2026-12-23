@@ -7244,12 +7244,13 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   }
 
   // 1. Accueil des jeux : 8 jeux ouverts (contenu suffisant), aucun record ni défi ; les jeux de classement (EVO-158) et
-  // de grille (EVO-159) s'ouvrent selon les mots vus (recettes dédiées plus bas).
+  // de grille (EVO-159), et les jeux de lettres (EVO-160), s'ouvrent selon les mots vus (recettes dédiées plus bas).
   const overview = await api('/learning/games', kim.token);
-  const sorting158 = ['cases', 'genders', 'plurals', 'verbs', 'categories', 'conjugation', 'declension'];
+  const sorting158 = ['cases', 'genders', 'plurals', 'verbs', 'categories', 'conjugation', 'declension', 'letters',
+    'longest', 'anagrams'];
   assert.deepEqual(overview.games.map((game) => game.game).sort(),
-    ['articles', 'cases', 'categories', 'conjugation', 'declension', 'genders', 'listening', 'match', 'memory', 'mystery',
-      'plurals', 'sentence', 'speed', 'typing', 'verbs']);
+    ['anagrams', 'articles', 'cases', 'categories', 'conjugation', 'declension', 'genders', 'letters', 'listening',
+      'longest', 'match', 'memory', 'mystery', 'plurals', 'sentence', 'speed', 'typing', 'verbs']);
   assert.ok(overview.games.every((game) => (game.available || sorting158.includes(game.game)) && game.best === null),
     'Jeux ouverts, sans record');
   assert.deepEqual([overview.challenges.received, overview.challenges.sent, overview.mystery.done], [0, 0, false]);
