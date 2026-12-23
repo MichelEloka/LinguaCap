@@ -3,7 +3,7 @@
  * (genre, niveau, archivées), éditeur dans un panneau, aperçu, « Ajouter au parcours d'un élève » (nouvelle proposition de
  * planning à valider) et « Proposer à un élève » (hors planning). Insérée par F5 sur la route `/espace/ressources`.
  */
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Archive, CircleCheck, Copy, FolderOpen, History, ListPlus, Lock, PencilLine, Plus, Send, Share2 } from 'lucide-react';
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
@@ -54,6 +54,19 @@ export function ResourcesPage({ token, profile }: { token: string; profile: Prof
     .filter((item) => !search || normalize(`${item.title} ${item.instructions}`).includes(search)), [pool, kind, level, search]);
   const activeCount = all.filter((item) => !item.archivedAt).length;
   const reload = () => setTick((count) => count + 1);
+  // Ressource modifiée entre-temps par un collègue (409) : l'éditeur ne se ferme qu'une fois la liste relue, sinon la
+  // ressource rouverte aussitôt porterait encore l'ancienne version (409 de nouveau).
+  const [reloading, setReloading] = useState(false);
+  const reloadStarted = useRef(false);
+  useEffect(() => {
+    if (!reloading) return;
+    if (list.loading) { reloadStarted.current = true; return; }
+    if (!reloadStarted.current) return;
+    reloadStarted.current = false;
+    setReloading(false);
+    setEditing(null);
+    setOpened(null);
+  }, [reloading, list.loading]);
   const toShare = scope === 'mine' && inSchool ? all.filter((item) => !item.archivedAt && !item.shared && item.ownerId === profile.id) : [];
 
   return (
@@ -130,7 +143,7 @@ export function ResourcesPage({ token, profile }: { token: string; profile: Prof
       {editing && (
         <ResourceEditor token={token} profile={profile} resource={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
           onSaved={(saved) => { setEditing(null); setOpened(saved); reload(); }}
-          onReload={() => { setEditing(null); setOpened(null); reload(); }} />
+          reloading={reloading} onReload={() => { reloadStarted.current = false; setReloading(true); reload(); }} />
       )}
       {opened && !editing && (
         <ResourceDetail token={token} profile={profile} resource={opened} onClose={() => setOpened(null)} onEdit={(current) => setEditing(current)}

@@ -32,10 +32,12 @@ const fileHints: Record<FileKind, string> = {
   audio: 'Un enregistrement court et net : l’élève l’écoute autant de fois qu’il veut.',
 };
 
-export function ResourceEditor({ token, profile, resource, onClose, onSaved, onReload }: {
+export function ResourceEditor({ token, profile, resource, onClose, onSaved, onReload, reloading = false }: {
   token: string; profile: Profile; resource: TeacherResource | null; onClose: () => void; onSaved: (resource: TeacherResource) => void;
   /** Ressource d'école modifiée entre-temps par un collègue (409) : fermer et relire la version à jour. */
   onReload?: () => void;
+  /** Relecture en cours après « Recharger la ressource » : l'éditeur se fermera quand la version à jour sera lue. */
+  reloading?: boolean;
 }) {
   const toast = useToast();
   const ids = { title: useId(), url: useId(), text: useId(), minutes: useId(), level: useId(), file: useId() };
@@ -238,7 +240,8 @@ export function ResourceEditor({ token, profile, resource, onClose, onSaved, onR
           <div role="alert">
             <Callout tone="warning" title="Enregistrement impossible">
               {error}
-              {stale && onReload && <> <button type="button" className="btn btn-soft btn-sm" onClick={onReload}>Recharger la ressource</button></>}
+              {stale && onReload && <> <button type="button" className="btn btn-soft btn-sm" onClick={onReload} disabled={reloading} aria-busy={reloading}>
+                {reloading ? 'Rechargement…' : 'Recharger la ressource'}</button></>}
             </Callout>
           </div>
         )}
