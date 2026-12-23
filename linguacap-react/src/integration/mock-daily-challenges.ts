@@ -80,8 +80,9 @@ const gameName = (game: DailyGame) => gameLabels[game].label;
 const titleOf = (kind: ChallengeRec['kind'], game: DailyGame) => (kind === 'daily' ? 'Défi LinguaKlar du jour' : `Défi LinguaKlar · ${gameName(game)}`);
 /** Cases à remplir des tableaux d'un défi (EVO-159). */
 const cellsOf = (items: LiveItem[]) => items.reduce((sum, item) => sum + liveTableCells(item), 0);
+/** Nombre d'éléments affiché (DailyRules.units) : paires pour Paires cachées, sinon éléments (tableaux, colonnes). */
 const units = (challenge: Pick<ChallengeRec, 'game' | 'items'>) => (challenge.game === 'memory'
-  ? new Set(challenge.items.map((item) => item.pair)).size : isTableGame(challenge.game) ? cellsOf(challenge.items) : challenge.items.length);
+  ? new Set(challenge.items.map((item) => item.pair)).size : challenge.items.length);
 /** Score maximal d'une manche (GameRules.rules ; tableaux : 10 points par case). */
 function maxOf(game: DailyGame, items: LiveItem[]) {
   if (game === 'memory') return 100 * Math.floor(items.length / 2);
@@ -159,7 +160,8 @@ function seedFakes(challenge: ChallengeRec, count: number) {
   if (until <= challenge.opensAt) return;
   const next = seededRandom(`fakes|${challenge.id}`);
   const max = maxOf(challenge.game, challenge.items);
-  const total = units(challenge);
+  // Bilan d'une partie : cases des tableaux (GridGames.tableOutcome), sinon éléments.
+  const total = isTableGame(challenge.game) ? cellsOf(challenge.items) : units(challenge);
   const shares = [0.9, 0.8, 0.8, 0.7, 0.6, 0.5];
   for (let index = 0; index < count; index++) {
     const share = shares[index % shares.length];
