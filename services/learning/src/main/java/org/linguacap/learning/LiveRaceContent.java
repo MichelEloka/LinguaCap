@@ -33,6 +33,15 @@ final class LiveRaceContent {
 
     /** Tirage du jeu dans le réservoir du niveau (EVO-157) ; 409 s'il ne suffit pas. */
     static LiveRaceStore.Draw draw(String game, GamePools.Pool pool, String levelCode, long seed) {
+        return draw(game, pool, List.of(), levelCode, seed);
+    }
+
+    /**
+     * Tirage dans le réservoir du niveau, les réservoirs des niveaux d'avant aidant les règles des jeux de classement
+     * (EVO-158 : 12 éléments, 8 au moins) ; 409 s'il ne suffit pas.
+     */
+    static LiveRaceStore.Draw draw(String game, GamePools.Pool pool, Collection<GamePools.Pool> earlier, String levelCode,
+                                   long seed) {
         Random random = new Random(seed);
         List<Content> contents = GamePools.contents(pool);
         Map<String, String> sources = new LinkedHashMap<>();
@@ -40,13 +49,18 @@ final class LiveRaceContent {
             case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
             case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
             case GameRules.SENTENCE -> GameContent.poolSentenceItems(pool.sentences(), random, GameRules.SENTENCES);
+            case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.draw(game,
+                    List.of(pool), null, earlier, LiveRaceRules.itemCount(game), SortGames.MIN_ITEMS, random);
             default -> cards(game, contents, random, sources);
         };
         if (items == null || items.isEmpty()) throw HttpError.conflict(lacking(levelCode));
         return new LiveRaceStore.Draw(items, sources, seed);
     }
 
-    /** Tirage du jeu sur le lexique des modules du niveau ; 409 si le lexique du niveau ne suffit pas. */
+    /**
+     * Tirage du jeu sur le lexique des modules du niveau ; 409 si le lexique du niveau ne suffit pas (jeux de
+     * classement : Genre avancé et Pluriels seulement, les autres demandent le réservoir).
+     */
     static LiveRaceStore.Draw draw(String game, Collection<Content> contents, String levelCode, long seed) {
         Random random = new Random(seed);
         List<Item> items;
@@ -55,6 +69,8 @@ final class LiveRaceContent {
             case GameRules.MEMORY -> items = GameContent.memoryItems(contents, random);
             case GameRules.ARTICLES -> items = GameContent.articleItems(contents, random);
             case GameRules.SENTENCE -> items = GameContent.sentenceItems(contents, random);
+            case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> items = SortGames.draw(game,
+                    contents, LiveRaceRules.itemCount(game), SortGames.MIN_ITEMS, random);
             default -> items = cards(game, contents, random, sources);
         }
         if (items == null || items.isEmpty()) throw HttpError.conflict(lacking(levelCode));

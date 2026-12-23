@@ -1,5 +1,6 @@
 package org.linguacap.learning;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -23,9 +24,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import org.jboss.logging.Logger;
 import org.linguacap.common.Actor;
@@ -82,6 +85,7 @@ public class GameResource {
         boolean memory = GameContent.memoryItems(contents, new Random(0)) != null;
         boolean articles = GameContent.articleItems(contents, new Random(0)) != null;
         boolean sentences = GameContent.sentenceItems(contents, new Random(0)) != null;
+        SortSource sorting = sortSource(learnerId, languageId, contents);
         Circles.School school = Circles.fromProfile(learnerId, me).school();
         UUID schoolId = school != null && school.active() && "learner".equals(school.role()) ? school.id() : null;
         LevelSummary level = levelSummary(learnerId, languageId);
@@ -97,6 +101,7 @@ public class GameResource {
                     case GameRules.ARTICLES -> articles;
                     case GameRules.SENTENCE -> sentences;
                     case GameRules.MYSTERY -> true;
+                    case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> sorting.available(game);
                     default -> cards;
                 };
                 games.add(new GameSummary(game, available, available ? null : GameRules.LOCKED, best(all.get(game)),
@@ -120,9 +125,53 @@ public class GameResource {
         if (level == null) return null;
         try {
             GamePools.Pool pool = pools.level(learnerId, languageId, level);
-            return pool == null ? null : new LevelSummary(level, LevelDraws.availableGames(pool));
+            return pool == null ? null
+                    : new LevelSummary(level, LevelDraws.availableGames(pool, pools.earlier(learnerId, languageId, level)));
         } catch (WebApplicationException unavailable) {
             return null;
+        }
+    }
+
+    /**
+     * EVO-158 : de quoi tirer une manche d'un jeu de classement sur les cours vus : réservoirs des niveaux des mots déjà
+     * vus (clés du jeu de cartes), ceux des niveaux d'avant pour les règles ; sans Catalogue, Genre avancé et Pluriels
+     * se tirent encore du lexique des modules commencés.
+     */
+    private SortSource sortSource(UUID learnerId, String languageId, Collection<Content> contents) {
+        Set<String> seen = new HashSet<>();
+        java.util.TreeSet<String> levels = new java.util.TreeSet<>(org.linguacap.common.Cefr.ORDER);
+        for (Content content : contents) {
+            if (!CardRules.LEXICON.equals(content.kind()) || !org.linguacap.common.Cefr.isLevel(content.levelCode())) continue;
+            seen.add(content.key());
+            levels.add(content.levelCode());
+        }
+        List<GamePools.Pool> seenPools = new ArrayList<>();
+        List<GamePools.Pool> earlier = new ArrayList<>();
+        if (!levels.isEmpty()) {
+            for (String level : levels) {
+                try {
+                    GamePools.Pool pool = pools.level(learnerId, languageId, level);
+                    if (pool != null) seenPools.add(pool);
+                } catch (WebApplicationException unavailable) {
+                    // Repli sur le lexique des modules (Genre avancé, Pluriels).
+                }
+            }
+            earlier.addAll(pools.earlier(learnerId, languageId, levels.last()));
+            earlier.addAll(seenPools);
+        }
+        return new SortSource(seenPools, seen, earlier, contents);
+    }
+
+    /** Sources d'une manche d'un jeu de classement tirée des cours vus (EVO-158). */
+    record SortSource(List<GamePools.Pool> pools, Set<String> seen, List<GamePools.Pool> earlier,
+                      Collection<Content> contents) {
+        List<Item> draw(String game, int wanted, int min, Random random) {
+            if (!pools.isEmpty()) return SortGames.draw(game, pools, seen, earlier, wanted, min, random);
+            return contents.isEmpty() ? null : SortGames.draw(game, contents, wanted, min, random);
+        }
+
+        boolean available(String game) {
+            return draw(game, SortGames.MIN_ITEMS, SortGames.MIN_ITEMS, new Random(0)) != null;
         }
     }
 
@@ -177,7 +226,10 @@ public class GameResource {
         return Response.status(created[0] ? Response.Status.CREATED : Response.Status.OK).entity(view(round, now)).build();
     }
 
-    /** Phrase en désordre : vérifie une phrase (2 essais) ; solution donnée après le second essai manqué. */
+    /**
+     * Phrase en désordre : vérifie une phrase (2 essais) ; solution donnée après le second essai manqué. Quiz d'un défi
+     * et jeux de classement (EVO-158) : une réponse par élément (choice), corrigée tout de suite.
+     */
     @POST
     @Path("/rounds/{roundId}/answers")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -188,7 +240,7 @@ public class GameResource {
         Instant now = Instant.now();
         Object[] outcome = store.transaction("check sentence", connection -> {
             RoundRow round = mine(connection, roundId, learnerId);
-            if (GameRules.QUIZ.equals(round.game())) return new Object[] {quizAnswer(connection, round, request, now)};
+            if (GameRules.choices(round.game())) return new Object[] {quizAnswer(connection, round, request, now)};
             if (!GameRules.SENTENCE.equals(round.game())) throw HttpError.conflict("Cette manche ne se vérifie pas phrase par phrase.");
             if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
             if (now.isAfter(round.expiresAt().toInstant())) {
@@ -218,11 +270,13 @@ public class GameResource {
     }
 
     /**
-     * Quiz d'un défi (EVO-161) : une réponse par question (choice : identifiant de la réponse, null quand le temps est
-     * écoulé), corrigée tout de suite avec la bonne réponse et l'explication ; null si la manche est échue.
+     * Quiz d'un défi (EVO-161) et jeux de classement (EVO-158) : une réponse par élément (choice : identifiant de la
+     * réponse ou de la case, null quand le temps est écoulé), corrigée tout de suite avec la bonne réponse et
+     * l'explication (classement : la forme juste et la phrase du cours en plus) ; null si la manche est échue.
      */
     private static SentenceCheck quizAnswer(Connection connection, RoundRow round, SentenceAnswer request, Instant now)
             throws SQLException {
+        boolean sorting = SortGames.is(round.game());
         if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
         if (now.isAfter(round.expiresAt().toInstant())) {
             GameStore.setStatus(connection, round.id(), "void", now);
@@ -230,20 +284,27 @@ public class GameResource {
             return null;
         }
         Item item = round.items().stream().filter(candidate -> candidate.id().equals(request.itemId())).findFirst()
-                .orElseThrow(() -> HttpError.notFound("Question introuvable."));
+                .orElseThrow(() -> HttpError.notFound(sorting ? "Élément introuvable." : "Question introuvable."));
         ObjectNode answers = round.answers() != null && round.answers().isObject() ? (ObjectNode) round.answers().deepCopy()
                 : GameStore.JSON.createObjectNode();
         ObjectNode attempts = answers.has("attempts") && answers.get("attempts").isObject()
                 ? (ObjectNode) answers.get("attempts") : answers.putObject("attempts");
         if (attempts.has(item.id()) && attempts.get(item.id()).isArray() && !attempts.get(item.id()).isEmpty()) {
-            throw HttpError.conflict("Cette question a déjà sa réponse.");
+            throw HttpError.conflict(sorting ? "Cet élément est déjà rangé." : "Cette question a déjà sa réponse.");
         }
         String choice = request.choice() == null || request.choice().isBlank() ? null : request.choice();
+        if (sorting && choice != null && (item.options() == null
+                || item.options().stream().noneMatch(option -> option.id().equals(choice)))) {
+            throw HttpError.badRequest("Case inconnue pour cet élément.");
+        }
         boolean correct = GameRules.quizCorrect(item, choice);
         ObjectNode attempt = attempts.putArray(item.id()).addObject().put("correct", correct)
                 .put("atMs", Duration.between(round.startedAt().toInstant(), now).toMillis());
         if (choice != null) attempt.put("choice", choice);
         GameStore.saveAnswers(connection, round.id(), answers);
+        if (sorting) {
+            return new SentenceCheck(correct, 0, item.sentence(), item.correctIds(), item.explanation(), item.example());
+        }
         return new SentenceCheck(correct, 0, null, item.correctIds(), item.explanation());
     }
 
@@ -272,11 +333,12 @@ public class GameResource {
                 return new GameResult[] {null};
             }
             long elapsed = Duration.between(round.startedAt().toInstant(), now).toMillis();
-            boolean checked = GameRules.SENTENCE.equals(round.game()) || GameRules.QUIZ.equals(round.game());
+            // Phrase en désordre, quiz d'un défi, jeux de classement (EVO-158) : bilan des réponses vérifiées au fil du jeu.
+            boolean checked = GameRules.checked(round.game());
             GameRules.Outcome outcome = GameRules.SENTENCE.equals(round.game())
                     ? GameRules.sentenceOutcome(round.items(), round.answers(), request.durationMs(), elapsed)
-                    : GameRules.QUIZ.equals(round.game())
-                    ? GameRules.quizOutcome(round.items(), round.answers(), request.durationMs(), elapsed)
+                    : GameRules.choices(round.game())
+                    ? GameRules.choiceOutcome(round.game(), round.items(), round.answers(), request.durationMs(), elapsed)
                     : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
             JsonNode answers = checked ? round.answers()
                     : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
@@ -555,6 +617,12 @@ public class GameResource {
         }
         if (cardIds != null && !cardIds.isEmpty()) throw HttpError.badRequest("cardIds ne sert qu’aux jeux de cartes.");
         Collection<Content> contents = contents(learnerId, languageId, now);
+        if (SortGames.is(game)) {
+            List<Item> sorted = sortSource(learnerId, languageId, contents).draw(game, SortGames.ROUND_ITEMS,
+                    SortGames.MIN_ITEMS, random);
+            if (sorted == null) throw HttpError.conflict(GameRules.LOCKED);
+            return sorted;
+        }
         List<Item> items = switch (game) {
             case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
             case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
@@ -571,7 +639,8 @@ public class GameResource {
     private List<Item> levelItems(UUID learnerId, String languageId, String level, String game, long seed) {
         if (level == null) throw HttpError.conflict(NO_LEVEL);
         GamePools.Pool pool = pools.level(learnerId, languageId, level);
-        LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, new Random(seed));
+        List<GamePools.Pool> earlier = SortGames.is(game) ? pools.earlier(learnerId, languageId, level) : List.of();
+        LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, earlier, new Random(seed));
         if (draw == null) throw HttpError.conflict(levelLacking(level));
         return draw.items();
     }
@@ -599,9 +668,12 @@ public class GameResource {
                 GameRules.rules(round.game(), round.items().size()), challenge, closed(round));
     }
 
-    /** Éléments déjà corrigés d'une manche vérifiée au fil du jeu (phrase réussie ou à court d'essais, question répondue). */
+    /**
+     * Éléments déjà corrigés d'une manche vérifiée au fil du jeu (phrase réussie ou à court d'essais, question répondue,
+     * élément rangé d'un jeu de classement).
+     */
     static List<String> closed(RoundRow round) {
-        if (!GameRules.SENTENCE.equals(round.game()) && !GameRules.QUIZ.equals(round.game())) return List.of();
+        if (!GameRules.checked(round.game())) return List.of();
         JsonNode attempts = round.answers() == null ? null : round.answers().path("attempts");
         if (attempts == null || !attempts.isObject()) return List.of();
         List<String> closed = new ArrayList<>();
@@ -610,7 +682,7 @@ public class GameResource {
             if (!list.isArray() || list.isEmpty()) continue;
             boolean solved = false;
             for (JsonNode attempt : list) solved |= attempt.path("correct").asBoolean(false);
-            if (GameRules.QUIZ.equals(round.game()) || solved || list.size() >= GameRules.SENTENCE_ATTEMPTS) closed.add(item.id());
+            if (GameRules.choices(round.game()) || solved || list.size() >= GameRules.SENTENCE_ATTEMPTS) closed.add(item.id());
         }
         return List.copyOf(closed);
     }
@@ -697,11 +769,21 @@ public class GameResource {
         }
     }
 
-    /** correctIds et explanation : bonne réponse d'une question du quiz d'un défi (EVO-161), sinon null. */
+    /**
+     * correctIds et explanation : bonne réponse d'une question du quiz d'un défi (EVO-161) ou d'un jeu de classement
+     * (EVO-158 : bonne case, règle en lignes séparées par un saut de ligne), sinon null. Jeux de classement : solution
+     * (forme juste : « die Häuser », « mit + Dat. », « ist angekommen ») et example (phrase du cours), ce dernier écrit
+     * seulement quand il existe (la réponse des autres jeux garde sa forme).
+     */
     public record SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
-                                String explanation) {
+                                String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String example) {
         public SentenceCheck(boolean correct, int attemptsLeft, String solution) {
-            this(correct, attemptsLeft, solution, null, null);
+            this(correct, attemptsLeft, solution, null, null, null);
+        }
+
+        public SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
+                             String explanation) {
+            this(correct, attemptsLeft, solution, correctIds, explanation, null);
         }
     }
 

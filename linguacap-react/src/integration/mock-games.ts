@@ -27,9 +27,10 @@ import { notify } from './mock-exchanges';
 import { checkTyped } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
-  GameRound, GamesOverview, LetterStatus, MysteryState, PlayedGameId, RoundGameId,
+  GameRound, GamesOverview, LetterStatus, MysteryState, PlayedGameId, QuizChoice, RoundGameId, SortGameId,
 } from './games';
-import { gameLabels } from './games';
+import { gameLabels, isSortGame, sortGameIds } from './games';
+import { sortBank } from './mock-sort-bank';
 import { pilotDayOf } from './pilot-day';
 import type { Lexicon } from './v4';
 
@@ -43,6 +44,8 @@ interface ItemRec extends Omit<GameItem, 'pair'> {
   source?: string;
   /** EVO-161 : corrigé et explication d'une question du quiz d'un défi (jamais servis avant la réponse). */
   correctIds?: string[]; explanation?: string | null;
+  /** EVO-158 : exemple du cours d'un élément d'un jeu de classement (servi avec la correction). */
+  example?: string | null;
 }
 interface RoundRec {
   id: string; learnerId: string; game: PlayedGameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
@@ -68,7 +71,7 @@ const DAY = 86_400_000;
 const LOCKED = 'Terminez quelques leçons pour débloquer ce jeu.';
 const CLOSED = 'Ce défi est terminé.';
 const NOT_FOUND = 'Défi introuvable.';
-const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence'];
+const ROUND_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', ...sortGameIds];
 const ALL_GAMES: GameId[] = [...ROUND_GAMES, 'mystery'];
 
 function seed(): GamesData {
@@ -213,10 +216,67 @@ function sentenceItems(entries: Entry[], next: () => number, max = 5): ItemRec[]
   });
 }
 
+// EVO-158 : jeux de classement (cases, libellés et règles de SortGames ; éléments figés de mock-sort-bank.ts).
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const SORT_OPTIONS: Record<string, QuizChoice[]> = {
+  genders: [{ id: 'der', label: 'der' }, { id: 'die', label: 'die' }, { id: 'das', label: 'das' }],
+  plurals: [{ id: 'e', label: '-e' }, { id: 'umlaut-e', label: '¨-e' }, { id: 'er', label: '-er' }, { id: 'umlaut-er', label: '¨-er' },
+    { id: 'en', label: '-(e)n' }, { id: 's', label: '-s' }, { id: 'none', label: 'sans terminaison' }, { id: 'umlaut', label: '¨ seul' }],
+  preposition: [{ id: 'accusative', label: 'Accusatif' }, { id: 'dative', label: 'Datif' }, { id: 'genitive', label: 'Génitif' }, { id: 'mixed', label: 'Mixte : acc. ou dat.' }],
+  cases: [{ id: 'accusative', label: 'Accusatif' }, { id: 'dative', label: 'Datif' }, { id: 'genitive', label: 'Génitif' }],
+  separable: [{ id: 'separable', label: 'Séparable' }, { id: 'inseparable', label: 'Inséparable' }],
+  auxiliary: [{ id: 'haben', label: 'haben' }, { id: 'sein', label: 'sein' }],
+  strength: [{ id: 'weak', label: 'Faible' }, { id: 'strong', label: 'Fort' }, { id: 'mixed', label: 'Mixte' }],
+};
+const sortOptions = (game: SortGameId, kind: string | null) => (game === 'genders' || game === 'plurals' ? SORT_OPTIONS[game]
+  : game === 'cases' ? SORT_OPTIONS[kind === 'preposition' ? 'preposition' : 'cases'] : SORT_OPTIONS[kind ?? 'separable']);
+/** Secondes par élément (SortGames.seconds) et points perdus par erreur ou temps écoulé (SortGames.perWrong). */
+export const sortSeconds = (game: SortGameId) => (game === 'genders' ? 12 : 15);
+const sortPenalty = (game: SortGameId) => (game === 'genders' ? -5 : 0);
+/**
+ * Tirage d'un jeu de classement (SortGames.pick) : éléments figés des niveaux donnés, types d'éléments en alternance,
+ * `wanted` au plus, `min` au moins ; null s'il en manque ou si une seule case sortirait.
+ */
+function sortItems(game: SortGameId, levels: string[], next: () => number, wanted = 12, min = 8): ItemRec[] | null {
+  const blocks = new Map<string, ReturnType<typeof sortBank>>();
+  const seen = new Set<string>();
+  for (const level of levels) {
+    for (const item of sortBank(level, game)) {
+      const key = `${item.kind ?? ''}|${item.word.toLocaleLowerCase('de')}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const block = item.kind ?? item.answer;
+      blocks.set(block, [...(blocks.get(block) ?? []), item]);
+    }
+  }
+  const queues = shuffle([...blocks.values()], next).map((list) => shuffle(list, next));
+  const chosen: ReturnType<typeof sortBank> = [];
+  while (chosen.length < wanted && queues.some((queue) => queue.length)) {
+    for (const queue of queues) { const item = queue.shift(); if (item && chosen.length < wanted) chosen.push(item); }
+  }
+  if (chosen.length < min || new Set(chosen.map((item) => item.answer)).size < 2) return null;
+  return shuffle(chosen, next).map((item, index) => ({
+    id: `e${index + 1}`, word: item.word, article: item.article, translation: item.translation, translationEn: item.translationEn, lang: null,
+    tokens: null, options: sortOptions(game, item.kind), kind: item.kind, context: item.context, correctIds: [item.answer], answer: item.answer,
+    sentence: item.solution, explanation: item.explanation, example: item.example,
+  }));
+}
+/** Niveaux d'un élève pour un jeu de classement seul : le sien et ceux d'avant (mots déjà vus dans ses cours). */
+const levelsUpTo = (levelCode: string | null) => (levelCode ? LEVELS.slice(0, LEVELS.indexOf(levelCode) + 1) : []);
+/** Correction d'un élément manqué (SortGames.expected) : la forme juste, précédée de la bonne case pour les pluriels et les verbes. */
+function sortExpected(game: SortGameId, item: ItemRec): string | null {
+  const label = game === 'plurals' || game === 'verbs' ? (item.options ?? []).find((option) => item.correctIds?.includes(option.id))?.label : null;
+  return label && item.sentence ? `${label} · ${item.sentence}` : item.sentence ?? null;
+}
+
 /** Vue du joueur : jamais le corrigé (article à deviner, phrase juste, paire). */
 function itemView(game: PlayedGameId, item: ItemRec): GameItem {
   const { id, word, article, translation, translationEn, lang, tokens } = item;
   if (game === 'quiz') return { id, word, article: null, translation: null, translationEn: null, lang: null, pair: null, tokens: null, options: item.options ?? [] };
+  if (isSortGame(game)) {
+    return { id, word, article: game === 'plurals' ? article : null, translation, translationEn, lang: null, pair: null, tokens: null,
+      options: item.options ?? [], kind: item.kind ?? null, context: item.context ?? null };
+  }
   if (game === 'memory') return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null };
   return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
@@ -229,14 +289,17 @@ function rulesOf(game: PlayedGameId, count: number) {
   if (game === 'sentence') return { maxScore: 20 * count, perCorrect: 20, perWrong: 0, attempts: 2, timeLimitSeconds: null };
   if (game === 'mystery') return { maxScore: 600, perCorrect: 100, perWrong: 0, attempts: 6, timeLimitSeconds: null };
   if (game === 'quiz') return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: 1, timeLimitSeconds: null, questionSeconds: QUIZ_SECONDS };
+  if (isSortGame(game)) return { maxScore: 10 * count, perCorrect: 10, perWrong: sortPenalty(game), attempts: 1, timeLimitSeconds: null, questionSeconds: sortSeconds(game) };
   return { maxScore: 10 * count, perCorrect: 10, perWrong: 0, attempts: null, timeLimitSeconds: null };
 }
-/** Phrases closes (juste, ou deux essais) et questions répondues : reprise d'une manche (GameResource.closed). */
+/** Une réponse par élément, corrigée tout de suite (quiz d'un défi, jeux de classement). */
+const choiceGame = (game: PlayedGameId) => game === 'quiz' || isSortGame(game);
+/** Phrases closes (juste, ou deux essais), questions répondues et éléments rangés : reprise d'une manche (GameResource.closed). */
 function closedOf(round: RoundRec): string[] {
-  if (round.game !== 'sentence' && round.game !== 'quiz') return [];
+  if (round.game !== 'sentence' && !choiceGame(round.game)) return [];
   return round.items.filter((item) => {
     const tries = round.attempts[item.id] ?? [];
-    return tries.length > 0 && (round.game === 'quiz' || tries.some((attempt) => attempt.correct) || tries.length >= 2);
+    return tries.length > 0 && (choiceGame(round.game) || tries.some((attempt) => attempt.correct) || tries.length >= 2);
   }).map((item) => item.id);
 }
 function roundView(round: RoundRec): GameRound {
@@ -285,6 +348,21 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
     });
     tooFast(instants, flags);
     return { score: 10 * correct, maxScore: 10 * items.length, correct, total: items.length, durationMs, flags: [...flags] as GameResult['flags'], details };
+  }
+  if (isSortGame(round.game)) {
+    // Jeux de classement (GameRules.choiceOutcome) : la réponse de chaque élément, 10 si juste, la pénalité du jeu si fausse
+    // ou temps écoulé (Genre avancé : −5) ; un élément sans réponse ne compte pas ; jamais sous zéro.
+    let correct = 0;
+    let wrong = 0;
+    const instants: number[] = [];
+    const details = items.map((item) => {
+      const first = (round.attempts[item.id] ?? [])[0];
+      if (first) { instants.push(first.atMs); if (first.correct) correct++; else wrong++; }
+      return { itemId: item.id, correct: Boolean(first?.correct), expected: first?.correct ? null : sortExpected(round.game as SortGameId, item) };
+    });
+    tooFast(instants, flags);
+    return { score: Math.max(0, 10 * correct + sortPenalty(round.game) * wrong), maxScore: 10 * items.length, correct, total: items.length,
+      durationMs, flags: [...flags] as GameResult['flags'], details };
   }
   if (round.game === 'sentence') {
     let score = 0;
@@ -382,6 +460,7 @@ function expectedOf(game: PlayedGameId, item: ItemRec) {
   if (game === 'typing') return item.article ? `${item.article} ${item.word}` : item.word;
   if (game === 'articles') return item.answer ?? null;
   if (game === 'quiz') return quizExpected(item);
+  if (isSortGame(game)) return sortExpected(game, item);
   return item.translation;
 }
 /** Bonne réponse d'une question (libellés des bonnes réponses), comme GameRules.quizExpected. */
@@ -449,6 +528,7 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
   const open: Record<GameId, boolean> = {
     match: entries.length >= 4, typing: entries.length >= 4, listening: entries.length >= 4, speed: entries.length >= 4,
     memory: memoryItems(entries, probe()) !== null, articles: articleItems(entries, probe()) !== null, sentence: sentenceItems(entries, probe()) !== null, mystery: true,
+    ...Object.fromEntries(sortGameIds.map((game) => [game, entries.length >= 4 && sortItems(game, levelsUpTo(learnerLevel(actor)), probe()) !== null])) as Record<SortGameId, boolean>,
   };
   const store = data();
   const bestOf = (game: GameId, period: GamePeriod) => {
@@ -513,7 +593,9 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
   } else {
     if (Array.isArray(body.cardIds) && body.cardIds.length) throw invalid('cardIds ne sert qu’aux jeux de cartes.');
     const entries = await gameEntries(actor, request);
-    items = game === 'memory' ? memoryItems(entries, next) : game === 'articles' ? articleItems(entries, next) : sentenceItems(entries, next);
+    // EVO-158 : jeux de classement seuls sur les niveaux suivis (le sien et ceux d'avant), après quelques leçons.
+    items = isSortGame(game) ? (entries.length >= 4 ? sortItems(game, levelsUpTo(learnerLevel(actor)), next) : null)
+      : game === 'memory' ? memoryItems(entries, next) : game === 'articles' ? articleItems(entries, next) : sentenceItems(entries, next);
   }
   if (!items) throw conflict(LOCKED);
   const startedAt = new Date();
@@ -538,17 +620,24 @@ function answerQuiz(round: RoundRec, body: Json) {
   if (round.status !== 'open') throw conflict('Cette manche est terminée.');
   if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
   const item = round.items.find((candidate) => candidate.id === body.itemId);
-  if (!item) throw notFound('Question introuvable.');
-  if ((round.attempts[item.id] ?? []).length) throw conflict('Cette question a déjà sa réponse.');
+  // EVO-158 : un élément d'un jeu de classement se range dans une de ses cases, une fois.
+  const sorting = isSortGame(round.game);
+  if (!item) throw notFound(sorting ? 'Élément introuvable.' : 'Question introuvable.');
+  if ((round.attempts[item.id] ?? []).length) throw conflict(sorting ? 'Cet élément est déjà rangé.' : 'Cette question a déjà sa réponse.');
   const choice = typeof body.choice === 'string' && body.choice.trim() ? body.choice : null;
+  if (sorting && choice !== null && !(item.options ?? []).some((option) => option.id === choice)) throw invalid('Case inconnue pour cet élément.');
   const correct = choice !== null && Boolean(item.correctIds?.includes(choice));
   round.attempts[item.id] = [{ correct, atMs: Date.now() - Date.parse(round.startedAt) }];
+  if (sorting) {
+    return { correct, attemptsLeft: 0, solution: item.sentence ?? null, correctIds: item.correctIds ?? [], explanation: item.explanation ?? null,
+      ...(item.example ? { example: item.example } : {}) };
+  }
   return { correct, attemptsLeft: 0, solution: null, correctIds: item.correctIds ?? [], explanation: item.explanation ?? null };
 }
 
 function answerSentence({ actor, params, body }: Context) {
   const round = mine(actor, params[0]);
-  if (round.game === 'quiz') return answerQuiz(round, body);
+  if (choiceGame(round.game)) return answerQuiz(round, body);
   if (round.game !== 'sentence') throw conflict('Cette manche ne se vérifie pas phrase par phrase.');
   if (round.status !== 'open') throw conflict('Cette manche est terminée.');
   if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
@@ -948,7 +1037,7 @@ function scopes({ actor }: Context) {
 
 export const routes: Route[] = [
   ['GET', /^\/learning\/games$/, overview],
-  ['POST', /^\/learning\/games\/(match|typing|listening|speed|memory|articles|sentence)\/rounds$/, start],
+  ['POST', /^\/learning\/games\/(match|typing|listening|speed|memory|articles|sentence|genders|plurals|cases|verbs)\/rounds$/, start],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/answers$`), answerSentence],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/finish$`), finish],
   ['POST', new RegExp(`^/learning/games/rounds/${UUID}/abandon$`), abandon],
@@ -1039,6 +1128,8 @@ export async function liveItems(actor: UserRec, request: Context['request'], gam
   if (game === 'memory') return memoryItems(entries, next);
   if (game === 'articles') return articleItems(entries, next);
   if (game === 'sentence') return sentenceItems(entries, next);
+  // EVO-158 : les éléments du niveau de l'élève qui lance (comme LiveRaceContent : 12, 8 au moins).
+  if (isSortGame(game)) { const level = learnerLevel(actor); return level && VERSIONS[level] ? sortItems(game, [level], next) : null; }
   return cardItems(entries, next, game, game === 'speed' ? 40 : 10, 5);
 }
 
@@ -1092,6 +1183,15 @@ export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: 
   const round = data().rounds.find((item) => item.id === roundId);
   if (!round) return none;
   const elapsed = Math.max(0, Math.min(Math.round(elapsedMs), 3_600_000));
+  if (isSortGame(round.game)) {
+    // EVO-158 (LiveRaceRules.sorted) : éléments rangés au serveur, dans l'ordre des réponses ; pénalité du jeu par erreur.
+    const sorted = round.items.map((item) => (round.attempts[item.id] ?? [])[0]).filter(Boolean).sort((a, b) => a.atMs - b.atMs);
+    const correct = sorted.filter((attempt) => attempt.correct).length;
+    let streak = 0;
+    sorted.forEach((attempt) => { streak = attempt.correct ? streak + 1 : 0; });
+    return { answered: sorted.length, correct, score: Math.max(0, 10 * correct + sortPenalty(round.game) * (sorted.length - correct)), streak,
+      last: sorted.length ? sorted[sorted.length - 1].correct : null };
+  }
   if (round.game === 'sentence') {
     const closed: { at: number; solved: boolean; points: number }[] = [];
     for (const item of round.items) {
@@ -1130,6 +1230,7 @@ export function drawCount(game: PlayedGameId, length: DrawLength): number {
   if (game === 'memory') return [4, 6, 8][index];
   if (game === 'sentence') return [3, 5, 8][index];
   if (game === 'quiz') return [5, 10, 20][index];
+  if (isSortGame(game)) return [8, 12, 20][index];
   return [5, 10, 15][index];
 }
 
@@ -1186,6 +1287,11 @@ export function levelDraw(game: RoundGameId, length: DrawLength, entries: Entry[
   if (game === 'memory') return memoryItems(entries, next, count);
   if (game === 'articles') return articleItems(entries, next, count);
   if (game === 'sentence') return sentenceItems(entries, next, count);
+  if (isSortGame(game)) {
+    // EVO-158 : éléments figés du niveau du réservoir (mock-sort-bank.ts) ; 8 au moins.
+    const level = entries[0]?.levelCode;
+    return level ? sortItems(game, [level], next, count, Math.min(count, 8)) : null;
+  }
   return cardItems(entries, next, game, count, game === 'speed' ? 10 : 5);
 }
 
@@ -1254,6 +1360,15 @@ export function previewItemsOf(game: PlayedGameId, items: LiveItem[]) {
     }));
   }
   if (game === 'articles') return items.map((item) => ({ key: item.id, label: item.word ?? '', detail: item.answer ?? null }));
+  // EVO-158 : l'élément et sa forme juste (précédée de la bonne case, sauf pour le genre).
+  if (game === 'genders') return items.map((item) => ({ key: item.id, label: item.word ?? '', detail: item.sentence ?? null }));
+  if (isSortGame(game)) {
+    return items.map((item) => {
+      const label = (item.options ?? []).find((option) => item.correctIds?.includes(option.id))?.label;
+      return { key: item.id, label: game === 'plurals' && item.article ? `${item.article} ${item.word ?? ''}` : item.word ?? '',
+        detail: label ? `${label} · ${item.sentence ?? ''}` : item.sentence ?? null };
+    });
+  }
   if (game === 'sentence') {
     return items.map((item) => ({ key: item.id, label: item.sentence ?? '', detail: item.word ? `${item.word}${item.translation ? ` (${item.translation})` : ''}` : item.translation }));
   }

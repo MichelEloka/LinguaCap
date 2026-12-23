@@ -231,7 +231,12 @@ public class LiveRaceResource {
         } catch (WebApplicationException error) {
             pool = null;
         }
-        if (pool != null && !pool.words().isEmpty()) return LiveRaceContent.draw(game, pool, level, SEEDS.nextLong());
+        if (pool != null && !pool.words().isEmpty()) {
+            // EVO-158 : les mots des niveaux d'avant aident les règles des jeux de classement.
+            List<GamePools.Pool> earlier = SortGames.is(game) ? pools.earlier(learner.id(), learner.languageId(), level)
+                    : List.of();
+            return LiveRaceContent.draw(game, pool, earlier, level, SEEDS.nextLong());
+        }
         List<CardRules.Content> contents;
         try {
             contents = decks.firstModules(learner.id(), learner.languageId(), level, LEVEL_MODULES);

@@ -255,4 +255,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.game_pools TO lingua_catalogue
 -- DELETE), participations des élèves (effacement E ; auteur d'un défi mis à vide A) ; jeu quiz de learning.game_rounds,
 -- sujet daily des événements : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.daily_challenges, learning.daily_challenge_plays TO lingua_learning;
+-- EVO-158 (20270119000100) : jeux de classement (genders, plurals, cases, verbs) dans les contraintes du jeu de
+-- learning.game_rounds, game_bests, challenges, live_matches et daily_challenges : aucune table nouvelle, droits existants.
 COMMIT;

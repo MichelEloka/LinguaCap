@@ -79,9 +79,12 @@ final class LiveInviteRules {
     /** Défi en direct : le camarade a 2 minutes pour accepter ; l'avis importé plus tard et la notification sont sans objet. */
     static final Duration DUEL_WINDOW = Duration.ofMinutes(2);
     /** Noms des jeux dans les avis (« quiz » pour le quiz en direct ; les autres comme dans « Jeux »). */
-    static final Map<String, String> GAME_NAMES = Map.of("quiz", "quiz", "match", "Relier les mots", "typing", "Écrire le mot",
-            "listening", "Écoute", "speed", "Contre-la-montre", "memory", "Paires cachées", "articles", "Der, die, das chrono",
-            "sentence", "Phrase en désordre");
+    static final Map<String, String> GAME_NAMES = Map.ofEntries(Map.entry("quiz", "quiz"),
+            Map.entry("match", "Relier les mots"), Map.entry("typing", "Écrire le mot"), Map.entry("listening", "Écoute"),
+            Map.entry("speed", "Contre-la-montre"), Map.entry("memory", "Paires cachées"),
+            Map.entry("articles", "Der, die, das chrono"), Map.entry("sentence", "Phrase en désordre"),
+            Map.entry("genders", "Genre avancé"), Map.entry("plurals", "Pluriels"),
+            Map.entry("cases", "Prépositions et cas"), Map.entry("verbs", "Verbes"));
 
     static boolean handles(String type) {
         return LEVEL_OPENED.equals(type) || LEVEL_CANCELLED.equals(type) || MATCH_WAITING.equals(type)

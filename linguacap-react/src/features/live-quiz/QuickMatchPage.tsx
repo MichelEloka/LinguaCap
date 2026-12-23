@@ -77,6 +77,14 @@ const pageTexts: Record<LiveGame, { description: string; first: string }> = {
     first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes mots pour tous.' },
   speed: { description: 'Contre-la-montre contre un à trois élèves de votre niveau : les mêmes mots pour tous, soixante secondes de vrai ou faux.',
     first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : soixante secondes pour tous.' },
+  genders: { description: 'Genre avancé contre un à trois élèves de votre niveau : les mêmes noms pour tous, un article à trouver en 12 secondes, la règle après chaque réponse.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes noms pour tous.' },
+  plurals: { description: 'Pluriels contre un à trois élèves de votre niveau : les mêmes noms pour tous, à ranger selon la formation de leur pluriel.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes noms pour tous.' },
+  cases: { description: 'Prépositions et cas contre un à trois élèves de votre niveau : les mêmes éléments pour tous, à ranger selon leur cas.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes éléments pour tous.' },
+  verbs: { description: 'Verbes contre un à trois élèves de votre niveau : les mêmes verbes pour tous, séparables ou non, avec haben ou sein, forts, faibles ou mixtes.',
+    first: 'La course commence dès qu’un autre élève vous rejoint (quatre joueurs au plus) : les mêmes verbes pour tous.' },
 };
 
 export function QuickMatchPage({ token }: { token: string }) {

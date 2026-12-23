@@ -74,14 +74,21 @@ final class LiveRaceRules {
     static final String MYSTERY_NOT_LIVE =
             "Le mot mystère du jour ne se joue pas en direct : c’est le même mot pour toute l’école, une partie par jour.";
 
-    /** Jeux jouables en direct chez Apprentissage (le quiz est chez Évaluations ; le mot mystère, jamais). */
+    /**
+     * Jeux jouables en direct chez Apprentissage (le quiz est chez Évaluations ; le mot mystère, jamais), jeux de
+     * classement d'EVO-158 compris.
+     */
     static final List<String> GAMES = List.of(GameRules.MATCH, GameRules.TYPING, GameRules.LISTENING, GameRules.SPEED,
-            GameRules.MEMORY, GameRules.ARTICLES, GameRules.SENTENCE);
+            GameRules.MEMORY, GameRules.ARTICLES, GameRules.SENTENCE, GameRules.GENDERS, GameRules.PLURALS,
+            GameRules.CASES, GameRules.VERBS);
 
     /** Noms des jeux dans les messages (comme dans « Jeux »). */
-    static final Map<String, String> NAMES = Map.of(GameRules.MATCH, "Relier les mots", GameRules.TYPING, "Écrire le mot",
-            GameRules.LISTENING, "Écoute", GameRules.SPEED, "Contre-la-montre", GameRules.MEMORY, "Paires cachées",
-            GameRules.ARTICLES, "Der, die, das chrono", GameRules.SENTENCE, "Phrase en désordre");
+    static final Map<String, String> NAMES = Map.ofEntries(Map.entry(GameRules.MATCH, "Relier les mots"),
+            Map.entry(GameRules.TYPING, "Écrire le mot"), Map.entry(GameRules.LISTENING, "Écoute"),
+            Map.entry(GameRules.SPEED, "Contre-la-montre"), Map.entry(GameRules.MEMORY, "Paires cachées"),
+            Map.entry(GameRules.ARTICLES, "Der, die, das chrono"), Map.entry(GameRules.SENTENCE, "Phrase en désordre"),
+            Map.entry(GameRules.GENDERS, "Genre avancé"), Map.entry(GameRules.PLURALS, "Pluriels"),
+            Map.entry(GameRules.CASES, "Prépositions et cas"), Map.entry(GameRules.VERBS, "Verbes"));
 
     private LiveRaceRules() {}
 
@@ -94,13 +101,15 @@ final class LiveRaceRules {
 
     /**
      * Éléments tirés pour une partie : 10 mots (Relier les mots en deux manches de cinq, Écrire le mot, Écoute), 40 pour
-     * Contre-la-montre (60 s), 6 paires (12 cartes) pour Paires cachées, 40 noms au plus pour Der/die/das, 5 phrases.
+     * Contre-la-montre (60 s), 6 paires (12 cartes) pour Paires cachées, 40 noms au plus pour Der/die/das, 5 phrases,
+     * 12 éléments pour un jeu de classement (EVO-158).
      */
     static int itemCount(String game) {
         return switch (game) {
             case GameRules.SPEED, GameRules.ARTICLES -> 40;
             case GameRules.MEMORY -> 2 * GameRules.MEMORY_PAIRS;
             case GameRules.SENTENCE -> GameRules.SENTENCES;
+            case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.ROUND_ITEMS;
             default -> 10;
         };
     }
@@ -290,10 +299,14 @@ final class LiveRaceRules {
         static final Progress NONE = new Progress(0, 0, 0, 0, null);
     }
 
-    /** Avancement d'une manche d'après ses réponses (tableau de réponses, ou essais vérifiés de Phrase en désordre). */
+    /**
+     * Avancement d'une manche d'après ses réponses (tableau de réponses, ou essais vérifiés de Phrase en désordre et des
+     * jeux de classement).
+     */
     static Progress progress(String game, List<Item> items, JsonNode answers, long elapsedMs) {
         long elapsed = Math.max(0, Math.min(elapsedMs, GameRules.MAX_DURATION_MS));
         if (GameRules.SENTENCE.equals(game)) return sentence(items, answers);
+        if (SortGames.is(game)) return sorted(game, items, answers);
         List<Answer> list = answers(answers);
         if (list.isEmpty()) return Progress.NONE;
         Set<String> flags = new LinkedHashSet<>();
@@ -352,6 +365,33 @@ final class LiveRaceRules {
         return new Progress(done, solved, score, streak, last);
     }
 
+    /**
+     * Avancement d'un jeu de classement (EVO-158) : éléments rangés (une réponse chacun, vérifiée par le serveur), bonnes
+     * cases, points comme à la fin (10 par bonne case, l'erreur au barème du jeu, 0 au moins), série en cours.
+     */
+    private static Progress sorted(String game, List<Item> items, JsonNode answers) {
+        JsonNode attempts = answers == null ? null : answers.path("attempts");
+        record Sorted(long at, boolean right) {}
+        List<Sorted> done = new ArrayList<>();
+        for (Item item : items) {
+            JsonNode list = attempts == null ? null : attempts.path(item.id());
+            if (list == null || !list.isArray() || list.isEmpty()) continue;
+            JsonNode first = list.get(0);
+            done.add(new Sorted(Math.max(0, first.path("atMs").asLong(0)), first.path("correct").asBoolean(false)));
+        }
+        done.sort(Comparator.comparingLong(Sorted::at));
+        int correct = 0;
+        int streak = 0;
+        Boolean last = null;
+        for (Sorted item : done) {
+            if (item.right()) correct++;
+            last = item.right();
+            streak = item.right() ? streak + 1 : 0;
+        }
+        int score = Math.max(0, 10 * correct + SortGames.perWrong(game) * (done.size() - correct));
+        return new Progress(done.size(), correct, score, streak, last);
+    }
+
     /** Réponses envoyées (tableau), illisibles ignorées ; 400 au-delà de 400. */
     static List<Answer> answers(JsonNode node) {
         List<Answer> list = new ArrayList<>();
@@ -380,7 +420,7 @@ final class LiveRaceRules {
     static List<Step> timeline(String game, List<Item> items, JsonNode answers, int finalScore, int finalCorrect,
                                long durationMs) {
         List<Long> instants = new ArrayList<>();
-        if (GameRules.SENTENCE.equals(game)) {
+        if (GameRules.checked(game)) {
             JsonNode attempts = answers == null ? null : answers.path("attempts");
             if (attempts != null && attempts.isObject()) {
                 attempts.forEach(list -> list.forEach(attempt -> instants.add(Math.max(0, attempt.path("atMs").asLong(0)))));
@@ -407,9 +447,12 @@ final class LiveRaceRules {
         return List.copyOf(steps);
     }
 
-    /** Réponses données jusqu'à un instant (tableau), ou essais jusqu'à cet instant (Phrase en désordre). */
+    /**
+     * Réponses données jusqu'à un instant (tableau), ou essais jusqu'à cet instant (Phrase en désordre, jeux de
+     * classement).
+     */
     private static JsonNode until(String game, JsonNode answers, long at) {
-        if (GameRules.SENTENCE.equals(game)) {
+        if (GameRules.checked(game)) {
             ObjectNode cut = GameStore.JSON.createObjectNode();
             ObjectNode attempts = cut.putObject("attempts");
             JsonNode source = answers == null ? null : answers.path("attempts");

@@ -424,7 +424,7 @@ const NAMES: Record<MatchKind, string> = { quick: 'Partie rapide', duel: 'Défi 
 type Family = 'quiz' | 'learning';
 const familyOf = (match: MatchRec): Family => (match.game === 'quiz' ? 'quiz' : 'learning');
 const RACE_NOT_FOUND = 'Cette partie en direct est introuvable.';
-const LEARNING_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence'];
+const LEARNING_GAMES: RoundGameId[] = ['match', 'typing', 'listening', 'speed', 'memory', 'articles', 'sentence', 'genders', 'plurals', 'cases', 'verbs'];
 const MYSTERY_NOT_LIVE = 'Le mot mystère du jour ne se joue pas en direct : c’est le même mot pour toute l’école, une partie par jour.';
 const lacking = (level: string) => `Le cours du niveau ${level} n’a pas encore assez de mots pour ce jeu en direct : choisissez-en un autre.`;
 /** Jeu d'une partie en direct d'Apprentissage (400 pour le mot mystère ou un jeu inconnu). */

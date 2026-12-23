@@ -17,9 +17,10 @@ import {
   type LiveMatch, type LiveMatchInvitation, type MatchKind, type MatchOpponent, type MatchStatus, type QuizLength,
 } from './live-linguaklar';
 
-/** Jeux jouables en direct : le quiz et les sept jeux à manche (pas le mot mystère du jour). */
+/** Jeux jouables en direct : le quiz et les jeux à manche, jeux de classement compris (EVO-158 ; pas le mot mystère du jour). */
 export type LiveGame = 'quiz' | RoundGameId;
-export const liveGames: readonly LiveGame[] = ['quiz', 'memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed'];
+export const liveGames: readonly LiveGame[] = ['quiz', 'memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed',
+  'genders', 'plurals', 'cases', 'verbs'];
 export const isLiveGame = (value: string | null | undefined): value is LiveGame => liveGames.includes(value as LiveGame);
 /** Jeu d'une adresse (`?jeu=`) : le quiz par défaut. */
 export const liveGameOf = (value: string | null | undefined): LiveGame => (isLiveGame(value) ? value : 'quiz');
@@ -125,6 +126,10 @@ export function liveContentText(game: LiveGame, count: number, questionSeconds =
     case 'speed': return '60 secondes de vrai ou faux';
     case 'typing': return `${count} mot${count > 1 ? 's' : ''} à écrire`;
     case 'listening': return `${count} mot${count > 1 ? 's' : ''} à écouter`;
+    case 'genders': return `${count} nom${count > 1 ? 's' : ''} à ranger par genre`;
+    case 'plurals': return `${count} nom${count > 1 ? 's' : ''} à ranger par pluriel`;
+    case 'cases': return `${count} élément${count > 1 ? 's' : ''} à ranger par cas`;
+    case 'verbs': return `${count} verbe${count > 1 ? 's' : ''} à classer`;
     default: return `${count} mot${count > 1 ? 's' : ''} à relier`;
   }
 }

@@ -1,5 +1,7 @@
 package org.linguacap.learning;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.text.Normalizer;
 import java.time.DayOfWeek;
@@ -53,11 +55,18 @@ final class GameRules {
     static final String QUIZ = "quiz";
     /** Secondes pour répondre à une question du quiz d'un défi. */
     static final int QUIZ_SECONDS = 20;
-    static final List<String> GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, MYSTERY);
+    /** EVO-158 : jeux de classement (Genre avancé, Pluriels, Prépositions et cas, Verbes), voir {@link SortGames}. */
+    static final String GENDERS = "genders";
+    static final String PLURALS = "plurals";
+    static final String CASES = "cases";
+    static final String VERBS = "verbs";
+    static final List<String> GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, MYSTERY, GENDERS,
+            PLURALS, CASES, VERBS);
     /** Jeux joués avec les cartes du jour (les cartes choisies par l'interface). */
     static final Set<String> CARD_GAMES = Set.of(MATCH, TYPING, LISTENING, SPEED);
     /** Jeux qui s'ouvrent par POST …/rounds ; le mot mystère s'ouvre seul, une fois par jour. */
-    static final List<String> ROUND_GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE);
+    static final List<String> ROUND_GAMES = List.of(MATCH, TYPING, LISTENING, SPEED, MEMORY, ARTICLES, SENTENCE, GENDERS,
+            PLURALS, CASES, VERBS);
     static final List<String> PERIODS = List.of("week", "all", "day");
 
     static final int TIMED_SECONDS = 60;
@@ -100,16 +109,30 @@ final class GameRules {
     /**
      * Élément d'une manche, corrigé compris (jamais servi tel quel) : carte (id = carte, word, article, translation,
      * partOfSpeech, facet), tuile de Paires (id, word = texte, lang de|fr, pair), nom de Der/die/das (word, article,
-     * translation), phrase (tokens mélangés, sentence = phrase juste, translation = indice), mot mystère.
+     * translation), phrase (tokens mélangés, sentence = phrase juste, translation = indice), mot mystère, élément d'un jeu
+     * de classement (EVO-158, {@link SortGames} : cases dans options, bonne case dans correctIds, sentence = forme juste,
+     * explanation = la règle, kind = type de question, context = indice servi, example = phrase du cours). Les champs
+     * ajoutés après coup ne sont pas écrits quand ils sont vides (les manches déjà enregistrées gardent leur forme).
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     record Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
                 String facet, String lang, String pair, List<String> tokens, String sentence, List<Choice> options,
-                List<String> correctIds, String explanation) {
+                List<String> correctIds, String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String kind,
+                @JsonInclude(JsonInclude.Include.NON_NULL) String context,
+                @JsonInclude(JsonInclude.Include.NON_NULL) String example) {
         /** Élément d'un jeu de mots (sans les champs du quiz). */
         Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
              String facet, String lang, String pair, List<String> tokens, String sentence) {
             this(id, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens, sentence, null, null,
                     null);
+        }
+
+        /** Élément d'un quiz (sans les champs des jeux de classement). */
+        Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
+             String facet, String lang, String pair, List<String> tokens, String sentence, List<Choice> options,
+             List<String> correctIds, String explanation) {
+            this(id, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens, sentence, options,
+                    correctIds, explanation, null, null, null);
         }
 
         /** Question du quiz d'un défi (EVO-161) : énoncé (word), réponses, corrigé et explication. */
@@ -122,6 +145,22 @@ final class GameRules {
                          String partOfSpeech, String facet) {
             return new Item(id, word, article, translation, translationEn, partOfSpeech, facet, null, null, null, null);
         }
+
+        /**
+         * Élément d'un jeu de classement (EVO-158), sans identifiant (donné au tirage) : mot montré, cases, bonne case,
+         * forme juste, règle, type de question, indice servi et phrase d'exemple du cours.
+         */
+        static Item sorted(String word, String article, String translation, String translationEn, String kind,
+                           String context, List<Choice> options, String answer, String solution, String explanation,
+                           String example) {
+            return new Item(null, word, article, translation, translationEn, null, null, null, null, null, solution,
+                    List.copyOf(options), List.of(answer), explanation, kind, context, example);
+        }
+
+        Item withId(String value) {
+            return new Item(value, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens,
+                    sentence, options, correctIds, explanation, kind, context, example);
+        }
     }
 
     /** Morceau d'une phrase à remettre en ordre. */
@@ -133,13 +172,21 @@ final class GameRules {
     /**
      * Élément vu par le joueur : jamais l'article d'un nom de Der/die/das, ni l'ordre d'une phrase. La paire d'une tuile
      * de Paires est servie (l'interface montre la paire trouvée) : le serveur rejoue lui-même le journal des
-     * retournements et le temps.
+     * retournements et le temps. Jeux de classement (EVO-158) : cases dans options, kind (type de question) et context
+     * (indice : phrase du cours, préposition…), écrits seulement quand ils servent (les autres jeux gardent leur forme).
      */
     public record ItemView(String id, String word, String article, String translation, String translationEn, String lang,
-                           String pair, List<Token> tokens, List<Choice> options) {
+                           String pair, List<Token> tokens, List<Choice> options,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String kind,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String context) {
         ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
                  List<Token> tokens) {
             this(id, word, article, translation, translationEn, lang, pair, tokens, null);
+        }
+
+        ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
+                 List<Token> tokens, List<Choice> options) {
+            this(id, word, article, translation, translationEn, lang, pair, tokens, options, null, null);
         }
     }
 
@@ -183,6 +230,19 @@ final class GameRules {
         return SPEED.equals(game) || ARTICLES.equals(game);
     }
 
+    /**
+     * Jeu corrigé élément par élément au fil de la partie (POST …/answers), dont le bilan se lit dans les essais gardés :
+     * Phrase en désordre, quiz d'un défi, jeux de classement.
+     */
+    static boolean checked(String game) {
+        return SENTENCE.equals(game) || QUIZ.equals(game) || SortGames.is(game);
+    }
+
+    /** Jeu à une réponse par élément parmi des cases (quiz d'un défi, jeux de classement). */
+    static boolean choices(String game) {
+        return QUIZ.equals(game) || SortGames.is(game);
+    }
+
     static Integer timeLimitSeconds(String game) {
         return timed(game) ? TIMED_SECONDS : null;
     }
@@ -200,6 +260,8 @@ final class GameRules {
             case TYPING -> new RulesView(10 * items, 10, 0, null, null);
             case MYSTERY -> new RulesView(600, 100, 0, MysteryRules.MAX_TRIES, null);
             case QUIZ -> new RulesView(10 * items, 10, 0, 1, null, QUIZ_SECONDS);
+            case GENDERS, PLURALS, CASES, VERBS -> new RulesView(10 * items, 10, SortGames.perWrong(game), 1, null,
+                    SortGames.seconds(game));
             default -> new RulesView(10 * items, 10, 0, null, null);
         };
     }
@@ -220,6 +282,11 @@ final class GameRules {
             case MYSTERY -> new ItemView(item.id(), null, null, null, null, null, null, null);
             case QUIZ -> new ItemView(item.id(), item.word(), null, null, null, null, null, null,
                     item.options() == null ? List.of() : item.options());
+            // EVO-158 : jamais la bonne case ; l'article d'un nom seulement pour Pluriels (le genre est la question de
+            // Genre avancé).
+            case GENDERS, PLURALS, CASES, VERBS -> new ItemView(item.id(), item.word(), PLURALS.equals(game) ? item.article() : null,
+                    item.translation(), item.translationEn(), null, null, null,
+                    item.options() == null ? List.of() : item.options(), item.kind(), item.context());
             default -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
                     null, null);
         };
@@ -451,11 +518,24 @@ final class GameRules {
      * la correction d'une question manquée donne la bonne réponse.
      */
     static Outcome quizOutcome(List<Item> items, JsonNode answers, Long declaredMs, long elapsedMs) {
+        return choiceOutcome(QUIZ, items, answers, declaredMs, elapsedMs);
+    }
+
+    /**
+     * Bilan d'un jeu à une réponse par élément (quiz d'un défi, jeux de classement d'EVO-158), d'après les réponses
+     * vérifiées au fil du jeu ({@code answers.attempts.<itemId>} : une réponse { correct, atMs }) : 10 points par bonne
+     * réponse, l'erreur au barème du jeu (Genre avancé : −5 ; un élément sans réponse ne retire rien), 0 au moins ; trop
+     * rapide : moins de 250 ms entre deux réponses. La correction d'un élément manqué donne la bonne réponse (jeux de
+     * classement : la forme juste, avec la bonne case pour les pluriels et les verbes, SortGames.expected).
+     */
+    static Outcome choiceOutcome(String game, List<Item> items, JsonNode answers, Long declaredMs, long elapsedMs) {
         Set<String> flags = new LinkedHashSet<>();
-        long duration = duration(QUIZ, declaredMs, elapsedMs, flags);
+        long duration = duration(game, declaredMs, elapsedMs, flags);
         JsonNode attempts = answers == null ? null : answers.path("attempts");
+        int perWrong = rules(game, items.size()).perWrong();
         List<Long> instants = new ArrayList<>();
         int correct = 0;
+        int wrong = 0;
         List<Detail> details = new ArrayList<>();
         for (Item item : items) {
             JsonNode list = attempts == null ? null : attempts.path(item.id());
@@ -464,13 +544,15 @@ final class GameRules {
                 JsonNode first = list.get(0);
                 instants.add(Math.max(0, first.path("atMs").asLong(0)));
                 right = first.path("correct").asBoolean(false);
+                if (!right) wrong++;
             }
             if (right) correct++;
-            details.add(new Detail(item.id(), right, right ? null : quizExpected(item)));
+            details.add(new Detail(item.id(), right, right ? null : SortGames.is(game) ? SortGames.expected(game, item) : quizExpected(item)));
         }
         instants.sort(Long::compare);
         tooFast(instants, flags);
-        return new Outcome(10 * correct, 10 * items.size(), correct, items.size(), duration, List.copyOf(flags),
+        int score = Math.max(0, 10 * correct + perWrong * wrong);
+        return new Outcome(score, 10 * items.size(), correct, items.size(), duration, List.copyOf(flags),
                 List.copyOf(details));
     }
 

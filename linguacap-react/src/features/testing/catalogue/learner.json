@@ -5411,6 +5411,98 @@
       "expected": "Les mots et les phrases viennent de tous les cours publiés du niveau, y compris des modules pas encore commencés ; la fin montre le score, les records et les corrections ; un jeu sans assez de contenu au niveau n’est pas proposé."
     },
     {
+      "id": "learner.jeux.genre-avance",
+      "area": "jeux",
+      "title": "Genre avancé : ranger les noms par article, avec la règle",
+      "where": "/espace/jeux/genre-avance",
+      "condition": "élève qui a commencé des modules (assez de noms vus)",
+      "steps": [
+        "Dans « Jeux », section « Jeux de classement », ouvrir « Genre avancé », lire l’écran de départ, puis cliquer « Commencer ».",
+        "Répondre à un nom avec le clavier (1 pour der, 2 pour die, 3 pour das), lire la règle, puis appuyer sur Entrée.",
+        "Répondre à un autre nom au toucher ou à la souris, en se trompant exprès.",
+        "Sur un troisième nom, ne rien faire pendant 12 secondes.",
+        "Terminer la partie."
+      ],
+      "expected": "Chaque nom vient de vos cours. Après chaque réponse : « Juste ! +10 points » ou « Pas cette fois · −5 points », la bonne case en vert, la règle en une phrase simple (terminaison, dernier mot d’un nom composé, sens ou verbe d’origine), ses exceptions courantes en dessous, et la phrase du cours quand il y en a une (« Dans le cours : … »). Sans réponse : « Temps écoulé », compté comme une erreur. À la fin : le score (jamais sous 0), les records et les corrections (le nom avec le bon article). Pendant la partie, aucune vignette ne s’affiche."
+    },
+    {
+      "id": "learner.jeux.pluriels",
+      "area": "jeux",
+      "title": "Pluriels : ranger les noms selon leur pluriel",
+      "where": "/espace/jeux/pluriels",
+      "condition": "élève qui a commencé des modules (assez de noms vus)",
+      "steps": [
+        "Dans « Jeux de classement », ouvrir « Pluriels » et cliquer « Commencer ».",
+        "Lire le nom (avec son article) et les huit cases (‑e, ¨‑e, ‑er, ¨‑er, ‑(e)n, ‑s, sans terminaison, ¨ seul) et leurs aides.",
+        "Répondre à quelques noms, justes et faux, puis terminer."
+      ],
+      "expected": "Après chaque réponse : le pluriel juste (« die Häuser »), la règle et ses exceptions ; une erreur ne retire pas de point. Les corrections de fin donnent la bonne case et la forme (« ¨-er · die Häuser »). Les touches 1 à 8 choisissent la case."
+    },
+    {
+      "id": "learner.jeux.prepositions-et-cas",
+      "area": "jeux",
+      "title": "Prépositions et cas : accusatif, datif, génitif ou mixte",
+      "where": "/espace/jeux/prepositions-et-cas",
+      "condition": "élève qui a commencé des modules (assez de prépositions et de verbes vus)",
+      "steps": [
+        "Dans « Jeux de classement », ouvrir « Prépositions et cas » et cliquer « Commencer ».",
+        "Répondre à une préposition seule (« Quel cas après cette préposition ? », quatre cases dont « Mixte : acc. ou dat. »).",
+        "Répondre à un verbe avec sa préposition, ou à un groupe surligné dans une phrase du cours (trois cases).",
+        "Terminer la partie."
+      ],
+      "expected": "La question dit ce qu’il faut ranger ; « Mixte » n’est proposé que pour une préposition seule. Après chaque réponse : la forme juste (« mit + Dat. »), la règle (wo ? datif, wohin ? accusatif pour les prépositions mixtes) et, quand il y en a une, la phrase du cours. Un niveau sans assez d’éléments ne propose pas le jeu."
+    },
+    {
+      "id": "learner.jeux.verbes",
+      "area": "jeux",
+      "title": "Verbes : séparables, haben ou sein, forts ou faibles",
+      "where": "/espace/jeux/verbes",
+      "condition": "élève qui a commencé des modules (assez de verbes vus)",
+      "steps": [
+        "Dans « Jeux de classement », ouvrir « Verbes » et cliquer « Commencer ».",
+        "Répondre aux trois sortes de questions : « Séparable ou inséparable ? », « Parfait avec haben ou avec sein ? », « Fort, faible ou mixte ? ».",
+        "Terminer la partie."
+      ],
+      "expected": "Après chaque réponse : la forme utile (« ist gefahren », « fahren – fuhr – ist gefahren ») et la règle ; les corrections de fin donnent la bonne case et la forme (« Inséparable · bezahlen »)."
+    },
+    {
+      "id": "learner.jeux.classement-a-plusieurs",
+      "area": "jeux",
+      "title": "Jeux de classement en défi et en direct",
+      "where": "/espace/jeux/pluriels",
+      "condition": "deux élèves du même niveau (le second sur un autre appareil ou navigateur)",
+      "steps": [
+        "Sur la page de « Pluriels », cliquer « Partie rapide en direct » ; avec le second élève, rejoindre la partie depuis l’invitation.",
+        "Jouer la course jusqu’au bout.",
+        "À la fin d’une partie de « Verbes », cliquer « Défier un camarade », garder « En différé » et lancer le défi ; le relever avec le second élève."
+      ],
+      "expected": "En direct, les deux joueurs rangent les mêmes éléments, voient la règle après chaque réponse et le classement bouge en direct ; l’invitation et le défi nomment le jeu (« Pluriels », « Verbes ») ; le défi en différé se relève comme celui des autres jeux."
+    },
+    {
+      "id": "learner.jeux.classement-niveau-et-defi",
+      "area": "jeux",
+      "title": "Jeux de classement sur tout le niveau et en défi du jour",
+      "where": "/espace/jeux",
+      "condition": "élève avec un parcours en cours",
+      "steps": [
+        "En bas de « Jeux », section « Tout le niveau A1 » (votre niveau), cliquer « Genre avancé » (ou un autre jeu de classement proposé), puis « Commencer » et terminer.",
+        "Un jour où le défi LinguaKlar du jour est un jeu de classement (« Pluriels, 12 noms », « Verbes, 12 verbes »…), le jouer."
+      ],
+      "expected": "Sur tout le niveau, les éléments viennent de tous les cours publiés du niveau ; un jeu sans assez d’éléments n’est pas proposé. Le défi du jour se joue sur le même plateau, une seule partie compte, et la fin donne la place au niveau et les corrections."
+    },
+    {
+      "id": "learner.jeux.classement-telephone",
+      "area": "jeux",
+      "title": "Jeux de classement sur téléphone",
+      "where": "/espace/jeux/pluriels",
+      "condition": "téléphone (ou fenêtre étroite), thème clair puis sombre",
+      "steps": [
+        "Jouer quelques éléments de « Pluriels » et de « Genre avancé » au toucher.",
+        "Passer en thème sombre et recommencer."
+      ],
+      "expected": "Les cases sont larges et faciles à toucher (deux colonnes pour les pluriels), le bouton « Élément suivant » prend toute la largeur ; rien ne déborde ; les couleurs der, die, das et les cases juste ou fausse restent lisibles dans les deux thèmes."
+    },
+    {
       "id": "learner.cartes.memorisation",
       "area": "cartes",
       "title": "Choisir l’exigence de mémorisation",

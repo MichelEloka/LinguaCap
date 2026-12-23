@@ -7243,11 +7243,14 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
       on conflict do nothing;`);
   }
 
-  // 1. Accueil des jeux : 8 jeux ouverts (contenu suffisant), aucun record ni défi.
+  // 1. Accueil des jeux : 8 jeux ouverts (contenu suffisant), aucun record ni défi ; les jeux de classement (EVO-158)
+  // s'ouvrent selon les mots vus (recette dédiée plus bas).
   const overview = await api('/learning/games', kim.token);
+  const sorting158 = ['cases', 'genders', 'plurals', 'verbs'];
   assert.deepEqual(overview.games.map((game) => game.game).sort(),
-    ['articles', 'listening', 'match', 'memory', 'mystery', 'sentence', 'speed', 'typing']);
-  assert.ok(overview.games.every((game) => game.available && game.best === null), 'Jeux ouverts, sans record');
+    ['articles', 'cases', 'genders', 'listening', 'match', 'memory', 'mystery', 'plurals', 'sentence', 'speed', 'typing', 'verbs']);
+  assert.ok(overview.games.every((game) => (game.available || sorting158.includes(game.game)) && game.best === null),
+    'Jeux ouverts, sans record');
   assert.deepEqual([overview.challenges.received, overview.challenges.sent, overview.mystery.done], [0, 0, false]);
   await refused('/learning/games', principal.token, 403);
   // Le mot mystère se joue par essais (pas de manche) et « belote » n'est pas un jeu : la passerelle ne les relaie pas (404).
@@ -8737,6 +8740,216 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     + `jeux), manche « ${levelGame} » du niveau, défi du jour (${daily161.game}) créé, annoncé `
     + `(${quiet161 ? 'heures calmes respectées' : 'avec notification'}), joué une fois, classé « Prénom I. », abandon sans seconde `
     + `partie, autre niveau refusé ; droit, aperçu (${drafts161.length} niveau(x)), envoi, annulation annoncée ; résultats`);
+}
+
+// --- Jeux de classement (EVO-158) : Genre avancé, Pluriels, Prépositions et cas, Verbes ---------------------------------
+// Un professeur et deux élèves A1 de sa classe (parcours ouvert, objectif suivi), sans leçon terminée. Les quatre jeux à
+// l'accueil, ceux du niveau A1 d'après le réservoir de son cours publié ; seul, sans mot vu : verrouillé (409). Pour chaque
+// jeu du niveau, une manche de tout le niveau : éléments sans corrigé (ni bonne case, ni forme, ni règle), cases (« mixte »
+// pour une préposition seule), temps par élément ; réponse vérifiée tout de suite (bonne case, forme juste, règle, phrase du
+// cours), case inconnue refusée, élément déjà rangé refusé, temps écoulé compté faux ; fin : score du serveur (−5 par erreur
+// au Genre avancé), corrections « case · forme » (Pluriels, Verbes). Record, historique, classement de la classe ; défi en
+// différé (avis « Nouveau défi : <jeu> ») ; partie rapide en direct (avis avec le nom du jeu, même tirage, course sans
+// corrigé, réponse vérifiée, avancement gardé, score du serveur) ; défi de l'équipe (aperçu « case · forme », 6 éléments
+// au moins, partie, annulation). Le corrigé est lu en base (jamais servi par l'API).
+{
+  const sorts158 = ['genders', 'plurals', 'cases', 'verbs'];
+  const names158 = { genders: 'Genre avancé', plurals: 'Pluriels', cases: 'Prépositions et cas', verbs: 'Verbes' };
+  const wait158 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const eventually158 = async (check) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await check();
+      } catch (error) {
+        if (attempt >= 20) throw error;
+        await wait158(300);
+      }
+    }
+  };
+  /** Corrigé d'une manche, lu en base : identifiant → élément (bonne case, forme juste, règle, phrase du cours). */
+  const key158 = (roundId) => new Map(JSON.parse(localQuery(local.container, `select items::text from learning.game_rounds
+    where id = '${roundId}';`)).map((item) => [item.id, item]));
+  const label158 = (item) => item.options.find((option) => item.correctIds.includes(option.id))?.label ?? '';
+  const expected158 = (game, item) => (game === 'plurals' || game === 'verbs') && label158(item) && item.sentence
+    ? `${label158(item)} · ${item.sentence}` : item.sentence;
+  const answer158 = async (learner, roundId, itemId, choice, status = 200) => {
+    await wait158(300);
+    return post(`/learning/games/rounds/${roundId}/answers`, learner.token, { itemId, choice }, status);
+  };
+  const coach158 = await createStaff('classement-prof', 'teacher');
+  const ana = await v4Learner('lk-158-ana', coach158.id);
+  const ben = await v4Learner('lk-158-ben', coach158.id);
+  for (const account of [ana, ben]) {
+    await v7Path(account, 'A2');
+    localSql(local.container, `insert into tracking.goals (enrollment_id, learner_id, level_code, last_activity_at)
+      values (gen_random_uuid(), '${account.id}', 'A1', now());`);
+  }
+  const class158 = await post('/classes', coach158.token, { mode: 'target', levelCode: 'A2', learnerIds: [ana.id, ben.id],
+    clientId: randomUUID(), name: `Classements ${suffix}` }, 201);
+
+  // 1. Accueil : les quatre jeux, ceux que le réservoir A1 permet ; seul, sans mot vu, le jeu reste verrouillé.
+  const overview158 = await api('/learning/games', ana.token);
+  assert.ok(sorts158.every((game) => overview158.games.some((summary) => summary.game === game)),
+    'Les quatre jeux de classement à l’accueil des jeux');
+  const level158 = sorts158.filter((game) => overview158.level?.games.includes(game));
+  assert.ok(overview158.level?.levelCode === 'A1' && level158.length >= 2,
+    `Jeux de classement du niveau A1 : ${level158.join(', ') || 'aucun'}`);
+  for (const summary of overview158.games.filter((item) => sorts158.includes(item.game) && !item.available)) {
+    assert.equal(summary.reason, 'Terminez quelques leçons pour débloquer ce jeu.');
+    assert.equal((await post(`/learning/games/${summary.game}/rounds`, ana.token, { clientId: randomUUID() }, 409)).message,
+      summary.reason, `${names158[summary.game]} seul : les mots vus d’abord`);
+  }
+  await post('/learning/games/genders/rounds', coach158.token, { clientId: randomUUID(), source: 'level' }, 403);
+
+  // 2. Une manche de chaque jeu du niveau : corrigé jamais servi, réponses vérifiées une à une, score du serveur.
+  const results158 = {};
+  for (const game of level158) {
+    const startedAt = Date.now();
+    const round = await post(`/learning/games/${game}/rounds`, ana.token, { clientId: randomUUID(), source: 'level' }, 201);
+    const n = round.items.length;
+    const seconds = game === 'genders' ? 12 : 15;
+    const perWrong = game === 'genders' ? -5 : 0;
+    assert.deepEqual([round.game, round.status, round.timeLimitSeconds, round.rules.attempts, round.rules.questionSeconds,
+      round.rules.perCorrect, round.rules.perWrong, round.rules.maxScore], [game, 'open', null, 1, seconds, 10, perWrong, 10 * n],
+    `${names158[game]} : une réponse par élément, ${seconds} s chacune`);
+    assert.ok(n >= 8 && n <= 12, `${names158[game]} : ${n} éléments tirés du niveau`);
+    assert.ok(round.items.every((item) => item.word && item.options?.length >= 2 && !('correctIds' in item)
+      && !('explanation' in item) && !('sentence' in item) && !('example' in item)), 'Éléments sans corrigé ni règle');
+    if (game === 'genders') {
+      assert.ok(round.items.every((item) => item.article === null && item.options.length === 3), 'Genre : l’article jamais servi');
+    }
+    if (game === 'plurals') assert.ok(round.items.every((item) => item.options.length === 8), 'Pluriels : huit cases');
+    if (game === 'cases') {
+      assert.ok(round.items.every((item) => item.options.length === (item.kind === 'preposition' ? 4 : 3)
+        && (item.kind !== 'group' || item.context)), 'Cas : « mixte » pour une préposition seule, phrase servie avec un groupe');
+    }
+    if (game === 'verbs') {
+      assert.ok(round.items.every((item) => ['separable', 'auxiliary', 'strength'].includes(item.kind)), 'Verbes : trois sortes');
+    }
+    const key = key158(round.id);
+    const [first, second, third, ...rest] = round.items;
+    assert.equal((await answer158(ana, round.id, first.id, 'belote', 400)).message, 'Case inconnue pour cet élément.');
+    const right = key.get(first.id);
+    const checked = await answer158(ana, round.id, first.id, right.correctIds[0]);
+    assert.deepEqual(checked, { correct: true, attemptsLeft: 0, solution: right.sentence, correctIds: right.correctIds,
+      explanation: right.explanation, ...(right.example ? { example: right.example } : {}) },
+    'Bonne case : la forme juste, la règle et la phrase du cours');
+    assert.ok(checked.solution && checked.explanation?.length > 10, `Règle donnée : « ${checked.explanation} »`);
+    assert.equal((await answer158(ana, round.id, first.id, right.correctIds[0], 409)).message, 'Cet élément est déjà rangé.');
+    const missed = key.get(second.id);
+    const wrong = await answer158(ana, round.id, second.id, second.options.find((option) => !missed.correctIds.includes(option.id)).id);
+    assert.deepEqual([wrong.correct, wrong.correctIds, wrong.solution], [false, missed.correctIds, missed.sentence],
+      'Mauvaise case : la bonne est donnée');
+    assert.equal((await answer158(ana, round.id, third.id, null)).correct, false, 'Temps écoulé : réponse fausse');
+    for (const item of rest) await answer158(ana, round.id, item.id, key.get(item.id).correctIds[0]);
+    const done = await post(`/learning/games/rounds/${round.id}/finish`, ana.token,
+      { answers: [], durationMs: Date.now() - startedAt, clientId: randomUUID() });
+    assert.deepEqual([done.correct, done.total, done.score, done.maxScore], [n - 2, n, Math.max(0, 10 * (n - 2) + 2 * perWrong), 10 * n],
+      `${names158[game]} : score recalculé par le serveur`);
+    assert.ok(!done.flags.includes('too_fast'), `Manche comptée (${done.flags.join(', ') || 'sans drapeau'})`);
+    assert.deepEqual(done.details.filter((detail) => !detail.correct).map((detail) => detail.expected),
+      [second, third].map((item) => expected158(game, key.get(item.id))), 'Corrections : la forme juste, la case pour Pluriels et Verbes');
+    results158[game] = done;
+  }
+
+  // 3. Record, historique, classement de la classe ; défi en différé au camarade.
+  const scored158 = level158[0];
+  const best158 = results158[scored158];
+  assert.equal((await api('/learning/games', ana.token)).games.find((summary) => summary.game === scored158).best?.score,
+    best158.score, 'Record du jeu de classement');
+  assert.ok((await api(`/learning/games/history?game=${scored158}`, ana.token)).rounds.some((item) => item.id === best158.roundId),
+    'Manche dans l’historique du jeu');
+  await runJob();
+  await eventually158(async () => {
+    const board = await api(`/classes/${class158.id}/leaderboards?game=${scored158}&period=all`, ben.token);
+    assert.ok(board.game === scored158 && board.rows.some((row) => row.learnerId === ana.id && row.score === best158.score),
+      'Record au classement de la classe');
+  });
+  const challenge158 = await post('/learning/challenges', ana.token, { game: scored158, roundId: best158.roundId,
+    to: { kind: 'learner', id: ben.id }, dueInDays: 1, clientId: randomUUID() }, 201);
+  assert.deepEqual([challenge158.game, challenge158.targetScore], [scored158, best158.score], 'Score à battre : celui de la manche');
+  const received158 = await eventually158(async () => {
+    await runJob('notifications');
+    const found = (await v3Notices(ben.token)).find((item) => item.kind === 'game_challenge_received'
+      && item.link === `/espace/jeux/defis?defi=${challenge158.id}`);
+    assert.ok(found, 'Avis du défi reçu');
+    return found;
+  });
+  assert.equal(received158.title, `Nouveau défi : ${names158[scored158]}`);
+  const take158 = await post(`/learning/games/${scored158}/rounds`, ben.token,
+    { clientId: randomUUID(), challengeId: challenge158.id, source: 'level' }, 201);
+  assert.deepEqual(take158.challenge, { challengeId: challenge158.id, targetScore: best158.score }, 'Défi relevé sur tout le niveau');
+  await post(`/learning/games/rounds/${take158.id}/abandon`, ben.token, {}, 204);
+
+  // 4. Partie rapide en direct : avis avec le nom du jeu, même tirage, réponse vérifiée, avancement gardé, score du serveur.
+  const live158 = level158[level158.length - 1];
+  localSql(local.container, `update learning.live_matches set status = 'expired', ended_at = now()
+    where status = 'waiting' and game in ('genders', 'plurals', 'cases', 'verbs');`);
+  const room158 = await post('/learning/live/matches', ana.token, { clientId: randomUUID(), game: live158 }, 201);
+  assert.deepEqual([room158.game, room158.kind, room158.status, room158.questionSeconds, room158.raceSeconds, room158.levelCode],
+    [live158, 'quick', 'waiting', 0, 300, 'A1'], `Partie rapide de ${names158[live158]} lancée`);
+  assert.ok(room158.questionCount >= 8 && room158.questionCount <= 12, `Éléments tirés du niveau : ${room158.questionCount}`);
+  await put('/presence', ben.token, { online: true, active: true }, 204);
+  await runJob('notifications');
+  const raceLink158 = `/espace/jeux/partie-rapide?invitation=${room158.id}&jeu=${live158}`;
+  assert.ok((await v3Notices(ben.token)).find((item) => item.kind === 'game_match_invite' && item.link === raceLink158)
+    ?.body.includes(`(${names158[live158]})`), 'Avis « Partie rapide » avec le nom du jeu');
+  assert.deepEqual((({ stage, present }) => [stage, present])(await post(`/learning/live/matches/${room158.id}/join`, ben.token, {})),
+    ['filling', 2], 'Deux joueurs : départ annoncé');
+  localSql(local.container, `update learning.live_matches set filled_at = now() - interval '15 seconds' where id = '${room158.id}';`);
+  assert.equal((await post(`/learning/live/matches/${room158.id}/wait`, ana.token, {})).status, 'started', 'La course part');
+  const race158 = await api(`/learning/live/matches/${room158.id}/race`, ana.token);
+  const benRace158 = await api(`/learning/live/matches/${room158.id}/race`, ben.token);
+  assert.deepEqual(race158.round.items.map((item) => [item.id, item.word]), benRace158.round.items.map((item) => [item.id, item.word]),
+    'Même tirage pour tous');
+  assert.ok(race158.round.items.every((item) => item.options?.length >= 2 && !('correctIds' in item) && !('sentence' in item)),
+    'Course sans corrigé');
+  localSql(local.container, `update learning.live_matches set starts_at = starts_at - interval '60 seconds' where id = '${room158.id}';
+    update learning.game_rounds set started_at = started_at - interval '60 seconds' where match_id = '${room158.id}';`);
+  const raceItem158 = race158.round.items[0];
+  const raceCheck158 = await answer158(ana, race158.round.id, raceItem158.id, key158(race158.round.id).get(raceItem158.id).correctIds[0]);
+  assert.ok(raceCheck158.correct && raceCheck158.explanation, 'Réponse vérifiée pendant la course, règle donnée');
+  const moving158 = await post(`/learning/live/matches/${room158.id}/progress`, ana.token, { answers: [] });
+  const me158 = moving158.runners.find((runner) => runner.me);
+  assert.deepEqual([me158?.answered, me158?.correct, me158?.score], [1, 1, 10], 'Avancement lu des réponses vérifiées, jamais effacé');
+  await post(`/learning/live/matches/${room158.id}/leave`, ben.token, {});
+  const raceDone158 = await post(`/learning/games/rounds/${race158.round.id}/finish`, ana.token,
+    { answers: [], durationMs: 61_000, clientId: randomUUID() });
+  assert.deepEqual([raceDone158.correct, raceDone158.total, raceDone158.score], [1, race158.round.items.length, 10],
+    'Course : score du serveur, les éléments sans réponse ne retirent rien');
+  assert.ok((await api(`/learning/live/matches/${room158.id}/race`, ana.token)).over, 'Course close');
+
+  // 5. Défi de l'équipe : aperçu « case · forme », 6 éléments au moins, partie, annulation.
+  const team158 = level158.find((game) => game !== 'genders') ?? level158[0];
+  v7Chief(true);
+  const preview158 = await post('/learning/daily-challenges/admin/preview', chief.token, { levels: ['A1'], game: team158, length: 'short' });
+  const draft158 = preview158.drafts.find((draft) => draft.levelCode === 'A1');
+  assert.ok(draft158?.id && draft158.game === team158, `Aperçu du défi « ${names158[team158]} »`);
+  assert.deepEqual([draft158.items.length, draft158.minimum], [8, 6], 'Défi court : 8 éléments, 6 au moins');
+  if (team158 !== 'genders') {
+    assert.ok(draft158.items.every((item) => / · /.test(item.detail ?? '')), 'Aperçu : la bonne case et la forme juste');
+  }
+  const send158 = (removed, status) => post('/learning/daily-challenges/admin', chief.token, { batchId: preview158.batchId,
+    drafts: [{ id: draft158.id, removed: draft158.items.slice(0, removed).map((item) => item.key) }], opensAt: null,
+    durationMinutes: 120 }, status);
+  assert.equal((await send158(3, 409)).message, 'Gardez au moins 6 éléments dans ce défi.');
+  const sent158 = (await send158(2, 201)).challenges;
+  assert.deepEqual([sent158.length, sent158[0].game, sent158[0].itemCount, sent158[0].status], [1, team158, 6, 'open'],
+    'Défi de l’équipe ouvert, éléments retirés');
+  const teamRound158 = await post(`/learning/daily-challenges/${sent158[0].id}/play`, ben.token, { clientId: randomUUID() }, 201);
+  assert.deepEqual([teamRound158.game, teamRound158.items.length], [team158, 6], 'Les éléments gardés, à ranger');
+  const teamItem158 = teamRound158.items[0];
+  const teamCheck158 = await answer158(ben, teamRound158.id, teamItem158.id,
+    key158(teamRound158.id).get(teamItem158.id).correctIds[0]);
+  assert.ok(teamCheck158.correct && teamCheck158.explanation, 'Défi : réponse vérifiée, règle donnée');
+  assert.equal((await post(`/learning/daily-challenges/admin/${sent158[0].id}/cancel`, chief.token, {})).status, 'cancelled');
+  v7Chief(false);
+
+  console.log(`✓ Jeux de classement (EVO-158) : ${level158.map((game) => `${names158[game]} ${results158[game].score}/`
+    + `${results158[game].maxScore}`).join(', ')} sur tout le niveau A1 (cases, réponse vérifiée, règle, case inconnue, `
+    + `élément rangé, temps écoulé, corrections) ; record, historique, classement de la classe, défi en différé ; partie rapide `
+    + `de ${names158[live158]} (avis, même tirage, avancement, score) ; défi de l’équipe ${names158[team158]} (aperçu, minimum, `
+    + `partie, annulation)`);
 }
 
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------

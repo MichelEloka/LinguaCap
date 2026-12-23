@@ -55,7 +55,8 @@ export interface DailyScheduleRequest {
 // Libellés
 // ---------------------------------------------------------------------------------------------------------------------
 
-export const dailyGames: readonly DailyGame[] = ['quiz', 'memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed'];
+export const dailyGames: readonly DailyGame[] = ['quiz', 'memory', 'articles', 'sentence', 'match', 'typing', 'listening', 'speed',
+  'genders', 'plurals', 'cases', 'verbs'];
 export const dailyGameLabel = (game: PlayedGameId | null) => (game ? gameLabels[game].label : 'Au hasard');
 export const lengthLabels: Record<DailyLength, string> = { short: 'Court', normal: 'Normal', long: 'Long' };
 export const dailyStatusLabels: Record<DailyStatus, string> = { upcoming: 'À venir', open: 'Ouvert', closed: 'Fermé', cancelled: 'Annulé' };
@@ -71,7 +72,9 @@ export function dailyContentText(game: DailyGame, count: number): string {
   if (game === 'quiz') return plural(count, 'question', 'questions');
   if (game === 'memory') return plural(count, 'paire', 'paires');
   if (game === 'sentence') return plural(count, 'phrase', 'phrases');
-  if (game === 'articles') return plural(count, 'nom', 'noms');
+  if (game === 'articles' || game === 'genders' || game === 'plurals') return plural(count, 'nom', 'noms');
+  if (game === 'verbs') return plural(count, 'verbe', 'verbes');
+  if (game === 'cases') return plural(count, 'élément', 'éléments');
   return plural(count, 'mot', 'mots');
 }
 
@@ -92,6 +95,7 @@ export function dailyCount(game: DailyGame | 'random', length: DailyLength): str
   const counts: Record<DailyGame, number[]> = {
     quiz: [5, 10, 20], memory: [4, 6, 8], sentence: [3, 5, 8], articles: [20, 30, 40], speed: [20, 30, 40],
     match: [5, 10, 15], typing: [5, 10, 15], listening: [5, 10, 15],
+    genders: [8, 12, 20], plurals: [8, 12, 20], cases: [8, 12, 20], verbs: [8, 12, 20],
   };
   return dailyContentText(game, counts[game][index]);
 }

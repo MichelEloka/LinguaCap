@@ -14,7 +14,7 @@
 import { newId } from './mock-api';
 import { abandonLiveRound, insertLiveRound, liveProgress, liveRound, type LiveItem } from './mock-games';
 import { speed } from './mock-live-quiz';
-import type { GameAnswer, RoundGameId } from './games';
+import { isSortGame, type GameAnswer, type RoundGameId } from './games';
 import type { LiveRace, LiveRaceRunner, RunnerState } from './live-race';
 import type { MatchKind, MatchOpponent } from './live-linguaklar';
 
@@ -39,7 +39,8 @@ export interface RaceRoom {
   seats: { id: string; name: string; fake: boolean; leftAt: number | null }[];
 }
 
-/** Plan d'un joueur fictif : une réponse toutes les 2 à 4 s, juste à 75 % environ ; Paires cachées : quelques coups manqués. */
+/** Plan d'un joueur fictif : une réponse toutes les 2 à 4 s, juste à 75 % environ ; Paires cachées : quelques coups manqués ;
+ * jeux de classement (EVO-158) : un peu plus lent (la règle se lit après chaque réponse), −5 par erreur au Genre avancé. */
 function planOf(game: RoundGameId, items: number, startsAt: number, index: number): { plan: Step[]; end: number } {
   let seed = (startsAt + index * 7919) % 2147483647;
   const next = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
@@ -54,7 +55,7 @@ function planOf(game: RoundGameId, items: number, startsAt: number, index: numbe
   let streak = 0;
   let misses = 0;
   while (answered < goal) {
-    at += (2000 + next() * 2000) * (game === 'sentence' ? 3 : game === 'memory' ? 1.6 : 1);
+    at += (2000 + next() * 2000) * (game === 'sentence' ? 3 : game === 'memory' || isSortGame(game) ? 1.6 : 1);
     if (at > limit) break;
     const right = game === 'memory' ? true : next() < .75;
     if (game === 'memory' && next() < .35) misses++;
@@ -63,6 +64,7 @@ function planOf(game: RoundGameId, items: number, startsAt: number, index: numbe
     streak = right ? streak + 1 : 0;
     score = game === 'memory' ? Math.max(0, 100 * correct - 10 * misses - Math.floor(at / 2000))
       : game === 'sentence' ? score + (right ? 20 : 0)
+        : isSortGame(game) ? Math.max(0, 10 * correct + (game === 'genders' ? -5 : 0) * (answered - correct))
         : timedGame(game) ? Math.max(0, score + (right ? 10 : -5)) : score + (right ? 10 : 0);
     plan.push({ at: at * scale, answered, correct, score, streak, last: right });
   }

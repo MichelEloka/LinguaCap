@@ -67,6 +67,7 @@ class LevelDrawsTest {
         GamePools.Pool pool = pool(60, 10, 12);
         for (String length : LevelDraws.LENGTHS) {
             for (String game : LevelDraws.GAMES) {
+                if (SortGames.is(game)) continue; // jeux de classement : SortGamesTest (vrais mots)
                 LevelDraws.Draw draw = LevelDraws.draw(game, length, pool, new Random(7));
                 assertNotNull(draw, game + " " + length);
                 int expected = LevelDraws.count(game, length);
@@ -111,7 +112,8 @@ class LevelDrawsTest {
         assertFalse(few.contains(GameRules.SPEED));
         assertFalse(few.contains(GameRules.ARTICLES));
         assertFalse(few.contains(GameRules.SENTENCE));
-        assertEquals(LevelDraws.GAMES, LevelDraws.availableGames(pool(40, 0, 5)));
+        assertEquals(LevelDraws.GAMES.stream().filter(game -> !SortGames.is(game)).toList(),
+                LevelDraws.availableGames(pool(40, 0, 5)));
         assertTrue(LevelDraws.availableGames(pool(0, 0, 0)).isEmpty());
         assertNull(LevelDraws.draw(GameRules.MEMORY, LevelDraws.LONG, pool(6, 0, 0), new Random(1)));
         assertNull(LevelDraws.draw(GameRules.MATCH, LevelDraws.SHORT, null, new Random(1)));

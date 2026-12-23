@@ -216,6 +216,8 @@ Une catégorie masquée disparaît de la cloche, des vignettes et de l’apparei
 | Défi LinguaKlar annulé après son annonce (aux élèves prévenus) | `game_daily_cancelled` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/jeux/defi-du-jour` | avis |
 | Défi LinguaKlar fermé : sa place au classement du niveau (à chaque joueur classé) | `game_daily_results` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/jeux/defi-du-jour?defi=<id>` | avis |
 
+Jeux de classement (EVO-158 : Genre avancé, Pluriels, Prépositions et cas, Verbes) : aucun genre nouveau. Leurs défis en différé, parties rapides, défis en direct et défis LinguaKlar reprennent les genres ci-dessus, avec le nom du jeu dans le texte (« Défi LinguaKlar : Pluriels », « Niveau A2 · Verbes, 12 verbes : ouvert 24 heures. … »).
+
 ## Évaluations
 
 | Événement | Genre | Catégorie | Avis | Vignette | Appareil | Lien | Texte poussé |
