@@ -67,7 +67,8 @@ final class AdminRights {
     /**
      * Programmer et annuler les quiz « LinguaKlar » ouverts à tout un niveau (EVO-140), au nom de LinguaKlar (jamais au
      * nom de l'administrateur) ; EVO-156 : banques de questions de ces quiz ; EVO-161 : envoyer aussi des défis LinguaKlar
-     * (un jeu ou un quiz court) aux élèves d'un niveau. Délégable.
+     * (un jeu ou un quiz court) aux élèves d'un niveau ; EVO-160 : tenir le lexique LinguaKlar des jeux (ajouter, modifier,
+     * masquer, rétablir un mot) et accepter ou refuser les mots signalés « ce mot existe » par les élèves. Délégable.
      */
     static final String QUIZZES_LINGUAKLAR = "quizzes.linguaklar";
     /**

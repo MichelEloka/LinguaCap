@@ -215,10 +215,15 @@ Une catégorie masquée disparaît de la cloche, des vignettes et de l’apparei
 | Défi LinguaKlar ouvert : défi du jour (17 h) ou défi envoyé par l’équipe (aux élèves du niveau, 2 000 au plus, EVO-161) | `game_daily` | `game` | oui | 6 s | oui, pour les 200 plus actifs qui ont un appareil, jamais de 21 h à 8 h (un défi ouvert la nuit s’annonce à 8 h) | `/espace/jeux/defi-du-jour?defi=<id>` | avis |
 | Défi LinguaKlar annulé après son annonce (aux élèves prévenus) | `game_daily_cancelled` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/jeux/defi-du-jour` | avis |
 | Défi LinguaKlar fermé : sa place au classement du niveau (à chaque joueur classé) | `game_daily_results` | `game` | oui | 6 s | oui, sauf de 21 h à 8 h | `/espace/jeux/defi-du-jour?defi=<id>` | avis |
+| Mot signalé « ce mot existe » accepté par l’équipe (à chaque élève qui l’avait signalé, EVO-160) : il compte dès la prochaine partie, les scores déjà enregistrés ne changent pas | `game_word_accepted` | `game` | oui | 6 s | oui | `/espace/jeux` | avis |
+| Mot signalé refusé, avec le motif (à chaque élève qui l’avait signalé, EVO-160) | `game_word_refused` | `game` | oui | 6 s | oui | `/espace/jeux` | « Mot signalé non retenu », « Ouvrez LinguaKlar pour lire la réponse de l’équipe. » (ni le mot ni le motif) |
+| Nouveau mot signalé à relire (administrateurs qui ont le droit « Quiz LinguaKlar », EVO-160) | `todo_word_reports` | `todo` | non | À traiter | oui | `/espace/quiz-linguaklar/lexique?onglet=signalements` | « N nouveaux mots signalés à relire » |
 
 Jeux de classement (EVO-158 : Genre avancé, Pluriels, Prépositions et cas, Verbes) : aucun genre nouveau. Leurs défis en différé, parties rapides, défis en direct et défis LinguaKlar reprennent les genres ci-dessus, avec le nom du jeu dans le texte (« Défi LinguaKlar : Pluriels », « Niveau A2 · Verbes, 12 verbes : ouvert 24 heures. … »).
 
 Jeux de grille (EVO-159 : Stadt, Land, Fluss, Conjugaison, Déclinaison) : aucun genre nouveau. Leurs défis en différé, parties rapides, défis en direct et défis LinguaKlar reprennent les genres ci-dessus, avec le nom du jeu dans le texte (« Défi LinguaKlar : Stadt, Land, Fluss », « Niveau B1 · Conjugaison, 4 tableaux : ouvert 24 heures. … », « Stadt, Land, Fluss, 5 colonnes »).
+
+Jeux de lettres (EVO-160 : Moisson de mots, Mot-fleuve, Lettres mêlées) : leurs défis en différé, parties rapides, défis en direct et défis LinguaKlar reprennent les genres ci-dessus, avec le nom du jeu dans le texte (« Défi LinguaKlar : Moisson de mots », « Moisson de mots, 1 tirage de 2 minutes », « Mot-fleuve, 5 tirages », « Lettres mêlées, 8 mots »). Le signalement « ce mot existe » d’un élève (`learning.word_reported`, Stadt, Land, Fluss et jeux de lettres) ne crée pas d’avis : l’équipe le voit dans l’« À traiter » `word_reports` ; la décision donne `game_word_accepted` ou `game_word_refused`, jamais à l’auteur de la décision, et ne cite jamais le sens proposé par un élève.
 
 ## Évaluations
 
@@ -301,6 +306,7 @@ Ces comptes sont calculés en direct par `NotificationResource`, pas stockés. Q
 | Certificats de langue | `language_certificates` | administration | `/espace/utilisateurs?onglet=certificats` |
 | Demandes pour devenir professeur | `teacher_applications` | administration | `/espace/utilisateurs?onglet=demandes` |
 | Copies d’examen de passage | `certification_grading` | correcteur indépendant | `/espace/corrections?onglet=certification` |
+| Mots signalés « ce mot existe » (comptés par mot, EVO-160) | `word_reports` | administration avec le droit « Quiz LinguaKlar » | `/espace/quiz-linguaklar/lexique?onglet=signalements` |
 
 ## Vignettes dans l’appli
 
