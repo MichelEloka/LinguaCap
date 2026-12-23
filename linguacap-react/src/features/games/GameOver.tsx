@@ -52,7 +52,7 @@ export function GameOver({ token, result, onReplay, replayLabel = 'Rejouer', can
   const challenge = result.challenge;
   return (
     <section className="gm-over gm-stage" aria-labelledby="gm-over-title" role="status">
-      <h2 id="gm-over-title">{gameLabels[result.game].label} : partie terminée</h2>
+      <h2 id="gm-over-title">{`${gameLabels[result.game].label} : partie terminée`}</h2>
       <p className="gm-over-score">{result.score}<small> / {result.maxScore} points</small></p>
       <ul className="gm-badges">
         {result.personalBest && !tooFast && <li className="is-best"><Trophy size={15} aria-hidden="true" /> Nouveau record !</li>}
