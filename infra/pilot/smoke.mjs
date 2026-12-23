@@ -8711,7 +8711,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   await runJob();
   await runJob('notifications');
   assert.ok((await v3Notices(ida.token)).some((item) => item.kind === 'game_daily_results' && item.link === dailyLink
-    && /: (seul joueur classé|place 1 sur \d+), \d+ points\.$/.test(item.body)), 'Résultats annoncés avec la place');
+    && /: (seul joueur classé|place 1 sur \d+), \d+ points?\.$/.test(item.body)), 'Résultats annoncés avec la place');
   assert.equal((await post(`/learning/daily-challenges/${daily161.id}/play`, lou.token, { clientId: randomUUID() }, 409)).message,
     'Ce défi est fermé : retrouvez son classement, un nouveau défi arrive chaque jour à 17 h.');
   assert.ok((await api('/learning/daily-challenges', ida.token)).recent.some((challenge) => challenge.id === daily161.id
