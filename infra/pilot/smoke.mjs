@@ -8721,9 +8721,9 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   }
   v7Chief(false);
 
-  // 5. Fermeture : avis de résultats à chaque joueur classé.
-  localSql(local.container, `update learning.daily_challenges set closes_at = now() - interval '1 second'
-    where id = '${daily161.id}';`);
+  // 5. Fermeture : avis de résultats à chaque joueur classé, une fois passé le délai de grâce des dernières manches (15 s).
+  localSql(local.container, `update learning.daily_challenges set opens_at = least(opens_at, now() - interval '10 minutes'),
+    closes_at = now() - interval '1 minute' where id = '${daily161.id}';`);
   await runJob();
   await runJob();
   await runJob('notifications');
