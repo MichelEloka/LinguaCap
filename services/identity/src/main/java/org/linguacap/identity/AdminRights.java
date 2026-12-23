@@ -66,7 +66,8 @@ final class AdminRights {
     static final String CERTIFICATES_EXEMPT = "certificates.exempt";
     /**
      * Programmer et annuler les quiz « LinguaKlar » ouverts à tout un niveau (EVO-140), au nom de LinguaKlar (jamais au
-     * nom de l'administrateur). Délégable.
+     * nom de l'administrateur) ; EVO-156 : banques de questions de ces quiz ; EVO-161 : envoyer aussi des défis LinguaKlar
+     * (un jeu ou un quiz court) aux élèves d'un niveau. Délégable.
      */
     static final String QUIZZES_LINGUAKLAR = "quizzes.linguaklar";
     /**

@@ -929,6 +929,27 @@ class ForwardingTest {
         }
         authorized().when().get("/api/v1/learning/live/matches").then().statusCode(404);
         authorized().when().get("/api/v1" + live + "/progress").then().statusCode(404);
+        // EVO-161 : défi LinguaKlar du jour et envois de l'équipe, sans jeton ni paramètre.
+        String daily = "/learning/daily-challenges";
+        for (String read : new String[] {daily, daily + "/" + RESOURCE_ID, daily + "/admin"}) {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + read).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + read), read);
+            assertNull(Stub.HEADERS.get("/v1" + read).get("authorization"), read);
+        }
+        for (String written : new String[] {daily + "/" + RESOURCE_ID + "/play", daily + "/admin", daily + "/admin/preview",
+                daily + "/admin/" + RESOURCE_ID + "/cancel"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
+            assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
+            assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
+        }
+        for (String unknown : new String[] {daily + "/scheduled", daily + "/admin/" + RESOURCE_ID}) {
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
+        }
+        authorized().when().get("/api/v1" + daily + "?level=A1").then().statusCode(400);
+        authorized().when().get("/api/v1" + daily + "/" + RESOURCE_ID + "/play").then().statusCode(404);
+        authorized().when().get("/api/v1/internal/learning/daily-challenges/scheduled").then().statusCode(404);
     }
 
     /** EVO-137 : rencontres en ligne relayées à Apprentissage, sans jeton ; seul learnerId (UUID) suit la lecture. */
