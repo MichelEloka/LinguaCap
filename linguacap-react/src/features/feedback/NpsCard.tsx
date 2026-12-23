@@ -5,6 +5,7 @@
  * autre invitation à noter). Un commentaire facultatif devient un avis lu par l'administration.
  */
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { TextAreaField } from '../../design/kit-form';
 import { CheckCircle2, HeartHandshake } from 'lucide-react';
 import type { AccountRole } from '../../integration/api';
 import { feedbackLimits, feedbackTextProblem, sendNps } from '../../integration/feedback';
@@ -88,10 +89,9 @@ export function NpsCard({ token, role }: { token: string; role: AccountRole }) {
         <div className="fb-nps-ends" aria-hidden="true"><span>Pas du tout probable</span><span>Très probable</span></div>
       </div>
       {score !== null && (
-        <div className="fb-comment">
-          <label htmlFor={commentId}>{score >= 9 ? 'Qu’est-ce qui vous plaît le plus ?' : 'Que faudrait-il améliorer en priorité ?'} <span>(facultatif)</span></label>
-          <textarea id={commentId} rows={2} maxLength={feedbackLimits.text} value={comment} onChange={(event) => { setComment(event.target.value); setError(''); }} />
-        </div>
+        <TextAreaField id={commentId} className="fb-comment" optional rows={2} maxLength={feedbackLimits.text} value={comment}
+          label={score >= 9 ? 'Qu’est-ce qui vous plaît le plus ?' : 'Que faudrait-il améliorer en priorité ?'}
+          onChange={(event) => { setComment(event.target.value); setError(''); }} />
       )}
       {error && <p className="inline-message warning" role="alert">{error}</p>}
       <div className="fb-prompt-actions">
