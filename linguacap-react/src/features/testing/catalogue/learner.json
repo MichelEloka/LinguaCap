@@ -1612,9 +1612,11 @@
       "where": "/espace/jeux/ecrire",
       "steps": [
         "Dans « Jeux », ouvrir « Écrire le mot », puis cliquer « Jouer seul » et « Écrire les mots ».",
-        "Écrire une réponse exacte, une réponse avec une petite faute, un nom sans article, puis toucher « Je ne sais pas ». Essayer les boutons ä, ö, ü, ß."
+        "Écrire une réponse exacte, puis une réponse avec une petite faute, un nom sans son article (ou avec le mauvais), un mot sans tréma (« fur » pour « für ») ; pour un nom, choisir l’article avec les boutons der, die, das ou le taper devant le mot.",
+        "Sur un autre mot, toucher « Indice », puis répondre ; sur un autre encore, toucher « Je ne sais pas ».",
+        "Essayer les boutons ä, ö, ü, ß (et leurs majuscules) au milieu d’un mot, puis, après une réponse, « Écouter »."
       ],
-      "expected": "« Exact ! », « Presque » (faute de frappe, majuscule, article oublié, ae pour ä) ou « Pas tout à fait », avec le mot juste, son article coloré et un exemple ; Entrée vérifie puis passe au mot suivant. Les lettres s’insèrent à l’endroit du curseur."
+      "expected": "La traduction s’affiche en grand avec la nature du mot (« Nom · avec son article », « Verbe »…) et un champ large. Le verdict se lit sans les couleurs : coche « Juste ! », ≈ « Presque juste » ou croix « Pas tout à fait » / « Voici la réponse », avec les points (« +10 », « +5 », « aucun point »). Un presque juste dit en une phrase ce qui manque (« N’oubliez pas l’article : der. », « Il manque le tréma : ü. », « Presque : deux lettres inversées. ») et marque les lettres à corriger, soulignées dans la bonne réponse et barrées dans « Vous avez écrit ». L’indice montre la première lettre et le nombre de lettres (« Commence par G · 2 mots : 5 + 6 lettres »), jamais l’article, et coûte 5 points (« Juste, avec l’indice », « +5 · −5 pour l’indice »). Les lettres allemandes s’insèrent à l’endroit du curseur sans fermer le clavier du téléphone. « Écouter » lit le son du cours, sinon la voix allemande de l’appareil. Le mot manqué revient en fin de partie avec « Deuxième chance · +5 ». Entrée vérifie puis passe au mot suivant. Une phrase à compléter (« Ich heiße … ») n’est jamais proposée."
     },
     {
       "id": "learner.cartes.jeu-ecoute",
@@ -1623,9 +1625,22 @@
       "where": "/espace/jeux/ecoute",
       "steps": [
         "Dans « Jeux », ouvrir « Écoute », puis cliquer « Jouer seul » et « Écouter les mots », son activé.",
-        "Réécouter avec le bouton (ou Espace), choisir une traduction (ou 1 à 4), puis « Mot suivant »."
+        "Réécouter avec le grand bouton (ou Espace, ou R), puis « Lentement » (ou L).",
+        "Choisir une traduction (au doigt ou avec les touches 1 à 4), une fois juste et une fois faux, puis « Mot suivant » (ou Entrée)."
       ],
-      "expected": "Le mot se fait entendre à son arrivée (son du module, sinon voix allemande de l’appareil) ; après le choix, la bonne traduction est en vert, une erreur en rouge, et le mot allemand s’affiche."
+      "expected": "Le mot se fait entendre à son arrivée : son du cours, sinon voix allemande de l’appareil ; « Lentement » le redit plus lentement. Quatre grandes propositions numérotées, toutes de vraies traductions d’autres mots, jamais une autre traduction juste du même mot. Après le choix, le mot allemand s’affiche (article en couleur, pluriel), la bonne réponse porte « bonne réponse » et une coche, un choix faux « votre choix » et une croix ; le verdict bref dit « Juste : … » ou « Non : … » avec les points (« +10 », « aucun point »). Le mot manqué revient en fin de partie avec « Deuxième chance · +5 ». Sans son possible (son coupé par l’appareil, aucune voix allemande), l’écran le dit (« Pas de son sur cet appareil : voici le mot écrit. ») et montre le mot écrit : la partie continue."
+    },
+    {
+      "id": "learner.cartes.jeu-ecrire-ecoute-clavier",
+      "area": "cartes",
+      "title": "Écrire le mot et Écoute : clavier, lecteur d’écran et téléphone",
+      "where": "/espace/jeux/ecrire",
+      "steps": [
+        "Jouer une partie d’Écrire le mot et une partie d’Écoute au clavier seul (Tab, Entrée, 1 à 4, Espace, L).",
+        "Rejouer avec un lecteur d’écran (NVDA, VoiceOver ou TalkBack) et l’option « Réduire les animations » du système.",
+        "Sur un téléphone (390 px de large), jouer une partie entière de chacun, clavier du téléphone ouvert pour Écrire le mot."
+      ],
+      "expected": "Le contour de l’élément qui a le focus est bien visible ; après une réponse, le focus passe sur « Mot suivant ». Le lecteur d’écran annonce le verdict, la bonne réponse, l’écart d’un presque juste et les points ; la nature du mot et l’indice sont lus avec le champ. En haut, points, justes, erreurs et série restent lisibles. Sur téléphone, rien ne déborde, la barre du bas de l’espace s’efface pendant la partie, les lettres allemandes et les boutons restent atteignables au-dessus du clavier ; rien ne tremble ni ne glisse avec « Réduire les animations »."
     },
     {
       "id": "learner.cartes.jeu-chrono",
@@ -1664,6 +1679,32 @@
         "Refaire un tour avec l’interface en anglais (« Mon profil › Préférences », « English »)."
       ],
       "expected": "Même plateau partout ; sur tout le niveau, au défi du jour et en direct, le chrono est celui de la partie et aucune carte ne revient. La même liste « Les mots de la partie » suit le score du défi du jour, le classement final en direct et la correction d’une partie jouée. En direct, aucune révision n’est envoyée par l’appareil : seuls les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui comptent une fois. En anglais, les traductions, consignes, verdicts et la liste sont en anglais ; les mots allemands restent en allemand."
+    },
+    {
+      "id": "learner.cartes.jeux-fin-ecrire-ecoute",
+      "area": "cartes",
+      "title": "Écrire le mot et Écoute : fin de partie et liste des mots",
+      "where": "/espace/jeux/ecrire",
+      "steps": [
+        "Finir une partie d’Écrire le mot avec un presque juste, un indice et un « Je ne sais pas », puis une partie d’Écoute avec une erreur, en jouant « Avec vos cartes du jour ».",
+        "Dans la liste des mots, toucher « Écouter » sur un mot, puis « Afficher » les mots justes s’ils sont repliés.",
+        "Cliquer « Rejouer », puis, sur une autre fin de partie, « Défier un camarade »."
+      ],
+      "expected": "La fin donne le score, le nombre de mots réussis, le record et le rang, « Meilleure série : N d’affilée » et le nombre de cartes révisées. « Les mots de la partie » : d’abord « À revoir » (presque juste et indice compris), avec ce qui a été écrit (ou « Sans réponse ») et l’écart, « Trouvé avec l’indice » ou « Indice pris », la traduction choisie barrée pour Écoute, « Retrouvé ensuite : +5 » ou « Manqué de nouveau ensuite » ; puis « Justes du premier coup ». « Écouter » lit le son du cours, ou la voix allemande de l’appareil. « Rejouer » relance une partie avec les cartes suivantes (« Revenir au jeu » quand il n’en reste plus). Les réponses comptent comme des révisions dans « Mes cartes » : une seule par réponse, « Difficile » pour un presque juste ou un mot trouvé avec l’indice, « À revoir » pour un mot faux.",
+      "condition": "Élève qui a des cartes à revoir"
+    },
+    {
+      "id": "learner.cartes.jeux-partout-ecrire-ecoute",
+      "area": "cartes",
+      "title": "Écrire le mot et Écoute : tout le niveau, défi du jour, en direct et corrections",
+      "where": "/espace/jeux",
+      "steps": [
+        "Jouer « Écrire le mot · tout le niveau » et « Écoute · tout le niveau ».",
+        "Jouer le défi LinguaKlar du jour quand il porte sur l’un des deux jeux.",
+        "Lancer une partie rapide en direct de chacun des deux jeux et la finir ; ouvrir ensuite la correction d’une partie jouée depuis l’historique ou un défi.",
+        "Refaire un tour avec l’interface en anglais (« Mon profil › Préférences », « English »)."
+      ],
+      "expected": "Même plateau partout ; sur tout le niveau et au défi du jour, Écoute fait entendre le son du cours (voix de l’appareil en direct) ; aucune carte ne revient (seulement en partie seule avec vos cartes du jour). La même liste « Les mots de la partie » suit le score du défi du jour, le classement final en direct et la correction d’une partie jouée. En direct, aucune révision n’est envoyée par l’appareil : seuls les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui comptent une fois (« Difficile » pour un presque juste). En anglais, les traductions, consignes, verdicts, l’écart d’un presque juste et la liste sont en anglais ; les mots allemands restent en allemand."
     },
     {
       "id": "learner.cartes.mots-en-anglais",
