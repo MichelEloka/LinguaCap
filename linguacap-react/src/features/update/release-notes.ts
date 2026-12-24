@@ -40,6 +40,50 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 'v2026.12.24.1',
+    date: '2026-12-24',
+    title: 'Défi du jour, nouveaux jeux et jeux refaits',
+    notes: {
+      all: [
+        'Textes juridiques du 26 décembre 2026 (validation des comptes invités, messages de l’équipe, profil des camarades, défis et parties en direct, défi LinguaKlar du jour), à accepter une fois.',
+        'Les notifications s’affichent en vignettes ; rien ne vous dérange pendant une séance, un exercice, un examen ou une partie : un résumé arrive à la fin.',
+        'Les conversations sont rangées en trois onglets, Personnes, Groupes et École, et l’équipe LinguaKlar peut vous écrire.',
+        'Formulaires et écrans revus dans toute l’application, plus clairs à toutes les tailles d’écran.',
+      ],
+      learner: [
+        'Nouveau : le Défi LinguaKlar du jour. Chaque jour à 17 h, un jeu ou un quiz court tiré des cours de votre niveau, ouvert 24 heures, avec le classement du niveau.',
+        'Dix nouveaux jeux : Genre avancé, Pluriels, Prépositions et cas, Verbes, Stadt, Land, Fluss, Conjugaison, Déclinaison, Moisson de mots, Mot-fleuve et Lettres mêlées.',
+        'Tous les jeux ont été refaits : plus lisibles, jouables au clavier, avec les mêmes boutons partout et, à la fin, les mots ou les questions à revoir avec le son du cours.',
+        'Pendant une partie au téléphone ou à la tablette, la barre du bas s’efface pour laisser toute la place au jeu.',
+        'Jouez à chaque jeu avec les mots de tout votre niveau, seul, en défi ou en direct avec un à trois élèves du niveau ; un quiz se joue en 5, 10 ou 20 questions.',
+        'Le profil d’un camarade montre sa progression, ses meilleurs scores et le bilan de vos défis ; défiez-le en direct, il a 2 minutes pour accepter.',
+        '« Mes progrès » réunit vos statistiques et vos résultats ; « Mon calendrier » montre vos séances au jour, à la semaine ou au mois.',
+        'Un mot refusé dans un jeu existe vraiment ? « Ce mot existe ? » le signale à l’équipe.',
+      ],
+      teacher: [
+        '« Calendrier » : vos séances et vos rencontres au jour, à la semaine, au mois ou en liste.',
+        'Quiz en direct au vidéoprojecteur : réponses lettrées, répartition sur chaque réponse, raccourcis clavier, résultats par élève ou par question.',
+        'Les classements de vos classes comptent tous les nouveaux jeux ; scores et défis restent comparables avec les parties d’avant.',
+      ],
+      school: [
+        'Le fil de l’école est signalé dans les notifications, et les demandes d’adhésion arrivent dans la cloche du principal.',
+      ],
+      admin: [
+        'Écrivez à tout compte dans la conversation « L’équipe LinguaKlar » (droit « Écrire aux utilisateurs »).',
+        'Les comptes invités autrement que par l’administration attendent la validation de l’équipe.',
+        'Quiz LinguaKlar › Banques de questions : versions, éditeur et import.',
+        'Défis LinguaKlar : envoyez un jeu ou un quiz aux élèves d’un ou plusieurs niveaux, avec l’aperçu du tirage.',
+        'Lexique des jeux : ajouter ou masquer des mots, thèmes de Stadt, Land, Fluss, mots signalés dans « À traiter ».',
+      ],
+      follower: [
+        'Une conversation avec l’équipe LinguaKlar.',
+      ],
+      tester: [
+        'Nouvelles fiches pour les nouveaux jeux et pour tous les jeux refaits.',
+      ],
+    },
+  },
+  {
     version: 'v2026.12.22.8',
     date: '2026-12-22',
     title: 'Quiz LinguaKlar et parties rapides',
