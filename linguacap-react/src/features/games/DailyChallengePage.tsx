@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CalendarClock, Clock, ListOrdered, Medal, Play, Trophy, Users } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Clock, Flame, ListOrdered, Medal, Play, Trophy, Users } from 'lucide-react';
 import { Badge, PageHeading } from '../../components/ui';
 import { Callout, Drawer, SkeletonCard } from '../../design/kit';
 import { LogoMark } from '../../components/Logo';
@@ -28,7 +28,7 @@ import {
 } from '../../integration/daily-challenges';
 import { errorText, newClientId } from '../exchanges/common';
 import { rankText } from '../live-quiz/live-ui';
-import { countText, GameOverFeedbackSlot } from './GameOver';
+import { countText, GameOverFeedbackSlot, streakText } from './GameOver';
 import { RoundCorrections } from './RoundCorrections';
 import { RoundPlay } from './RoundPlay';
 import './games.css';
@@ -311,6 +311,7 @@ function DailyOver({ token, challenge, round, result, onBoard, onBack }: {
             <li className="is-best"><Medal size={15} aria-hidden="true" /> {`${rankText(mine.rank)} sur ${detail.challenge.players} au niveau ${challenge.levelCode}`}</li>
           )}
           <li>{countText(result)}</li>
+          {streakText(result) && <li><Flame size={15} aria-hidden="true" /> {streakText(result)}</li>}
           {result.personalBest && !tooFast && result.game !== 'quiz' && <li className="is-best"><Trophy size={15} aria-hidden="true" /> Nouveau record !</li>}
           {tooFast && <li className="is-warning">Partie trop rapide : elle ne compte pas au classement du défi.</li>}
           {result.flags.includes('late') && <li className="is-warning">Les réponses données après le temps imparti ne comptent pas.</li>}

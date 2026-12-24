@@ -147,6 +147,12 @@ export interface GameDetail {
   answers?: GridWord[] | null; cells?: CellCheck[] | null;
   /** EVO-160 : mots écrits d'un tirage de lettres, dans l'ordre ; `reportable` : un mot refusé peut se signaler. */
   words?: LetterProposal[] | null; reportable?: boolean | null;
+  /**
+   * EVO-147, Der, die, das chrono : pluriel du cours (« Lampen », sans article), nom manqué revenu plus loin (vrai :
+   * retrouvé, +5 ; faux : manqué de nouveau ; absent : pas revenu) et son du cours (partie seule sur les cours vus).
+   * `expected` donne l'article, `given` l'article d'une erreur et `note` la règle du genre quand elle est sûre.
+   */
+  plural?: string | null; recovered?: boolean | null; audio?: LexiconAudio | null;
 }
 export type ChallengeEntryStatus = 'pending' | 'played' | 'won' | 'declined' | 'expired';
 export interface GameResult {
@@ -155,6 +161,8 @@ export interface GameResult {
   details: GameDetail[]; challenge: { challengeId: string; status: ChallengeEntryStatus; targetScore: number | null; beaten: boolean } | null;
   /** EVO-147, Paires cachées seulement : coups joués et coups de pouce pris. */
   moves?: number; hints?: number;
+  /** EVO-147, Der, die, das chrono seulement : plus longue série de bonnes réponses (retours compris), sans effet sur les points. */
+  bestStreak?: number;
 }
 export interface SentenceCheck {
   correct: boolean; attemptsLeft: number; solution: string | null;
@@ -289,6 +297,12 @@ export const checkSentence = (token: string, roundId: string, itemId: string, or
  */
 export const answerQuiz = (token: string, roundId: string, itemId: string, choice: string | null) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, choice } });
+/**
+ * EVO-147, Der, die, das chrono : article donné pour un nom, vérifié tout de suite (`solution` : « die Lampe »,
+ * `attemptsLeft` 1 quand le nom manqué pourra revenir) ; `atMs` : instant de la réponse depuis le début de la manche.
+ */
+export const answerArticle = (token: string, roundId: string, itemId: string, choice: 'der' | 'die' | 'das', atMs: number) =>
+  requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, choice, atMs } });
 /** Tableau d'un jeu de grille (EVO-159) : cases écrites (identifiant → texte), corrigées une fois pour toutes. */
 export const answerTable = (token: string, roundId: string, itemId: string, cells: Record<string, string>) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, cells } });

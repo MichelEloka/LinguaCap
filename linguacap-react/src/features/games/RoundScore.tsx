@@ -4,10 +4,10 @@
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Medal, Swords, Trophy } from 'lucide-react';
+import { Flame, Medal, Swords, Trophy } from 'lucide-react';
 import { gameLabels, scoreText, type GameResult, type RoundGameId } from '../../integration/games';
 import { ChallengeDialog } from './ChallengeDialog';
-import { GameOverFeedbackSlot } from './GameOver';
+import { GameOverFeedbackSlot, streakText } from './GameOver';
 import './games.css';
 
 export function RoundScore({ token, result }: { token: string; result: GameResult }) {
@@ -21,6 +21,7 @@ export function RoundScore({ token, result }: { token: string; result: GameResul
         {!result.personalBest && result.previousBest !== null && <li>Votre record : {scoreText(result.previousBest)}</li>}
         {result.weekBest !== null && <li>Meilleur de la semaine : {scoreText(result.weekBest)}</li>}
         {result.challenge?.beaten && <li className="is-best">Défi battu, bravo !</li>}
+        {streakText(result) && <li><Flame size={15} aria-hidden="true" /> {streakText(result)}</li>}
         {tooFast && <li className="is-warning">Partie trop rapide : elle ne compte ni pour les classements ni pour les défis.</li>}
       </ul>
       <div className="gm-actions">
