@@ -550,12 +550,18 @@ public class GameResource {
             return new GameResult[] {done};
         });
         if (result[0] == null) throw HttpError.conflict(EXPIRED);
-        return GameRules.ARTICLES.equals(result[0].game()) ? withNounSounds(result[0], played[0]) : result[0];
+        return spokenGame(result[0].game()) ? withNounSounds(result[0], played[0]) : result[0];
+    }
+
+    /** EVO-147 : jeux dont la liste de la fin fait écouter les mots (Der, die, das chrono, Relier les mots, Contre-la-montre). */
+    private static boolean spokenGame(String game) {
+        return GameRules.ARTICLES.equals(game) || GameRules.MATCH.equals(game) || GameRules.SPEED.equals(game);
     }
 
     /**
-     * EVO-147 : son du cours de chaque nom de Der, die, das chrono, ajouté à sa correction (adresse temporaire reçue de
-     * Médias, jamais gardée avec le résultat) ; la correction reste sans son si Médias ne répond pas.
+     * EVO-147 : son du cours de chaque mot de Der, die, das chrono, de Relier les mots et de Contre-la-montre, ajouté à sa
+     * correction (adresse temporaire reçue de Médias, jamais gardée avec le résultat) ; la correction reste sans son si
+     * Médias ne répond pas.
      */
     private GameResult withNounSounds(GameResult result, RoundRow round) {
         if (round == null || result.details() == null) return result;

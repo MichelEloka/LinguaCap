@@ -190,6 +190,16 @@ final class GameRules {
         }
 
         /**
+         * Carte d'un jeu de cartes avec le pluriel et le segment de son du cours (EVO-147, Relier les mots et
+         * Contre-la-montre : liste des mots de la fin) ; ils ne sont pas servis pendant la partie.
+         */
+        static Item card(String id, String word, String article, String translation, String translationEn,
+                         String partOfSpeech, String facet, String plural, CardRules.AudioRef audio) {
+            return new Item(id, word, article, translation, translationEn, partOfSpeech, facet, null, null, null, null, null,
+                    null, null, null, null, null, null, plural, audio);
+        }
+
+        /**
          * Élément d'un jeu de classement (EVO-158), sans identifiant (donné au tirage) : mot montré, cases, bonne case,
          * forme juste, règle, type de question, indice servi et phrase d'exemple du cours.
          */
@@ -348,6 +358,15 @@ final class GameRules {
             return new Detail(itemId, correct, article, given, rule, null, null, null, null, null, plural, recovered, null);
         }
 
+        /**
+         * Carte de Relier les mots ou de Contre-la-montre (EVO-147) : traduction juste d'une erreur (expected), traduction
+         * reliée par erreur ou traduction montrée à la réponse fausse (given), pluriel du cours, carte manquée revenue et
+         * retrouvée ou non (recovered, Contre-la-montre seul, null si elle n'est pas revenue).
+         */
+        static Detail card(String itemId, boolean correct, String expected, String given, String plural, Boolean recovered) {
+            return new Detail(itemId, correct, expected, given, null, null, null, null, null, null, plural, recovered, null);
+        }
+
         /** Même nom avec le son du cours (adresse temporaire reçue de Médias, jamais gardée avec le résultat). */
         Detail withAudio(LexiconContent.LexiconAudio value) {
             return new Detail(itemId, correct, expected, given, note, points, answers, cells, words, reportable, plural,
@@ -357,7 +376,8 @@ final class GameRules {
 
     /**
      * Résultat recalculé d'une manche ; moves et hints (EVO-147, Paires cachées seulement, null sinon) : coups joués et
-     * coups de pouce pris ; bestStreak (EVO-147, Der, die, das chrono seulement) : plus longue série de bonnes réponses.
+     * coups de pouce pris ; bestStreak (EVO-147, Der, die, das chrono, Relier les mots et Contre-la-montre) : plus longue
+     * série de bonnes réponses.
      */
     record Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags,
                    List<Detail> details, Integer moves, Integer hints, Integer bestStreak) {
@@ -477,6 +497,9 @@ final class GameRules {
                     "fr".equals(item.lang()) ? item.translationEn() : null, item.lang(), item.pair(), null, null, null, null,
                     null, null, "de".equals(item.lang()) ? item.plural() : null, null);
             case ARTICLES -> new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null, null);
+            // EVO-147 : nature du mot (kind : noun, verb…) pour tirer des traductions fausses vraisemblables.
+            case SPEED -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
+                    null, null, null, item.partOfSpeech(), null);
             case SENTENCE -> {
                 List<Token> tokens = new ArrayList<>();
                 List<String> texts = item.tokens() == null ? List.of() : item.tokens();
@@ -569,11 +592,12 @@ final class GameRules {
         Set<String> flags = new LinkedHashSet<>();
         long duration = duration(game, declaredMs, elapsedMs, flags);
         if (MEMORY.equals(game)) return memory(items, answers, duration, flags);
+        if (SPEED.equals(game)) return speedOutcome(items, answers, duration, flags);
         List<Answer> kept = kept(game, items, answers, flags);
         Map<String, Answer> byItem = new LinkedHashMap<>();
         kept.forEach(answer -> byItem.put(answer.itemId(), answer));
-        Set<String> cardIds = new HashSet<>();
-        items.forEach(item -> cardIds.add(item.id()));
+        Map<String, Item> itemsById = new HashMap<>();
+        items.forEach(item -> itemsById.put(item.id(), item));
         int score = 0;
         int correct = 0;
         int wrong = 0;
@@ -583,15 +607,25 @@ final class GameRules {
             boolean timed = timed(game);
             if (answer == null) {
                 // Un jeu chronométré ne compte que les éléments montrés : ceux qui n'ont pas eu de réponse sont ignorés.
-                if (!timed) details.add(new Detail(item.id(), false, expected(game, item)));
+                if (MATCH.equals(game)) details.add(Detail.card(item.id(), false, item.translation(), null, item.plural(), null));
+                else if (!timed) details.add(new Detail(item.id(), false, expected(game, item)));
                 continue;
             }
             int points;
             boolean right;
             switch (game) {
                 case MATCH -> {
-                    right = item.id().equals(text(answer.answer()));
+                    // EVO-147 : deux cartes de même traduction (filet de sécurité, l'interface ne les met pas ensemble) :
+                    // l'une ou l'autre traduction est juste.
+                    Item chosen = itemsById.get(text(answer.answer()));
+                    right = chosen != null && sameMeaning(item, chosen);
                     points = right ? 10 : 0;
+                    if (right) correct++;
+                    else wrong++;
+                    score += points;
+                    details.add(Detail.card(item.id(), right, right ? null : item.translation(),
+                            right || chosen == null ? null : chosen.translation(), item.plural(), null));
+                    continue;
                 }
                 case TYPING -> {
                     Verdict verdict = typed(item.word(), item.article(), item.partOfSpeech(), item.facet(),
@@ -604,16 +638,6 @@ final class GameRules {
                     right = !chosen.isEmpty() && (translationKey(item.translation()).equals(chosen)
                             || item.translationEn() != null && translationKey(item.translationEn()).equals(chosen));
                     points = right ? 10 : 0;
-                }
-                case SPEED -> {
-                    String shown = answer.shownCardId();
-                    Boolean said = answer.answer() != null && answer.answer().isBoolean() ? answer.answer().asBoolean() : null;
-                    if (shown == null || !cardIds.contains(shown) || said == null) {
-                        right = false;
-                    } else {
-                        right = said == item.id().equals(shown);
-                    }
-                    points = right ? 10 : -5;
                 }
                 case ARTICLES -> {
                     String chosen = text(answer.answer());
@@ -628,8 +652,144 @@ final class GameRules {
             details.add(new Detail(item.id(), right, right ? null : expected(game, item)));
         }
         int total = timed(game) ? correct + wrong : items.size();
+        Integer bestStreak = MATCH.equals(game) ? matchStreak(kept, details) : null;
         return new Outcome(Math.max(0, score), rules(game, items.size()).maxScore(), correct, total, duration,
-                List.copyOf(flags), List.copyOf(details));
+                List.copyOf(flags), List.copyOf(details), null, null, bestStreak);
+    }
+
+    /** Relier les mots (EVO-147) : plus longue suite de mots reliés du premier coup, dans l'ordre des réponses. */
+    private static int matchStreak(List<Answer> kept, List<Detail> details) {
+        Map<String, Boolean> right = new HashMap<>();
+        details.forEach(detail -> right.put(detail.itemId(), detail.correct()));
+        int streak = 0;
+        int best = 0;
+        for (Answer answer : kept) {
+            streak = Boolean.TRUE.equals(right.get(answer.itemId())) ? streak + 1 : 0;
+            best = Math.max(best, streak);
+        }
+        return best;
+    }
+
+    /**
+     * Même sens (EVO-147) : même carte, ou même traduction française, ou même traduction anglaise (les deux écrites).
+     * Relier les mots et Contre-la-montre ne comptent jamais faux un sens juste montré par une autre carte.
+     */
+    static boolean sameMeaning(Item item, Item other) {
+        if (item.id().equals(other.id())) return true;
+        String french = translationKey(item.translation());
+        if (!french.isEmpty() && french.equals(translationKey(other.translation()))) return true;
+        String english = translationKey(item.translationEn());
+        return !english.isEmpty() && english.equals(translationKey(other.translationEn()));
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Contre-la-montre (EVO-147)
+
+    /** Points du retour d'une carte manquée retrouvée : ils rendent les 5 points de l'erreur (rien de plus). */
+    static final int SPEED_RECOVERED = 5;
+    /** Autres réponses données au moins entre une carte manquée et son retour (le retour n'est jamais immédiat). */
+    static final int SPEED_RETURN_GAP = 1;
+
+    /**
+     * Réponse retenue de Contre-la-montre : carte, instant, carte dont la traduction était montrée, vrai ou faux dit,
+     * juste ou non, retour d'une carte manquée (back).
+     */
+    record SpeedTurn(String itemId, long atMs, String shownId, Boolean said, boolean correct, boolean back) {}
+
+    /**
+     * Réponses retenues de Contre-la-montre, dans l'ordre du temps : la première réponse de chaque carte, puis, pour une
+     * carte manquée, une seule autre (son retour, joué seul avec les cartes du jour) après au moins une autre réponse
+     * ({@link #SPEED_RETURN_GAP}) ; toute autre réponse est ignorée, comme celles d'après 60,5 s (drapeau late). Juste :
+     * « vrai » dit d'une traduction de même sens ({@link #sameMeaning}), « faux » sinon ; une carte montrée inconnue ou
+     * une réponse qui n'est ni vrai ni faux est fausse.
+     */
+    static List<SpeedTurn> speedTurns(List<Item> items, List<Answer> answers, Set<String> flags) {
+        if (answers == null) return List.of();
+        if (answers.size() > MAX_ANSWERS) throw HttpError.badRequest("Trop de réponses pour cette manche.");
+        Map<String, Item> byId = new LinkedHashMap<>();
+        items.forEach(item -> byId.put(item.id(), item));
+        List<Answer> sorted = new ArrayList<>();
+        for (Answer answer : answers) {
+            if (answer == null || answer.itemId() == null || !byId.containsKey(answer.itemId())) continue;
+            long at = Math.max(0, answer.atMs() == null ? 0 : answer.atMs());
+            if (at > TIMED_CUTOFF_MS) {
+                flags.add(LATE);
+                continue;
+            }
+            sorted.add(new Answer(answer.itemId(), answer.answer(), answer.shownCardId(), at));
+        }
+        sorted.sort(java.util.Comparator.comparingLong(Answer::atMs));
+        Map<String, Integer> firstAt = new HashMap<>();
+        Map<String, Integer> answered = new HashMap<>();
+        Map<String, Boolean> firstRight = new HashMap<>();
+        List<SpeedTurn> turns = new ArrayList<>();
+        for (Answer answer : sorted) {
+            Item item = byId.get(answer.itemId());
+            Item shown = answer.shownCardId() == null ? null : byId.get(answer.shownCardId());
+            Boolean said = answer.answer() != null && answer.answer().isBoolean() ? answer.answer().asBoolean() : null;
+            boolean right = shown != null && said != null && said == sameMeaning(item, shown);
+            String shownId = shown == null ? null : shown.id();
+            int count = answered.getOrDefault(item.id(), 0);
+            if (count == 0) {
+                answered.put(item.id(), 1);
+                firstAt.put(item.id(), turns.size());
+                firstRight.put(item.id(), right);
+                turns.add(new SpeedTurn(item.id(), answer.atMs(), shownId, said, right, false));
+                continue;
+            }
+            boolean back = count == 1 && !firstRight.get(item.id())
+                    && turns.size() - firstAt.get(item.id()) - 1 >= SPEED_RETURN_GAP;
+            if (!back) continue;
+            answered.put(item.id(), 2);
+            turns.add(new SpeedTurn(item.id(), answer.atMs(), shownId, said, right, true));
+        }
+        return List.copyOf(turns);
+    }
+
+    /** Points d'une réponse : +10 juste, −5 fausse ; retour d'une carte manquée : +5 si elle est retrouvée, 0 sinon. */
+    static int speedPoints(SpeedTurn turn) {
+        if (turn.back()) return turn.correct() ? SPEED_RECOVERED : 0;
+        return turn.correct() ? 10 : -5;
+    }
+
+    /**
+     * Bilan de Contre-la-montre (EVO-147), d'après {@link #speedTurns} : +10 par réponse juste, −5 par erreur, +5 pour une
+     * carte manquée retrouvée à son retour (l'erreur est effacée, rien de plus), 0 au moins ; 10 points par carte au plus,
+     * comme avant. correct et total : cartes justes du premier coup et cartes répondues ; bestStreak : plus longue série de
+     * bonnes réponses (retours compris), sans effet sur les points. Correction de chaque carte répondue : traduction juste
+     * d'une erreur (expected), traduction montrée à la réponse fausse (given), pluriel du cours et recovered pour une
+     * carte revenue.
+     */
+    static Outcome speedOutcome(List<Item> items, List<Answer> answers, long duration, Set<String> flags) {
+        List<SpeedTurn> turns = speedTurns(items, answers, flags);
+        tooFast(turns.stream().map(SpeedTurn::atMs).toList(), flags);
+        Map<String, Item> byId = new HashMap<>();
+        items.forEach(item -> byId.put(item.id(), item));
+        int score = 0;
+        int streak = 0;
+        int best = 0;
+        Map<String, SpeedTurn> first = new HashMap<>();
+        Map<String, SpeedTurn> back = new HashMap<>();
+        for (SpeedTurn turn : turns) {
+            score += speedPoints(turn);
+            streak = turn.correct() ? streak + 1 : 0;
+            best = Math.max(best, streak);
+            (turn.back() ? back : first).put(turn.itemId(), turn);
+        }
+        int correct = 0;
+        List<Detail> details = new ArrayList<>();
+        for (Item item : items) {
+            SpeedTurn answer = first.get(item.id());
+            if (answer == null) continue;
+            if (answer.correct()) correct++;
+            Item shown = answer.shownId() == null ? null : byId.get(answer.shownId());
+            SpeedTurn again = back.get(item.id());
+            details.add(Detail.card(item.id(), answer.correct(), answer.correct() ? null : item.translation(),
+                    answer.correct() || shown == null ? null : shown.translation(), item.plural(),
+                    again == null ? null : again.correct()));
+        }
+        return new Outcome(Math.max(0, score), rules(SPEED, items.size()).maxScore(), correct, first.size(), duration,
+                List.copyOf(flags), List.copyOf(details), null, null, best);
     }
 
     private static String expected(String game, Item item) {
