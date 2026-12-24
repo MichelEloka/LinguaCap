@@ -40,8 +40,8 @@ export const audienceTitles: Record<ReleaseAudience, string> = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
-    version: 'v2026.12.24.1',
-    date: '2026-12-24',
+    version: 'v2026.12.25.1',
+    date: '2026-12-25',
     title: 'Défi du jour, nouveaux jeux et jeux refaits',
     notes: {
       all: [
