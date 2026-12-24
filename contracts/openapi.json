@@ -58303,7 +58303,8 @@
           "attemptsLeft": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 2
+            "maximum": 2,
+            "description": "Essais restants ; Der, die, das chrono (EVO-147) : 1 quand le nom manqué pourra revenir plus loin dans la partie, 0 sinon."
           },
           "solution": {
             "oneOf": [
