@@ -68,6 +68,20 @@ test.describe('règles des jeux', () => {
     expect(rest.map((item) => item.id)).toEqual([halloRecall.id]);
   });
 
+  test('Relier les mots : deux traductions proches vont dans des manches différentes quand c’est possible', () => {
+    const hallo = card('Hallo!', 'Salut ! Bonjour !');
+    const tschuess = card('Tschüs!', 'Salut ! (pour partir)');
+    const others = [card('kommen', 'venir'), card('Name', 'le nom', { article: 'der' }), card('Land', 'le pays', { article: 'das' }),
+      card('wohnen', 'habiter')];
+    const apart = nextPairsRound([hallo, tschuess, ...others]);
+    expect(apart.round.map((item) => item.word)).toEqual(['Hallo!', 'kommen', 'Name', 'Land', 'wohnen']);
+    expect(apart.rest.map((item) => item.word)).toEqual(['Tschüs!']);
+    // Pas assez d'autres cartes : la manche se complète plutôt que de laisser une paire seule.
+    const filled = nextPairsRound([hallo, tschuess, others[0]]);
+    expect(filled.round.map((item) => item.word)).toEqual(['Hallo!', 'kommen', 'Tschüs!']);
+    expect(filled.rest).toEqual([]);
+  });
+
   test('propositions d’écoute et contre-la-montre', () => {
     const pool = [card('kommen', 'venir', { partOfSpeech: 'verb' }), card('wohnen', 'habiter', { partOfSpeech: 'verb' }),
       card('Land', 'le pays', { partOfSpeech: 'noun' }), card('sprechen', 'parler', { partOfSpeech: 'verb' }),

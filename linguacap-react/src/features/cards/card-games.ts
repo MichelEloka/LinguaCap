@@ -95,22 +95,27 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 }
 
 /**
- * Manche de paires : jusqu'à `size` cartes de la file, sans deux mots ni deux traductions identiques (sinon l'association
- * serait ambiguë) ; les cartes écartées restent pour la manche suivante.
+ * Manche de paires : jusqu'à `size` cartes de la file, jamais deux mots ni deux traductions identiques (l'association
+ * serait ambiguë) et, autant que possible (EVO-147), sans deux traductions proches (« Salut ! Bonjour ! » et « Salut !
+ * (pour partir) » : `closeMeanings`), qui vont alors dans des manches différentes ; une manche incomplète reprend
+ * ensuite les cartes proches écartées. Les cartes écartées restent pour la manche suivante.
  */
 export function nextPairsRound(queue: readonly ReviewCard[], size = PAIRS_PER_ROUND): { round: ReviewCard[]; rest: ReviewCard[] } {
   const round: ReviewCard[] = [];
-  const rest: ReviewCard[] = [];
-  const words = new Set<string>();
-  const translations = new Set<string>();
+  const fits = (card: ReviewCard, apart: boolean) => round.every((other) => wordKey(other) !== wordKey(card)
+    && translationKey(other) !== translationKey(card) && !(apart && closeMeanings(card, other)));
+  let rest: ReviewCard[] = [];
   for (const card of queue) {
-    if (round.length < size && !words.has(wordKey(card)) && !translations.has(translationKey(card))) {
-      round.push(card);
-      words.add(wordKey(card));
-      translations.add(translationKey(card));
-    } else {
-      rest.push(card);
+    if (round.length < size && fits(card, true)) round.push(card);
+    else rest.push(card);
+  }
+  if (round.length < size) {
+    const left: ReviewCard[] = [];
+    for (const card of rest) {
+      if (round.length < size && fits(card, false)) round.push(card);
+      else left.push(card);
     }
+    rest = left;
   }
   return { round, rest };
 }
