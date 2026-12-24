@@ -5332,12 +5332,65 @@
       "title": "Trouver le mot mystère du jour",
       "where": "/espace/jeux/mot-mystere",
       "steps": [
-        "Taper un mot de la bonne longueur (clavier ou clavier à l’écran, ä ö ü ß compris) et valider.",
-        "Lire les couleurs des lettres.",
-        "Trouver le mot ou épuiser les six essais.",
+        "Dans « Jeux », cliquer « Jouer au mot mystère » sur la carte du mot du jour.",
+        "Taper un mot allemand de la bonne longueur, au clavier de l’ordinateur ou au clavier à l’écran (ä, ö, ü, ß compris), puis appuyer sur Entrée.",
+        "Lire les marques des lettres avec la légende « Bien placée », « Ailleurs », « Absente du mot », et regarder le clavier à l’écran.",
+        "Trouver le mot, ou jouer les six essais.",
         "Comparer avec un camarade de la même école."
       ],
-      "expected": "Le mot est le même pour toute l’école ; la solution n’apparaît qu’à la fin, avec le score (7 − essais) × 100."
+      "expected": "Le mot est le même pour toute l’école ; les marques se lisent sans les couleurs : une lettre bien placée est sur une case teintée, soulignée, avec une coche ; une lettre présente ailleurs est entourée, avec une double flèche ; une lettre absente est estompée et barrée d’un trait fin ; les touches du clavier reprennent ces marques. La solution n’apparaît qu’à la fin, avec le score (7 − essais) × 100 sur 600, le rang du jour dans l’école, la série de jours joués, la fiche du mot (article en couleur, pluriel, traduction, « Écouter », exemple du cours quand il y en a un), les statistiques et « Prochain mot dans … »."
+    },
+    {
+      "id": "learner.jeux.mot-mystere-refus",
+      "area": "jeux",
+      "title": "Mot mystère : mot inconnu ou déjà proposé, indice, « Ce mot existe ? »",
+      "where": "/espace/jeux/mot-mystere",
+      "steps": [
+        "Taper un mot inventé de la bonne longueur (par exemple « qqqqq ») et appuyer sur Entrée.",
+        "Effacer, puis reproposer un mot déjà joué.",
+        "Après trois essais, cliquer « Indice (−50 points) », lire la fenêtre, puis cliquer « Voir l’indice ».",
+        "Trouver le mot, puis, sous « Mots refusés », cliquer « Ce mot existe ? » à côté du mot inventé et l’envoyer."
+      ],
+      "expected": "Le mot inventé est refusé avec « … n’est pas dans le lexique LinguaKlar : aucun essai compté. » : « Essai N sur 6 » ne change pas et les lettres restent pour être corrigées ; un mot déjà proposé est refusé de la même façon (« Vous avez déjà proposé … »). Le bouton de l’indice n’apparaît qu’après trois essais ; l’indice montre la traduction du mot, jamais le mot. À la fin, « Indice pris : 50 points de moins. » ; le mot signalé passe à « Signalé à l’équipe »."
+    },
+    {
+      "id": "learner.jeux.mot-mystere-reprise",
+      "area": "jeux",
+      "title": "Mot mystère : reprendre la partie, revoir le mot du jour, classement du jour",
+      "where": "/espace/jeux",
+      "steps": [
+        "Jouer deux essais, puis recharger la page.",
+        "Revenir dans « Jeux » et lire la carte du mot mystère.",
+        "Finir la partie, recharger la page, puis revenir dans « Jeux ».",
+        "Sur la fin de partie, cliquer « Classement du jour ».",
+        "Cliquer « Partager mon résultat » et coller le texte copié."
+      ],
+      "expected": "Les essais sont gardés après le rechargement ; la carte montre « Partie en cours : 2 essais sur 6. » et « Reprendre la partie ». Une fois la partie finie, la page montre la même grille et la même fin, sans clavier ; la carte dit « Trouvé en N essais : revenez demain pour un nouveau mot. » (ou « Pas trouvé aujourd’hui … »), avec la série et « Voir le mot du jour ». Le classement du jour de l’école liste les élèves qui ont joué le mot aujourd’hui. Le texte partagé donne le jour, le résultat et la série, jamais le mot."
+    },
+    {
+      "id": "learner.jeux.mot-mystere-sans-ecole",
+      "area": "jeux",
+      "title": "Mot mystère d’un élève sans école",
+      "where": "/espace/jeux/mot-mystere",
+      "condition": "élève sans école qui a déjà quelques mots de ses cours dans « Mes cartes »",
+      "steps": [
+        "Dans « Jeux », lire la carte du mot mystère, puis cliquer « Jouer au mot mystère ».",
+        "Jouer jusqu’au bout."
+      ],
+      "expected": "La carte dit « Chaque jour · un mot tiré de vos cours » ; le mot vient des cours de l’élève, jamais de son carnet ; la fin montre le score, la série, la fiche du mot et les statistiques, sans rang ni « Classement du jour »."
+    },
+    {
+      "id": "learner.jeux.mot-mystere-ecran",
+      "area": "jeux",
+      "title": "Mot mystère sur téléphone, au clavier et avec un lecteur d’écran",
+      "where": "/espace/jeux/mot-mystere",
+      "steps": [
+        "Jouer une partie sur un téléphone, en mode clair puis en mode sombre.",
+        "Sur un ordinateur, jouer au clavier seulement (lettres, Entrée, retour arrière), puis passer de touche en touche avec Tab.",
+        "Rejouer avec un lecteur d’écran (NVDA, VoiceOver ou TalkBack).",
+        "Activer « Réduire les animations » dans le système et jouer un essai."
+      ],
+      "expected": "Sur téléphone, la grille et tout le clavier tiennent dans l’écran sans défiler, la barre du bas est masquée pendant la partie et les touches se touchent facilement du pouce ; le contour de la touche atteinte avec Tab est bien visible ; le lecteur d’écran annonce chaque essai lettre par lettre (« Essai 1 : W, absente du mot ; A, ailleurs dans le mot ; … ») et le résultat ; avec « Réduire les animations », les lettres s’affichent sans bouger."
     },
     {
       "id": "learner.jeux.cartes",
