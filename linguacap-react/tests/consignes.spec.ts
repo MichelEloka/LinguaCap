@@ -68,12 +68,11 @@ test('A1 : consignes en français par défaut, puis en allemand avec « Traduire
   await expect(translation).toBeHidden();
   await noOverflow(page);
 
-  // Choix gardé par le service (simulateur) et relu à la réouverture.
-  const saved = await page.evaluate(() => {
+  // Choix gardé par le service (simulateur) et relu à la réouverture ; l'enregistrement suit le clic : on l'attend.
+  await expect.poll(() => page.evaluate(() => {
     const state = JSON.parse(sessionStorage.getItem('linguacap-mock-state') ?? '{}') as { extensions?: Record<string, unknown> };
     return JSON.stringify(state);
-  });
-  expect(saved).toContain('"a1-hallo":"de"');
+  })).toContain('"a1-hallo":"de"');
   await page.reload();
   await page.getByRole('navigation', { name: 'Activités de la séance' }).getByRole('button', { name: /Woher kommen Sie|Länder und Flaggen/ }).click();
   await expect(page.getByRole('group', { name: /^Question 1/ }).locator('.study-question-prompt [lang="de"]'))
