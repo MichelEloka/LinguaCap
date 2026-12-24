@@ -258,11 +258,37 @@ const ONSETS: Record<'de' | 'fr', string[]> = {
 const SILENT_E = /^[^aeiouyäöüàâéèêëîïôûùœæ]+(e|es|ent)$/;
 /** Fins fréquentes du premier mot d'un mot composé allemand : la coupure y est préférée (Lebensmittel-geschäft). */
 const JOINTS = ['s', 'en', 'er', 'el', 'ung', 'heit', 'keit', 'schaft', 'chen', 'lich', 'ig'];
+/** Préfixes allemands, les plus longs d'abord : la coupure suit le préfixe (Vor-stellung, Aus-stellung, Ver-ab-redung). */
+const PREFIXES = ['zurück', 'unter', 'miss', 'über', 'nach', 'auf', 'aus', 'bei', 'ein', 'emp', 'ent', 'mit', 'ver', 'vor', 'weg', 'zer',
+  'ab', 'an', 'be', 'er', 'ge', 'um', 'un', 'zu'];
+/** Préfixes souvent suivis d'une voyelle (Ver-ein, Er-in-ne-rung, Mit-ar-bei-ter, über-all). */
+const BEFORE_VOWEL = ['unter', 'über', 'auf', 'aus', 'mit', 'ver', 'vor', 'zer', 'er'];
+
+/**
+ * Fins de préfixes en tête d'un mot allemand, enchaînés (Ver-an-staltung) : seulement devant une consonne qui peut
+ * commencer une syllabe (pas Er-dbeere) ou, pour quelques préfixes, devant une voyelle suivie de deux lettres au moins.
+ */
+function prefixEnds(lower: string): number[] {
+  const ends: number[] = [];
+  for (let at = 0; ;) {
+    const prefix = PREFIXES.find((part) => lower.startsWith(part, at));
+    if (!prefix) break;
+    const end = at + prefix.length;
+    const rest = lower.slice(end);
+    const lead = /^[^aeiouyäöü]*/.exec(rest)?.[0] ?? '';
+    const starts = lead ? lead.length === 1 || lead === 'st' || lead === 'sp' || ONSETS.de.includes(lead) : BEFORE_VOWEL.includes(prefix) && rest.length >= 3;
+    if (!starts || rest.length < 2 || !VOWEL.test(rest)) break;
+    ends.push(end);
+    at = end;
+  }
+  return ends;
+}
 
 /**
  * Coupures possibles d'un mot (indices) : entre deux syllabes, avant la dernière consonne d'un groupe ou avant un début
  * de syllabe insécable (Le-bens-mit-tel-ge-schäft, ré-fri-gé-ra-teur), deux lettres au moins de chaque côté, jamais
- * devant un e muet final en français. Aucune en anglais : le navigateur coupe le mot s'il le faut.
+ * devant un e muet final en français. En allemand, après un préfixe (Vor-stel-lungs) et après le s de liaison d'un mot
+ * composé (Arbeits-platz). Aucune en anglais : le navigateur coupe le mot s'il le faut.
  */
 function breaksOf(word: string, lang: FaceLang): number[] {
   if (lang === 'en') return [];
@@ -274,13 +300,24 @@ function breaksOf(word: string, lang: FaceLang): number[] {
     if (last && last[1] === index) last[1] = index + 1; else nuclei.push([index, index + 1]);
   }
   const breaks: number[] = [];
+  const prefixes = lang === 'de' ? prefixEnds(lower) : [];
   for (let index = 1; index < nuclei.length; index++) {
     const from = nuclei[index - 1][1];
     const to = nuclei[index][0];
     const run = lower.slice(from, to);
     if (!run || !/^\p{L}+$/u.test(run)) continue;
-    const onset = ONSETS[lang].find((part) => run.length >= part.length && run.endsWith(part));
-    const at = to - (onset?.length ?? 1);
+    // st et sp seuls entre deux voyelles restent ensemble en allemand (Halte-stelle, et non Haltes-telle) ; dans un groupe
+    // plus long, la coupure ordinaire (Geburts-tag, Fens-ter).
+    const onset = lang === 'de' && (run === 'st' || run === 'sp') ? run : ONSETS[lang].find((part) => run.length >= part.length && run.endsWith(part));
+    // s de liaison après t, g, k ou ng, devant un groupe qui commence une syllabe : Arbeits-platz, et non Arbeit-splatz.
+    const linking = lang === 'de' ? /^(t|g|k|ng)s(.{2,})$/.exec(run) : null;
+    const prefix = prefixes.find((end) => end >= from && end <= to);
+    let at = prefix ?? (linking && !linking[2].startsWith('ch') && ONSETS.de.includes(linking[2]) ? from + linking[1].length + 1 : to - (onset?.length ?? 1));
+    if (prefix === undefined && lang === 'de') {
+      // tsch ne se sépare pas (Deutsch-land, mais Zeit-schrift) ; -lich, -ling, -ler, -lein, -lung partent seuls (mög-lich, Lieb-lings, Tisch-ler).
+      if (run.length > 4 && run.startsWith('tsch') && run[4] !== 'r') at = from + 4;
+      else if (run.length > 1 && /^l(ich(?!t)|ing|er|ein|ung)/.test(lower.slice(to - 1))) at = to - 1;
+    }
     if (at < 2 || word.length - at < 2 || !/\p{L}/u.test(word.slice(0, at))) continue;
     if (lang === 'fr' && SILENT_E.test(lower.slice(at))) continue;
     breaks.push(at);
