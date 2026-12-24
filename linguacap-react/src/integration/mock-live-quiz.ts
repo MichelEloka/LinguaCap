@@ -19,6 +19,7 @@
 import type { Context, Route } from './mock-api';
 import { conflict, extensionState, fixedId, forbidden, IDS, invalid, newId, notFound, now, UUID, userById } from './mock-api';
 import { activeSchoolOf, isTeacherRole, memberName, SCHOOL_PEOPLE, schoolById, TILLEULS_ID } from './mock-school-data';
+import { closeMeanings } from '../features/cards/card-games';
 import type {
   LiveCurrentGame, LiveGameScope, LiveGameSummary, LiveHostView, LiveOption, LivePlayerRow, LivePlayerView, LiveQuestion,
   LiveQuizDetail, LiveQuizSummary, LiveResults, LiveRevision, LiveState, LiveStatus,
@@ -360,7 +361,9 @@ function generate({ actor, body }: Context) {
     return choice(prompt, labels, labels.indexOf(answer), { sourceRef: ref, explanation });
   };
   const pools: Record<string, LiveQuestion[]> = {
-    vocabulary: shuffle(entries).map((entry) => options(entry.translation, bank.entries.filter((other) => other.pos === entry.pos).map((other) => other.translation),
+    // EVO-147 (LiveSafety.closeMeanings) : jamais d'intrus trop proche de la bonne traduction (« Salut ! Bonjour ! »).
+    vocabulary: shuffle(entries).map((entry) => options(entry.translation, bank.entries.filter((other) => other.pos === entry.pos
+      && !closeMeanings({ translation: entry.translation, translationEn: null }, { translation: other.translation, translationEn: null })).map((other) => other.translation),
       `vocabulary:${entry.moduleId}/${entry.id}`, `Que veut dire « ${german(entry)} » ?`, `${german(entry)} : ${entry.translation}`)),
     translation: shuffle(entries).map((entry) => options(german(entry), bank.entries.filter((other) => other.pos === entry.pos).map(german),
       `translation:${entry.moduleId}/${entry.id}`, `Comment dit-on « ${entry.translation} » en allemand ?`, `${german(entry)} : ${entry.translation}`)),

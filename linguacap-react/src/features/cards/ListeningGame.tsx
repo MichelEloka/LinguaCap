@@ -19,6 +19,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, EarOff, Flame, Snail, Volume2, X } from 'lucide-react';
 import { activeLocale } from '../../i18n/locale';
 import { cardHeadword, type ReviewCard } from '../../integration/cards';
+import { pointWord } from '../../integration/games';
 import type { LexiconAudio } from '../../integration/v4';
 import { useWordSound, type SpokenItem } from '../games/word-sound';
 import { listeningChoices, translationKey } from './card-games';
@@ -129,7 +130,7 @@ export function ListeningGame({ cards, pool, record, onDone, onProgress, onAnswe
     <div className={`cg-listen${chosen !== null ? ' is-answered' : ''} is-playing`}>
       <div className="cg-bar">
         <p className="cg-stats">
-          <span className="cg-stat"><strong>{tally.points}</strong>{' '}<span translate="no">point{tally.points > 1 ? 's' : ''}</span></span>
+          <span className="cg-stat"><strong>{tally.points}</strong>{' '}<span translate="no">{pointWord(tally.points)}</span></span>
           <span className="cg-stat"><strong>{tally.right}</strong>{' '}<span>{tally.right > 1 ? 'justes' : 'juste'}</span></span>
           <span className="cg-stat"><strong>{tally.wrong}</strong>{' '}<span>{tally.wrong > 1 ? 'erreurs' : 'erreur'}</span></span>
         </p>

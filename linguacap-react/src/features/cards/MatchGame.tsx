@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Check, Clock3, X } from 'lucide-react';
 import { cardHeadword, type CardGrade, type ReviewCard } from '../../integration/cards';
+import { pointWord } from '../../integration/games';
 import { nextPairsRound, PAIRS_PER_ROUND, shuffle } from './card-games';
 import { useWordVoice, type GameProps } from './card-game-kit';
 import { Article } from './Flashcard';
@@ -239,7 +240,7 @@ export function MatchGame({ cards, record, onDone, onProgress, onAnswer, live = 
       <div className="cg-bar">
         <p className="cg-stats">
           {/* « point(s) » s'écrit de même en anglais ; seul, le mot prendrait le sens de « point d'une liste ». */}
-          <span className="cg-stat"><strong>{stats.points}</strong>{' '}<span translate="no">point{stats.points > 1 ? 's' : ''}</span></span>
+          <span className="cg-stat"><strong>{stats.points}</strong>{' '}<span translate="no">{pointWord(stats.points)}</span></span>
           <span className="cg-stat"><strong>{stats.errors}</strong>{' '}<span>{stats.errors > 1 ? 'erreurs' : 'erreur'}</span></span>
           {!live && <span className="cg-stat is-time"><Clock3 size={15} aria-hidden="true" /><strong>{clockText(elapsed)}</strong>{' '}<span className="sr-only">de jeu</span></span>}
         </p>

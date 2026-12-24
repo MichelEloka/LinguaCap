@@ -22,7 +22,7 @@
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type RefObject } from 'react';
 import { Check, ChevronDown, Flame, Volume2, X } from 'lucide-react';
 import { activeLocale } from '../../i18n/locale';
-import { answerArticle, type GameAnswer, type GameDetail, type GameItem, type GameResult, type GameRound } from '../../integration/games';
+import { answerArticle, pointWord, type GameAnswer, type GameDetail, type GameItem, type GameResult, type GameRound } from '../../integration/games';
 import { useTicker } from './GameShell';
 import { breaksOf, fontOf, useFontsReady, widthOf } from './text-fit';
 import { spokenWord, useWordSound, type SpokenItem } from './word-sound';
@@ -303,7 +303,7 @@ export function ArticlesBoard({ token, round, startedAt, onDone, onAnswers }: {
         {checked ? (
           <p className="gm-art-stats">
             {/* « point(s) » s'écrit de même en anglais ; seul, le mot prendrait le sens de « point d'une liste ». */}
-            <span className="gm-art-stat is-points"><strong>{counts.points}</strong><span translate="no">point{counts.points > 1 ? 's' : ''}</span></span>
+            <span className="gm-art-stat is-points"><strong>{counts.points}</strong><span translate="no">{pointWord(counts.points)}</span></span>
             <span className="gm-art-stat is-right"><strong>{counts.right}</strong><span>juste{counts.right > 1 ? 's' : ''}</span></span>
             <span className="gm-art-stat is-wrong"><strong>{counts.wrong}</strong><span>erreur{counts.wrong > 1 ? 's' : ''}</span></span>
           </p>

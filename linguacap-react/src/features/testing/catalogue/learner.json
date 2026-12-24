@@ -5401,11 +5401,11 @@
       "title": "Der, die, das chrono : longue liste de fin, tout le niveau et défi du jour",
       "where": "/espace/jeux/niveau/der-die-das",
       "steps": [
-        "Cliquer « Commencer » sur « Der, die, das chrono · tout le niveau » et répondre aux trente noms en faisant quelques erreurs.",
+        "Cliquer « Commencer » sur « Der, die, das chrono · tout le niveau » et répondre au plus de noms possible (quarante, comme en partie seule) en faisant quelques erreurs.",
         "À la fin, cliquer « Afficher » à droite de « Justes du premier coup », puis « Masquer ».",
         "Relever le défi du jour quand il porte sur Der, die, das chrono, et comparer la fin."
       ],
-      "expected": "Les erreurs restent en tête de la liste ; les noms justes se replient derrière « Afficher » quand il y en a plus de huit et au moins une erreur, et s’ouvrent sans recharger la page ; le score est sur 300 points pour tout le niveau ; la même liste des noms suit le score du défi du jour, avec le classement de l’école et « Meilleure série »."
+      "expected": "Les erreurs restent en tête de la liste ; les noms justes se replient derrière « Afficher » quand il y en a plus de huit et au moins une erreur, et s’ouvrent sans recharger la page ; le score est sur 400 points pour tout le niveau, comme en partie seule (moins si le niveau a moins de quarante noms) ; la même liste des noms suit le score du défi du jour, avec le classement de l’école et « Meilleure série »."
     },
     {
       "id": "learner.jeux.phrase",

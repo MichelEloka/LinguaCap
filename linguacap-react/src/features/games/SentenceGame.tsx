@@ -28,7 +28,7 @@ import { ArrowRight, Check, ChevronDown, Lightbulb, RotateCcw, Volume2, X } from
 import { useToast } from '../../design/kit';
 import { activeLocale } from '../../i18n/locale';
 import {
-  checkSentence, SENTENCE_HINT_COST, sentenceHint, type GameDetail, type GameItem, type GameResult, type GameRound, type GameToken,
+  checkSentence, pointWord, SENTENCE_HINT_COST, sentenceHint, type GameDetail, type GameItem, type GameResult, type GameRound, type GameToken,
   type SentenceCheck,
 } from '../../integration/games';
 import { errorText } from '../cards/cards-data';
@@ -421,7 +421,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
         {resumed.size === 0 && (
           <p className="gm-sen-points">
             {/* « point(s) » s'écrit de même en anglais ; seul, le mot prendrait le sens de « point d'une liste ». */}
-            <strong>{earned}</strong> <span translate="no">point{earned > 1 ? 's' : ''}</span>
+            <strong>{earned}</strong> <span translate="no">{pointWord(earned)}</span>
           </p>
         )}
       </div>
@@ -498,7 +498,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
         {verdict?.kind === 'right' && (
           <>
             <p className="gm-sen-verdict-main"><Check size={18} strokeWidth={2.5} aria-hidden="true" /> Bravo, c’est la bonne phrase.
-              <span className="gm-sen-gain">+{verdict.points} <span translate="no">point{verdict.points > 1 ? 's' : ''}</span></span></p>
+              <span className="gm-sen-gain">+{verdict.points} <span translate="no">{pointWord(verdict.points)}</span></span></p>
             {verdict.hinted && <p className="gm-sen-verdict-sub">Avec l’indice : 5 points de moins.</p>}
           </>
         )}

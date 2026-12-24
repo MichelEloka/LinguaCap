@@ -92,6 +92,23 @@ class LevelDrawsTest {
     }
 
     @Test
+    void toutLeNiveauGardeLaLongueurDeLaPartieSeule() {
+        // EVO-147 : Der, die, das chrono en 40 noms comme seul (mêmes records), tous ceux du niveau s'il en a moins.
+        LevelDraws.Draw full = LevelDraws.soloDraw(GameRules.ARTICLES, pool(60, 0, 0), List.of(), Lexicon.Extras.NONE, 5L);
+        assertNotNull(full);
+        assertEquals(GameRules.ARTICLES_ITEMS, full.items().size());
+        assertEquals(LevelDraws.count(GameRules.ARTICLES, LevelDraws.LONG), GameRules.ARTICLES_ITEMS);
+        LevelDraws.Draw fewer = LevelDraws.soloDraw(GameRules.ARTICLES, pool(35, 0, 0), List.of(), Lexicon.Extras.NONE, 5L);
+        assertNotNull(fewer);
+        assertEquals(35, fewer.items().size());
+        assertNull(LevelDraws.soloDraw(GameRules.ARTICLES, pool(6, 0, 0), List.of(), Lexicon.Extras.NONE, 5L));
+        // Les autres jeux gardent la longueur normale.
+        LevelDraws.Draw match = LevelDraws.soloDraw(GameRules.MATCH, pool(60, 0, 0), List.of(), Lexicon.Extras.NONE, 5L);
+        assertNotNull(match);
+        assertEquals(LevelDraws.count(GameRules.MATCH, LevelDraws.NORMAL), match.items().size());
+    }
+
+    @Test
     void lesPhrasesSontCoherentesEtLIndiceVientDuReservoir() {
         LevelDraws.Draw draw = LevelDraws.draw(GameRules.SENTENCE, LevelDraws.LONG, pool(10, 0, 12), new Random(3));
         assertNotNull(draw);

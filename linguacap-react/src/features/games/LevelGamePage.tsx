@@ -24,7 +24,7 @@ import './daily.css';
 /** Contenu d'une manche normale tirée du niveau (LevelDraws, longueur normale). */
 const levelContent: Record<RoundGameId, string> = {
   memory: 'Des paires mot allemand et traduction, tirées de tous les cours du niveau : 6, 8 ou 10 paires, au choix.',
-  articles: 'Soixante secondes pour donner l’article de trente noms du niveau ; un nom manqué revient un peu plus loin.',
+  articles: 'Soixante secondes pour donner l’article de quarante noms du niveau, comme en partie seule ; un nom manqué revient un peu plus loin.',
   sentence: 'Cinq phrases des cours et des exercices du niveau à remettre dans l’ordre.',
   match: 'Dix mots du niveau à relier à leur traduction.',
   typing: 'Dix mots du niveau à écrire en allemand.',

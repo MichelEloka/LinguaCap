@@ -12,6 +12,7 @@
  * Ce module ne contient que des types, des libellés et de petites aides d'appel.
  */
 import { requestApi } from './api';
+import { activeLocale } from '../i18n/locale';
 import type { LexiconAudio } from './v4';
 
 /** EVO-158 : jeux de classement (Genre avancé, Pluriels, Prépositions et cas, Verbes). */
@@ -324,7 +325,9 @@ export const cardKeyGame = (key: string | null): RoundGameId | null =>
 export const slugGame = (slug: string | undefined): GameId | null =>
   (Object.entries(gameSlugs).find(([, value]) => value === slug)?.[0] as GameId | undefined) ?? null;
 
-export const scoreText = (score: number) => `${score} ${score > 1 ? 'points' : 'point'}`;
+/** « point » ou « points » : singulier jusqu'à 1 en français, pour 1 seulement en anglais (« 0 points »). */
+export const pointWord = (score: number) => ((activeLocale() === 'en' ? score === 1 : score <= 1) ? 'point' : 'points');
+export const scoreText = (score: number) => `${score} ${pointWord(score)}`;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Appels

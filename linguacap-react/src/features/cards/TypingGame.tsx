@@ -18,6 +18,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, EqualApproximately, Flame, Lightbulb, Volume2, X } from 'lucide-react';
 import { cardHeadword, type CardGrade, type ReviewCard } from '../../integration/cards';
+import { pointWord } from '../../integration/games';
 import { partOfSpeechLabels, type GermanArticle, type LexiconAudio } from '../../integration/v4';
 import { GermanKeys } from '../pilot/german-keys';
 import { spokenWord, useWordSound, type SpokenItem } from '../games/word-sound';
@@ -161,7 +162,7 @@ export function TypingGame({ cards, record, onDone, onProgress, onAnswer, live =
     <div className={`cg-type${shown ? ' is-answered' : ''} is-playing`}>
       <div className="cg-bar">
         <p className="cg-stats">
-          <span className="cg-stat"><strong>{tally.points}</strong>{' '}<span translate="no">point{tally.points > 1 ? 's' : ''}</span></span>
+          <span className="cg-stat"><strong>{tally.points}</strong>{' '}<span translate="no">{pointWord(tally.points)}</span></span>
           <span className="cg-stat"><strong>{tally.right}</strong>{' '}<span>{tally.right > 1 ? 'justes' : 'juste'}</span></span>
           <span className="cg-stat"><strong>{tally.wrong}</strong>{' '}<span>{tally.wrong > 1 ? 'erreurs' : 'erreur'}</span></span>
         </p>
