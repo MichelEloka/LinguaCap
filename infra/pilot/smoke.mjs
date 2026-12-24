@@ -7112,8 +7112,10 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     { method: 'POST', body: { questionIndex: 1, optionId: 'a', clientId: randomUUID() } });
   await refused(`/live/games/${game.id}/next`, principal.token, 409, 'Le temps n’est pas écoulé : attendez la fin ou passez la question.');
   const doubled = (await post(`/live/games/${game.id}/next`, principal.token, { force: true })).state.results[lea.id];
-  assert.ok(doubled[0] >= 1100 && doubled[0] <= 2100, `Question double avec série : ${doubled[0]}`);
+  // Série (EVO-147) : +50 dès la deuxième bonne réponse ; [points, total, rang, juste, série].
+  assert.ok(doubled[0] >= 1050 && doubled[0] <= 2050, `Question double avec série : ${doubled[0]}`);
   assert.equal(doubled[1], first[0] + doubled[0], 'Total cumulé');
+  assert.equal(doubled[4], 2, 'Série en cours dans l’état public');
   await post(`/live/games/${game.id}/next`, principal.token, {});
   const finished = await post(`/live/games/${game.id}/next`, principal.token, {});
   assert.deepEqual([finished.status, finished.code, finished.state.top[0].playerId], ['finished', null, lea.id], 'Podium');
@@ -7121,9 +7123,14 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.deepEqual(hostResults.players.map((player) => [player.playerId, player.removed]).sort(),
     [[lea.id, false], [nora.id, false], [tom.id, true]].sort());
   assert.equal(hostResults.questions[0].distribution.a, 1);
+  // EVO-147 : réponse de chaque joueur pour le professeur (Léa juste, Nora fausse ; Tom arrivé trop tard).
+  const eachAnswer = Object.fromEntries(hostResults.questions[0].answers.map((answer) => [answer.playerId, answer.correct]));
+  assert.deepEqual(eachAnswer, { [lea.id]: true, [nora.id]: false }, 'Réponses de chaque joueur');
   assert.equal((await api(`/live/games/${game.id}/results`, colleague.token)).viewer, 'observer', 'Professeur de l’école : résultats');
   const leaResults = await api(`/live/games/${game.id}/results`, lea.token);
   assert.deepEqual([leaResults.viewer, leaResults.me.rank, leaResults.me.score, leaResults.players.length], ['player', 1, doubled[1], 0]);
+  assert.equal(leaResults.me.bestStreak, 2, 'Meilleure série de Léa');
+  assert.equal(leaResults.questions[0].answers, undefined, 'Jamais les réponses des autres pour un joueur');
   assert.equal(localQuery(local.container, `select jsonb_array_length(roster) from assessment.live_games where id = '${game.id}';`), '0',
     'Liste vidée à la fin');
   assert.equal((await api('/live/games/current', lea.token)).games.length, 0, 'Plus de bandeau après la fin');

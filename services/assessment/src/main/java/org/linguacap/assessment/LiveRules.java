@@ -60,8 +60,15 @@ final class LiveRules {
     static final Duration GAME_TTL = Duration.ofHours(2);
     static final Duration HOST_IDLE = Duration.ofMinutes(10);
     static final int BASE_POINTS = 1000;
-    static final int STREAK_STEP = 100;
-    static final int STREAK_MAX = 500;
+    /**
+     * Bonus de série (EVO-147) : +50 par bonne réponse consécutive à partir de la deuxième, +250 au plus (avant : +100 et
+     * +500). La série reste une récompense visible sans peser plus que la justesse : sur 20 questions répondues vite, une
+     * erreur coûtait de 1 500 à 3 000 points selon sa place (au milieu, la série coupée en deux) ; elle coûte maintenant de
+     * 1 250 à 2 000. Même règle pour toutes les parties (quiz du professeur, quiz LinguaKlar et rejeux, parties rapides,
+     * défis, parcours enregistrés rejoués) : classements comparables.
+     */
+    static final int STREAK_STEP = 50;
+    static final int STREAK_MAX = 250;
     /** Podium de fin et classement intermédiaire. */
     static final int PODIUM = 3;
     static final int TOP = 5;
@@ -386,7 +393,7 @@ final class LiveRules {
 
     /**
      * {@code base × (1 − écoulé / (2 × durée))}, arrondi, entre la moitié de base et base ; base 1 000 (2 000 pour une
-     * question double). Série : +100 par bonne réponse consécutive à partir de la deuxième, +500 au plus. Fausse : 0 et la
+     * question double). Série : +50 par bonne réponse consécutive à partir de la deuxième, +250 au plus. Fausse : 0 et la
      * série repart de zéro.
      */
     static Score score(boolean correct, Question question, int defaultSeconds, long elapsedMs, int streakBefore) {
@@ -514,15 +521,19 @@ final class LiveRules {
         return ranked(updated);
     }
 
-    /** Rangs des joueurs actifs par score décroissant, ex aequo au même rang (1, 1, 3) ; joueurs retirés sans rang. */
+    /**
+     * Rangs des joueurs actifs par score décroissant ; à score égal, le plus de bonnes réponses passe devant (EVO-147) ;
+     * ex aequo au même rang (1, 1, 3) seulement à score et bonnes réponses égaux ; joueurs retirés sans rang.
+     */
     static List<Player> ranked(List<Player> players) {
         List<Player> active = players.stream().filter(player -> !player.removed())
-                .sorted(Comparator.comparingInt(Player::score).reversed().thenComparing(Player::joinedAt,
-                        Comparator.nullsLast(Comparator.naturalOrder()))).toList();
+                .sorted(Comparator.comparingInt(Player::score).reversed()
+                        .thenComparing(Comparator.comparingInt(Player::correct).reversed())
+                        .thenComparing(Player::joinedAt, Comparator.nullsLast(Comparator.naturalOrder()))).toList();
         Map<UUID, Integer> ranks = new HashMap<>();
         for (int position = 0; position < active.size(); position++) {
             Player player = active.get(position);
-            int rank = position > 0 && active.get(position - 1).score() == player.score()
+            int rank = position > 0 && tied(active.get(position - 1), player)
                     ? ranks.get(active.get(position - 1).id()) : position + 1;
             ranks.put(player.id(), rank);
         }
@@ -534,11 +545,29 @@ final class LiveRules {
         return result;
     }
 
+    /** Plus longue série de bonnes réponses d'un joueur sur les questions 0 à count − 1 (EVO-147). */
+    static int bestStreak(UUID playerId, int count, Map<Integer, Map<UUID, Answer>> answers) {
+        int best = 0;
+        int streak = 0;
+        for (int index = 0; index < count; index++) {
+            Answer answer = answers.getOrDefault(index, Map.of()).get(playerId);
+            streak = answer != null && answer.correct() ? streak + 1 : 0;
+            best = Math.max(best, streak);
+        }
+        return best;
+    }
+
+    /** Ex aequo : même score et même nombre de bonnes réponses. */
+    static boolean tied(Player first, Player second) {
+        return first.score() == second.score() && first.correct() == second.correct();
+    }
+
     /**
      * État public (canal « live:<id> » et vue de chaque joueur) : jamais de corrigé avant la révélation.
      * {@code { seq, status, index, count, title, openedAt, deadline, serverTime, seconds, question: { prompt, kind,
      * options, points } | null, players, reveal: { correctIds, distribution, explanation, answered } | null,
-     * top: [{ playerId, name, score, rank }], results: { <playerId>: [points, total, rank, correct] } | null }}.
+     * top: [{ playerId, name, score, rank }], results: { <playerId>: [points, total, rank, correct, streak] } | null }}
+     * (streak : série de bonnes réponses en cours, EVO-147).
      * Question visible pendant la question et la révélation ; top : 5 au classement, 3 au podium de fin.
      */
     static ObjectNode publicState(ObjectMapper json, Game game, int seq, String status, int index, OffsetDateTime openedAt,
@@ -592,7 +621,8 @@ final class LiveRules {
                 Answer answer = answers.get(player.id());
                 ArrayNode row = results.putArray(player.id().toString());
                 row.add(answer == null ? 0 : answer.points()).add(player.score())
-                        .add(player.rank() == null ? 0 : player.rank()).add(answer != null && answer.correct() ? 1 : 0);
+                        .add(player.rank() == null ? 0 : player.rank()).add(answer != null && answer.correct() ? 1 : 0)
+                        .add(player.streak());
             }
         } else {
             state.putNull("results");
@@ -666,12 +696,16 @@ final class LiveRules {
                 });
     }
 
-    /** Rangs d'avant la question : scores moins les points de cette question, ex aequo au même rang. */
+    /**
+     * Rangs d'avant la question : scores et bonnes réponses moins ceux de cette question, mêmes règles d'égalité que
+     * {@link #ranked}.
+     */
     static Map<UUID, Integer> previousRanks(List<Player> active, Map<UUID, Answer> answers) {
         List<Player> before = active.stream().map(player -> {
             Answer answer = answers.get(player.id());
             int score = player.score() - (answer == null ? 0 : answer.points());
-            return new Player(player.id(), player.name(), player.joinedAt(), Math.max(0, score), player.correct(),
+            int correct = player.correct() - (answer != null && answer.correct() ? 1 : 0);
+            return new Player(player.id(), player.name(), player.joinedAt(), Math.max(0, score), Math.max(0, correct),
                     player.streak(), player.rank(), false);
         }).toList();
         Map<UUID, Integer> ranks = new HashMap<>();

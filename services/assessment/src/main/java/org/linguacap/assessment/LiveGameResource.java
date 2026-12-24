@@ -268,7 +268,8 @@ public class LiveGameResource {
 
     /**
      * Résultats : l'animateur, les professeurs du périmètre et l'administration voient tout (joueurs, statistiques par
-     * question) ; un joueur voit son résultat, le podium et le corrigé, une fois la partie terminée.
+     * question, réponse de chaque joueur à chaque question : EVO-147) ; un joueur voit son résultat (meilleure série
+     * comprise), le podium et le corrigé, une fois la partie terminée.
      */
     @GET
     @Path("/{id}/results")
@@ -308,13 +309,19 @@ public class LiveGameResource {
                     if (answer.correct()) right++;
                 }
                 item.put("answered", given.size()).put("correct", right);
+                // EVO-147 : réponse de chaque joueur (tableau élève par question du professeur).
+                ArrayNode each = item.putArray("answers");
+                given.values().stream().sorted(Comparator.comparingLong(Answer::elapsedMs)).forEach(answer -> each.addObject()
+                        .put("playerId", answer.playerId().toString()).put("optionId", answer.optionId())
+                        .put("correct", answer.correct()).put("points", answer.points()).put("ms", answer.elapsedMs()));
             } else {
                 Answer mine = given.get(callerId);
                 if (mine == null) item.putNull("myOptionId"); else item.put("myOptionId", mine.optionId());
                 item.put("myPoints", mine == null ? 0 : mine.points()).put("myCorrect", mine != null && mine.correct());
             }
         }
-        MyResult mine = me == null ? null : new MyResult(me.score(), me.correct(), me.rank(), active.size(), me.removed());
+        MyResult mine = me == null ? null : new MyResult(me.score(), me.correct(), me.rank(), active.size(), me.removed(),
+                LiveRules.bestStreak(callerId, Math.min(revealed, game.count()), answers));
         return new Results(game.id(), game.title(), game.levelCode(), game.status(), scope(game), game.count(),
                 game.createdAt().toString(), game.finishedAt() == null ? null : game.finishedAt().toString(),
                 staff ? (game.hostId().equals(callerId) ? "host" : "observer") : "player", podium, rows, questions, mine);
@@ -403,7 +410,8 @@ public class LiveGameResource {
 
     public record AnswerReceipt(boolean accepted, int questionIndex, String optionId, String answeredAt) {}
 
-    public record MyResult(int score, int correct, Integer rank, int players, boolean removed) {}
+    /** Résultat du joueur qui lit ; bestStreak : sa plus longue série de bonnes réponses (EVO-147). */
+    public record MyResult(int score, int correct, Integer rank, int players, boolean removed, int bestStreak) {}
 
     public record Results(UUID id, String title, String levelCode, String status, ScopeView scope, int questionCount,
                           String createdAt, String finishedAt, String viewer, List<PlayerRow> podium,

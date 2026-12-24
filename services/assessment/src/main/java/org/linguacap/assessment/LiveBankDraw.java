@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,9 @@ import org.linguacap.assessment.LiveRules.Question;
  *   les autres ; une banque entièrement jouée recommence.</li>
  *   <li>Variété : les thèmes (vocabulaire, genre, grammaire…) sont pris à tour de rôle.</li>
  *   <li>Cours trop court ou absent : la banque complète le quiz ; banque trop courte : le cours le complète.</li>
+ *   <li>Jamais deux fois la même question (EVO-147) : deux énoncés de même forme simple ({@link LiveSafety#promptKey}),
+ *   dans la banque ou entre la banque et les cours, ne comptent qu'une fois ; une question de la banque dont deux réponses
+ *   s'écrivent pareil est écartée.</li>
  *   <li>Ordre : du plus facile au plus difficile (une question des cours compte comme moyenne) ; réponses mélangées et
  *   renommées a à d à chaque tirage ; un vrai-faux propose « Vrai » et « Faux ».</li>
  * </ul>
@@ -80,6 +84,8 @@ final class LiveBankDraw {
         for (JsonNode option : node.path("options")) {
             String label = option.path("label").asText("").strip();
             if (label.isEmpty() || label.length() > 80) return null;
+            // Deux réponses écrites pareil : la question serait ambiguë (EVO-147).
+            if (labels.stream().anyMatch(kept -> kept.equalsIgnoreCase(label))) return null;
             if (option.path("correct").asBoolean(false)) {
                 if (correct != null) return null;
                 correct = label;
@@ -115,15 +121,30 @@ final class LiveBankDraw {
         List<Item> fresh = new ArrayList<>();
         List<Item> stale = new ArrayList<>();
         for (Item item : bank.items()) (recent.contains(item.ref()) ? stale : fresh).add(item);
-        List<Item> order = new ArrayList<>(byThemes(fresh, random));
-        order.addAll(byThemes(stale, random));
+        List<Item> order = new ArrayList<>();
+        Set<String> bankPrompts = new HashSet<>();
+        List<Item> themed = new ArrayList<>(byThemes(fresh, random));
+        themed.addAll(byThemes(stale, random));
+        // Un même énoncé en double dans la banque ne compte qu'une fois (EVO-147).
+        for (Item item : themed) if (bankPrompts.add(LiveSafety.promptKey(item.question().prompt()))) order.add(item);
 
         int wanted = course.isEmpty() ? count : Math.min(count, bankWanted(bank, count));
-        List<Item> picked = new ArrayList<>(order.subList(0, Math.min(wanted, order.size())));
-        List<Question> fromCourse = new ArrayList<>(course.subList(0, Math.min(count - picked.size(), course.size())));
+        Set<String> prompts = new HashSet<>();
+        List<Item> picked = new ArrayList<>();
+        int next = 0;
+        for (; next < order.size() && picked.size() < wanted; next++) {
+            picked.add(order.get(next));
+            prompts.add(LiveSafety.promptKey(order.get(next).question().prompt()));
+        }
+        // Une question des cours déjà posée par la banque (ou deux fois par les cours) est écartée.
+        List<Question> fromCourse = new ArrayList<>();
+        for (Question question : course) {
+            if (picked.size() + fromCourse.size() >= count) break;
+            if (prompts.add(LiveSafety.promptKey(question.prompt()))) fromCourse.add(question);
+        }
         // Cours trop court : la banque complète.
-        for (int index = picked.size(); picked.size() + fromCourse.size() < count && index < order.size(); index++) {
-            picked.add(order.get(index));
+        for (; picked.size() + fromCourse.size() < count && next < order.size(); next++) {
+            if (prompts.add(LiveSafety.promptKey(order.get(next).question().prompt()))) picked.add(order.get(next));
         }
 
         List<Ranked> ranked = new ArrayList<>();

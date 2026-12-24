@@ -21,9 +21,11 @@ import org.linguacap.common.HttpError;
  * Quiz proposé par LinguaKlar (EVO-122, §4.4 du plan) à partir de la réserve d'un cours publié
  * ({@code GET /v1/internal/tracks/{versionId}/quiz-pool} du Catalogue) : brouillon jamais enregistré d'office.
  * <ul>
- * <li>vocabulary : mot allemand → 4 traductions (intrus de même nature si possible) ;</li>
- * <li>translation : mot français → 4 mots allemands (article compris pour un nom) ;</li>
- * <li>gender : article d'un nom (der, die, das) ;</li>
+ * <li>vocabulary : mot allemand → 4 traductions (intrus de même nature si possible, jamais de sens proche : EVO-147) ;</li>
+ * <li>translation : mot français → 4 mots allemands (article compris pour un nom ; jamais un intrus dont la traduction
+ * est proche : deux réponses seraient justes) ;</li>
+ * <li>gender : article d'un nom dont l'article ne fait aucun doute ({@link LiveSafety#genderSafe}, et jamais un mot écrit
+ * avec deux articles dans la réserve : der See, die See) ;</li>
  * <li>grammar : questions à choix des exercices et révisions du cours (4 réponses au plus, dont la bonne), sans support
  * audio ni renvoi à un texte ou à un son.</li>
  * </ul>
@@ -94,7 +96,7 @@ final class LiveGenerator {
                 while (cursor < list.size()) {
                     Question question = list.get(cursor++);
                     String entry = entryOf(question.sourceRef());
-                    if (!usedPrompts.add(question.prompt().toLowerCase(Locale.ROOT))) continue;
+                    if (!usedPrompts.add(LiveSafety.promptKey(question.prompt()))) continue;
                     if (entry != null && !usedEntries.add(entry)) continue;
                     questions.add(question);
                     counts.merge(kind, 1, Integer::sum);
@@ -154,6 +156,8 @@ final class LiveGenerator {
             for (Entry candidate : entries) {
                 if (candidate == entry) continue;
                 if (label(candidate, reverse).equalsIgnoreCase(label(entry, reverse))) continue;
+                // EVO-147 : un intrus de sens proche ferait deux bonnes réponses (« aussi » : auch, ebenfalls).
+                if (LiveSafety.closeMeanings(candidate.translation(), entry.translation())) continue;
                 (candidate.partOfSpeech().equals(entry.partOfSpeech()) ? same : other).add(candidate);
             }
             Collections.shuffle(same, random);
@@ -185,11 +189,23 @@ final class LiveGenerator {
         return all;
     }
 
-    /** Article d'un nom : der, die, das dans cet ordre. */
+    /**
+     * Article d'un nom : der, die, das dans cet ordre ; seulement un nom dont l'article ne fait aucun doute (EVO-147), et
+     * jamais un mot écrit avec deux articles différents dans la réserve.
+     */
     private static List<Question> gender(List<Entry> entries) {
+        Map<String, String> articles = new LinkedHashMap<>();
+        Set<String> conflicts = new HashSet<>();
+        for (Entry entry : entries) {
+            if (entry.article() == null || !ARTICLES.contains(entry.article())) continue;
+            String before = articles.putIfAbsent(LiveSafety.nounKey(entry.word()), entry.article());
+            if (before != null && !before.equals(entry.article())) conflicts.add(LiveSafety.nounKey(entry.word()));
+        }
         List<Question> questions = new ArrayList<>();
         for (Entry entry : entries) {
             if (entry.article() == null || !ARTICLES.contains(entry.article()) || entry.word().contains(" ")) continue;
+            if (!LiveSafety.genderSafe(entry.word(), entry.article(), entry.translation())) continue;
+            if (conflicts.contains(LiveSafety.nounKey(entry.word()))) continue;
             List<Option> options = List.of(new Option("a", "der"), new Option("b", "die"), new Option("c", "das"));
             String correct = switch (entry.article()) {
                 case "der" -> "a";

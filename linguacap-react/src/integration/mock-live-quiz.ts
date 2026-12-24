@@ -414,10 +414,12 @@ export const ended = (game: GameRec) => game.status === 'finished' || game.statu
 export const iso = (time: number | null) => (time === null ? null : new Date(time).toISOString());
 export const active = (game: GameRec) => game.players.filter((player) => !player.removed);
 
+/** Comme le serveur (EVO-147) : score, puis bonnes réponses ; ex aequo seulement si les deux sont égaux. */
 export function ranked(game: GameRec) {
-  const order = active(game).sort((a, b) => b.score - a.score || a.joinedAt.localeCompare(b.joinedAt));
+  const order = active(game).sort((a, b) => b.score - a.score || b.correct - a.correct || a.joinedAt.localeCompare(b.joinedAt));
   order.forEach((player, position) => {
-    player.rank = position > 0 && order[position - 1].score === player.score ? order[position - 1].rank : position + 1;
+    const before = order[position - 1];
+    player.rank = position > 0 && before.score === player.score && before.correct === player.correct ? before.rank : position + 1;
   });
   game.players.filter((player) => player.removed).forEach((player) => { player.rank = null; });
 }
@@ -451,7 +453,7 @@ function buildState(game: GameRec): LiveState {
       .slice(0, shown).map((player) => ({ playerId: player.id, name: player.name, score: player.score, rank: player.rank ?? 0 })),
     results: withResults ? Object.fromEntries(players.map((player) => {
       const answer = answers.get(player.id);
-      return [player.id, [answer?.points ?? 0, player.score, player.rank ?? 0, answer?.correct ? 1 : 0] as [number, number, number, number]];
+      return [player.id, [answer?.points ?? 0, player.score, player.rank ?? 0, answer?.correct ? 1 : 0, player.streak] as [number, number, number, number, number]];
     })) : null,
     ...(game.linguaklar ? {
       auto: true, host: 'linguaklar' as const, kind: game.linguaklar.kind, replay: game.linguaklar.replayOf !== null,
@@ -486,11 +488,16 @@ function liveBlock(game: GameRec, players: PlayerRec[], answers: Map<string, Ans
     }
   }
   const withRows = small && (game.status === 'reveal' || game.status === 'leaderboard' || game.status === 'finished');
-  // Rangs d'avant la question : total moins les points de cette question, ex aequo au même rang.
-  const before = players.map((player) => ({ id: player.id, score: player.score - (answers.get(player.id)?.points ?? 0) }))
-    .sort((a, b) => b.score - a.score);
+  // Rangs d'avant la question : total et bonnes réponses moins ceux de cette question, mêmes égalités que ranked.
+  const before = players.map((player) => {
+    const answer = answers.get(player.id);
+    return { id: player.id, score: player.score - (answer?.points ?? 0), correct: player.correct - (answer?.correct ? 1 : 0) };
+  }).sort((a, b) => b.score - a.score || b.correct - a.correct);
   const previous = new Map<string, number>();
-  before.forEach((entry, index) => previous.set(entry.id, index > 0 && before[index - 1].score === entry.score ? previous.get(before[index - 1].id) ?? index + 1 : index + 1));
+  before.forEach((entry, index) => {
+    const prior = before[index - 1];
+    previous.set(entry.id, index > 0 && prior.score === entry.score && prior.correct === entry.correct ? previous.get(prior.id) ?? index + 1 : index + 1);
+  });
   const rows = withRows ? [...players].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99) || a.name.localeCompare(b.name)).map((player) => {
     const answer = answers.get(player.id);
     return { playerId: player.id, name: player.name, answered: Boolean(answer), correct: Boolean(answer?.correct), ms: answer ? answer.elapsed : null,
@@ -516,7 +523,8 @@ function score(correct: boolean, question: GameRec['questions'][number], elapsed
   if (!correct) return 0;
   const base = question.points === 'double' ? 2000 : 1000;
   const raw = Math.round(base * (1 - Math.max(0, elapsed) / (2 * question.seconds * 1000)));
-  return Math.max(base / 2, Math.min(base, raw)) + Math.min(500, 100 * streak);
+  // Série (EVO-147) : +50 par bonne réponse consécutive dès la deuxième, +250 au plus.
+  return Math.max(base / 2, Math.min(base, raw)) + Math.min(250, 50 * streak);
 }
 
 function openQuestion(game: GameRec, index: number) {
@@ -841,7 +849,9 @@ function results({ actor, params }: Context) {
     if (staff) {
       const distribution = Object.fromEntries(question.options.map((option) => [option.id, 0]));
       given.forEach((answer) => { distribution[answer.optionId] = (distribution[answer.optionId] ?? 0) + 1; });
-      return { ...base, distribution, answered: given.size, correct: [...given.values()].filter((answer) => answer.correct).length };
+      const each = [...given.entries()].sort((a, b) => a[1].elapsed - b[1].elapsed)
+        .map(([playerId, answer]) => ({ playerId, optionId: answer.optionId, correct: answer.correct, points: answer.points, ms: answer.elapsed }));
+      return { ...base, distribution, answered: given.size, correct: [...given.values()].filter((answer) => answer.correct).length, answers: each };
     }
     const mine = given.get(actor.id);
     return { ...base, myOptionId: mine?.optionId ?? null, myPoints: mine?.points ?? 0, myCorrect: Boolean(mine?.correct) };
@@ -851,8 +861,20 @@ function results({ actor, params }: Context) {
     createdAt: iso(game.createdAt)!, finishedAt: iso(game.finishedAt), viewer: staff ? (game.hostId === actor.id ? 'host' : 'observer') : 'player',
     podium: order.filter((player) => !player.removed && player.rank !== null && player.rank <= 3).map(playerRow),
     players: staff ? order.map(playerRow) : [], questions,
-    me: me ? { score: me.score, correct: me.correct, rank: me.rank, players: active(game).length, removed: me.removed } : null,
+    me: me ? { score: me.score, correct: me.correct, rank: me.rank, players: active(game).length, removed: me.removed,
+      bestStreak: bestStreak(game, me.id, revealed) } : null,
   } satisfies LiveResults;
+}
+
+/** Plus longue série de bonnes réponses d'un joueur sur les questions révélées (EVO-147). */
+function bestStreak(game: GameRec, playerId: string, revealed: number) {
+  let best = 0;
+  let streak = 0;
+  for (let index = 0; index < revealed; index++) {
+    streak = game.answers.get(index)?.get(playerId)?.correct ? streak + 1 : 0;
+    best = Math.max(best, streak);
+  }
+  return best;
 }
 
 function listGames({ actor, query }: Context) {

@@ -157,7 +157,8 @@ final class LiveAuto {
 
     /**
      * Classement d'un ensemble de joueurs (le direct d'un quiz, ou tous ses rejeux : jamais mêlés), joueurs retirés et
-     * fantômes exclus ; ex aequo au même rang ; à égalité, l'arrivée la plus ancienne d'abord.
+     * fantômes exclus ; à score égal, le plus de bonnes réponses devant ; ex aequo au même rang ; à égalité, l'arrivée la
+     * plus ancienne d'abord.
      */
     static Ranking ranking(List<Player> players, java.util.Set<UUID> excluded, UUID viewerId, int top) {
         List<Player> ranked = LiveRules.ranked(players.stream().filter(player -> !player.removed()

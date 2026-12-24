@@ -85,6 +85,33 @@ class LiveBankDrawTest {
     }
 
     @Test
+    void deuxReponsesEcritesPareilRendentLaQuestionAmbigue() {
+        ObjectNode bank = published(2, 20);
+        ((ObjectNode) bank.withArray("questions").get(0).withArray("options").get(1)).put("label", "bonne 1");
+        assertEquals(1, LiveBankDraw.parse(bank).items().size(), "« Bonne 1 » et « bonne 1 » : écartée");
+    }
+
+    @Test
+    void jamaisDeuxFoisLaMemeQuestionDansUnQuiz() {
+        ObjectNode published = published(12, 50);
+        // Deux fois le même énoncé dans la banque, à la ponctuation près.
+        ((ObjectNode) published.withArray("questions").get(1)).put("prompt", "question 1");
+        LiveBankDraw.Bank bank = LiveBankDraw.parse(published);
+        List<Question> course = new ArrayList<>(course(6));
+        // Une question des cours déjà dans la banque, une autre en double dans les cours.
+        course.set(0, new Question(LiveRules.CHOICE, "Question 3 ?", List.of(new Option("a", "oui"), new Option("b", "non")),
+                List.of("a"), null, LiveRules.STANDARD, "", "word:a1-hallo/x"));
+        course.set(2, new Question(LiveRules.CHOICE, "« Cours 2 » ?", List.of(new Option("a", "oui"), new Option("b", "non")),
+                List.of("a"), null, LiveRules.STANDARD, "", "word:a1-hallo/y"));
+        for (int seed = 0; seed < 30; seed++) {
+            List<Question> questions = LiveBankDraw.draw(bank, course, 10, 20, Set.of(), new Random(seed));
+            assertEquals(10, questions.size(), "la banque complète ce qui a été écarté");
+            assertEquals(10, questions.stream().map(question -> LiveSafety.promptKey(question.prompt())).distinct().count(),
+                    "aucun énoncé en double : " + questions.stream().map(Question::prompt).toList());
+        }
+    }
+
+    @Test
     void laPartDesCoursEstRespecteeEtLaDureeFixee() {
         LiveBankDraw.Bank bank = LiveBankDraw.parse(published(60, 20));
         List<Question> questions = LiveBankDraw.draw(bank, course(10), 10, 20, Set.of(), new Random(7));

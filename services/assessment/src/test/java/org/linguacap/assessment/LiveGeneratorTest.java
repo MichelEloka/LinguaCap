@@ -107,6 +107,64 @@ class LiveGeneratorTest {
         assertFalse(first.equals(other), "une autre graine change le quiz");
     }
 
+    /** Réserve à pièges (EVO-147) : sens proches, noms à deux articles, pluriel seul, adjectif employé comme nom. */
+    static final JsonNode TRAPS = LiveRulesTest.json("""
+            {'versionId':'a1000000-0000-4000-8000-000000000002','levelCode':'A2','modules':[{'id':'a2-m','title':'Pièges'}],
+             'vocabulary':[
+               {'moduleId':'a2-m','entryId':'auch','word':'auch','article':null,'partOfSpeech':'adverb','translation':'aussi'},
+               {'moduleId':'a2-m','entryId':'ebenfalls','word':'ebenfalls','article':null,'partOfSpeech':'adverb','translation':'également, aussi'},
+               {'moduleId':'a2-m','entryId':'abend','word':'Abend','article':'der','partOfSpeech':'noun','translation':'le soir'},
+               {'moduleId':'a2-m','entryId':'abendessen','word':'Abendessen','article':'das','partOfSpeech':'noun','translation':'le repas du soir'},
+               {'moduleId':'a2-m','entryId':'see-lac','word':'See','article':'der','partOfSpeech':'noun','translation':'le lac'},
+               {'moduleId':'a2-m','entryId':'see-mer','word':'See','article':'die','partOfSpeech':'noun','translation':'la mer'},
+               {'moduleId':'a2-m','entryId':'eltern','word':'Eltern','article':'die','partOfSpeech':'noun','translation':'les parents'},
+               {'moduleId':'a2-m','entryId':'bekannte','word':'Bekannte','article':'der','partOfSpeech':'noun','translation':'la connaissance'},
+               {'moduleId':'a2-m','entryId':'teil','word':'Teil','article':'der','partOfSpeech':'noun','translation':'la partie'},
+               {'moduleId':'a2-m','entryId':'zeitung','word':'Zeitung','article':'die','partOfSpeech':'noun','translation':'le journal'},
+               {'moduleId':'a2-m','entryId':'fenster','word':'Fenster','article':'das','partOfSpeech':'noun','translation':'la fenêtre'},
+               {'moduleId':'a2-m','entryId':'oft','word':'oft','article':null,'partOfSpeech':'adverb','translation':'souvent'},
+               {'moduleId':'a2-m','entryId':'gern','word':'gern','article':null,'partOfSpeech':'adverb','translation':'volontiers'},
+               {'moduleId':'a2-m','entryId':'hier','word':'hier','article':null,'partOfSpeech':'adverb','translation':'ici'}],
+             'questions':[]}
+            """);
+
+    @Test
+    void unIntrusNeVeutJamaisDireLaMemeChose() {
+        for (long seed = 0; seed < 40; seed++) {
+            for (Question question : LiveGenerator.generate(JSON, TRAPS, 20, List.of("vocabulary", "translation"), seed).questions()) {
+                List<String> labels = question.options().stream().map(Option::label).toList();
+                if (question.prompt().contains("« auch »")) assertFalse(labels.contains("également, aussi"), labels.toString());
+                if (question.prompt().contains("« ebenfalls »")) assertFalse(labels.contains("aussi"), labels.toString());
+                if (question.prompt().contains("« aussi »")) assertFalse(labels.contains("ebenfalls"), labels.toString());
+                if (question.prompt().contains("« le soir »")) assertFalse(labels.contains("das Abendessen"), labels.toString());
+                if (question.prompt().contains("« der Abend »")) assertFalse(labels.contains("le repas du soir"), labels.toString());
+            }
+        }
+    }
+
+    @Test
+    void lArticleNEstDemandeQueSIlNeFaitAucunDoute() {
+        List<Question> gender = LiveGenerator.generate(JSON, TRAPS, 10, List.of("gender"), 3).questions();
+        Set<String> nouns = new HashSet<>();
+        gender.forEach(question -> nouns.add(question.prompt().replaceAll(".*« (.+) ».*", "$1")));
+        assertEquals(Set.of("Abend", "Abendessen", "Zeitung", "Fenster"), nouns,
+                "ni der/die See, ni die Eltern (pluriel), ni der/die Bekannte, ni der/das Teil");
+    }
+
+    @Test
+    void lesEnoncesDeMemeFormeNeComptentQuUneFois() {
+        JsonNode twice = LiveRulesTest.json("""
+                {'versionId':'v','levelCode':'A1','modules':[],'vocabulary':[],'questions':[
+                  {'lessonId':'l1','questionId':'q1','prompt':'Complétez : Ich ___ Anna.','options':[{'id':'a','label':'heiße'},
+                   {'id':'b','label':'heißt'}],'correctIds':['a']},
+                  {'lessonId':'l2','questionId':'q1','prompt':'Complétez :  ich ___ Anna','options':[{'id':'a','label':'heiße'},
+                   {'id':'b','label':'heißen'}],'correctIds':['a']},
+                  {'lessonId':'l3','questionId':'q1','prompt':'Complétez : Du ___ Tom.','options':[{'id':'a','label':'heißt'},
+                   {'id':'b','label':'heiße'}],'correctIds':['a']}]}
+                """);
+        assertEquals(2, LiveGenerator.generate(JSON, twice, 5, List.of("grammar"), 1).questions().size());
+    }
+
     @Test
     void lesDemandesInvalidesSontRefusees() {
         assertEquals(400, status(() -> LiveGenerator.generate(JSON, POOL, 4, LiveGenerator.KINDS, 1)));
