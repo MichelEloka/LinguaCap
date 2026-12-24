@@ -17,12 +17,15 @@
  * Version du 24/12/2026 : rencontres en visio facultatives entre l'élève et son professeur (EVO-137). Version du
  * 25/12/2026, validée par le responsable produit le 22/12/2026 : quiz LinguaKlar ouverts à tout un niveau et parties
  * rapides avec des élèves du même niveau, parcours rejoués anonymes, invitations (EVO-140, EVO-141) ; professeurs et
- * certificats, exemption et mention « Professeur en attente de certificat » (EVO-142).
+ * certificats, exemption et mention « Professeur en attente de certificat » (EVO-142). Version du 26/12/2026, validée
+ * par le responsable produit les 22 et 23/12/2026 : validation par l'équipe des comptes invités (EVO-149, EVO-134),
+ * messages de l'équipe (EVO-144), profil des camarades et défis en direct (EVO-151), parties rapides de tous les jeux
+ * (EVO-154, EVO-155), défi LinguaKlar du jour (EVO-161), signalement « Ce mot existe ? » (EVO-160).
  */
-export const TERMS_VERSION = '2026-12-25';
-export const PRIVACY_VERSION = '2026-12-25';
+export const TERMS_VERSION = '2026-12-26';
+export const PRIVACY_VERSION = '2026-12-26';
 /** Ce qui change dans la version en vigueur, montré dans la fenêtre d'acceptation (vide : rien à signaler). */
-export const TERMS_CHANGES = 'Nouveautés : les quiz LinguaKlar ouverts à tous les élèves d’un niveau, les parties rapides avec des élèves du même niveau (avec un parcours anonyme si personne n’est disponible), et la mention « Professeur en attente de certificat ».';
+export const TERMS_CHANGES = 'Nouveautés : la validation des comptes invités par l’équipe LinguaKlar, les messages de l’équipe, le profil des camarades, les défis en direct, les parties rapides étendues aux jeux et le défi LinguaKlar du jour.';
 /** Passe à `true` quand le responsable produit a validé les deux textes (et seulement alors). */
 export const LEGAL_TEXTS_VALIDATED = true;
 
@@ -49,16 +52,16 @@ export const termsDocument: LegalDocument = {
       'En créant un compte ou en l’utilisant, vous acceptez ces conditions et la politique de confidentialité.',
     ] },
     { id: 'acces', title: 'Accès au service', blocks: [
-      'On rejoint LinguaKlar de deux façons :',
+      'On rejoint LinguaKlar de trois façons :',
       { list: [
         'par une inscription publique, comme élève autonome ou comme professeur, avec une adresse e-mail ou, lorsque c’est proposé, un compte Google : selon le réglage de l’équipe LinguaKlar, le compte s’ouvre aussitôt ou après l’examen de la demande ;',
-        'par l’invitation d’un professeur ou de l’administration, sans examen supplémentaire ;',
+        'par l’invitation d’un professeur, d’une école, d’un élève (pour inviter son suiveur), d’un testeur ou de l’administration : seul un compte invité par l’administration s’ouvre sans examen ; les autres attendent la validation de l’équipe LinguaKlar ;',
         'par une école : un professeur peut créer son école sur LinguaKlar, d’autres professeurs la rejoignent avec l’accord de son professeur principal, et un élève la rejoint par une demande acceptée par un professeur de l’école ou avec le code que l’école lui a donné.',
       ] },
       'Il faut avoir au moins 15 ans pour s’inscrire seul. Un élève de moins de 15 ans ne rejoint LinguaKlar que sur l’invitation d’un professeur ou de l’équipe LinguaKlar, qui confirme avoir l’accord écrit d’un parent ou du représentant légal de l’élève. Ce parent peut à tout moment demander l’accès aux données de l’enfant, leur correction ou la suppression du compte en écrivant à contact@emichfer.org.',
       'Un élève de moins de 15 ans doit être suivi par un parent ou un tuteur (son « suiveur ») qui a accepté ce lien dans les 30 jours suivant l’ouverture de son compte. L’élève utilise LinguaKlar pendant ce délai ; sans suiveur au bout de 30 jours, son compte est supprimé, avec ses données. Des rappels préviennent l’élève, son professeur et le parent invité avant cette échéance.',
       'Un suiveur confirme être majeur. Il peut aussi envoyer une pièce d’identité (passeport ou carte d’identité), que l’administration vérifie ; cet envoi est facultatif et ne conditionne pas son accès.',
-      'L’équipe peut refuser une demande d’inscription sans avoir à la motiver ; la demande refusée est effacée aussitôt. Un compte ouvert aussitôt peut aussi être supprimé après vérification.',
+      'L’équipe peut refuser une demande d’inscription sans avoir à la motiver ; la demande refusée est effacée aussitôt. Un compte ouvert aussitôt peut aussi être supprimé après vérification. Tant que l’équipe n’a pas validé votre compte, LinguaKlar vous l’indique sur votre espace. Un compte qui n’est pas validé est supprimé, avec ses données.',
     ] },
     { id: 'compte', title: 'Votre compte', blocks: [
       { list: [
@@ -79,17 +82,20 @@ export const termsDocument: LegalDocument = {
     ] },
     { id: 'classes', title: 'Classes', blocks: [
       'Un professeur ou une école peut réunir des élèves en classes, par niveau visé ou par niveau atteint. Les membres d’une classe se voient (prénom, initiale du nom, photo, niveau et progression), discutent dans la conversation de la classe et peuvent se lancer des défis.',
+      'Un élève peut ouvrir le profil d’un camarade de sa classe ou de son école : prénom, initiale du nom, photo, école et classes en commun, niveau et progression, points de la semaine et rang, série de jours, séances faites, meilleurs scores aux jeux et bilan de vos défis. Un élève retiré du classement n’y montre ni points ni rang.',
       'Les ressources et les quiz partagés par un professeur avec son école sont visibles des autres professeurs de l’école, avec le nom de leur auteur.',
     ] },
     { id: 'jeux', title: 'Jeux, défis et quiz', blocks: [
-      'Les jeux enregistrent vos scores. Votre meilleur score et votre rang apparaissent dans les classements de vos classes et de votre école (prénom et initiale du nom), sauf si vous vous retirez du classement dans « Mon profil ». Un défi montre votre score à la personne ou à la classe défiée.',
+      'Les jeux enregistrent vos scores. Votre meilleur score et votre rang apparaissent dans les classements de vos classes et de votre école (prénom et initiale du nom), sauf si vous vous retirez du classement dans « Mon profil ». Un défi montre votre score à la personne ou à la classe défiée. Depuis le profil d’un camarade, vous pouvez le défier en différé, sur un jeu, ou en direct, sur une partie rapide à deux qu’il a 2 minutes pour accepter.',
       'Dans un quiz en direct, vous jouez sous un pseudonyme ; les résultats d’une partie sont gardés 12 mois.',
       'Quiz LinguaKlar : le lundi, le mercredi et le vendredi à 19 h (heure de Paris), et lors de quiz programmés par l’équipe LinguaKlar, un quiz en direct est ouvert à tous les élèves d’un même niveau. Les autres joueurs voient votre prénom et l’initiale de votre nom, votre score et votre rang. Si vous avez manqué le direct, vous pouvez le rejouer seul pendant 7 jours, dans un classement séparé.',
-      'Parties rapides : vous pouvez lancer une partie de quiz avec un à trois élèves du même niveau, que vous ne connaissez pas forcément. Les joueurs se voient sous la forme « Prénom I. » ; la partie n’ouvre aucune messagerie entre eux. Si personne n’est disponible, vous pouvez jouer contre le parcours enregistré d’une partie déjà jouée par un autre élève du même niveau (mêmes réponses, mêmes temps), toujours anonyme (« Un joueur du niveau A1 ») ; seules les parties terminées depuis moins de 60 jours sont utilisées.',
+      'Défi LinguaKlar du jour : chaque jour, un jeu ou un quiz court tiré des cours de votre niveau est ouvert pendant 24 heures à tous les élèves du niveau, avec un classement du niveau (prénom et initiale du nom). L’équipe LinguaKlar peut aussi envoyer des quiz et des jeux aux élèves d’un niveau.',
+      'Parties rapides et défis en direct : vous pouvez lancer une partie en direct d’un quiz (5, 10 ou 20 questions, au choix de celui qui la lance) ou d’un autre jeu, sauf le Mot mystère du jour, avec un à trois élèves du même niveau, que vous ne connaissez pas forcément. Vous pouvez aussi défier en direct un camarade de votre école ou d’une de vos classes, qui a deux minutes pour accepter ou refuser. Les joueurs se voient sous la forme « Prénom I. » et voient pendant la partie l’avancement, les réponses justes ou fausses et le score des autres ; la partie n’ouvre aucune messagerie entre eux. Les élèves invités reçoivent un avis et, sauf entre 21 h et 8 h et selon leurs réglages « Jeux et défis », une notification sur leur appareil (deux par jour au plus pour les parties rapides). Si personne n’est disponible, vous pouvez jouer contre le parcours enregistré d’une partie du même jeu déjà jouée par un autre élève du même niveau (mêmes réponses, mêmes temps), toujours anonyme (« Un joueur du niveau A1 ») ; seules les parties terminées depuis moins de 60 jours sont utilisées. Dans une partie en direct d’un jeu de cartes, les mots qui sont des cartes à revoir de votre jeu comptent comme une révision.',
       'Invitations : quand un quiz LinguaKlar de votre niveau ouvre, ou qu’un élève de votre niveau lance une partie rapide, vous pouvez recevoir un avis dans l’application et, si vous les avez activées, une notification sur votre appareil (pour les parties rapides : deux par jour au plus, aucune entre 21 h et 8 h, heure de Paris). Vous pouvez les couper dans « Mon profil › Notifications » (« Jeux et défis »).',
     ] },
     { id: 'messages', title: 'Messages et pièces jointes', blocks: [
       'Vous pouvez joindre des fichiers à vos messages (images, documents, sons ; 10 Mo au plus). Ils ne sont visibles que des participants de la conversation ; tout message peut être signalé à l’équipe.',
+      'L’équipe LinguaKlar peut vous écrire dans la conversation « L’équipe LinguaKlar », où vous pouvez lui répondre.',
     ] },
     { id: 'rencontres', title: 'Rencontres en visio', blocks: [
       'Le professeur et l’élève peuvent se retrouver en visio, de façon facultative, au rythme qu’ils choisissent ensemble. La visio se fait sur le service choisi par le professeur (Google Meet, Zoom, Microsoft Teams, Whereby, Jitsi ou Webex), ouvert dans un nouvel onglet : LinguaKlar ne transmet aucune donnée à ce service, qui traite la visio selon ses propres conditions.',
@@ -156,10 +162,10 @@ export const privacyDocument: LegalDocument = {
     { id: 'donnees', title: 'Données traitées', blocks: [
       { list: [
         'Compte : nom affiché, adresse e-mail vérifiée, numéro de téléphone mobile vérifié par SMS lorsque LinguaKlar vous le demande, rôle, langue apprise ou langues enseignées, photo et présentation facultatives. Le mot de passe est confié au service d’authentification : LinguaKlar ne le lit jamais. Si vous vous connectez avec Google, Google nous transmet votre nom, votre adresse e-mail et, le cas échéant, votre photo de profil.',
-        'Inscription : rôle demandé, langues, présentation et lien professionnel d’un professeur, versions des textes acceptées et date d’acceptation, confirmation d’avoir au moins 15 ans. Élève de moins de 15 ans : la mention « moins de 15 ans » et la confirmation de l’accord d’un parent par la personne qui l’a invité, avec son auteur et sa date.',
+        'Inscription : rôle demandé, lien professionnel facultatif d’un professeur (et la présentation d’une demande plus ancienne), versions des textes acceptées et date d’acceptation, confirmation d’avoir au moins 15 ans. Élève de moins de 15 ans : la mention « moins de 15 ans » et la confirmation de l’accord d’un parent par la personne qui l’a invité, avec son auteur et sa date.',
         'Apprentissage : objectif, planning, séances, progression, réponses aux exercices, productions écrites et orales, résultats et corrections, carnet de mots et cartes de révision.',
-        'Échanges : messages (avec leurs réactions, réponses et pièces jointes), groupes de discussion et leurs membres, questions sur le cours, signalements et notifications ; dans une école, messages du fil de l’école et messages privés entre élèves.',
-        'École : école rejointe, rôle (professeur principal, professeur, élève), demandes d’adhésion, professeur référent dans l’école ; pour l’école elle-même, nom, présentation, logo, couleur et réglages. Camarades et classement : votre progression, vos points de la semaine et votre choix de ne pas figurer au classement.',
+        'Échanges : messages (avec leurs réactions, réponses et pièces jointes), messages de l’équipe LinguaKlar, groupes de discussion et leurs membres, questions sur le cours, signalements et notifications ; dans une école, messages du fil de l’école et messages privés entre élèves.',
+        'École : école rejointe, rôle (professeur principal, professeur, élève), demandes d’adhésion, professeur référent dans l’école ; pour l’école elle-même, nom, présentation, logo, couleur et réglages. Camarades et classement : votre progression, vos points de la semaine et votre choix de ne pas figurer au classement et, sur votre profil vu par vos camarades, votre série de jours, vos séances faites, vos meilleurs scores aux jeux et le bilan de vos défis.',
         'Classes : classes dont vous êtes membre, leur niveau, leurs membres et leur conversation.',
         'Jeux : parties jouées, scores et meilleurs scores, défis lancés et reçus ; quiz en direct : pseudonyme, réponses et points d’une partie ; quiz LinguaKlar et parties rapides : places dans les salles d’attente, invitations reçues, réponses et temps d’une partie (qui peuvent être rejoués de façon anonyme).',
         'Rencontres en visio : dates, heures et durée, propositions, déplacements et annulations (avec leur motif facultatif), lien de visio donné par le professeur, présence et compte rendu de chaque rencontre.',
@@ -171,6 +177,7 @@ export const privacyDocument: LegalDocument = {
         'Avis : vos avis sur LinguaKlar et ses fonctionnalités, vos notes des cours, modules, exercices et examens, les motifs choisis, votre réponse à la question « Recommanderiez-vous LinguaKlar ? », les réponses de l’équipe, l’adresse de l’écran d’où vous écrivez si vous choisissez de la joindre, et les invitations à noter déjà montrées (pour ne pas vous les reproposer).',
         'Données techniques : journaux des services (méthode, adresse de la page sans donnée personnelle, statut, durée), sans adresse IP enregistrée par LinguaKlar ; contexte joint à un signalement (version de l’application, taille d’écran, navigateur, système).',
       ] },
+      'Lorsque vous signalez qu’un mot refusé dans un jeu existe (« Ce mot existe ? »), LinguaKlar conserve ce mot, la phrase de sens que vous ajoutez éventuellement, la partie concernée et la date, afin que l’équipe le relise. À la décision, le signalement est détaché de votre compte et la phrase de sens est effacée ; il est supprimé 90 jours plus tard. Un signalement en attente est supprimé au bout de 12 mois au plus, et à la suppression de votre compte. Un mot accepté rejoint le lexique des jeux sans aucun lien avec votre compte.',
     ] },
     { id: 'finalites', title: 'Pourquoi nous les traitons', blocks: [
       { list: [
@@ -193,10 +200,11 @@ export const privacyDocument: LegalDocument = {
         'vous-même ;',
         'votre professeur référent ou votre correcteur désigné, pour votre parcours, vos productions et vos messages ;',
         'dans une école : ses professeurs, pour votre suivi, vos productions et vos messages au professeur ; les autres membres de l’école, pour vos prénom, initiale du nom, photo, niveau visé, progression et points (sauf si vous vous retirez du classement) et pour vos messages dans le fil de l’école ;',
-        'les membres de vos classes, pour les mêmes informations, vos scores et vos messages dans la conversation de la classe ;',
+        'les membres de vos classes, pour les mêmes informations, vos scores et vos messages dans la conversation de la classe ; les membres de vos classes et de votre école voient aussi votre profil de camarade (série de jours, séances faites, meilleurs scores, bilan des défis avec eux, sans points ni rang si vous vous retirez du classement) ;',
         'les participants d’une conversation ou d’un groupe, pour vos messages, réactions et pièces jointes ;',
         'vos rencontres en visio : vous et votre professeur référent ; les professeurs de votre école et l’équipe LinguaKlar, en lecture ; le suiveur d’un élève de moins de 15 ans voit le nombre de rencontres, la date de la dernière et le dernier compte rendu ;',
         'vos suiveurs (un parent, par exemple), pour une synthèse de votre progression, quand vous les avez acceptés ou, pour un élève de moins de 15 ans, quand son professeur ou l’équipe les a rattachés ;',
+        'la conversation « L’équipe LinguaKlar » : vous et l’administration de LinguaKlar, dont les membres voient lequel d’entre eux a écrit chaque message ;',
         'l’administration de LinguaKlar : elle seule voit votre adresse e-mail, votre numéro de téléphone, vos avis et la pièce d’identité d’un suiveur (le professeur qui vous a invité voit seulement l’adresse à laquelle il a envoyé son invitation) ; elle voit aussi le journal des actions et ne lit un message privé entre élèves que s’il lui est signalé ;',
         'nos prestataires techniques, pour notre compte seulement : Supabase (base de données, authentification, fichiers ; hébergement en Irlande), Google Cloud Run (services ; hébergement en Belgique), Cloudflare (relais du site et vérification anti-robot), Resend (courriels) et Twilio (codes de vérification envoyés par SMS) ; Google aussi, si vous choisissez de vous connecter avec votre compte Google.',
       ] },
