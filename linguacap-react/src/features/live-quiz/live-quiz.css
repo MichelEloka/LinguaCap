@@ -76,7 +76,7 @@ button.lq-tile:hover:not(:disabled) { border-color: var(--ink-2); background: va
 button.lq-tile:hover:not(:disabled) .lq-tile-letter { border-color: var(--ink-2); color: var(--ink); }
 button.lq-tile:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 button.lq-tile:active:not(:disabled) { transform: scale(.985); }
-button.lq-tile:disabled { cursor: default; }
+button.lq-tile:disabled { cursor: default; color: var(--ink); }
 .lq-tile.is-chosen { border: 2px solid var(--ink); padding: calc(.7rem - 1px) calc(1rem - 1px) calc(.7rem - 1px) calc(.75rem - 1px); background: var(--surface-2); }
 .lq-tile.is-chosen .lq-tile-letter { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
 .lq-tile.is-right { border: 2px solid var(--success); padding: calc(.7rem - 1px) calc(1rem - 1px) calc(.7rem - 1px) calc(.75rem - 1px); background: var(--success-50); }
