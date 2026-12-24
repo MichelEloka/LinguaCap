@@ -1481,6 +1481,19 @@ final class GameRules {
     }
 
     /**
+     * Écoute : traduction choisie telle que le cours l'écrit (apostrophes typographiques, ponctuation finale), celle de la
+     * carte de la manche qu'elle désigne ; nettoyée seulement si elle ne désigne aucune carte.
+     */
+    static String chosenText(String chosen, List<Item> items) {
+        String key = translationKey(chosen);
+        for (Item other : items) {
+            if (!key.isEmpty() && key.equals(translationKey(other.translation()))) return other.translation();
+            if (!key.isEmpty() && key.equals(translationKey(other.translationEn()))) return other.translationEn();
+        }
+        return clean(chosen);
+    }
+
+    /**
      * Réponses retenues d'Écrire le mot ou d'Écoute, dans l'ordre du temps : la première réponse de chaque carte, puis,
      * pour une carte manquée, une seule autre (son retour en fin de partie, joué seul avec les cartes du jour) après au
      * moins une autre réponse ; toute autre réponse est ignorée. Écrire le mot : 10 points exact, 5 presque, 5 de moins
@@ -1565,7 +1578,8 @@ final class GameRules {
             if (turn.correct()) correct++;
             CardTurn again = back.get(item.id());
             boolean exact = typing ? turn.verdict() == Verdict.EXACT : turn.correct();
-            String given = exact || turn.given() == null || clean(turn.given()).isEmpty() ? null : clean(turn.given());
+            String given = exact || turn.given() == null || clean(turn.given()).isEmpty() ? null
+                    : typing ? clean(turn.given()) : chosenText(turn.given(), items);
             details.add(Detail.turn(item.id(), turn.correct(), expected(game, item), given,
                     turn.points() + (again == null ? 0 : again.points()), item.plural(),
                     again == null ? null : again.correct(), turn.hint()));

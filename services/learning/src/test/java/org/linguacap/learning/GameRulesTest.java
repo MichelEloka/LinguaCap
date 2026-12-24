@@ -146,6 +146,13 @@ class GameRulesTest {
         assertEquals(2, outcome.correct());
         assertNull(outcome.details().get(0).hint(), "pas d'indice à l'Écoute");
         assertEquals("la chaise", outcome.details().get(2).given());
+        Outcome typographic = GameRules.score(GameRules.LISTENING, List.of(
+                Item.card("o", "Ei", "das", "l’œuf", "the egg", "noun", "meaning"),
+                Item.card("b", "Brot", "das", "le pain", "the bread", "noun", "meaning"),
+                Item.card("g", "Guten Tag!", null, "Bonjour !", "Good day!", "interjection", "meaning")),
+                List.of(answer("b", TextNode.valueOf("l’œuf"), 1000), answer("o", TextNode.valueOf("bonjour !"), 2000)), 2000L, 2000);
+        assertEquals("l’œuf", typographic.details().get(1).given(), "traduction choisie telle que le cours l'écrit");
+        assertEquals("Bonjour !", typographic.details().get(0).given(), "ponctuation finale gardée");
         assertEquals("la table", outcome.details().get(2).expected());
         assertEquals(Boolean.TRUE, outcome.details().get(2).recovered());
         Set<String> flags = new HashSet<>();

@@ -1420,7 +1420,11 @@ function cardOutcome(game: 'typing' | 'listening', items: ItemRec[], answers: Ga
     if (turn.correct) correct++;
     const again = back.get(item.id);
     const exact = typing ? turn.verdict === 'exact' : turn.correct;
-    const given = exact || !turn.given || !cleanTyped(turn.given) ? null : cleanTyped(turn.given);
+    // Écoute : la traduction choisie telle que le cours l'écrit (celle de la carte qu'elle désigne), comme le service.
+    const chosen = !typing && turn.given ? items.find((other) => translationKey(other.translation) === translationKey(turn.given)
+      || (other.translationEn && translationKey(other.translationEn) === translationKey(turn.given))) : undefined;
+    const chosenText = chosen ? (translationKey(chosen.translation) === translationKey(turn.given) ? chosen.translation : chosen.translationEn) : null;
+    const given = exact || !turn.given || !cleanTyped(turn.given) ? null : chosenText ?? cleanTyped(turn.given);
     return {
       itemId: item.id, correct: turn.correct, expected: expectedOf(game, item), ...(given ? { given } : {}), points: turn.points + (again?.points ?? 0),
       ...(again ? { recovered: again.correct } : {}), ...(turn.hint ? { hint: true } : {}), ...common,

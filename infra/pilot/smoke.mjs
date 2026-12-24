@@ -7560,9 +7560,9 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.deepEqual([listenResult.score, listenResult.maxScore, listenResult.correct, listenResult.total, listenResult.bestStreak,
     listenResult.flags], [35, 40, 3, 4, 3, []], 'Écoute : 10 par bonne traduction, carte retrouvée +5');
   const heardOf = (id) => listenResult.details.find((detail) => detail.itemId === id);
-  const plainText = (value) => meaningKey(value).replace(/[\s.!?¡¿…]+$/u, '');
-  assert.deepEqual([heardOf(wordB.id).correct, heardOf(wordB.id).expected, plainText(heardOf(wordB.id).given), heardOf(wordB.id).points,
-    heardOf(wordB.id).recovered], [false, wordB.translation, plainText(wordC.translation), 5, true],
+  // La traduction choisie revient telle que le cours l'écrit (apostrophe typographique, ponctuation finale).
+  assert.deepEqual([heardOf(wordB.id).correct, heardOf(wordB.id).expected, heardOf(wordB.id).given, heardOf(wordB.id).points,
+    heardOf(wordB.id).recovered], [false, wordB.translation, wordC.translation, 5, true],
   'Écoute : traduction choisie par erreur, puis retrouvée');
   assert.ok([wordA.id, wordC.id, typedNoun.id].every((id) => heardOf(id).correct && heardOf(id).points === 10
     && heardOf(id).hint === undefined), 'Écoute : justes du premier coup, sans indice');
