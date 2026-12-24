@@ -30,7 +30,7 @@ import { gameCard, gameEntries, reviewLiveAnswers } from './mock-cards';
 import { gameClasses } from './mock-classes';
 import { gameSchoolOf } from './mock-schools';
 import { notify } from './mock-exchanges';
-import { checkTyped } from '../features/cards/card-games';
+import { checkTyped, cleanTyped, typable, typingPoints, type TypedVerdict } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
   GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterGameId, LetterProposal, LetterStatus, MysteryEntry, MysteryRejected, MysteryState, MysteryStats, PlayedGameId,
@@ -982,7 +982,7 @@ function letterOutcome(round: RoundRec, durationMs: number, flags: Set<string>):
 const spaced = (letters: string) => [...letters].map((letter) => (letter === 'ß' ? letter : letter.toLocaleUpperCase('de'))).join(' ');
 
 /** Vue du joueur : jamais le corrigé (article à deviner, phrase juste, paire). */
-function itemView(game: PlayedGameId, item: ItemRec): GameItem {
+function itemView(game: PlayedGameId, item: ItemRec, live = false): GameItem {
   const { id, word, article, translation, translationEn, lang, tokens } = item;
   if (game === 'quiz') return { id, word, article: null, translation: null, translationEn: null, lang: null, pair: null, tokens: null, options: item.options ?? [] };
   if (isSortGame(game)) {
@@ -1007,6 +1007,11 @@ function itemView(game: PlayedGameId, item: ItemRec): GameItem {
   }
   // EVO-147 (GameRules.view) : Contre-la-montre sert la nature du mot (traductions fausses vraisemblables).
   if (game === 'speed') return { id, word, article, translation, translationEn, lang: null, pair: null, tokens, ...(item.partOfSpeech ? { kind: item.partOfSpeech } : {}) };
+  // EVO-147 : Écoute et Écrire le mot servent la nature du mot et le son du cours (GameResource.withSounds), pas en direct.
+  if (game === 'listening' || game === 'typing') {
+    return { id, word, article, translation, translationEn, lang: null, pair: null, tokens, ...(item.partOfSpeech ? { kind: item.partOfSpeech } : {}),
+      ...(!live && item.audio?.url ? { audio: item.audio } : {}) };
+  }
   return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
 const timed = (game: PlayedGameId) => game === 'speed' || game === 'articles';
@@ -1049,7 +1054,7 @@ function roundView(round: RoundRec): GameRound {
   const challenge = round.challengeId ? data().challenges.find((item) => item.id === round.challengeId) : null;
   return {
     id: round.id, game: round.game, status: round.status, startedAt: round.startedAt, expiresAt: round.expiresAt,
-    timeLimitSeconds: limitSeconds(round.game), serverTime: now(), items: round.items.map((item) => itemView(round.game, item)),
+    timeLimitSeconds: limitSeconds(round.game), serverTime: now(), items: round.items.map((item) => itemView(round.game, item, Boolean(round.matchId))),
     rules: roundRules(round.game, round.items), challenge: challenge ? { challengeId: challenge.id, targetScore: challenge.targetScore } : null,
     closed: closedOf(round),
   };
@@ -1213,6 +1218,7 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
   if (answers.length > 400) throw invalid('Trop de réponses pour cette manche.');
   if (round.game === 'articles') return articlesOutcome(round, answers, durationMs, flags);
   if (round.game === 'speed') return speedOutcome(items, answers, durationMs, flags);
+  if (round.game === 'typing' || round.game === 'listening') return cardOutcome(round.game, items, answers, durationMs, flags);
   if (round.game === 'memory') {
     const replay = memoryReplay(items, answers);
     tooFast(replay.times, flags);
@@ -1258,17 +1264,6 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
       score += right ? 10 : 0;
       details.push(cardDetail(item, right, right || !chosen ? null : chosen.translation ?? null, null));
       continue;
-    }
-    if (round.game === 'listening') {
-      const chosen = translationKey(String(answer.answer ?? ''));
-      right = Boolean(chosen) && (chosen === translationKey(item.translation) || chosen === translationKey(item.translationEn));
-      points = right ? 10 : 0;
-    }
-    if (round.game === 'typing') {
-      const verdict = checkTyped({ word: item.word ?? '', article: item.article, partOfSpeech: (item.partOfSpeech ?? null) as never, facet: (item.facet ?? 'meaning') as never },
-        String(answer.answer ?? '')).verdict;
-      right = verdict === 'exact' || verdict === 'close';
-      points = verdict === 'exact' ? 10 : verdict === 'close' ? 5 : 0;
     }
     if (right) correct++; else wrong++;
     score += points;
@@ -1359,6 +1354,83 @@ function speedOutcome(items: ItemRec[], answers: GameAnswer[], durationMs: numbe
     flags: [...flags] as GameResult['flags'], details, bestStreak,
   };
 }
+/** Écoute (GameRules.heard) : traduction de la carte (française ou anglaise) ou d'une autre carte de même sens. */
+function heard(item: ItemRec, chosen: string, items: ItemRec[]): boolean {
+  const key = translationKey(chosen);
+  if (!key) return false;
+  return items.some((other) => (other === item || sameMeaning(item, other))
+    && (key === translationKey(other.translation) || key === translationKey(other.translationEn)));
+}
+
+/**
+ * Écrire le mot et Écoute (GameRules.cardTurns et cardOutcome, EVO-147) : première réponse de chaque carte (Écrire le
+ * mot : 10 exact, 5 presque, indice −5, 0 au moins ; Écoute : 10 juste, une traduction de même sens est juste), une carte
+ * manquée revient une fois après au moins une autre réponse (5 retrouvée, moins l'indice) ; meilleure série ; correction
+ * de chaque carte (bonne réponse, réponse donnée quand elle n'était pas exacte, points, pluriel, retour, indice, son).
+ */
+function cardOutcome(game: 'typing' | 'listening', items: ItemRec[], answers: GameAnswer[], durationMs: number, flags: Set<string>): Outcome {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const typing = game === 'typing';
+  const sorted = answers.flatMap((answer, order) => (answer && byId.has(answer.itemId) ? [{ ...answer, atMs: Math.max(0, Number(answer.atMs) || 0), order }] : []))
+    .sort((a, b) => a.atMs - b.atMs || a.order - b.order);
+  type Turn = { itemId: string; atMs: number; given: string | null; hint: boolean; verdict: TypedVerdict | null; correct: boolean; points: number; back: boolean };
+  const turns: Turn[] = [];
+  const firstAt = new Map<string, number>();
+  const firstRight = new Map<string, boolean>();
+  const answered = new Map<string, number>();
+  for (const answer of sorted) {
+    const item = byId.get(answer.itemId) as ItemRec;
+    const given = typeof answer.answer === 'string' ? answer.answer : null;
+    const hint = typing && answer.hint === true;
+    const verdict = typing ? checkTyped({ word: item.word ?? '', article: item.article, partOfSpeech: (item.partOfSpeech ?? null) as never,
+      facet: (item.facet ?? 'meaning') as never }, given ?? '').verdict : null;
+    const right = typing ? verdict === 'exact' || verdict === 'close' : given !== null && heard(item, given, items);
+    const count = answered.get(item.id) ?? 0;
+    if (!count) {
+      answered.set(item.id, 1);
+      firstAt.set(item.id, turns.length);
+      firstRight.set(item.id, right);
+      turns.push({ itemId: item.id, atMs: answer.atMs, given, hint, verdict, correct: right, back: false,
+        points: typing ? typingPoints(verdict as TypedVerdict, hint, false) : right ? 10 : 0 });
+      continue;
+    }
+    if (count !== 1 || firstRight.get(item.id) || turns.length - (firstAt.get(item.id) as number) - 1 < 1) continue;
+    answered.set(item.id, 2);
+    turns.push({ itemId: item.id, atMs: answer.atMs, given, hint, verdict, correct: right, back: true,
+      points: typing ? typingPoints(verdict as TypedVerdict, hint, true) : right ? 5 : 0 });
+  }
+  tooFast(turns.map((turn) => turn.atMs), flags);
+  let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  const first = new Map<string, Turn>();
+  const back = new Map<string, Turn>();
+  for (const turn of turns) {
+    score += turn.points;
+    streak = turn.correct ? streak + 1 : 0;
+    bestStreak = Math.max(bestStreak, streak);
+    (turn.back ? back : first).set(turn.itemId, turn);
+  }
+  let correct = 0;
+  const details: GameDetail[] = items.map((item) => {
+    const turn = first.get(item.id);
+    const common = { ...(item.plural ? { plural: item.plural } : {}), ...(item.audio?.url ? { audio: item.audio } : {}) };
+    // Carte pas jouée (partie arrêtée avant) : fausse, sans points (la liste de la fin ne la montre pas).
+    if (!turn) return { itemId: item.id, correct: false, expected: expectedOf(game, item), ...common };
+    if (turn.correct) correct++;
+    const again = back.get(item.id);
+    const exact = typing ? turn.verdict === 'exact' : turn.correct;
+    const given = exact || !turn.given || !cleanTyped(turn.given) ? null : cleanTyped(turn.given);
+    return {
+      itemId: item.id, correct: turn.correct, expected: expectedOf(game, item), ...(given ? { given } : {}), points: turn.points + (again?.points ?? 0),
+      ...(again ? { recovered: again.correct } : {}), ...(turn.hint ? { hint: true } : {}), ...common,
+    };
+  });
+  return {
+    score: Math.max(0, score), maxScore: 10 * items.length, correct, total: items.length, durationMs, flags: [...flags] as GameResult['flags'], details, bestStreak,
+  };
+}
+
 /**
  * Der, die, das chrono (GameRules.articlesOutcome, EVO-147) : réponses vérifiées, complétées par la liste envoyée ; +10
  * juste, −5 erreur, +5 pour un nom manqué retrouvé à son retour ; correction de chaque nom répondu (article, article
@@ -1728,8 +1800,11 @@ function finish({ actor, params, body }: Context): GameResult {
   // EVO-154 : manche d'un jeu de cartes jouée en direct (tirage commun) : révisions des cartes dues du joueur.
   if (round.matchId && !outcome.flags.includes('too_fast')) {
     const right = new Map(outcome.details.map((detail) => [detail.itemId, detail.correct]));
+    // EVO-147 (LiveRaceReviews.grade) : Écrire le mot presque juste ou avec l'indice (moins de 10 points) → « Difficile ».
+    const hard = new Set(outcome.details.filter((detail) => round.game === 'typing' && detail.correct && (detail.points ?? 10) < 10).map((detail) => detail.itemId));
     const sources = new Map(round.items.map((item) => [item.id, item.source]));
-    reviewLiveAnswers(actor.id, round.game, round.id, keptAnswers(round, answers).map((answer) => ({ source: sources.get(answer.itemId), correct: right.get(answer.itemId) ?? false })));
+    reviewLiveAnswers(actor.id, round.game, round.id, keptAnswers(round, answers).map((answer) => ({ source: sources.get(answer.itemId), correct: right.get(answer.itemId) ?? false,
+      ...(hard.has(answer.itemId) ? { grade: 'hard' as const } : {}) })));
   }
   return result;
 }
@@ -2432,7 +2507,8 @@ export async function liveItems(actor: UserRec, request: Context['request'], gam
 /** Mots d'un jeu de cartes (comme LiveRaceContent.cards) : traductions distinctes, `wanted` au plus, `min` au moins. */
 function cardItems(entries: Entry[], next: () => number, game: RoundGameId, wanted: number, min: number): ItemRec[] | null {
   const translations = new Set<string>();
-  const pool = shuffle(readable(entries), next).filter((entry) => {
+  // EVO-147 (LiveRaceContent.cards) : Écrire le mot ne tire que des mots qui s'écrivent.
+  const pool = shuffle(readable(entries), next).filter((entry) => game !== 'typing' || typable(entry.word)).filter((entry) => {
     const key = translationKey(entry.translation);
     if (translations.has(key)) return false;
     translations.add(key);
@@ -2637,7 +2713,8 @@ export async function levelEntries(request: Context['request'], levelCode: strin
       entries.push({
         ref: `lexicon:${levelCode}/${module.id}/${entry.id}`, word: entry.word, article: entry.article, translation: entry.translation,
         translationEn: entry.translationEn ?? null, example: entry.example, partOfSpeech: entry.partOfSpeech, levelCode: level.code,
-        moduleId: module.id, plural: entry.plural, audio: null,
+        // EVO-147 (GamePoolBuilder, format 2) : le mot garde son son du cours.
+        moduleId: module.id, plural: entry.plural, audio: entry.audio?.url ? { url: entry.audio.url, start: entry.audio.start, end: entry.audio.end } : null,
       });
     }
   }

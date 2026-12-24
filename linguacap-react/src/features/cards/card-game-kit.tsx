@@ -54,20 +54,25 @@ export function useWordVoice() {
 /** Révision d'une carte (POST …/review), sans effet en direct ni sur tout le niveau (mots du niveau). */
 export type RecordAnswer = (card: ReviewCard, grade: CardGrade, ms: number) => void;
 
-/** File d'un jeu : une carte manquée revient une seule fois, en fin de file (jamais en direct : `retry` faux). */
+/**
+ * File d'Écrire le mot et d'Écoute : une carte manquée revient une seule fois, en fin de file, s'il reste d'autres cartes
+ * (EVO-147 : jamais tout de suite, le serveur ne compte un retour qu'après une autre réponse ; jamais en direct : `retry`
+ * faux). `back` : la carte montrée est un retour (deuxième chance). La mise à jour reste pure (un retour ne revient pas :
+ * c'est l'entrée qui le dit, pas un état à côté), car React peut la rejouer (mode strict).
+ */
 export function useQueue(cards: readonly ReviewCard[], retry = true) {
-  const [queue, setQueue] = useState<ReviewCard[]>(() => [...cards]);
+  const [queue, setQueue] = useState<{ card: ReviewCard; back: boolean }[]>(() => cards.map((card) => ({ card, back: false })));
   const [key, setKey] = useState(0);
-  const requeued = useRef(new Set<string>());
   const advance = useCallback((card: ReviewCard, missed: boolean) => {
     setQueue((list) => {
-      const rest = list.filter((item, index) => index !== 0 || item.id !== card.id);
-      if (retry && missed && !requeued.current.has(card.id)) { requeued.current.add(card.id); return [...rest, card]; }
-      return rest;
+      const head = list[0];
+      if (!head || head.card.id !== card.id) return list;
+      const rest = list.slice(1);
+      return retry && missed && !head.back && rest.length ? [...rest, { card, back: true }] : rest;
     });
     setKey((value) => value + 1);
   }, [retry]);
-  return { current: queue[0] ?? null, left: queue.length, advance, key };
+  return { current: queue[0]?.card ?? null, back: queue[0]?.back ?? false, left: queue.length, advance, key };
 }
 
 export const missed = (grade: CardGrade) => grade === 'again';

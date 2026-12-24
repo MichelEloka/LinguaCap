@@ -583,7 +583,8 @@ export function gameCard(learnerId: string, cardId: string) {
 const LIVE_FACETS: Record<string, CardFacet[]> = {
   match: ['meaning', 'recall'], typing: ['recall', 'meaning', 'gender'], listening: ['meaning', 'pronunciation'], speed: ['meaning', 'recall'],
 };
-export function reviewLiveAnswers(learnerId: string, game: string, roundId: string, verdicts: { source: string | undefined; correct: boolean }[]): number {
+export function reviewLiveAnswers(learnerId: string, game: string, roundId: string,
+  verdicts: { source: string | undefined; correct: boolean; grade?: 'good' | 'hard' | 'again' }[]): number {
   const facets = LIVE_FACETS[game];
   if (!facets) return 0;
   const store = data();
@@ -597,7 +598,7 @@ export function reviewLiveAnswers(learnerId: string, game: string, roundId: stri
       .sort((a, b) => facets.indexOf(a.facet) - facets.indexOf(b.facet) || (a.dueAt ?? '').localeCompare(b.dueAt ?? ''))[0];
     if (!card) continue;
     if (todayLogs(learnerId).length >= cardLimits.reviewsPerDay) break;
-    applyReview(card, verdict.correct ? 'good' : 'again', 'deck', null, 0, cardIdOf(learnerId, 'live', roundId, card.id));
+    applyReview(card, verdict.grade ?? (verdict.correct ? 'good' : 'again'), 'deck', null, 0, cardIdOf(learnerId, 'live', roundId, card.id));
     reviewed++;
   }
   return reviewed;

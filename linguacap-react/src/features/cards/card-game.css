@@ -1,4 +1,4 @@
-/* Plateaux refaits des jeux de cartes (EVO-147 : Relier les mots, Contre-la-montre) : compteurs en haut (chiffres en
+/* Plateaux refaits des jeux de cartes (EVO-147 : Relier les mots, Contre-la-montre, Écrire le mot, Écoute) : compteurs en haut (chiffres en
    serif, comme Der, die, das chrono), verdict bref sur une ligne de hauteur fixe, raccourcis clavier en dessous (cachés
    au toucher). La barre d'onglets du bas s'efface pendant la partie sur téléphone. Thème sombre par les jetons ; aucun
    mouvement quand l'appareil demande de les réduire. */
@@ -37,6 +37,10 @@
 .cg-points { flex: none; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cg-rule { color: var(--muted); font-size: var(--text-sm); }
 .cg-keys { margin: 0; text-align: center; }
+/* Liste des mots de la fin, Écrire le mot (EVO-147) : mot écrit presque juste (droit, souligné en pointillé), écart expliqué. */
+.cg-slip-typed { color: var(--ink-2); font-weight: 600; text-decoration: underline dotted; text-underline-offset: .2em; }
+.cg-slip-note { display: block; margin-top: .1rem; color: var(--muted); }
+.gm-art-group li.is-close .gm-art-word-state { color: var(--warning-700); }
 /* Fin commune d'une partie seule (score, cartes révisées, mots) : la colonne de la séance. */
 .rc-game-end.is-common { width: min(100%, 640px); margin-inline: auto; }
 .rc-game-end.is-common .rc-recap.is-compact { border-radius: var(--r-md); }
@@ -48,8 +52,8 @@
 }
 /* Téléphones et tablettes tactiles : la partie prend l'écran, la barre d'onglets du bas s'efface (elle revient à la fin). */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
-  .ws:has(:is(.cg-match, .cg-speed).is-playing) .ws-tabbar { display: none; }
-  .ws:has(:is(.cg-match, .cg-speed).is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .ws:has(:is(.cg-match, .cg-speed, .cg-type, .cg-listen).is-playing) .ws-tabbar { display: none; }
+  .ws:has(:is(.cg-match, .cg-speed, .cg-type, .cg-listen).is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 480px) {
   .cg-stats { gap: var(--s-1) var(--s-4); }

@@ -297,19 +297,22 @@ export function RaceBoardFor({ token, game, round, startedAt, deadline, live = f
 
 /**
  * Élément d'une course vu comme une carte, pour les plateaux des jeux de cartes (mots du niveau, sans révision ici).
- * EVO-147 : Relier les mots et Contre-la-montre montrent la traduction dans la langue de l'interface (comme seuls) ;
- * Contre-la-montre reçoit la nature du mot (kind) pour tirer des traductions fausses vraisemblables.
+ * EVO-147 : la traduction est dans la langue de l'interface (comme seuls) ; Contre-la-montre et Écoute reçoivent la
+ * nature du mot (kind) pour tirer des traductions fausses vraisemblables, Écrire le mot pour la majuscule d'un nom ;
+ * Écoute et Écrire le mot reçoivent le son du cours quand la manche le sert (tout le niveau, défi du jour ; pas le direct).
  */
 function itemCard(game: CardRaceGame) {
   return (item: GameRound['items'][number]): ReviewCard => {
+    const kind = game !== 'match' && item.kind ? item.kind as ReviewCard['partOfSpeech'] : null;
     const card: ReviewCard = {
       id: item.id, facet: game === 'typing' ? 'recall' : 'meaning', state: 'review', dueAt: null, intervalDays: 0,
       source: { kind: 'lexicon', levelCode: null, moduleId: null, moduleTitle: null, entryId: null, wordId: null },
-      word: item.word ?? '', article: item.article, plural: null,
-      partOfSpeech: game === 'speed' && item.kind ? item.kind as ReviewCard['partOfSpeech'] : item.article ? 'noun' : null, translation: item.translation ?? '',
-      translationEn: item.translationEn, example: null, audio: null, next: null,
+      word: item.word ?? '', article: item.article, plural: item.plural ?? null,
+      partOfSpeech: kind ?? (item.article ? 'noun' : null), translation: item.translation ?? '',
+      translationEn: item.translationEn, example: null,
+      audio: (game === 'listening' || game === 'typing') && item.audio?.url ? { url: item.audio.url, start: item.audio.start, end: item.audio.end } : null, next: null,
     };
-    return game === 'match' || game === 'speed' ? localizedCard(card) : card;
+    return localizedCard(card);
   };
 }
 
@@ -415,7 +418,7 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
           {race.game === 'memory' && <div className="gm-stage"><MemoryPairs round={round} result={result} /></div>}
           {race.game === 'articles' && <div className="gm-stage"><ArticleWords round={round} result={result} /></div>}
           {race.game === 'sentence' && <div className="gm-stage"><SentenceList round={round} result={result} /></div>}
-          {(race.game === 'match' || race.game === 'speed') && <div className="gm-stage"><CardWords rows={cardWordRows(race.game, round, result)} /></div>}
+          {isCardGame(race.game) && <div className="gm-stage"><CardWords rows={cardWordRows(race.game, round, result)} /></div>}
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

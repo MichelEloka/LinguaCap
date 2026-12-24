@@ -7,8 +7,9 @@
  *
  * Un jeu ne révise que les faces qu'il exerce vraiment ; les autres restent pour le jeu « Cartes » :
  * - Associer (clé « pairs », l'ancien « Paires » d'EVO-068) : sens et rappel (associer le mot allemand et sa traduction) ;
- * - Écrire le mot : sens, rappel et genre (écrire le mot allemand, avec son article pour un nom) ;
- * - Écoute : sens et prononciation (entendre le mot, reconnaître sa traduction) ;
+ * - Écrire le mot : sens, rappel et genre (écrire le mot allemand, avec son article pour un nom ; EVO-147 : indice,
+ *   écart expliqué lettre à lettre, mots qui s'écrivent seulement) ;
+ * - Écoute : sens et prononciation (entendre le mot, reconnaître sa traduction ; EVO-147 : traductions fausses sûres) ;
  * - Contre-la-montre : sens et rappel (vrai ou faux, en 60 secondes).
  */
 import { cardHeadword, isCardReadable, type CardFacet, type CardGrade, type ReviewCard } from '../../integration/cards';
@@ -53,11 +54,15 @@ const wordKey = (card: Pick<ReviewCard, 'word' | 'article'>) => cardHeadword(car
 
 /**
  * Cartes d'un jeu, dans l'ordre du service (étapes, révisions, nouvelles), sans deux faces du même mot à la suite :
- * les faces d'un mot déjà présent passent après les autres mots.
+ * les faces d'un mot déjà présent passent après les autres mots. EVO-147 : Écrire le mot ne garde que les mots qui
+ * s'écrivent (`typable`) ; Écoute garde les mots qui peuvent s'entendre, et si aucun ne le peut (ni son du cours, ni voix
+ * sur l'appareil), les cartes « sens » (le mot est alors montré écrit ; la face « prononciation » attend un son).
  */
 export function gameCards(cards: readonly ReviewCard[], game: Exclude<CardGame, 'classic'>, canHear: (card: ReviewCard) => boolean = () => true): ReviewCard[] {
   const facets = gameFacets[game];
-  const fitting = cards.filter((card) => isCardReadable(card) && facets.includes(card.facet) && (game !== 'listening' || canHear(card)));
+  const readable = cards.filter((card) => isCardReadable(card) && facets.includes(card.facet) && (game !== 'typing' || typable(card.word)));
+  const heard = game === 'listening' ? readable.filter(canHear) : readable;
+  const fitting = game === 'listening' && !heard.length ? readable.filter((card) => card.facet === 'meaning') : heard;
   const first: ReviewCard[] = [];
   const later: ReviewCard[] = [];
   const seen = new Set<string>();
@@ -77,7 +82,6 @@ export function gameUnavailable(game: CardGame, cards: readonly ReviewCard[], ca
   if (game === 'classic') return cards.length ? null : 'Aucune carte à réviser.';
   const fitting = gameCards(cards, game, canHear);
   const distinct = distinctTranslations(fitting);
-  if (game === 'listening' && !fitting.length) return 'Aucun mot du jour n’a de son pour ce jeu.';
   if (!fitting.length) return 'Aucune carte du jour ne se prête à ce jeu.';
   if (game === 'pairs' && Math.min(distinct, new Set(fitting.map(wordKey)).size) < gameMinimum.pairs) return 'Il faut au moins trois mots différents.';
   if ((game === 'speed' || game === 'listening') && distinct < gameMinimum[game]) return 'Il faut au moins deux mots de sens différents.';
@@ -121,18 +125,25 @@ export function nextPairsRound(queue: readonly ReviewCard[], size = PAIRS_PER_RO
 }
 
 /**
- * Propositions d'écoute : la bonne traduction et des intrus de sens différent, de préférence de même nature (nom, verbe…),
- * mélangés. Moins de quatre s'il n'y a pas assez de traductions différentes.
+ * Propositions d'écoute (EVO-147) : la bonne traduction et des traductions fausses sûres et vraisemblables, comme
+ * Contre-la-montre (`speedDecoys` : jamais une traduction de même sens ou qui partage un mot, ni celle du même mot
+ * allemand ; d'abord même nature, même genre, même module ; en anglais, des traductions anglaises seulement), à égalité
+ * tirées au hasard, et sans deux fausses proches l'une de l'autre (elles se trahiraient) ; mélangées. Moins de quatre
+ * s'il n'y a pas assez de traductions sûres.
  */
-export function listeningChoices(card: ReviewCard, pool: readonly ReviewCard[], count = LISTENING_CHOICES, random: () => number = Math.random): string[] {
-  const right = translationKey(card);
-  const others = new Map<string, ReviewCard>();
-  for (const item of shuffle(pool, random)) {
-    const key = translationKey(item);
-    if (key !== right && !others.has(key)) others.set(key, item);
+export function listeningChoices(card: ReviewCard, pool: readonly ReviewCard[], count = LISTENING_CHOICES, random: () => number = Math.random,
+  english = false): string[] {
+  const decoys = speedDecoys(card, shuffle(pool, random), english);
+  const picked: ReviewCard[] = [];
+  for (const item of decoys) {
+    if (picked.length >= count - 1) break;
+    if (picked.every((other) => !closeMeanings(item, other))) picked.push(item);
   }
-  const ranked = [...others.values()].sort((a, b) => Number(b.partOfSpeech === card.partOfSpeech) - Number(a.partOfSpeech === card.partOfSpeech));
-  return shuffle([card.translation, ...ranked.slice(0, count - 1).map((item) => item.translation)], random);
+  for (const item of decoys) {
+    if (picked.length >= count - 1) break;
+    if (!picked.includes(item)) picked.push(item);
+  }
+  return shuffle([card.translation, ...picked.map((item) => item.translation)], random);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -219,15 +230,58 @@ export function speedPrompt(card: ReviewCard, pool: readonly ReviewCard[], rando
 export const roundGameOf = { pairs: 'match', typing: 'typing', listening: 'listening', speed: 'speed' } as const;
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Écrire le mot
+// Écrire le mot (EVO-068, refait à EVO-147)
 // ---------------------------------------------------------------------------------------------------------------------
 
 export type TypedVerdict = 'exact' | 'close' | 'wrong' | 'skipped';
-export interface TypedResult { verdict: TypedVerdict; grade: CardGrade; note: string | null }
+/**
+ * Écart d'une réponse presque juste (EVO-147), pour l'expliquer sans couleur : article oublié ou faux, majuscule d'un nom,
+ * tréma oublié (a pour ä), ä ö ü ß écrits ae oe ue ss, faute de frappe, « sich » oublié d'un verbe réfléchi.
+ */
+export type TypedIssue = 'article-missing' | 'article-wrong' | 'case' | 'umlaut' | 'spelling' | 'typo' | 'reflexive';
+export interface TypedResult {
+  verdict: TypedVerdict; grade: CardGrade; note: string | null;
+  /** EVO-147 : écart d'un presque juste (ou d'un article faux sur la face « genre »), null sinon. */
+  issue: TypedIssue | null;
+  /** Article écrit (der, die, das) et mot écrit sans lui, nettoyés. */
+  article: string | null; written: string;
+  /** Forme attendue visée, sans article (« Tschüss / Tschüs » : la plus proche de la réponse). */
+  target: string;
+}
+
+/** Indice d'Écrire le mot (EVO-147, comme GameRules.TYPING_HINT_COST) : 5 points de moins sur le mot, 0 au moins. */
+export const TYPING_HINT_COST = 5;
+/** Points d'une carte manquée retrouvée à son retour (partie seule, comme GameRules.CARD_RECOVERED). */
+export const CARD_RECOVERED = 5;
+/** Mots qui se prêtent à Écrire le mot (comme GameContent.typable) : 32 caractères, quatre mots au plus par forme. */
+export const TYPING_LENGTH = 32;
+export const TYPING_WORDS = 4;
 
 const ARTICLES = ['der', 'die', 'das'] as const;
-const clean = (value: string) => value.normalize('NFC').replace(/[.!?¡¿…]+$/u, '').replace(/\s+/g, ' ').trim();
+const APOSTROPHES = /[’‘ʼ`´]/g;
+/** Réponse comparable (comme GameRules.clean) : NFC, apostrophes droites, ponctuation finale retirée, espaces réduits. */
+export const cleanTyped = (value: string) => value.normalize('NFC').replace(APOSTROPHES, '\'').trim().replace(/[.!?¡¿…]+$/u, '')
+  .replace(/\s+/g, ' ').trim();
 const fold = (value: string) => value.toLocaleLowerCase('de').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+const bare = (value: string) => value.toLocaleLowerCase('de').replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss');
+const REFLEXIVE = /^sich\s+/i;
+
+/**
+ * Mot qui se prête à Écrire le mot (EVO-147, comme GameContent.typable) : 32 caractères au plus, sans « … », chaque forme
+ * (« Tschüss / Tschüs ») de quatre mots au plus et toutes du même nombre de mots (« gut / schlecht abschneiden » se lirait
+ * mal). Une phrase à compléter ou une phrase entière se traduit de plusieurs façons : elle n'est pas proposée.
+ */
+export function typable(word: string | null | undefined): boolean {
+  const text = (word ?? '').trim();
+  if (!text || text.length > TYPING_LENGTH || text.includes('…') || text.includes('...')) return false;
+  const counts = new Set<number>();
+  for (const form of text.split(/\s*\/\s*/)) {
+    const clean = form.trim();
+    if (!clean) return false;
+    counts.add(clean.split(/\s+/).length);
+  }
+  return counts.size === 1 && [...counts][0] <= TYPING_WORDS;
+}
 
 /** Distance d'édition (insertion, suppression, substitution, inversion de deux lettres voisines). */
 export function editDistance(a: string, b: string): number {
@@ -242,53 +296,209 @@ export function editDistance(a: string, b: string): number {
   return rows[a.length][b.length];
 }
 
-type WordMatch = { kind: 'exact' } | { kind: 'close'; note: string } | { kind: 'wrong' };
+type WordMatch = { kind: 'exact' } | { kind: 'close'; issue: Extract<TypedIssue, 'case' | 'umlaut' | 'spelling' | 'typo' | 'reflexive'> } | { kind: 'wrong' };
 
-function matchWord(typed: string, expected: string, caseMatters: boolean): WordMatch {
-  const alternatives = expected.split(/\s*\/\s*/).map(clean).filter(Boolean);
-  let best: WordMatch = { kind: 'wrong' };
-  for (const target of alternatives) {
-    if (typed === target) return { kind: 'exact' };
-    if (typed.toLocaleLowerCase('de') === target.toLocaleLowerCase('de')) {
-      if (!caseMatters) return { kind: 'exact' };
-      best = { kind: 'close', note: 'Attention à la majuscule.' };
-      continue;
-    }
-    if (fold(typed) === fold(target)) {
-      if (best.kind !== 'close') best = { kind: 'close', note: 'Attention aux lettres ä, ö, ü et ß.' };
-      continue;
-    }
-    const allowed = target.length >= 9 ? 2 : target.length >= 4 ? 1 : 0;
-    if (allowed && editDistance(fold(typed), fold(target)) <= allowed && best.kind !== 'close') best = { kind: 'close', note: 'Presque : une petite faute de frappe.' };
-  }
-  return best;
+/** Une forme attendue (comme GameRules.matchOne) : exacte ; presque pour la majuscule, le tréma, ae/oe/ue/ss, une faute de frappe. */
+function matchOne(typed: string, target: string, caseMatters: boolean): WordMatch {
+  if (typed === target) return { kind: 'exact' };
+  if (typed.toLocaleLowerCase('de') === target.toLocaleLowerCase('de')) return caseMatters ? { kind: 'close', issue: 'case' } : { kind: 'exact' };
+  if (fold(typed) === fold(target)) return { kind: 'close', issue: 'spelling' };
+  if (bare(typed) === bare(target)) return { kind: 'close', issue: 'umlaut' };
+  const allowed = target.length >= 9 ? 2 : target.length >= 4 ? 1 : 0;
+  return allowed && editDistance(fold(typed), fold(target)) <= allowed ? { kind: 'close', issue: 'typo' } : { kind: 'wrong' };
 }
 
 /**
- * Corrige une réponse écrite. Pour un nom, l'article est attendu : oublié → « Difficile » (« À revoir » sur la face
- * « genre », qui l'exerce), faux → « À revoir » sur la face « genre », « Difficile » sinon. Majuscule d'un nom, ä/ö/ü/ß
- * écrits ae/oe/ue/ss, faute de frappe → « Difficile ».
+ * Mot écrit comparé à chaque forme attendue (comme GameRules.matchWord) ; un verbe réfléchi écrit sans « sich » est
+ * presque juste. Renvoie aussi la forme visée : l'exacte, sinon la plus proche de la réponse.
+ */
+function matchWord(typed: string, expected: string, caseMatters: boolean): { match: WordMatch; target: string } {
+  const forms = expected.split(/\s*\/\s*/).map(cleanTyped).filter(Boolean);
+  let best: { match: WordMatch; target: string; distance: number } | null = null;
+  for (const target of forms) {
+    let match = matchOne(typed, target, caseMatters);
+    if (match.kind === 'exact') return { match, target };
+    const verb = target.replace(REFLEXIVE, '');
+    if (match.kind === 'wrong' && verb !== target && verb && !REFLEXIVE.test(typed) && matchOne(typed, verb, caseMatters).kind !== 'wrong') {
+      match = { kind: 'close', issue: 'reflexive' };
+    }
+    if (match.kind !== 'close') continue;
+    const distance = editDistance(fold(typed), fold(target));
+    if (!best || distance < best.distance) best = { match, target, distance };
+  }
+  return best ?? { match: { kind: 'wrong' }, target: forms[0] ?? cleanTyped(expected) };
+}
+
+/** Lettres allemandes et leur écriture sans clavier allemand (en minuscules : `digraphOf` lit aussi les majuscules). */
+const UMLAUTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+const digraphOf = (letter: string) => UMLAUTS[letter.toLocaleLowerCase('de')];
+/** Lettres en liste, sans mot de liaison (« ä, ü ») : la note se traduit telle quelle. */
+const listText = (items: readonly string[]) => items.join(', ');
+
+/** Lettres allemandes du mot attendu qui manquent dans la réponse (ä écrit a ou ae, ß écrit ss), dans l'ordre du mot. */
+function missingLetters(typed: string, target: string): string[] {
+  const letters: string[] = [];
+  for (const letter of target) if (digraphOf(letter) && !typed.includes(letter) && !letters.includes(letter.toLocaleLowerCase('de'))) letters.push(letter.toLocaleLowerCase('de'));
+  return letters;
+}
+
+/** Ce qui a changé d'une faute de frappe : une lettre oubliée, en trop, à corriger, deux inversées, ou deux fautes. */
+function typoNote(typed: string, target: string): string {
+  const { expected, given } = typedMarks(target, typed);
+  const missing = expected.filter((mark) => mark.wrong).reduce((sum, mark) => sum + mark.text.length, 0);
+  const extra = given.filter((mark) => mark.wrong).reduce((sum, mark) => sum + mark.text.length, 0);
+  if (editDistance(fold(typed), fold(target)) > 1) return 'Presque : deux petites fautes de frappe.';
+  if (typed.length < target.length) return 'Presque : il manque une lettre.';
+  if (typed.length > target.length) return 'Presque : une lettre en trop.';
+  if (missing === 2 && extra === 2) return 'Presque : deux lettres inversées.';
+  return 'Presque : une lettre à corriger.';
+}
+
+function issueNote(issue: WordMatch & { kind: 'close' }, typed: string, target: string): string {
+  switch (issue.issue) {
+    case 'case': return 'Un nom prend toujours une majuscule en allemand.';
+    case 'umlaut': {
+      const letters = missingLetters(typed, target);
+      const dots = letters.filter((letter) => letter !== 'ß');
+      if (!dots.length) return 'Attention aux lettres ä, ö, ü et ß.';
+      return letters.includes('ß') ? `Il manque le tréma : ${listText(dots)}. Écrivez aussi ß plutôt que ss.` : `Il manque le tréma : ${listText(dots)}.`;
+    }
+    case 'spelling': {
+      const letters = missingLetters(typed, target);
+      if (!letters.length) return 'Attention aux lettres ä, ö, ü et ß.';
+      return `Écrivez ${listText(letters)} plutôt que ${listText(letters.map((letter) => UMLAUTS[letter]))}.`;
+    }
+    case 'reflexive': return 'N’oubliez pas « sich » : c’est un verbe réfléchi.';
+    default: return typoNote(typed, target);
+  }
+}
+
+/**
+ * Corrige une réponse écrite (même verdict que GameRules.typed, contracts/typing-tolerance.json). Pour un nom, l'article est
+ * attendu : oublié ou faux → presque (« Difficile »), sauf sur la face « genre », qui l'exerce (faux, « À revoir »).
+ * Majuscule d'un nom, tréma oublié, ä/ö/ü/ß écrits ae/oe/ue/ss, faute de frappe, « sich » oublié → presque (« Difficile »).
+ * La note explique l'écart en une phrase (lisible sans couleur).
  */
 export function checkTyped(card: Pick<ReviewCard, 'word' | 'article' | 'partOfSpeech' | 'facet'>, input: string): TypedResult {
-  const typed = clean(input);
-  if (!typed) return { verdict: 'skipped', grade: 'again', note: null };
+  const typed = cleanTyped(input);
+  const expected = cleanTyped(card.word.split(/\s*\/\s*/)[0] ?? card.word);
+  if (!typed) return { verdict: 'skipped', grade: 'again', note: null, issue: null, article: null, written: '', target: expected };
   const noun = Boolean(card.article) || card.partOfSpeech === 'noun';
   let article: string | null = null;
-  let word = typed;
+  let written = typed;
   const first = typed.split(' ')[0].toLocaleLowerCase('de');
   if (card.article && (ARTICLES as readonly string[]).includes(first) && typed.includes(' ')) {
     article = first;
-    word = typed.slice(typed.indexOf(' ') + 1).trim();
+    written = typed.slice(typed.indexOf(' ') + 1).trim();
   }
-  const match = matchWord(word, card.word, noun);
-  if (match.kind === 'wrong') return { verdict: 'wrong', grade: 'again', note: null };
+  const { match, target } = matchWord(written, card.word, noun);
+  const base = { article, written, target };
+  if (match.kind === 'wrong') return { verdict: 'wrong', grade: 'again', note: null, issue: null, ...base };
   const gender = card.facet === 'gender';
   if (card.article && article === null) {
-    return { verdict: gender ? 'wrong' : 'close', grade: gender ? 'again' : 'hard', note: `N’oubliez pas l’article : ${card.article}.` };
+    return { verdict: gender ? 'wrong' : 'close', grade: gender ? 'again' : 'hard', note: `N’oubliez pas l’article : ${card.article}.`, issue: 'article-missing', ...base };
   }
   if (card.article && article !== card.article) {
-    return { verdict: gender ? 'wrong' : 'close', grade: gender ? 'again' : 'hard', note: `L’article est ${card.article}, pas ${article}.` };
+    return { verdict: gender ? 'wrong' : 'close', grade: gender ? 'again' : 'hard', note: `L’article est ${card.article}, pas ${article}.`, issue: 'article-wrong', ...base };
   }
-  if (match.kind === 'close') return { verdict: 'close', grade: 'hard', note: match.note };
-  return { verdict: 'exact', grade: 'good', note: null };
+  if (match.kind === 'close') return { verdict: 'close', grade: 'hard', note: issueNote(match, written, target), issue: match.issue, ...base };
+  return { verdict: 'exact', grade: 'good', note: null, issue: null, ...base };
+}
+
+/** Points d'une réponse (comme GameRules.cardTurns) : 10 exact, 5 presque, 0 faux ; indice −5 ; retour retrouvé 5 ; 0 au moins. */
+export function typingPoints(verdict: TypedVerdict, hint: boolean, back: boolean): number {
+  const right = verdict === 'exact' || verdict === 'close';
+  const base = back ? (right ? CARD_RECOVERED : 0) : verdict === 'exact' ? 10 : verdict === 'close' ? 5 : 0;
+  return Math.max(0, base - (hint && base > 0 ? TYPING_HINT_COST : 0));
+}
+
+// Écart lettre à lettre (EVO-147) : lettres à corriger de la bonne réponse et de la réponse écrite, comme au stylo.
+
+/** Morceau d'un mot : lettres justes, ou à corriger (oubliées, en trop, changées). */
+export interface TypedMark { text: string; wrong: boolean }
+
+const plainLetter = (letter: string) => ({ ä: 'a', ö: 'o', ü: 'u', ß: 's' } as Record<string, string>)[letter.toLocaleLowerCase('de')] ?? letter.toLocaleLowerCase('de');
+
+function marksOf(text: string, wrong: boolean[]): TypedMark[] {
+  const marks: TypedMark[] = [];
+  [...text].forEach((letter, index) => {
+    const last = marks[marks.length - 1];
+    if (last && last.wrong === wrong[index]) last.text += letter;
+    else marks.push({ text: letter, wrong: wrong[index] });
+  });
+  return marks;
+}
+
+/**
+ * Alignement de la bonne réponse et de la réponse écrite (distance pondérée : majuscule et tréma comptent peu, ae pour ä
+ * se lit comme une seule lettre) : `expected` marque les lettres de la bonne réponse à corriger (oubliées ou changées),
+ * `given` celles de la réponse écrite (en trop ou changées).
+ */
+export function typedMarks(expectedText: string, typedText: string): { expected: TypedMark[]; given: TypedMark[] } {
+  const e = [...expectedText];
+  const t = [...typedText];
+  const n = e.length;
+  const m = t.length;
+  const cost = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(Infinity));
+  const move = Array.from({ length: n + 1 }, () => new Array<string>(m + 1).fill(''));
+  cost[0][0] = 0;
+  for (let i = 0; i <= n; i++) {
+    for (let j = 0; j <= m; j++) {
+      const here = cost[i][j];
+      if (here === Infinity) continue;
+      const relax = (a: number, b: number, value: number, kind: string) => {
+        if (a <= n && b <= m && here + value < cost[a][b]) { cost[a][b] = here + value; move[a][b] = kind; }
+      };
+      if (i < n && j < m) {
+        const same = e[i] === t[j] ? 0 : e[i].toLocaleLowerCase('de') === t[j].toLocaleLowerCase('de') ? .3 : plainLetter(e[i]) === plainLetter(t[j]) ? .5 : 1;
+        relax(i + 1, j + 1, same, same === 0 ? 'same' : 'swap');
+      }
+      if (i < n) relax(i + 1, j, 1, 'missing');
+      if (j < m) relax(i, j + 1, 1, 'extra');
+      const digraph = digraphOf(e[i] ?? '');
+      if (i < n && j + 1 < m && digraph && (t[j] + t[j + 1]).toLocaleLowerCase('de') === digraph.toLocaleLowerCase('de')) relax(i + 1, j + 2, .5, 'digraph');
+      if (i + 1 < n && j + 1 < m && e[i] === t[j + 1] && e[i + 1] === t[j] && e[i] !== e[i + 1]) relax(i + 2, j + 2, 1, 'turn');
+    }
+  }
+  const wrongE = new Array<boolean>(n).fill(false);
+  const wrongT = new Array<boolean>(m).fill(false);
+  let i = n;
+  let j = m;
+  while (i > 0 || j > 0) {
+    const kind = move[i][j];
+    if (kind === 'same') { i--; j--; } else if (kind === 'swap') { i--; j--; wrongE[i] = true; wrongT[j] = true; } else if (kind === 'missing') { i--; wrongE[i] = true; } else if (kind === 'extra') { j--; wrongT[j] = true; } else if (kind === 'digraph') { i--; j -= 2; wrongE[i] = true; wrongT[j] = true; wrongT[j + 1] = true; } else if (kind === 'turn') { i -= 2; j -= 2; wrongE[i] = wrongE[i + 1] = true; wrongT[j] = wrongT[j + 1] = true; } else break;
+  }
+  return { expected: marksOf(expectedText, wrongE), given: marksOf(typedText, wrongT) };
+}
+
+// Indice (EVO-147) : première lettre et nombre de lettres de chaque mot, l'article jamais.
+
+/** Case de l'indice : lettre montrée (la première), lettre cachée, espace entre deux mots ou signe (’ - ?) laissé visible. */
+export type HintSlot = { kind: 'shown'; text: string } | { kind: 'hidden' } | { kind: 'space' } | { kind: 'sign'; text: string };
+
+export function typingHint(card: Pick<ReviewCard, 'word'>): { slots: HintSlot[]; first: string; letters: number[] } {
+  const target = cleanTyped(card.word.split(/\s*\/\s*/)[0] ?? card.word);
+  const slots: HintSlot[] = [];
+  const letters: number[] = [];
+  let count = 0;
+  let first = '';
+  for (const letter of target) {
+    if (/\s/.test(letter)) {
+      if (count) letters.push(count);
+      count = 0;
+      slots.push({ kind: 'space' });
+    } else if (/\p{L}/u.test(letter)) {
+      if (!first) { first = letter; slots.push({ kind: 'shown', text: letter }); } else slots.push({ kind: 'hidden' });
+      count += 1;
+    } else slots.push({ kind: 'sign', text: letter });
+  }
+  if (count) letters.push(count);
+  return { slots, first, letters };
+}
+
+/** Indice en toutes lettres (lecteur d'écran, et sous les cases) : « Commence par M · 7 lettres », « Commence par G · 2 mots : 5 + 6 lettres ». */
+export function typingHintText(hint: ReturnType<typeof typingHint>): string {
+  const total = hint.letters.reduce((sum, value) => sum + value, 0);
+  if (hint.letters.length > 1) return `Commence par ${hint.first} · ${hint.letters.length} mots : ${hint.letters.join(' + ')} lettres`;
+  return `Commence par ${hint.first} · ${total} lettre${total > 1 ? 's' : ''}`;
 }

@@ -24,6 +24,12 @@ import './games.css';
 
 export type CardRoundGame = 'match' | 'typing' | 'listening' | 'speed';
 
+/** EVO-147 : barème annoncé au départ d'Écrire le mot et d'Écoute (les mêmes points que le serveur). */
+const RULES: Partial<Record<CardRoundGame, string>> = {
+  typing: '+10 par mot exact, +5 presque juste · l’indice coûte 5 points · un mot manqué revient une fois, +5 s’il est retrouvé.',
+  listening: '+10 par bonne réponse · réécoutez autant que vous voulez, aussi lentement · un mot manqué revient une fois, +5 s’il est retrouvé.',
+};
+
 export function CardGamePage({ token, game }: { token: string; game: CardRoundGame }) {
   const [params] = useSearchParams();
   const challengeId = params.get('defi');
@@ -67,6 +73,7 @@ export function CardGamePage({ token, game }: { token: string; game: CardRoundGa
         <div className="gm-stage gm-ready">
           <span className="gm-card-icon" aria-hidden="true"><Icon size={22} /></span>
           <p>{gameInfo[key].description}</p>
+          {RULES[game] && <p className="gm-hint">{RULES[game]}</p>}
           <p className="gm-hint">Seul, vous jouez avec vos cartes du jour : chaque réponse compte comme une révision.</p>
           {challengeId && <p className="gm-hint">Vous relevez un défi : votre meilleur score compte.</p>}
           {failure && (

@@ -1,9 +1,14 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   checkTyped, closeMeanings, editDistance, gameCards, gameUnavailable, listeningChoices, meaningWords, nextPairsRound, speedDecoys, speedPrompt,
-  translationKey,
+  translationKey, typable, typedMarks, typingHint, typingHintText, typingPoints,
 } from '../src/features/cards/card-games';
 import type { ReviewCard } from '../src/integration/cards';
+
+const appRoot = fileURLToPath(new URL('..', import.meta.url));
 
 // Jeux de cartes (EVO-068) sur le simulateur (`npm run dev:mock`, port 5191) : règles (faces exercées, correction écrite,
 // manches de paires, propositions d'écoute, traductions fausses sûres de Contre-la-montre) puis chaque jeu, seul avec les
@@ -43,9 +48,61 @@ test.describe('règles des jeux', () => {
     const greet = card('Tschüs!', 'Salut ! (pour partir)');
     expect(checkTyped(greet, 'tschüs')).toMatchObject({ verdict: 'exact' });
     expect(checkTyped(greet, 'Tschuess')).toMatchObject({ verdict: 'close', grade: 'hard' });
-    expect(checkTyped(card('heißen', 's’appeler'), 'heissen')).toMatchObject({ verdict: 'close', note: 'Attention aux lettres ä, ö, ü et ß.' });
-    expect(checkTyped(card('Entschuldigung / Entschuldigen Sie', 'pardon'), 'Entschuldigen Sie')).toMatchObject({ verdict: 'exact' });
+    expect(checkTyped(card('Entschuldigung / Entschuldigen Sie', 'pardon'), 'Entschuldigen Sie')).toMatchObject({ verdict: 'exact', target: 'Entschuldigen Sie' });
     expect(editDistance('abcd', 'abdc')).toBe(1);
+  });
+
+  test('écrire le mot : l’écart d’un presque juste s’explique en une phrase (lisible sans couleur)', () => {
+    const name = card('Name', 'le nom', { article: 'der', partOfSpeech: 'noun' });
+    expect(checkTyped(name, 'Name')).toMatchObject({ issue: 'article-missing', note: 'N’oubliez pas l’article : der.' });
+    expect(checkTyped(name, 'die Name')).toMatchObject({ issue: 'article-wrong', note: 'L’article est der, pas die.', article: 'die', written: 'Name' });
+    expect(checkTyped(name, 'der name')).toMatchObject({ issue: 'case', note: 'Un nom prend toujours une majuscule en allemand.' });
+    expect(checkTyped(name, 'der Nmae')).toMatchObject({ issue: 'typo', note: 'Presque : deux lettres inversées.' });
+    expect(checkTyped(name, 'der Nam')).toMatchObject({ issue: 'typo', note: 'Presque : il manque une lettre.' });
+    expect(checkTyped(name, 'der Namme')).toMatchObject({ issue: 'typo', note: 'Presque : une lettre en trop.' });
+    expect(checkTyped(name, 'der Nane')).toMatchObject({ issue: 'typo', note: 'Presque : une lettre à corriger.' });
+    const greet = card('Tschüs!', 'Salut ! (pour partir)');
+    expect(checkTyped(greet, 'Tschus')).toMatchObject({ verdict: 'close', issue: 'umlaut', note: 'Il manque le tréma : ü.' });
+    expect(checkTyped(greet, 'Tschues')).toMatchObject({ verdict: 'close', issue: 'spelling', note: 'Écrivez ü plutôt que ue.' });
+    expect(checkTyped(card('heißen', 's’appeler'), 'heissen')).toMatchObject({ verdict: 'close', issue: 'spelling', note: 'Écrivez ß plutôt que ss.' });
+    expect(checkTyped(card('Füße', 'les pieds'), 'fusse')).toMatchObject({ verdict: 'close', note: 'Il manque le tréma : ü. Écrivez aussi ß plutôt que ss.' });
+    // Tréma oublié d'un mot court (EVO-147) : presque, quelle que soit la longueur.
+    expect(checkTyped(card('für', 'pour'), 'fur')).toMatchObject({ verdict: 'close', issue: 'umlaut' });
+    expect(checkTyped(card('sich anmelden', 's’inscrire', { partOfSpeech: 'verb' }), 'anmelden'))
+      .toMatchObject({ verdict: 'close', issue: 'reflexive', note: 'N’oubliez pas « sich » : c’est un verbe réfléchi.' });
+    expect(checkTyped(card('sich anmelden', 's’inscrire', { partOfSpeech: 'verb' }), 'melden')).toMatchObject({ verdict: 'wrong' });
+    // Apostrophe typographique et ponctuation finale.
+    expect(checkTyped(card('Wie geht’s?', 'Comment ça va ?'), 'wie geht\'s')).toMatchObject({ verdict: 'exact' });
+    // Lettres à corriger, comme au stylo : bonne réponse soulignée, réponse écrite barrée ; ue pour ü se lit comme une lettre.
+    expect(typedMarks('Morgen', 'Morgne')).toEqual({ expected: [{ text: 'Morg', wrong: false }, { text: 'en', wrong: true }],
+      given: [{ text: 'Morg', wrong: false }, { text: 'ne', wrong: true }] });
+    expect(typedMarks('Tschüs', 'Tschues')).toEqual({ expected: [{ text: 'Tsch', wrong: false }, { text: 'ü', wrong: true }, { text: 's', wrong: false }],
+      given: [{ text: 'Tsch', wrong: false }, { text: 'ue', wrong: true }, { text: 's', wrong: false }] });
+  });
+
+  test('écrire le mot : indice, points, mots qui s’écrivent, tolérance commune avec le serveur', () => {
+    expect(typingHintText(typingHint(card('Name', 'le nom')))).toBe('Commence par N · 4 lettres');
+    const morning = typingHint(card('Guten Morgen!', 'Bonjour ! (le matin)'));
+    expect(typingHintText(morning)).toBe('Commence par G · 2 mots : 5 + 6 lettres');
+    expect(morning.slots.filter((slot) => slot.kind === 'space')).toHaveLength(1);
+    expect(morning.slots[0]).toEqual({ kind: 'shown', text: 'G' });
+    // 10 exact, 5 presque, 0 faux ; l'indice retire 5 (0 au moins) ; une carte manquée retrouvée rapporte 5.
+    expect([typingPoints('exact', false, false), typingPoints('close', false, false), typingPoints('wrong', false, false)]).toEqual([10, 5, 0]);
+    expect([typingPoints('exact', true, false), typingPoints('close', true, false), typingPoints('wrong', true, false)]).toEqual([5, 0, 0]);
+    expect([typingPoints('exact', false, true), typingPoints('close', false, true), typingPoints('exact', true, true)]).toEqual([5, 5, 0]);
+    expect(typable('Wie spät ist es?')).toBe(true);
+    expect(typable('Tschüss / Tschüs')).toBe(true);
+    expect(typable('Ich heiße …')).toBe(false);
+    expect(typable('gut / schlecht abschneiden')).toBe(false);
+    expect(typable('Ich komme aus der Schweiz.')).toBe(false);
+    // Mêmes verdicts que le serveur (GameRules.typed) sur les cas de référence du contrat.
+    const contract = JSON.parse(readFileSync(join(appRoot, '..', 'contracts', 'typing-tolerance.json'), 'utf8')) as {
+      cases: { word: string; article: string | null; partOfSpeech: string | null; facet: ReviewCard['facet']; input: string; verdict: string }[] };
+    expect(contract.cases.length).toBeGreaterThan(30);
+    for (const item of contract.cases) {
+      const typed = checkTyped(card(item.word, 'x', { article: item.article as ReviewCard['article'], partOfSpeech: item.partOfSpeech as ReviewCard['partOfSpeech'], facet: item.facet ?? 'meaning' }), item.input);
+      expect(typed.verdict, `${item.word} ← « ${item.input} »`).toBe(item.verdict);
+    }
   });
 
   test('faces exercées, mots sans doublon et manches de paires sans ambiguïté', () => {
@@ -59,7 +116,11 @@ test.describe('règles des jeux', () => {
     expect(gameCards(deck, 'pairs').map((item) => item.id)).toEqual([hallo.id, name.id, land.id, halloRecall.id]);
     expect(gameCards(deck, 'typing').map((item) => item.id)).toEqual([hallo.id, name.id, land.id, halloRecall.id, nameGender.id]);
     expect(gameCards(deck, 'listening', (item) => Boolean(item.audio)).map((item) => item.id)).toEqual([namePron.id]);
-    expect(gameUnavailable('listening', deck, () => false)).toBe('Aucun mot du jour n’a de son pour ce jeu.');
+    // EVO-147 : aucun son possible → les cartes « sens », mot montré écrit (la face « prononciation » attend un son).
+    expect(gameCards(deck, 'listening', () => false).map((item) => item.id)).toEqual([hallo.id, name.id, land.id]);
+    expect(gameUnavailable('listening', deck, () => false)).toBeNull();
+    // Écrire le mot : seulement les mots qui s'écrivent.
+    expect(gameCards([hallo, card('Ich heiße …', 'Je m’appelle …')], 'typing').map((item) => item.id)).toEqual([hallo.id]);
     expect(gameUnavailable('pairs', [hallo, name], () => true)).toBe('Il faut au moins trois mots différents.');
     expect(gameUnavailable('pairs', deck, () => true)).toBeNull();
 
@@ -90,8 +151,22 @@ test.describe('règles des jeux', () => {
     expect(choices).toHaveLength(4);
     expect(choices).toContain('venir');
     expect(new Set(choices.map((choice) => translationKey({ translation: choice }))).size).toBe(4);
-    // Intrus de même nature d'abord : les deux autres verbes sont proposés.
+    // Intrus de même nature d'abord : les deux autres verbes sont proposés ; jamais « venir » du même sens (komme).
     expect(choices).toEqual(expect.arrayContaining(['habiter', 'parler']));
+    // EVO-147 : traductions fausses sûres (jamais un sens proche de la bonne) et pas deux fausses proches entre elles.
+    const hallo = card('Hallo!', 'Salut ! Bonjour !', { partOfSpeech: 'expression' });
+    const greetings = [hallo, card('Tschüs!', 'Salut ! (pour partir)', { partOfSpeech: 'expression' }),
+      card('Guten Morgen!', 'Bonjour ! (le matin)', { partOfSpeech: 'expression' }), card('Abend', 'le soir', { article: 'der', partOfSpeech: 'noun' }),
+      card('Abendessen', 'le repas du soir', { article: 'das', partOfSpeech: 'noun' }), ...pool];
+    for (let draw = 0; draw < 20; draw++) {
+      const shown = listeningChoices(hallo, greetings);
+      expect(shown).toHaveLength(4);
+      expect(shown).toContain('Salut ! Bonjour !');
+      expect(shown).not.toContain('Salut ! (pour partir)');
+      expect(shown).not.toContain('Bonjour ! (le matin)');
+      expect(shown.includes('le soir') && shown.includes('le repas du soir')).toBe(false);
+      expect(shown.filter((text) => text === 'venir')).toHaveLength(shown.includes('venir') ? 1 : 0);
+    }
     expect(speedPrompt(pool[0], pool, () => .1)).toMatchObject({ translation: 'venir', truth: true, cardId: pool[0].id });
     expect(speedPrompt(pool[0], pool, () => .9).truth).toBe(false);
     expect(speedPrompt(pool[0], [pool[0], pool[4]], () => .9)).toMatchObject({ translation: 'venir', truth: true });
@@ -246,35 +321,67 @@ test('Relier les mots : une erreur fait revoir le mot (« Difficile » pour la t
   await expect(page.getByText(/Il faut au moins trois mots différents|Aucune carte du jour ne se prête à ce jeu|cartes? du jour pour ce jeu/)).toBeVisible();
 });
 
-test('Écrire le mot : exact, faute de frappe, « Je ne sais pas », lettres allemandes, Entrée', async ({ page }) => {
+/** Réponse exacte d'une carte (article compris). */
+const exactAnswer = (word: MockCard['snapshot']) => (word.article ? `${word.article} ${word.word}` : word.word);
+/** Réponse presque juste : article oublié d'un nom, sinon tréma retiré, sinon deux lettres finales inversées. */
+function closeAnswer(word: MockCard['snapshot']) {
+  if (word.article) return word.word;
+  if (/[äöüß]/.test(word.word)) return word.word.replace('ä', 'a').replace('ö', 'o').replace('ü', 'u').replace('ß', 'ss');
+  const base = word.word.replace(/!$/, '');
+  return `${base.slice(0, -2)}${base.at(-1)}${base.at(-2)}`;
+}
+
+test('Écrire le mot : juste, presque (écart expliqué), indice (−5), « Je ne sais pas », lettres allemandes, carte retrouvée (+5), fin commune', async ({ page }) => {
   await openGame(page, 'Écrire le mot');
   const words = new Map((await noraCards(page)).map((item) => [item.snapshot.translation, item.snapshot]));
-  const field = page.getByRole('textbox', { name: 'Votre réponse en allemand' });
+  const field = page.locator('#cg-type-input');
+  const verdict = page.locator('.cg-type-verdict');
+  const next = page.getByRole('button', { name: 'Mot suivant' });
   await expect(field).toBeFocused();
+  await expect(page.locator('.cg-type-ask')).toHaveText('Comment dit-on en allemand ?');
+  const prompt = async () => words.get((await page.locator('.cg-type-fr').textContent())?.trim() ?? '') as MockCard['snapshot'];
 
-  const prompt = async () => words.get((await page.locator('.rc-type .rc-translation').textContent())?.trim() ?? '') as MockCard['snapshot'];
-  // 1. Réponse exacte, au clavier (Entrée vérifie puis passe au mot suivant).
+  // 1. Réponse exacte, au clavier (Entrée vérifie puis passe au mot suivant) ; « Écouter » après la réponse.
   const first = await prompt();
-  await field.fill(first.article ? `${first.article} ${first.word}` : first.word);
+  await field.fill(exactAnswer(first));
   await field.press('Enter');
-  await expect(page.getByRole('status').filter({ hasText: 'Exact !' })).toBeVisible();
+  await expect(verdict).toContainText('Juste !');
+  await expect(verdict.locator('.cg-points')).toHaveText('+10');
+  await expect(page.getByRole('button', { name: /^Écouter : / })).toBeVisible();
+  await expect(page.locator('.cg-stats')).toContainText('10');
   await page.keyboard.press('Enter');
   await expect(field).toHaveValue('');
 
-  // 2. Faute de frappe : « Presque ».
+  // 2. Presque juste : l'écart est dit en mots, la bonne réponse montrée.
   const second = await prompt();
-  const typo = second.word.replace(/!$/, '');
-  await field.fill(`${typo.slice(0, -2)}${typo.at(-1)}${typo.at(-2)}`);
+  await field.fill(closeAnswer(second));
   await page.getByRole('button', { name: 'Vérifier' }).click();
-  await expect(page.getByText('Presque', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Mot suivant' }).click();
+  await expect(verdict).toContainText('Presque juste');
+  await expect(verdict.locator('.cg-points')).toHaveText('+5');
+  await expect(verdict).toContainText(/Il fallait écrire/);
+  await expect(page.locator('.cg-type-note')).toHaveText(/^(N’oubliez pas l’article|Il manque le tréma|Écrivez|Presque :)/);
+  await next.click();
 
-  // 3. « Je ne sais pas » montre la réponse ; la carte reviendra en fin de jeu.
+  // 3. Indice : première lettre et nombre de lettres, 5 points de moins.
+  const third = await prompt();
+  await page.getByRole('button', { name: /^Indice/ }).click();
+  await expect(page.locator('.cg-type-hint-text')).toHaveText(new RegExp(`^Commence par ${third.word[0]} · `));
+  await expect(page.getByRole('button', { name: /^Indice affiché/ })).toBeDisabled();
+  await field.fill(exactAnswer(third));
+  await field.press('Enter');
+  await expect(verdict).toContainText('Juste, avec l’indice');
+  await expect(verdict.locator('.cg-points')).toHaveText('+5 · −5 pour l’indice');
+  await next.click();
+
+  // 4. « Je ne sais pas » montre la réponse ; la carte reviendra en fin de partie.
+  const fourth = await prompt();
   await page.getByRole('button', { name: 'Je ne sais pas' }).click();
-  await expect(page.getByText('La réponse était')).toBeVisible();
-  await page.getByRole('button', { name: 'Mot suivant' }).click();
+  await expect(verdict).toContainText('Voici la réponse');
+  await expect(verdict.locator('.cg-points')).toHaveText('aucun point');
+  await expect(page.locator('.cg-pill').first()).toContainText('0');
+  await next.click();
 
-  // 4. Lettres allemandes insérées à la place du curseur.
+  // 5. Lettres allemandes insérées à la place du curseur, le champ garde le focus.
   await field.fill('Tsch');
   await page.getByRole('button', { name: 'Insérer ü', exact: true }).click();
   await field.press('End');
@@ -282,25 +389,112 @@ test('Écrire le mot : exact, faute de frappe, « Je ne sais pas », lettres all
   await expect(field).toHaveValue('Tschüs');
   await expect(field).toBeFocused();
 
-  await page.getByRole('button', { name: 'Terminer' }).click();
-  await expect(page.getByRole('heading', { name: 'Séance terminée, bravo !' })).toBeVisible();
-  await expect.poll(() => reviewedCount(page)).toBe(3);
+  // 5 à 10 : réponses exactes.
+  for (let turn = 5; turn <= 10; turn++) {
+    const word = await prompt();
+    await field.fill(exactAnswer(word));
+    await field.press('Enter');
+    await expect(verdict).toContainText('Juste !');
+    await next.click();
+  }
+  // Retour de la carte manquée : « Deuxième chance · +5 », retrouvée.
+  await expect(page.locator('.cg-again')).toHaveText('Deuxième chance · +5');
+  expect((await prompt()).word).toBe(fourth.word);
+  await field.fill(exactAnswer(fourth));
+  await field.press('Enter');
+  await expect(verdict.locator('.cg-points')).toHaveText('retrouvé · +5');
+  await next.click();
+
+  // Fin commune : score du serveur 10 + 5 + 5 + 0 + 6 × 10 + 5.
+  await expect(page.getByRole('heading', { name: 'Écrire le mot : partie terminée' })).toBeVisible();
+  await expect(page.locator('.gm-over-score')).toHaveText('85 / 100 points');
+  await expect(page.getByText('Meilleure série : 7 d’affilée')).toBeVisible();
+  const missed = page.getByRole('list', { name: 'À revoir' });
+  await expect(missed.getByRole('listitem')).toHaveCount(3);
+  await expect(missed).toContainText(second.word);
+  await expect(missed).toContainText('Vous avez écrit');
+  await expect(missed).toContainText('Trouvé avec l’indice');
+  await expect(missed).toContainText('Sans réponse');
+  await expect(missed).toContainText('Retrouvé ensuite : +5');
+  // Plus de carte du jour : « Revenir au jeu » (« Rejouer » s'il en reste) ; partie trop rapide, pas de défi proposé.
+  await expect(page.getByRole('button', { name: /^(Rejouer|Revenir au jeu)$/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Classements' })).toBeVisible();
+  // Révisions : une par réponse ; presque et indice « Difficile », la carte revenue « Bien » cette fois.
+  await expect.poll(() => reviewedCount(page)).toBe(11);
+  const grades = await noraGrades(page);
+  expect(grades.filter((grade) => grade === 'good')).toHaveLength(8);
+  expect(grades.filter((grade) => grade === 'hard')).toHaveLength(2);
+  expect(grades.filter((grade) => grade === 'again')).toHaveLength(1);
 });
 
-test('Écoute : choisir la traduction, la bonne réponse est montrée, chiffres et Entrée au clavier', async ({ page }) => {
+test('Écoute : grand bouton d’écoute, lentement, touches 1 à 4, mot écrit après la réponse, carte manquée retrouvée (+5), fin commune', async ({ page }) => {
   await openGame(page, 'Écoute');
+  const cards = await noraCards(page);
+  const translations = new Map(cards.map((item) => [item.snapshot.word, item.snapshot.translation]));
   const choices = page.getByRole('group', { name: 'Traductions proposées' }).getByRole('button');
   await expect(choices).toHaveCount(4);
-  await page.keyboard.press('1');
-  await expect(page.locator('.rc-choice.is-right')).toHaveCount(1);
-  await expect(page.locator('.rc-listen .rc-word')).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.rc-choice.is-right')).toHaveCount(0);
-  await choices.nth(1).click();
-  await expect(page.locator('.rc-choice.is-right')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Terminer' }).click();
-  await expect(page.getByRole('heading', { name: 'Séance terminée, bravo !' })).toBeVisible();
-  await expect.poll(() => reviewedCount(page)).toBe(2);
+  await expect(page.getByRole('button', { name: 'Réécouter le mot' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Lentement' })).toBeEnabled();
+  // Le mot n'est pas écrit avant la réponse (c'est un jeu d'écoute).
+  await expect(page.locator('.cg-listen-de')).toHaveCount(0);
+  const missed: string[] = [];
+  let right = 0;
+  let back = 0;
+  const end = page.getByRole('heading', { name: 'Écoute : partie terminée' });
+  for (let turn = 0; turn < 30; turn++) {
+    // Mot suivant posé (aucune réponse montrée) ou fin de partie (après le calcul du score).
+    await expect(end.or(page.locator('.cg-listen:not(.is-answered) .cg-listen-choice').first())).toBeVisible();
+    if (await end.isVisible()) break;
+    await expect(choices.first()).toBeEnabled();
+    const again = await page.locator('.cg-again').isVisible();
+    if (again) {
+      // Retour d'une carte manquée, dans l'ordre des erreurs : la bonne traduction.
+      const word = missed[back];
+      back += 1;
+      await choices.filter({ hasText: translations.get(word) as string }).first().click();
+      await expect(page.locator('.cg-verdict-chip.is-right')).toContainText('retrouvé · +5');
+    } else {
+      await page.keyboard.press('1');
+      await expect(page.locator('.cg-listen-choice.is-right')).toHaveCount(1);
+      const word = ((await page.locator('.cg-listen-de.is-after strong').textContent()) ?? '').trim();
+      if (await choices.first().evaluate((node) => node.classList.contains('is-right'))) right += 1;
+      else {
+        missed.push(word);
+        await expect(page.locator('.cg-verdict-chip.is-wrong')).toContainText('aucun point');
+        await expect(choices.first()).toContainText('votre choix');
+      }
+      // Le mot écrit après la réponse ; la bonne traduction marquée en mots, pas seulement en couleur.
+      expect(translations.has(word)).toBe(true);
+      await expect(page.locator('.cg-listen-choice.is-right')).toContainText('bonne réponse');
+    }
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByRole('heading', { name: 'Écoute : partie terminée' })).toBeVisible();
+  expect(back).toBeGreaterThan(0);
+  await expect(page.locator('.gm-over-score')).toHaveText(`${right * 10 + back * 5} / 100 points`);
+  if (missed.length) await expect(page.getByRole('list', { name: 'À revoir' })).toContainText('Vous avez choisi');
+  await expect.poll(() => reviewedCount(page)).toBe(10 + back);
+  const grades = await noraGrades(page);
+  expect(grades.filter((grade) => grade === 'again')).toHaveLength(10 - right);
+  expect(grades.filter((grade) => grade === 'good')).toHaveLength(right + back);
+});
+
+test('Écoute sans son lisible : le plateau le dit, le mot est écrit et la partie continue', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = function play() { return Promise.reject(new DOMException('Son illisible', 'NotSupportedError')); };
+    if (window.speechSynthesis) window.speechSynthesis.getVoices = () => [];
+  });
+  await openGame(page, 'Écoute');
+  const translations = new Map((await noraCards(page)).map((item) => [item.snapshot.word, item.snapshot.translation]));
+  await expect(page.locator('.cg-listen-nosound')).toHaveText(/(Le son n’a pas pu être lu|Pas de son sur cet appareil) : voici le mot écrit\./);
+  await expect(page.locator('.cg-listen-ask')).toHaveText('Lisez le mot, puis choisissez sa traduction');
+  await expect(page.getByRole('button', { name: 'Réécouter le mot' })).toHaveCount(0);
+  const word = ((await page.locator('.cg-listen-de strong').textContent()) ?? '').trim();
+  await page.getByRole('group', { name: 'Traductions proposées' }).getByRole('button', { name: translations.get(word) as string }).click();
+  await expect(page.locator('.cg-verdict-chip.is-right')).toContainText('+10');
+  await page.getByRole('button', { name: 'Mot suivant' }).click();
+  await expect(page.locator('.cg-listen-de strong')).not.toHaveText(word);
+  await expect.poll(() => reviewedCount(page)).toBe(1);
 });
 
 test('Contre-la-montre : la partie part tout de suite, vrai ou faux au clavier, dernières secondes, fin commune', async ({ page }) => {
@@ -501,4 +695,80 @@ test('interface en anglais : Contre-la-montre traduit (Vrai et Faux, compteurs, 
   await expect(page.locator('.cg-stats')).toContainText(/correct/);
   await expect(page.locator('.cg-speed')).not.toContainText(/justes?|erreurs?|restantes?|Vrai|Faux/);
   await expect(page.locator('.rc-counts')).toContainText('left');
+});
+
+test('téléphone : Écrire le mot et Écoute sans débordement, grandes cibles, barre du bas cachée', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await page.goto('/espace/jeux/ecrire?as=eleve-parcours&reset=1');
+  await page.getByRole('button', { name: 'Jouer seul' }).click();
+  const field = page.locator('#cg-type-input');
+  await expect(field).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await expect(page.locator('.ws-tabbar')).toBeHidden();
+  // Champ large, lettres allemandes et boutons à portée du pouce, sans défiler.
+  expect((await field.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(300);
+  const check = await page.getByRole('button', { name: 'Vérifier' }).boundingBox();
+  expect((check?.y ?? 0) + (check?.height ?? 0)).toBeLessThanOrEqual(844);
+  expect(check?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await field.fill('Xyz');
+  await field.press('Enter');
+  await expect(page.locator('.cg-type-verdict')).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+
+  await page.goto('/espace/jeux/ecoute?as=eleve-parcours&reset=1');
+  await page.getByRole('button', { name: 'Jouer seul' }).click();
+  const choices = page.getByRole('group', { name: 'Traductions proposées' }).getByRole('button');
+  await expect(choices).toHaveCount(4);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await expect(page.locator('.ws-tabbar')).toBeHidden();
+  for (const box of await Promise.all((await choices.all()).map((choice) => choice.boundingBox()))) {
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(52);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
+  }
+  const play = await page.getByRole('button', { name: 'Réécouter le mot' }).boundingBox();
+  expect(play?.width ?? 0).toBeGreaterThanOrEqual(72);
+  await choices.first().click();
+  await expect(page.getByRole('button', { name: 'Mot suivant' })).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+test('interface en anglais : Écrire le mot et Écoute traduits (consignes, boutons, verdicts, indice), mots allemands gardés', async ({ page }) => {
+  await toEnglish(page);
+  await page.goto('/espace/jeux/ecrire');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+  await page.getByRole('button', { name: 'Play solo' }).click();
+  const cards = await page.evaluate((learner) => {
+    const mock = (window as unknown as { linguacapMock: { state: () => { extensions: { cards: { cards: (MockCard & { snapshot: { translationEn?: string | null } })[] } } } } }).linguacapMock;
+    return mock.state().extensions.cards.cards.filter((item) => item.learnerId === learner);
+  }, NORA);
+  const byEnglish = new Map(cards.map((item) => [item.snapshot.translationEn ?? item.snapshot.translation, item.snapshot]));
+  await expect(page.locator('.cg-type-ask')).toHaveText('How do you say it in German?');
+  const word = byEnglish.get(((await page.locator('.cg-type-fr').textContent()) ?? '').trim());
+  expect(word, 'traduction anglaise montrée').toBeTruthy();
+  await page.getByRole('button', { name: /^Hint/ }).click();
+  await expect(page.locator('.cg-type-hint-text')).toHaveText(/^Starts with \S · /);
+  await page.locator('#cg-type-input').fill(word ? exactAnswer(word) : 'Hallo');
+  await page.locator('#cg-type-input').press('Enter');
+  await expect(page.locator('.cg-type-verdict')).toContainText('Correct, with the hint');
+  await expect(page.locator('.cg-type-verdict .cg-points')).toHaveText('+5 · −5 for the hint');
+  await expect(page.getByRole('button', { name: 'Next word' })).toBeVisible();
+  await expect(page.locator('.cg-type')).not.toContainText(/Vérifier|Indice|Je ne sais pas|Mot suivant|Juste|justes?|erreurs?|Comment dit-on|Entrée/);
+  await page.getByRole('button', { name: 'Next word' }).click();
+  await page.getByRole('button', { name: 'I don’t know' }).click();
+  await expect(page.locator('.cg-type-verdict')).toContainText('Here is the answer');
+  await expect(page.locator('.cg-type-verdict .cg-points')).toHaveText('no points');
+
+  await page.goto('/espace/jeux/ecoute');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+  await page.getByRole('button', { name: 'Play solo' }).click();
+  await expect(page.locator('.cg-listen-ask')).toHaveText('Listen, then choose the translation');
+  const choices = page.getByRole('group', { name: 'Translation choices' }).getByRole('button');
+  await expect(choices).toHaveCount(4);
+  for (const text of await choices.allTextContents()) expect([...byEnglish.keys()].some((value) => text.includes(value))).toBe(true);
+  await expect(page.getByRole('button', { name: 'Slowly' })).toBeVisible();
+  await page.keyboard.press('1');
+  await expect(page.locator('.cg-verdict-chip')).toContainText(/Correct:|No:/);
+  await expect(page.locator('.cg-listen-choice.is-right')).toContainText('correct answer');
+  await expect(page.locator('.cg-listen')).not.toContainText(/Écoutez|Lentement|bonne réponse|votre choix|Mot suivant|justes?|erreurs?|Entrée/);
 });
