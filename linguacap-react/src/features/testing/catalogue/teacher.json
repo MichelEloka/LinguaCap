@@ -2513,7 +2513,7 @@
         "Commencer la partie, laisser les élèves répondre ou cliquer sur « Passer ».",
         "Afficher le classement, enchaîner les questions jusqu’au podium, puis « Voir les résultats »."
       ],
-      "expected": "Le compte à rebours suit l’horloge du serveur ; le nombre de réponses monte en direct ; la réponse s’affiche seule à la fin du temps ou quand tous ont répondu, avec la répartition ; les tuiles se distinguent par la couleur et par la forme ; les résultats listent les élèves et chaque question."
+      "expected": "Le compte à rebours (secondes et barre) suit l’horloge du serveur ; le nombre de réponses monte en direct ; la réponse s’affiche seule à la fin du temps ou quand tous ont répondu, avec la répartition sur chaque tuile ; les tuiles se distinguent par leur lettre (A à D) et la bonne réponse par « Bonne réponse » et un signe ; « Élèves (N) » ouvre la liste des élèves (« Retirer » pendant la partie) ; au clavier, S passe la question, → enchaîne et F met en plein écran ; au podium : réussite moyenne, joueurs et question la plus difficile ; les résultats se lisent « Par élève » (rang, points, bonnes réponses, meilleure série, une marque par question) et « Par question » (les moins réussies d’abord, répartition, explication)."
     },
     {
       "id": "teacher.jeux.defi-ecole",

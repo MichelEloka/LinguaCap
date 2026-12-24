@@ -141,9 +141,9 @@ test('quiz en solo, court : pas de rang ni de podium, « Rejouer en solo » à l
   // Seul : ni adversaires pendant la question, ni rang à la révélation.
   await expect(page.getByRole('list', { name: 'Vos adversaires' })).toHaveCount(0);
   await page.locator('.lq-buttons .lq-tile').first().click();
-  await expect(page.locator('.lq-outcome .lq-rank')).toContainText('Total :', { timeout: 15_000 });
+  await expect(page.locator('.lq-verdict .lq-rank')).toContainText('Total :', { timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Partie terminée' })).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator('.lq-rank')).toContainText(/bonnes? réponses? sur 5/);
+  await expect(page.locator('.lq-end-rank')).toContainText(/bonnes? réponses? sur 5/);
   await expect(page.getByRole('list', { name: 'Podium' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Rejouer en solo' }).click();
   await expect(page).toHaveURL(GAME_URL);

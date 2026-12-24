@@ -294,7 +294,8 @@ export function HostScreen({ token }: { token: string }) {
       {showResults && results && <ResultsDrawer results={results} onClose={() => setShowResults(false)} />}
       {showPlayers && (
         <Drawer title="Élèves de la partie" onClose={() => setShowPlayers(false)}
-          description={`${players} élève${players > 1 ? 's' : ''} dans la partie${control ? ' : un élève retiré ne peut plus répondre.' : '.'}`}>
+          description={control ? `${players} élève${players > 1 ? 's' : ''} dans la partie : un élève retiré ne peut plus répondre.`
+            : `${players} élève${players > 1 ? 's' : ''} dans la partie.`}>
           <ul className="lq-roster">
             {[...view.players].sort((a, b) => Number(a.removed) - Number(b.removed) || (a.rank ?? 999) - (b.rank ?? 999) || a.name.localeCompare(b.name, 'fr'))
               .map((player) => (
@@ -320,7 +321,7 @@ export function HostScreen({ token }: { token: string }) {
 function ShortcutHint({ question }: { question: boolean }) {
   return (
     <p className="lq-shortcuts" aria-hidden="true">
-      {question ? <><kbd>S</kbd> passer</> : <><kbd>→</kbd> suite</>} · <kbd>F</kbd> plein écran
+      <span>{question ? <><kbd>S</kbd> Passer</> : <><kbd>→</kbd> Suivant</>}</span> <span><kbd>F</kbd> Plein écran</span>
     </p>
   );
 }
@@ -366,7 +367,7 @@ const longest = (marks: Mark[]) => marks.reduce((state, mark) => {
   return { streak, best: Math.max(state.best, streak) };
 }, { streak: 0, best: 0 }).best;
 
-const markWords: Record<Mark, string> = { right: 'juste', wrong: 'faux', none: 'sans réponse' };
+const markWords: Record<Mark, string> = { right: 'bonne réponse', wrong: 'mauvaise réponse', none: 'sans réponse' };
 
 /**
  * Résultats d'une partie (animateur, professeurs du périmètre) : par élève (rang, points, bonnes réponses, meilleure série,
@@ -405,11 +406,12 @@ export function ResultsDrawer({ results, onClose }: { results: LiveResults; onCl
                           <>
                             <td>{longest(row)}</td>
                             <td>
-                              <span className="lq-marks" role="img"
-                                aria-label={row.map((mark, index) => `question ${index + 1} ${markWords[mark]}`).join(', ')}>
+                              <span className="lq-marks">
                                 {row.map((mark, index) => (
                                   <span key={index} className={`lq-mark is-${mark}`} title={`Question ${index + 1} : ${markWords[mark]}`}>
-                                    {mark === 'right' ? <Check size={13} strokeWidth={2.75} /> : mark === 'wrong' ? <X size={13} strokeWidth={2.75} /> : <Minus size={13} strokeWidth={2.75} />}
+                                    {mark === 'right' ? <Check size={13} strokeWidth={2.75} aria-hidden="true" />
+                                      : mark === 'wrong' ? <X size={13} strokeWidth={2.75} aria-hidden="true" /> : <Minus size={13} strokeWidth={2.75} aria-hidden="true" />}
+                                    <span className="sr-only">{`Question ${index + 1} : ${markWords[mark]}`}</span>
                                   </span>
                                 ))}
                               </span>

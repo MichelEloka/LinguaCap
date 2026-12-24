@@ -88,7 +88,7 @@ export function LiveReview({ results }: { results: LiveResults }) {
                   <span className="lq-review-state">
                     {question.myCorrect ? <Check size={16} strokeWidth={2.25} aria-hidden="true" />
                       : given ? <X size={16} strokeWidth={2.25} aria-hidden="true" /> : <Minus size={16} strokeWidth={2.25} aria-hidden="true" />}
-                    <span className="sr-only">{question.myCorrect ? 'Juste, ' : given ? 'Faux, ' : 'Sans réponse, '}</span>
+                    <span className="sr-only">{question.myCorrect ? 'Juste, ' : given ? 'Mauvaise réponse, ' : 'Sans réponse, '}</span>
                     <span>{points ? `+${points.toLocaleString('fr-FR')}` : '0'}</span>
                   </span>
                 </li>

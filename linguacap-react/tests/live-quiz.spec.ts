@@ -4,6 +4,9 @@ import { expect as baseExpect, test, type Page } from '@playwright/test';
 // quiz de l'école et historique, éditeur avec génération par LinguaKlar et version dépassée (409), partie animée à 1440 px
 // (salle d'attente, code et QR code, question, révélation, classement, podium, résultats) avec des élèves fictifs, écran
 // du joueur à 390 px en thème sombre et au clavier (partie d'essai animée par le simulateur), bandeau et code inconnu.
+// EVO-147 : tuiles lettrées A à D, réponse envoyée sans verdict, verdict en mots, barre d'onglets masquée pendant la
+// partie sur téléphone, questions à revoir en fin de partie, élèves et raccourcis de l'animateur, résultats par élève
+// (meilleure série, réponse à chaque question) et par question.
 // Délais du simulateur divisés par 10 (`linguacap-live-speed`).
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -44,6 +47,12 @@ test('professeur : mes quiz, quiz de l’école, badges et historique', async ({
   const results = page.getByRole('dialog', { name: /Résultats · Les nombres de 1 à 20/ });
   await expect(results.getByRole('cell', { name: 'Léa D.' })).toBeVisible();
   await expect(results.getByRole('cell', { name: '4 310' })).toBeVisible();
+  // Réponse de chaque élève à chaque question (EVO-147) : meilleure série et marques, lues en mots.
+  const lea = results.locator('tbody tr').filter({ hasText: 'Léa D.' });
+  await expect(lea.getByText('Question 1 : bonne réponse')).toBeAttached();
+  await expect(results.getByRole('columnheader', { name: 'Meilleure série' })).toBeVisible();
+  await results.getByRole('radio', { name: 'Par question' }).click();
+  await expect(results.getByText('Les questions les moins réussies d’abord.')).toBeVisible();
 });
 
 test('professeur : nouveau quiz, génération par LinguaKlar, enregistrement, version dépassée', async ({ page }) => {
@@ -119,22 +128,37 @@ test('professeur : partie animée à 1440 px, de la salle d’attente au podium'
   await page.getByRole('button', { name: 'Commencer la partie' }).click();
   for (let index = 0; index < 4; index++) {
     await expect(page.locator('.lq-prompt')).toBeVisible();
-    // Révélation automatique quand les cinq élèves ont répondu : bonne réponse et répartition.
+    // Tuiles lettrées A à D (jamais de formes ni de couleurs vives) ; révélation automatique quand les cinq élèves ont
+    // répondu : bonne réponse en mots et répartition.
+    await expect(page.locator('.lq-tile-letter').first()).toHaveText('A');
     await expect(page.getByRole('button', { name: 'Afficher le classement' })).toBeVisible();
     await expect(page.getByText('Bonne réponse', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Répartition des réponses')).toBeVisible();
     await expect(page.locator('.lq-answered')).toHaveText('5 / 5 réponses');
-    await page.getByRole('button', { name: 'Afficher le classement' }).click();
+    if (index === 0) {
+      // Élèves de la partie à tout moment, en fenêtre.
+      await page.getByRole('button', { name: 'Élèves (5)' }).click();
+      const roster = page.getByRole('dialog', { name: 'Élèves de la partie' });
+      await expect(roster.getByText('Retiré', { exact: true })).toBeVisible();
+      await roster.getByRole('button', { name: 'Fermer' }).click();
+      // Raccourci de l'animateur : → passe au classement.
+      await page.keyboard.press('ArrowRight');
+    } else {
+      await page.getByRole('button', { name: 'Afficher le classement' }).click();
+    }
     await expect(page.getByRole('heading', { name: 'Classement' })).toBeVisible();
     await expect(page.locator('.lq-board li')).toHaveCount(5);
     await page.getByRole('button', { name: index < 3 ? 'Question suivante' : 'Voir le podium' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Podium' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Podium' }).getByRole('listitem')).not.toHaveCount(0);
+  await expect(page.getByText('Réussite moyenne')).toBeVisible();
   await page.getByRole('button', { name: 'Voir les résultats' }).click();
   const results = page.getByRole('dialog', { name: /Résultats · Les nombres de 1 à 20/ });
   await expect(results.getByRole('cell', { name: 'Retiré' })).toBeVisible();
   await expect(results.locator('tbody tr')).toHaveCount(6);
+  await expect(results.getByRole('columnheader', { name: 'Meilleure série' })).toBeVisible();
+  await results.getByRole('radio', { name: 'Par question' }).click();
   await expect(results.getByText('Comment dit-on « douze » en allemand ?')).toBeVisible();
 });
 
@@ -158,6 +182,11 @@ test('élève : partie d’essai à 390 px, thème sombre et clavier', async ({ 
   // Question 1 : « der Kaffee » → « le café », première réponse (touche 1).
   await expect(page.getByRole('heading', { name: 'Que veut dire « der Kaffee » ?' })).toBeVisible();
   await expect(page.locator('.lq-buttons .lq-tile')).toHaveCount(4);
+  await expect(page.locator('.lq-buttons .lq-tile').first().locator('.lq-tile-letter')).toHaveText('A');
+  await expect(page.getByRole('button', { name: 'le café' })).toHaveAttribute('aria-keyshortcuts', '1 A');
+  await expect(page.getByRole('timer')).toHaveAccessibleName(/^\d+ secondes? restantes?$/);
+  // En partie sur téléphone, la barre d'onglets laisse la place aux réponses.
+  await expect(page.locator('.ws-tabbar')).toBeHidden();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   await page.keyboard.press('1');
   await expect(page.getByRole('heading', { name: 'Juste !' })).toBeVisible();
@@ -172,13 +201,21 @@ test('élève : partie d’essai à 390 px, thème sombre et clavier', async ({ 
   // Question 3 (vrai-faux) : mauvaise réponse exprès.
   await expect(page.getByRole('heading', { name: /Ich möchte einen Tee/ })).toBeVisible();
   await page.keyboard.press('2');
-  await expect(page.getByRole('heading', { name: 'Faux' })).toBeVisible();
-  await expect(page.getByText('Bonne réponse : Vrai')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mauvaise réponse' })).toBeVisible();
+  await expect(page.locator('.lq-verdict')).toContainText('Bonne réponse : Vrai');
+  await expect(page.locator('.lq-buttons .lq-tile.is-wrong')).toContainText('Votre réponse');
 
   await expect(page.getByRole('heading', { name: 'Partie terminée' })).toBeVisible();
   await expect(page.getByText(/^Vous finissez \d+(er|e) sur 4/)).toBeVisible();
-  await page.getByText('Revoir mes réponses').click();
-  await expect(page.locator('.lq-mine li')).toHaveCount(3);
+  await expect(page.locator('.lq-end-stats')).toContainText('Meilleure série');
+  await expect(page.locator('.lq-end-stats')).toContainText('2 / 3');
+  // Fin de partie : la question manquée d'abord (votre réponse, la bonne), les justes ensuite.
+  const review = page.getByRole('region', { name: 'Les questions de la partie' });
+  const missed = review.locator('.lq-review-group.is-review li');
+  await expect(missed).toHaveCount(1);
+  await expect(missed).toContainText('Bonne réponse : Vrai');
+  await expect(review.locator('.lq-review-group.is-right li')).toHaveCount(2);
+  await expect(page.locator('.ws-tabbar')).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 });
 

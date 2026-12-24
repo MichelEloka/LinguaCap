@@ -213,7 +213,7 @@ export function PlayerScreen({ token }: { token: string }) {
               {outcome === 'right' ? <Check size={26} strokeWidth={2.5} /> : outcome === 'wrong' ? <X size={26} strokeWidth={2.5} /> : <Minus size={26} strokeWidth={2.5} />}
             </span>
             <div className="lq-verdict-text">
-              <h1 id="lq-verdict">{outcome === 'right' ? 'Juste !' : outcome === 'wrong' ? 'Faux' : 'Pas de réponse'}</h1>
+              <h1 id="lq-verdict">{outcome === 'right' ? 'Juste !' : outcome === 'wrong' ? 'Mauvaise réponse' : 'Pas de réponse'}</h1>
               {outcome === 'right'
                 ? <p className="lq-points">+{pointsText(mine?.[0] ?? 0)}</p>
                 : <p className="lq-verdict-answer">Bonne réponse : <strong>{correctLabels}</strong></p>}
@@ -310,7 +310,7 @@ function announcement(state: LiveState, facts: {
     return `Question ${state.index + 1} sur ${state.count} : ${question.prompt}`;
   }
   if (state.status === 'reveal') {
-    const verdict = facts.outcome === 'right' ? `Juste ! +${pointsText(facts.points)}.` : facts.outcome === 'wrong' ? 'Faux.' : 'Pas de réponse.';
+    const verdict = facts.outcome === 'right' ? `Juste ! +${pointsText(facts.points)}.` : facts.outcome === 'wrong' ? 'Mauvaise réponse.' : 'Pas de réponse.';
     return `${verdict} Bonne réponse : ${facts.correctLabels}. ${facts.rankLine}.`;
   }
   if (state.status === 'leaderboard') return facts.alone ? `Votre total : ${pointsText(facts.total)}.` : `Vous êtes ${rankText(facts.rank)} sur ${state.players}.`;

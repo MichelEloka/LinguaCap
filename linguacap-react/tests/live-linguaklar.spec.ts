@@ -41,12 +41,18 @@ test('élève : quiz LinguaKlar du niveau, salle ouverte, partie animée par Lin
 
 test('élève : quiz manqué rejoué seul, classements du direct et des rejeux', async ({ page }) => {
   await page.goto('/espace/jeux/quiz-linguaklar?as=eleve-parcours&reset=1');
+  // Sans salle ouverte, le prochain quiz est en tête : le temps qui reste et l'ouverture de la salle (EVO-147).
+  const next = page.getByRole('article', { name: /Quiz LinguaKlar · A1/ });
+  await expect(next.getByText('Prochain quiz')).toBeVisible();
+  await expect(next.getByRole('timer')).toContainText(/^Dans \d/);
+  await expect(next.getByText('Salle ouverte à 18 h 45')).toBeVisible();
   const past = page.locator('.lq-lk-past li').first();
   await expect(past).toContainText('4 joueurs');
   await past.getByRole('button', { name: 'Classements' }).click();
   const drawer = page.getByRole('dialog', { name: /Classements · Quiz LinguaKlar · A1/ });
   const direct = drawer.getByRole('region', { name: 'Classement : Direct' });
-  await expect(direct.getByRole('row', { name: /1er Emma B\. 8\s?120/ })).toBeVisible();
+  // Rang, joueur, bonnes réponses, points (EVO-147).
+  await expect(direct.getByRole('row', { name: /1er Emma B\. 9 8\s?120/ })).toBeVisible();
   await expect(drawer.getByRole('region', { name: 'Classement : Rejeux' }).getByRole('cell', { name: 'Lucas M.' })).toBeVisible();
   await drawer.getByRole('button', { name: 'Fermer' }).click();
 

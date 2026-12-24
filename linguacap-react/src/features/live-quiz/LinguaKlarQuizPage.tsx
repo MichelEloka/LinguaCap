@@ -13,7 +13,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarClock, Clock, DoorOpen, ListOrdered, Play, RotateCcw, Users } from 'lucide-react';
+import { CalendarClock, Clock, DoorOpen, Hourglass, ListOrdered, Play, RotateCcw, Users } from 'lucide-react';
 import { Badge, PageHeading, type BadgeTone } from '../../components/ui';
 import { Callout, Card, Drawer, SkeletonCard } from '../../design/kit';
 import { LogoMark } from '../../components/Logo';
@@ -171,19 +171,17 @@ export function LinguaKlarQuizPage({ token }: { token: string }) {
   );
 }
 
-/** Durée avant un instant, en mots : « dans 2 jours et 3 h », « dans 1 h 20 min », « dans 12 min », « dans 45 s ». */
+/** Durée avant un instant, en mots : « Dans 2 jours et 3 h », « Dans 1 h 20 min », « Dans 12 min », « Dans 45 s ». */
 export function untilText(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const days = Math.floor(total / 86_400);
   const hours = Math.floor((total % 86_400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
-  if (days >= 1) {
-    const dayText = days > 1 ? `${days} jours` : '1 jour';
-    return hours ? `dans ${dayText} et ${hours} h` : `dans ${dayText}`;
-  }
-  if (hours >= 1) return minutes ? `dans ${hours} h ${String(minutes).padStart(2, '0')} min` : `dans ${hours} h`;
-  if (minutes >= 1) return `dans ${minutes} min`;
-  return `dans ${total} s`;
+  if (days > 1) return hours ? `Dans ${days} jours et ${hours} h` : `Dans ${days} jours`;
+  if (days === 1) return hours ? `Dans 1 jour et ${hours} h` : 'Dans 1 jour';
+  if (hours >= 1) return minutes ? `Dans ${hours} h ${String(minutes).padStart(2, '0')} min` : `Dans ${hours} h`;
+  if (minutes >= 1) return `Dans ${minutes} min`;
+  return `Dans ${total} s`;
 }
 
 /** Relit l'heure : chaque seconde à moins de 2 minutes de l'instant, sinon toutes les 30 secondes. */
@@ -219,7 +217,7 @@ function NextQuiz({ game, startsAt, opensAt, questionCount, levelCode }: {
         <p className="muted">{`${capitalize(parisWhen(start))} · ${game?.questionCount ?? questionCount} questions`}</p>
       </div>
       <div className="lq-lk-next-when" role="timer" aria-live="off">
-        <strong>{capitalize(untilText(left))}</strong>
+        <strong>{untilText(left)}</strong>
         {open && toOpen !== null && <span><DoorOpen size={14} aria-hidden="true" />
           {toOpen > 0 ? `Salle ouverte à ${parisHour(open)}` : 'Salle bientôt ouverte'}</span>}
       </div>
@@ -241,8 +239,8 @@ function LiveCard({ game, busy, highlighted, onJoin }: { game: LevelGame; busy: 
         <Badge tone={levelStatusTones[game.status]}>{levelStatusLabels[game.status]}</Badge>
       </header>
       <ul className="gm-card-stats">
-        <li><Clock size={13} aria-hidden="true" /> {game.status === 'open'
-          ? `Début à ${parisHour(game.startsAt)}${left !== null && left > 0 ? ` (${untilText(left)})` : ''}` : `Commencé à ${parisHour(game.startsAt)}`}</li>
+        <li><Clock size={13} aria-hidden="true" /> {game.status === 'open' ? `Début à ${parisHour(game.startsAt)}` : `Commencé à ${parisHour(game.startsAt)}`}</li>
+        {left !== null && left > 0 && <li className="lq-lk-left"><Hourglass size={13} aria-hidden="true" /> {untilText(left)}</li>}
         <li><Users size={13} aria-hidden="true" /> {`${game.players} joueur${game.players > 1 ? 's' : ''}`}</li>
       </ul>
       {game.canJoin ? (
