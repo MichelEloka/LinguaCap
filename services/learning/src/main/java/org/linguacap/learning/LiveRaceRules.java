@@ -414,7 +414,8 @@ final class LiveRaceRules {
             if (!right && used < GameRules.SENTENCE_ATTEMPTS) continue;
             done++;
             if (right) solved++;
-            score += GameRules.sentencePoints(used, right);
+            // EVO-147 : l'indice « mot suivant » retire 5 points, comme à la fin.
+            score += GameRules.sentencePoints(used, right, GameRules.sentenceHinted(answers, item.id()));
             closed.add(new Closed(at, right));
         }
         closed.sort(Comparator.comparingLong(Closed::at));

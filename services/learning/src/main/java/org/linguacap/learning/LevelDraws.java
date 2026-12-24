@@ -101,7 +101,7 @@ final class LevelDraws {
         List<Item> items = switch (game) {
             case GameRules.MEMORY -> GameContent.memoryItems(contents, random, count);
             case GameRules.ARTICLES -> GameContent.articleItems(contents, random, count);
-            case GameRules.SENTENCE -> GameContent.poolSentenceItems(pool.sentences(), random, count);
+            case GameRules.SENTENCE -> GameContent.poolSentenceItems(pool, earlier, random, count);
             case GameRules.MATCH, GameRules.TYPING, GameRules.LISTENING, GameRules.SPEED ->
                     LiveRaceContent.cards(game, contents, random, sources, count, GameRules.SPEED.equals(game) ? 10 : 5);
             default -> null;

@@ -19797,7 +19797,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "EVO-159 : Conjugaison et Déclinaison : cells (identifiant de case → texte) ; 200 avec la correction de chaque case (cells) et la règle du tableau (explanation) ; 409 « Ce tableau est déjà corrigé. », 409 « Cette manche est terminée. » ; 404 « Tableau introuvable. » ; 400 « Trop de cases pour ce tableau. », « Une case dépasse 40 caractères. ». Stadt, Land, Fluss n’a pas de réponse au fil du jeu : les mots partent avec la fin de la manche (answers : itemId, answer, atMs). EVO-147, Der, die, das chrono : choice (der, die ou das, 400 sinon) et atMs (instant de la réponse sur l’appareil, ramené à l’horloge du serveur, 2 s d’avance au plus) ; 200 tout de suite avec correct, solution (le nom avec son article : « die Lampe »), correctIds ([article]) et attemptsLeft (1 après une première erreur : le nom peut revenir une fois, après au moins deux autres réponses ; 0 sinon) ; 409 « Ce nom a déjà sa réponse. » (déjà répondu, retour trop tôt ou déjà fait), 409 « Le temps est écoulé : cette réponse ne compte pas. » (après 60,5 s) ; 404 « Nom introuvable. ». Les réponses envoyées à la fin (finish) complètent les noms restés sans vérification : une application qui ne vérifie pas garde le score d’avant."
+        "description": "Phrase en désordre (EVO-147) : order (tous les mots, chacun une fois ; 400 « Placez tous les mots de la phrase, chacun une fois. ») ; 200 avec correct, attemptsLeft, solution (après le second essai manqué), placed (essai manqué : place juste ou non de chaque mot), explanation (règle d’ordre des mots, phrase close) et points (phrase close) ; 409 « Cette phrase est déjà corrigée. ». Indice « mot suivant » : hint vrai et order (mots déjà placés, 400 « Indiquez les mots déjà placés (order), chacun une fois. ») ; 200 avec hint (position : mots justes du début ; tokenId : le morceau suivant, null si la phrase est déjà juste, sans rien compter), 409 « L’indice de cette phrase est déjà pris. ». EVO-159 : Conjugaison et Déclinaison : cells (identifiant de case → texte) ; 200 avec la correction de chaque case (cells) et la règle du tableau (explanation) ; 409 « Ce tableau est déjà corrigé. », 409 « Cette manche est terminée. » ; 404 « Tableau introuvable. » ; 400 « Trop de cases pour ce tableau. », « Une case dépasse 40 caractères. ». Stadt, Land, Fluss n’a pas de réponse au fil du jeu : les mots partent avec la fin de la manche (answers : itemId, answer, atMs). EVO-147, Der, die, das chrono : choice (der, die ou das, 400 sinon) et atMs (instant de la réponse sur l’appareil, ramené à l’horloge du serveur, 2 s d’avance au plus) ; 200 tout de suite avec correct, solution (le nom avec son article : « die Lampe »), correctIds ([article]) et attemptsLeft (1 après une première erreur : le nom peut revenir une fois, après au moins deux autres réponses ; 0 sinon) ; 409 « Ce nom a déjà sa réponse. » (déjà répondu, retour trop tôt ou déjà fait), 409 « Le temps est écoulé : cette réponse ne compte pas. » (après 60,5 s) ; 404 « Nom introuvable. ». Les réponses envoyées à la fin (finish) complètent les noms restés sans vérification : une application qui ne vérifie pas garde le score d’avant."
       }
     },
     "/learning/games/rounds/{roundId}/finish": {
@@ -58146,7 +58146,7 @@
             "description": "EVO-147, Der, die, das chrono : segment du son du cours du nom (article compris) et adresse temporaire de Médias, partie seule sur les cours vus ; jamais gardé avec le résultat ; absent sinon (tout le niveau, défis du jour, parties en direct, Médias indisponible)."
           }
         },
-        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null). Jeux de lettres (EVO-160) : expected (plus long mot possible, avec son article), given (Mot-fleuve, Lettres mêlées : mot retenu), points, answers (tous les mots acceptés du tirage, dans l’ordre : base, forme de cours d’origine ; found, trouvé ; points), words (mots proposés, tels qu’écrits, avec leur verdict) ; reportable : un mot refusé de cet élément peut être signalé « ce mot existe ». Stadt, Land, Fluss : reportable vaut vrai pour un mot écrit refusé (inconnu ou presque). Der, die, das chrono (EVO-147) : un élément par nom répondu ; expected (l’article, aussi pour un nom juste), given (article donné d’une erreur), note (règle du genre d’une erreur quand il y en a une sûre, en lignes séparées par « \\n »), plural, recovered et audio."
+        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires). Phrase en désordre (EVO-147) : expected (la phrase juste, aussi pour une phrase réussie), given (phrase proposée au dernier essai manqué, absent sans essai manqué), note (règle d’ordre des mots quand elle est sûre, en lignes séparées par « \\n ») et points (20, 15, 10, 5 ou 0). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null). Jeux de lettres (EVO-160) : expected (plus long mot possible, avec son article), given (Mot-fleuve, Lettres mêlées : mot retenu), points, answers (tous les mots acceptés du tirage, dans l’ordre : base, forme de cours d’origine ; found, trouvé ; points), words (mots proposés, tels qu’écrits, avec leur verdict) ; reportable : un mot refusé de cet élément peut être signalé « ce mot existe ». Stadt, Land, Fluss : reportable vaut vrai pour un mot écrit refusé (inconnu ou presque). Der, die, das chrono (EVO-147) : un élément par nom répondu ; expected (l’article, aussi pour un nom juste), given (article donné d’une erreur), note (règle du genre d’une erreur quand il y en a une sûre, en lignes séparées par « \\n »), plural, recovered et audio."
       },
       "GameChallengeOutcome": {
         "type": "object",
@@ -58342,9 +58342,16 @@
             "minimum": 0,
             "maximum": 3600000,
             "description": "EVO-147, Der, die, das chrono : instant de la réponse depuis le début de la manche, sur l’appareil (ms) ; absent : l’heure du serveur."
+          },
+          "hint": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "EVO-147, Phrase en désordre : vrai pour demander l’indice « mot suivant » de la phrase ; order donne alors les mots déjà placés (de zéro à tous, chacun une fois). Un indice par phrase, 5 points de moins sur la phrase réussie ; aucun essai n’est compté."
           }
         },
-        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question. Tableau d’un jeu de grille (EVO-159) : itemId et cells, corrigé une fois pour toutes (409 « Ce tableau est déjà corrigé. »). Jeux de lettres (EVO-160) : itemId et word (mot proposé ; null pour passer, ou temps écoulé du tirage). Moisson de mots : autant de mots que voulu en 120 s (80 propositions gardées au plus, 409 « Le temps est écoulé. » ensuite) ; Mot-fleuve : un mot par tirage ; Lettres mêlées : deux essais. Der, die, das chrono (EVO-147) : itemId, choice (der, die ou das) et atMs ; une réponse par nom, et un retour pour un nom manqué."
+        "description": "Phrase en désordre : itemId et order (tous les mots, chacun une fois) ; EVO-147 : hint vrai et order (mots déjà placés) pour l’indice « mot suivant ». Question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question. Tableau d’un jeu de grille (EVO-159) : itemId et cells, corrigé une fois pour toutes (409 « Ce tableau est déjà corrigé. »). Jeux de lettres (EVO-160) : itemId et word (mot proposé ; null pour passer, ou temps écoulé du tirage). Moisson de mots : autant de mots que voulu en 120 s (80 propositions gardées au plus, 409 « Le temps est écoulé. » ensuite) ; Mot-fleuve : un mot par tirage ; Lettres mêlées : deux essais. Der, die, das chrono (EVO-147) : itemId, choice (der, die ou das) et atMs ; une réponse par nom, et un retour pour un nom manqué."
       },
       "SentenceCheck": {
         "type": "object",
@@ -58399,7 +58406,7 @@
                 "type": "null"
               }
             ],
-            "description": "Jeux de classement (EVO-158) : la règle en une phrase simple, puis ses exceptions courantes (une par ligne). Jeux de grille (EVO-159) : la règle du tableau (une ligne par point)."
+            "description": "Jeux de classement (EVO-158) : la règle en une phrase simple, puis ses exceptions courantes (une par ligne). Jeux de grille (EVO-159) : la règle du tableau (une ligne par point). Phrase en désordre (EVO-147) : la règle d’ordre des mots de la phrase, une fois close et quand elle est sûre (une ou deux lignes), null sinon."
           },
           "example": {
             "type": "string",
@@ -58415,9 +58422,54 @@
           "word": {
             "description": "Jeux de lettres (EVO-160), absent sinon : verdict du mot proposé.",
             "$ref": "#/components/schemas/LetterProposal"
+          },
+          "placed": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "boolean"
+            },
+            "description": "EVO-147, Phrase en désordre, essai manqué seulement (absent sinon) : pour chaque place de l’ordre proposé, vrai si le mot y est le bon (deux mots identiques s’échangent)."
+          },
+          "hint": {
+            "$ref": "#/components/schemas/SentenceHint",
+            "description": "EVO-147, Phrase en désordre, réponse à une demande d’indice (hint vrai), absent sinon."
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "EVO-147, Phrase en désordre, phrase close seulement (juste, ou à court d’essais ; absent sinon) : ses points, ceux du score de la fin (20 au premier essai, 10 au second, 5 de moins avec l’indice, 0 si manquée)."
           }
         },
-        "description": "Jeux de lettres (EVO-160) : word (verdict du mot proposé) ; correct, attemptsLeft (tirage encore ouvert : 0 une fois clos) et solution (Mot-fleuve et Lettres mêlées, une fois le tirage clos : le mot attendu avec son article)."
+        "description": "Phrase en désordre (EVO-147) : essai manqué, placed (place juste ou non de chaque mot) ; phrase close, explanation (règle d’ordre des mots quand elle est sûre, en lignes séparées par « \\n ») et points ; demande d’indice, hint (correct faux, attemptsLeft inchangé). Jeux de lettres (EVO-160) : word (verdict du mot proposé) ; correct, attemptsLeft (tirage encore ouvert : 0 une fois clos) et solution (Mot-fleuve et Lettres mêlées, une fois le tirage clos : le mot attendu avec son article)."
+      },
+      "SentenceHint": {
+        "type": "object",
+        "required": [
+          "position",
+          "tokenId"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Nombre de mots justes au début de l’ordre envoyé (gardés à leur place)."
+          },
+          "tokenId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Morceau qui va juste après ce début juste ; null si l’ordre envoyé est déjà la phrase entière et juste (indice non compté)."
+          }
+        },
+        "description": "EVO-147, indice « mot suivant » de Phrase en désordre : un par phrase (409 « L’indice de cette phrase est déjà pris. »), 5 points de moins sur la phrase réussie (15 au premier essai, 5 au second)."
       },
       "PlayedRound": {
         "type": "object",

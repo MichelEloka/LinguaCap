@@ -107,6 +107,11 @@ final class GameRules {
     static final int SENTENCES = 5;
     static final int SENTENCES_MIN = 3;
     static final int SENTENCE_ATTEMPTS = 2;
+    /**
+     * EVO-147 : indice « mot suivant » de Phrase en désordre, un par phrase, 5 points de moins sur la phrase réussie (15
+     * au premier essai, 5 au second) ; le maximum reste 20 par phrase (records et classements comparables).
+     */
+    static final int SENTENCE_HINT_COST = 5;
     static final int SENTENCE_MIN_WORDS = 4;
     static final int SENTENCE_MAX_WORDS = 10;
     static final int MAX_ANSWERS = 400;
@@ -298,7 +303,9 @@ final class GameRules {
     public record Answer(String itemId, JsonNode answer, String shownCardId, Long atMs) {}
 
     /**
-     * Correction d'un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille
+     * Correction d'un élément ; expected : la bonne réponse (jamais pour Paires ; Phrase en désordre, EVO-147 : la phrase
+     * juste de chaque phrase, réussie ou non, avec la phrase proposée au dernier essai manqué dans given, la règle d'ordre
+     * des mots dans note et les points de la phrase). Jeux de grille
      * (EVO-159), champs écrits seulement quand ils servent : given (mot écrit dans une colonne de Stadt, Land, Fluss),
      * note (remarque : article, « presque »), points de l'élément, answers (réponses possibles de la colonne), cells
      * (correction de chaque case d'un tableau).
@@ -902,8 +909,11 @@ final class GameRules {
 
     /**
      * Bilan de Phrase en désordre d'après les essais vérifiés au fil du jeu ({@code answers.attempts.<itemId>} : liste
-     * de { correct, atMs }) : 20 points au premier essai juste, 10 au second ; trop rapide : moins de 250 ms entre deux
-     * vérifications.
+     * de { correct, atMs, order }) : 20 points au premier essai juste, 10 au second, 5 de moins avec l'indice
+     * ({@code answers.hints.<itemId>}, EVO-147) ; trop rapide : moins de 250 ms entre deux vérifications. EVO-147 : la
+     * correction de chaque phrase donne la phrase juste (expected, réussie ou non), la phrase proposée au dernier essai
+     * manqué (given, d'après l'ordre gardé ; absente pour une manche d'avant), la règle d'ordre des mots quand elle est sûre
+     * (note) et les points de la phrase.
      */
     static Outcome sentenceOutcome(List<Item> items, JsonNode answers, Long declaredMs, long elapsedMs) {
         Set<String> flags = new LinkedHashSet<>();
@@ -917,6 +927,7 @@ final class GameRules {
             JsonNode list = attempts == null ? null : attempts.path(item.id());
             int used = 0;
             boolean right = false;
+            String given = null;
             if (list != null && list.isArray()) {
                 for (JsonNode attempt : list) {
                     used++;
@@ -925,15 +936,40 @@ final class GameRules {
                         right = true;
                         break;
                     }
+                    String text = sentenceText(item, attempt.path("order"));
+                    if (text != null) given = text;
                 }
             }
-            score += sentencePoints(used, right);
+            int points = sentencePoints(used, right, sentenceHinted(answers, item.id()));
+            score += points;
             if (right) solved++;
-            details.add(new Detail(item.id(), right, right ? null : item.sentence()));
+            details.add(new Detail(item.id(), right, item.sentence(), given, emptyToNull(item.explanation()), points, null, null));
         }
         instants.sort(Long::compare);
         tooFast(instants, flags);
         return new Outcome(score, 20 * items.size(), solved, items.size(), duration, List.copyOf(flags), List.copyOf(details));
+    }
+
+    /** Indice pris pour une phrase ({@code answers.hints.<itemId>}, EVO-147). */
+    static boolean sentenceHinted(JsonNode answers, String itemId) {
+        return answers != null && answers.path("hints").path(itemId).isObject();
+    }
+
+    /** Phrase écrite par l'élève d'après l'ordre gardé d'un essai (identifiants des morceaux), null sans ordre lisible. */
+    static String sentenceText(Item item, JsonNode order) {
+        List<String> tokens = item.tokens() == null ? List.of() : item.tokens();
+        if (order == null || !order.isArray() || order.isEmpty()) return null;
+        List<String> texts = new ArrayList<>();
+        for (JsonNode id : order) {
+            int index = tokenIndex(id.asText(null), tokens.size());
+            if (index < 0) return null;
+            texts.add(tokens.get(index));
+        }
+        return normalizeSentence(String.join(" ", texts));
+    }
+
+    private static String emptyToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
     }
 
     /**
@@ -995,8 +1031,74 @@ final class GameRules {
 
     /** Points d'une phrase : 20 au premier essai juste, 10 au second, 0 sinon. */
     static int sentencePoints(int attemptsUsed, boolean solved) {
+        return sentencePoints(attemptsUsed, solved, false);
+    }
+
+    /** Points d'une phrase, l'indice pris (EVO-147) en retirant 5 : 15 au premier essai, 5 au second, 0 sinon. */
+    static int sentencePoints(int attemptsUsed, boolean solved, boolean hinted) {
         if (!solved) return 0;
-        return attemptsUsed <= 1 ? 20 : 10;
+        return Math.max(0, (attemptsUsed <= 1 ? 20 : 10) - (hinted ? SENTENCE_HINT_COST : 0));
+    }
+
+    /**
+     * EVO-147 : place juste ou non de chaque mot d'un essai manqué (même texte que le mot attendu à cette place : deux
+     * mots identiques s'échangent) ; null si la phrase ne se refait pas avec ses morceaux.
+     */
+    static List<Boolean> sentencePlaced(Item item, List<String> order) {
+        List<String> tokens = item.tokens() == null ? List.of() : item.tokens();
+        List<Integer> expected = SentenceOrder.order(tokens, item.sentence());
+        if (expected == null || order == null) return null;
+        List<Boolean> placed = new ArrayList<>();
+        for (int position = 0; position < order.size(); position++) {
+            int index = tokenIndex(order.get(position), tokens.size());
+            placed.add(index >= 0 && position < expected.size()
+                    && normalizeSentence(tokens.get(index)).equals(normalizeSentence(tokens.get(expected.get(position)))));
+        }
+        return List.copyOf(placed);
+    }
+
+    /**
+     * Indice de Phrase en désordre (EVO-147) : position, nombre de mots justes au début de l'ordre en cours (0 à la
+     * longueur de la phrase) ; tokenId, un morceau qui va à cette place (null si toute la phrase est déjà juste).
+     */
+    public record SentenceHint(int position, String tokenId) {}
+
+    /**
+     * Mot suivant d'un ordre en cours (mots déjà placés, chacun une fois ; 400 sinon) : les mots justes du début gardés,
+     * le morceau attendu juste après (un morceau qui n'est pas encore placé d'abord, parmi ceux du même texte).
+     */
+    static SentenceHint sentenceHint(Item item, List<String> order) {
+        List<String> tokens = item.tokens() == null ? List.of() : item.tokens();
+        List<String> placed = order == null ? List.of() : order;
+        if (placed.size() > tokens.size() || new HashSet<>(placed).size() != placed.size()) {
+            throw HttpError.badRequest("Indiquez les mots déjà placés (order), chacun une fois.");
+        }
+        List<Integer> indices = new ArrayList<>();
+        for (String id : placed) {
+            int index = tokenIndex(id, tokens.size());
+            if (index < 0) throw HttpError.badRequest("Indiquez les mots déjà placés (order), chacun une fois.");
+            indices.add(index);
+        }
+        List<Integer> expected = SentenceOrder.order(tokens, item.sentence());
+        if (expected == null) throw HttpError.conflict("Pas d’indice pour cette phrase.");
+        int position = 0;
+        while (position < indices.size() && normalizeSentence(tokens.get(indices.get(position)))
+                .equals(normalizeSentence(tokens.get(expected.get(position))))) {
+            position++;
+        }
+        if (position >= tokens.size()) return new SentenceHint(position, null);
+        String wanted = normalizeSentence(tokens.get(expected.get(position)));
+        Set<Integer> kept = new HashSet<>(indices.subList(0, position));
+        Integer chosen = null;
+        for (int index = 0; index < tokens.size(); index++) {
+            if (kept.contains(index) || !normalizeSentence(tokens.get(index)).equals(wanted)) continue;
+            if (!indices.contains(index)) {
+                chosen = index;
+                break;
+            }
+            if (chosen == null) chosen = index;
+        }
+        return new SentenceHint(position, "k" + chosen);
     }
 
     /**

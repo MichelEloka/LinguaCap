@@ -61,20 +61,7 @@
 
 /* Der, die, das chrono (EVO-147) : articles.css. */
 
-/* Phrase en désordre */
-.gm-sentence-hint { margin: 0; text-align: center; }
-.gm-sentence-hint strong { font-family: var(--font-display); }
-.gm-line, .gm-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); min-height: 3.2rem; margin: 0; padding: var(--s-3);
-  border-radius: var(--r-md); list-style: none; }
-.gm-line { border: 2px dashed var(--line-strong); }
-.gm-line.is-right { border-style: solid; border-color: var(--success); background: var(--success-50); }
-.gm-line.is-wrong { border-style: solid; border-color: var(--danger); background: var(--danger-50); }
-.gm-bank { background: var(--surface-2); }
-.gm-token { min-height: 2.6rem; padding: .35rem .8rem; border: 1px solid var(--line-strong); border-radius: var(--r-md); color: var(--ink);
-  background: var(--surface); font-family: var(--font-display); font-size: 1.05rem; cursor: pointer; }
-.gm-token:focus-visible { outline: none; box-shadow: var(--ring); }
-.gm-solution { margin: 0; text-align: center; color: var(--ink-2); }
-.gm-solution strong { font-family: var(--font-display); color: var(--ink); }
+/* Phrase en désordre (EVO-147) : sentence.css. */
 
 /* Jeux de classement (EVO-158) : l'élément en grand, les cases en larges boutons, puis la règle */
 .gm-sort { gap: var(--s-4); }
@@ -184,7 +171,6 @@
   .gm-stage { padding: var(--s-4); }
 }
 @media (max-width: 480px) {
-  .gm-token { font-size: .95rem; padding: .3rem .6rem; }
   /* Téléphone : deux cases par ligne (trois pour der, die, das et les cas), assez hautes pour le pouce. */
   .gm-sort-bins { gap: var(--s-2); }
   .gm-sort-bins.is-4, .gm-sort-bins.is-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

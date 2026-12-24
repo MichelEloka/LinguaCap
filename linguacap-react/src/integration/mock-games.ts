@@ -36,7 +36,8 @@ import type {
   GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterGameId, LetterProposal, LetterStatus, MysteryEntry, MysteryRejected, MysteryState, MysteryStats, PlayedGameId,
   MemorySize, QuizChoice, RoundGameId, SortGameId,
 } from './games';
-import { gameLabels, gridGameIds, memorySizes, isGridGame, isLetterGame, isSortGame, isTableGame, letterGameIds, sortGameIds } from './games';
+import { gameLabels, gridGameIds, memorySizes, isGridGame, isLetterGame, isSortGame, isTableGame, letterGameIds, sortGameIds, SENTENCE_HINT_COST } from './games';
+import { analyseSentence, SentenceContext, sentenceOrder, sentenceRule } from './mock-sentence-order';
 import { gridCategories, gridTables, type GridBankWord } from './mock-grid-bank';
 import {
   addReport, columnExtras, keyOf, knownExtra, letterLexicon, loadCourseLibrary, mysteryEntry, mysteryLexicon, pendingOf, reportsToday, roundReports, REPORTS_PER_DAY,
@@ -80,6 +81,8 @@ interface AttemptRec {
   correct: boolean; atMs: number; cells?: Record<string, string>; right?: number; word?: string | null; status?: string; points?: number;
   /** EVO-147, Der, die, das chrono : article donné. */
   choice?: string | null;
+  /** EVO-147, Phrase en désordre : ordre proposé d'un essai manqué (phrase de l'élève dans la correction). */
+  order?: string[];
 }
 interface RoundRec {
   id: string; learnerId: string; game: PlayedGameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
@@ -89,6 +92,8 @@ interface RoundRec {
   guesses: string[]; dailyWord: string | null;
   /** EVO-147, mot mystère : mots refusés (absents du lexique) et indice pris. */
   refused?: string[]; hint?: boolean;
+  /** EVO-147, Phrase en désordre : indices « mot suivant » pris (un par phrase, 5 points de moins). */
+  sentenceHints?: Record<string, { atMs: number; position: number }>;
   /** EVO-159 : réponses de Stadt, Land, Fluss gardées à la fin (barème classique d'une partie en direct). */
   answers?: GameAnswer[];
   /** EVO-154 : partie en direct de la manche (mock-live-race.ts). */
@@ -273,15 +278,22 @@ function articleItems(entries: Entry[], next: () => number, max = 40): ItemRec[]
     };
   });
 }
+/**
+ * Phrases d'exemple (GameContent.sentenceItems) : 4 à 10 mots, 160 caractères au plus ; EVO-147 : seulement celles dont
+ * l'ordre attendu est le seul juste (mock-sentence-order.ts, comme SentenceOrder.java), avec la règle d'ordre des mots
+ * quand elle est sûre (servie à la correction).
+ */
 function sentenceItems(entries: Entry[], next: () => number, max = 5): ItemRec[] | null {
   const seen = new Set<string>();
-  const pool = readable(entries).filter((entry) => {
+  const candidates = readable(entries).filter((entry) => {
     const words = (entry.example ?? '').trim().split(/\s+/).filter(Boolean);
-    const key = (entry.example ?? '').trim();
+    const key = (entry.example ?? '').trim().replace(/\s+/g, ' ');
     if (words.length < 4 || words.length > 10 || key.length > 160 || seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+  const context = SentenceContext.of(entries, [...seen]);
+  const pool = candidates.filter((entry) => analyseSentence((entry.example as string).trim().split(/\s+/), context).unique);
   if (pool.length < 3) return null;
   return shuffle(pool, next).slice(0, max).map((entry, index) => {
     const words = (entry.example as string).trim().split(/\s+/);
@@ -291,9 +303,19 @@ function sentenceItems(entries: Entry[], next: () => number, max = 5): ItemRec[]
     return {
       id: `s${index + 1}`, word: `${entry.article ? `${entry.article} ` : ''}${entry.word}`, article: null, translation: entry.translation,
       translationEn: entry.translationEn, lang: null, tokens: tokens.map((text, position) => ({ id: `k${position}`, text })), sentence: words.join(' '),
+      explanation: sentenceRule(words, context),
     };
   });
 }
+
+/** EVO-147 (GameRules.sentenceText) : phrase écrite d'après l'ordre gardé d'un essai, ou null. */
+function sentenceText(item: ItemRec, order: string[] | undefined): string | null {
+  if (!order?.length) return null;
+  const texts = order.map((id) => item.tokens?.find((token) => token.id === id)?.text);
+  return texts.every(Boolean) ? texts.join(' ') : null;
+}
+/** EVO-147 (GameRules.sentencePoints) : 20 puis 10, 5 de moins avec l'indice ; 0 pour une phrase manquée. */
+const sentencePoints = (index: number, hinted: boolean) => (index < 0 ? 0 : Math.max(0, (index === 0 ? 20 : 10) - (hinted ? SENTENCE_HINT_COST : 0)));
 
 // EVO-158 : jeux de classement (cases, libellés et règles de SortGames ; éléments figés de mock-sort-bank.ts).
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -1173,10 +1195,15 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
     const instants: number[] = [];
     const details = items.map((item) => {
       const tries = round.attempts[item.id] ?? [];
-      tries.forEach((attempt) => instants.push(attempt.atMs));
       const index = tries.findIndex((attempt) => attempt.correct);
-      if (index >= 0) { score += index === 0 ? 20 : 10; solved++; }
-      return { itemId: item.id, correct: index >= 0, expected: index >= 0 ? null : item.sentence ?? null };
+      (index >= 0 ? tries.slice(0, index + 1) : tries).forEach((attempt) => instants.push(attempt.atMs));
+      const points = sentencePoints(index, Boolean(round.sentenceHints?.[item.id]));
+      score += points;
+      if (index >= 0) solved++;
+      // EVO-147 : phrase juste de chaque phrase, phrase proposée au dernier essai manqué, règle sûre et points.
+      const given = tries.filter((attempt) => !attempt.correct).map((attempt) => sentenceText(item, attempt.order)).filter(Boolean).pop() ?? null;
+      return { itemId: item.id, correct: index >= 0, expected: item.sentence ?? null, ...(given ? { given } : {}),
+        ...(item.explanation ? { note: item.explanation } : {}), points };
     });
     tooFast(instants, flags);
     return { score, maxScore: 20 * items.length, correct: solved, total: items.length, durationMs, flags: [...flags] as GameResult['flags'], details };
@@ -1557,15 +1584,44 @@ function answerSentence({ actor, params, body }: Context) {
   if (tries.some((attempt) => attempt.correct) || tries.length >= 2) throw conflict('Cette phrase est déjà corrigée.');
   const order = Array.isArray(body.order) ? body.order.map(String) : [];
   const tokens = item.tokens ?? [];
+  const textOf = (id: string) => tokens.find((token) => token.id === id)?.text ?? '';
+  const expected = sentenceOrder(tokens.map((token) => token.text), item.sentence ?? '');
+  const atMs = Date.now() - Date.parse(round.startedAt);
+  if (body.hint === true) {
+    // EVO-147 (GameRules.sentenceHint) : mots justes du début gardés, morceau suivant ; un indice par phrase.
+    const hints = round.sentenceHints ?? {};
+    if (hints[item.id]) throw conflict('L’indice de cette phrase est déjà pris.');
+    if (order.length > tokens.length || new Set(order).size !== order.length || order.some((id) => !tokens.some((token) => token.id === id))) {
+      throw invalid('Indiquez les mots déjà placés (order), chacun une fois.');
+    }
+    if (!expected) throw conflict('Pas d’indice pour cette phrase.');
+    let position = 0;
+    while (position < order.length && textOf(order[position]) === tokens[expected[position]].text) position++;
+    if (position >= tokens.length) return { correct: false, attemptsLeft: 2 - tries.length, solution: null, correctIds: null, explanation: null, hint: { position, tokenId: null } };
+    const wanted = tokens[expected[position]].text;
+    const kept = new Set(order.slice(0, position));
+    const candidates = tokens.filter((token) => !kept.has(token.id) && token.text === wanted);
+    const chosen = candidates.find((token) => !order.includes(token.id)) ?? candidates[0];
+    round.sentenceHints = { ...hints, [item.id]: { atMs, position } };
+    return { correct: false, attemptsLeft: 2 - tries.length, solution: null, correctIds: null, explanation: null, hint: { position, tokenId: chosen.id } };
+  }
   if (order.length !== tokens.length || new Set(order).size !== order.length || order.some((id) => !tokens.some((token) => token.id === id))) {
     throw invalid('Placez tous les mots de la phrase, chacun une fois.');
   }
-  const text = order.map((id) => tokens.find((token) => token.id === id)?.text).join(' ');
+  const text = order.map(textOf).join(' ');
   const correct = text === item.sentence;
-  tries.push({ correct, atMs: Date.now() - Date.parse(round.startedAt) });
+  tries.push({ correct, atMs, ...(correct ? {} : { order }) });
   round.attempts[item.id] = tries;
   const attemptsLeft = correct ? 0 : 2 - tries.length;
-  return { correct, attemptsLeft, solution: !correct && attemptsLeft === 0 ? item.sentence ?? null : null };
+  // EVO-147 : place juste de chaque mot d'un essai manqué ; règle d'ordre des mots quand la phrase se ferme.
+  const placed = correct || !expected ? null : order.map((id, position) => textOf(id) === tokens[expected[position]]?.text);
+  const closed = correct || attemptsLeft === 0;
+  return {
+    correct, attemptsLeft, solution: !correct && attemptsLeft === 0 ? item.sentence ?? null : null, correctIds: null,
+    explanation: closed ? item.explanation ?? null : null, ...(placed ? { placed } : {}),
+    // Phrase close : ses points (GameResource), pour le score affiché pendant la partie.
+    ...(closed ? { points: sentencePoints(correct ? tries.length - 1 : -1, Boolean(round.sentenceHints?.[item.id])) } : {}),
+  };
 }
 
 function finish({ actor, params, body }: Context): GameResult {
@@ -2407,7 +2463,8 @@ export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: 
       const index = tries.findIndex((attempt) => attempt.correct);
       if (index < 0 && tries.length < 2) continue;
       const used = index >= 0 ? tries.slice(0, index + 1) : tries;
-      closed.push({ at: Math.max(...used.map((attempt) => attempt.atMs)), solved: index >= 0, points: index === 0 ? 20 : index === 1 ? 10 : 0 });
+      // EVO-147 : l'indice « mot suivant » retire 5 points, comme à la fin.
+      closed.push({ at: Math.max(...used.map((attempt) => attempt.atMs)), solved: index >= 0, points: sentencePoints(index, Boolean(round.sentenceHints?.[item.id])) });
     }
     closed.sort((a, b) => a.at - b.at);
     let streak = 0;

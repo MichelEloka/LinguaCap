@@ -183,12 +183,18 @@ final class GameContent {
         return sentenceItems(contents, random, GameRules.SENTENCES);
     }
 
-    /** {@code count} phrases au plus (3 au moins) tirées des exemples du lexique ; null s'il y en a trop peu. */
+    /**
+     * {@code count} phrases au plus (3 au moins) tirées des exemples du lexique ; null s'il y en a trop peu. EVO-147 :
+     * seulement les phrases dont l'ordre attendu est le seul juste ({@link SentenceOrder}, d'après les mots et les phrases
+     * des mêmes contenus), chacune avec sa règle d'ordre des mots quand elle est sûre (explanation, servie à la correction).
+     */
     static List<Item> sentenceItems(Collection<Content> contents, Random random, int count) {
         Map<String, Content> bySentence = new LinkedHashMap<>();
         readable(contents).stream().filter(content -> !GameRules.sentenceWords(content.example()).isEmpty())
                 .forEach(content -> bySentence.putIfAbsent(GameRules.normalizeSentence(content.example()), content));
-        List<Content> pool = new ArrayList<>(bySentence.values());
+        SentenceOrder.Context context = SentenceOrder.Context.of(SortGames.words(contents), bySentence.keySet());
+        List<Content> pool = new ArrayList<>(bySentence.values().stream()
+                .filter(content -> SentenceOrder.unique(GameRules.sentenceWords(content.example()), context)).toList());
         if (pool.size() < GameRules.SENTENCES_MIN) return null;
         Collections.shuffle(pool, random);
         List<Item> items = new ArrayList<>();
@@ -197,7 +203,7 @@ final class GameContent {
             String hint = (content.article() == null ? "" : content.article() + " ") + content.word();
             items.add(new Item("s" + (items.size() + 1), hint, content.article(), content.translation(),
                     content.translationEn(), null, null, null, null, GameRules.shuffledTokens(words, random),
-                    GameRules.normalizeSentence(content.example())));
+                    GameRules.normalizeSentence(content.example()), null, null, SentenceOrder.rule(words, context)));
         }
         return List.copyOf(items);
     }
@@ -205,12 +211,15 @@ final class GameContent {
     /**
      * EVO-157 : phrases du réservoir du niveau (exemples du lexique et phrases à remettre en ordre des exercices, en
      * morceaux), {@code count} au plus et 3 au moins ; indice : le mot de la phrase (avec son article) et sa traduction,
-     * ou la consigne de l'exercice ; null s'il y en a trop peu.
+     * ou la consigne de l'exercice ; null s'il y en a trop peu. EVO-147 : seulement les phrases à un seul ordre juste
+     * ({@link SentenceOrder}, d'après les mots du niveau et des niveaux d'avant), avec leur règle d'ordre des mots quand
+     * elle est sûre, et la traduction anglaise du mot de l'indice (interface en anglais).
      */
-    static List<Item> poolSentenceItems(Collection<GamePools.Sentence> sentences, Random random, int count) {
+    static List<Item> poolSentenceItems(GamePools.Pool pool, Collection<GamePools.Pool> earlier, Random random, int count) {
+        if (pool == null) return null;
         Map<String, List<String>> byText = new LinkedHashMap<>();
         Map<String, GamePools.Sentence> sources = new LinkedHashMap<>();
-        for (GamePools.Sentence sentence : sentences) {
+        for (GamePools.Sentence sentence : pool.sentences()) {
             List<String> tokens = sentence.tokens() == null ? List.of() : sentence.tokens().stream()
                     .map(GameRules::normalizeSentence).filter(token -> !token.isEmpty()).toList();
             String text = GameRules.normalizeSentence(sentence.text());
@@ -219,15 +228,25 @@ final class GameContent {
             byText.put(text, tokens);
             sources.put(text, sentence);
         }
-        List<String> pool = new ArrayList<>(byText.keySet());
-        if (pool.size() < GameRules.SENTENCES_MIN) return null;
-        Collections.shuffle(pool, random);
+        List<GamePools.Word> words = new ArrayList<>();
+        if (earlier != null) earlier.forEach(before -> words.addAll(before.words()));
+        words.addAll(pool.words());
+        SentenceOrder.Context context = SentenceOrder.Context.of(words, byText.keySet());
+        Map<String, GamePools.Word> byRef = new LinkedHashMap<>();
+        pool.words().forEach(word -> { if (word.ref() != null) byRef.putIfAbsent(word.ref(), word); });
+        List<String> drawable = new ArrayList<>(byText.keySet().stream()
+                .filter(text -> SentenceOrder.unique(byText.get(text), context)).toList());
+        if (drawable.size() < GameRules.SENTENCES_MIN) return null;
+        Collections.shuffle(drawable, random);
         List<Item> items = new ArrayList<>();
-        for (String text : pool.subList(0, Math.min(count, pool.size()))) {
+        for (String text : drawable.subList(0, Math.min(count, drawable.size()))) {
             GamePools.Sentence sentence = sources.get(text);
+            GamePools.Word word = sentence.hint() == null || sentence.wordRef() == null ? null : byRef.get(sentence.wordRef());
             items.add(new Item("s" + (items.size() + 1), sentence.hint() == null ? "" : sentence.hint(), null,
-                    sentence.hintTranslation() == null ? "" : sentence.hintTranslation(), null, null, null, null, null,
-                    GameRules.shuffledTokens(byText.get(text), random), text));
+                    sentence.hintTranslation() == null ? "" : sentence.hintTranslation(),
+                    word == null ? null : word.translationEn(), null, null, null, null,
+                    GameRules.shuffledTokens(byText.get(text), random), text, null, null,
+                    SentenceOrder.rule(byText.get(text), context)));
         }
         return List.copyOf(items);
     }

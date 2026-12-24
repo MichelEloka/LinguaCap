@@ -40,7 +40,7 @@ import { errorText, newClientId } from '../exchanges/common';
 import { useFocusMode } from '../exchanges/focus';
 import { Podium, rankText } from '../live-quiz/live-ui';
 import { ArticlesBoard, ArticleWords } from './ArticlesGame';
-import { SentenceBoard } from './GamePlayPage';
+import { SentenceBoard, SentenceList } from './SentenceGame';
 import { MemoryBoard, MemoryPairs } from './MemoryGame';
 import { useTicker } from './GameShell';
 import { CategoriesBoard, GridCorrections, LiveGridBoard, TableBoard } from './GridBoards';
@@ -405,6 +405,7 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
           {isLetterGame(race.game) && <div className="gm-stage"><LetterCorrections token={token} round={round} result={result} /></div>}
           {race.game === 'memory' && <div className="gm-stage"><MemoryPairs round={round} result={result} /></div>}
           {race.game === 'articles' && <div className="gm-stage"><ArticleWords round={round} result={result} /></div>}
+          {race.game === 'sentence' && <div className="gm-stage"><SentenceList round={round} result={result} /></div>}
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

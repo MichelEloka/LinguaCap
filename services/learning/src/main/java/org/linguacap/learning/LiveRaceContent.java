@@ -57,7 +57,7 @@ final class LiveRaceContent {
         List<Item> items = switch (game) {
             case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
             case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
-            case GameRules.SENTENCE -> GameContent.poolSentenceItems(pool.sentences(), random, GameRules.SENTENCES);
+            case GameRules.SENTENCE -> GameContent.poolSentenceItems(pool, earlier, random, GameRules.SENTENCES);
             case GameRules.GENDERS, GameRules.PLURALS, GameRules.CASES, GameRules.VERBS -> SortGames.draw(game,
                     List.of(pool), null, earlier, LiveRaceRules.itemCount(game), SortGames.MIN_ITEMS, random);
             // EVO-159 : même lettre et mêmes colonnes, mêmes tableaux pour tous les joueurs.

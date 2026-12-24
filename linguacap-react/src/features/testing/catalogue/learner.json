@@ -5320,11 +5320,49 @@
       "title": "Jouer à Phrase en désordre",
       "where": "/espace/jeux/phrase",
       "steps": [
-        "Cliquer « Commencer ».",
-        "Placer les mots dans l’ordre et cliquer « Vérifier ».",
-        "Se tromper deux fois sur une phrase."
+        "Cliquer « Commencer », lire l’indice au-dessus de la phrase (« Avec » le mot du cours et sa traduction, ou la consigne).",
+        "Toucher les mots de « Mots à placer » dans l’ordre ; toucher un mot de « Votre phrase » pour le retirer, ou « Effacer » pour tout reprendre.",
+        "Cliquer « Vérifier » avec un ordre faux, lire les marques, déplacer les mots à déplacer, puis vérifier de nouveau en se trompant encore.",
+        "Cliquer « Phrase suivante » et trouver la phrase suivante du premier coup."
       ],
-      "expected": "« Pas encore : il vous reste 1 essai. » puis « La bonne phrase : … » ; 20 points au premier essai, 10 au second."
+      "expected": "Les mots sont de grandes étiquettes lisibles, sur deux zones (« Votre phrase », comme une ligne de cahier, et « Mots à placer ») ; « Phrase 1 sur 5 », les pastilles d’avancement et les points suivent. Au premier essai manqué : « Pas encore : il vous reste 1 essai. », « Bien placés : 2 sur 5. », une coche sur les mots bien placés et une croix sur ceux à déplacer (lisibles sans les couleurs), avec la légende « bien placé » / « à déplacer ». Au second : « Pas cette fois : voici la bonne phrase. », la bonne phrase sous la vôtre, la règle « Ordre des mots » quand elle est sûre (verbe en 2e position, verbe à la fin après « weil », etc.) et « Écouter ». Phrase juste : « Bravo, c’est la bonne phrase. » et « +20 points » (10 au second essai) ; la phrase reste affichée jusqu’à « Phrase suivante ». Une phrase n’a jamais deux ordres justes : un ordre juste n’est jamais refusé."
+    },
+    {
+      "id": "learner.jeux.phrase-indice",
+      "area": "jeux",
+      "title": "Phrase en désordre : indice « premier mot » ou « mot suivant »",
+      "where": "/espace/jeux/phrase",
+      "steps": [
+        "Sur une phrase encore vide, cliquer « Premier mot » (−5).",
+        "Sur la phrase suivante, placer un premier mot juste, puis cliquer « Mot suivant » ; recommencer avec un premier mot faux.",
+        "Trouver ces phrases, puis regarder la fin de partie."
+      ],
+      "expected": "« Indice : la phrase commence par « Ich ». » : le mot donné se place, marqué d’une ampoule, et « 5 points de moins si vous trouvez la phrase. » s’affiche ; avec un début juste, l’indice le garde et donne le mot qui suit ; avec un début faux, il redonne le premier mot. Un seul indice par phrase (« Indice pris ») ; la phrase trouvée vaut 15 points (5 au second essai) avec « Avec l’indice : 5 points de moins. ». À la fin, la phrase porte « Avec l’indice » et « +15 »."
+    },
+    {
+      "id": "learner.jeux.phrase-gestes",
+      "area": "jeux",
+      "title": "Phrase en désordre : glisser-déposer, clavier et lecteur d’écran",
+      "where": "/espace/jeux/phrase",
+      "steps": [
+        "À la souris, faire glisser un mot des « Mots à placer » entre deux mots de votre phrase, puis un mot de votre phrase vers les mots à placer.",
+        "Sur un téléphone ou une tablette, faire de même au doigt ; toucher ensuite un mot pour le placer.",
+        "Au clavier : Tab jusqu’à un mot, Entrée pour le placer ; flèche haut pour passer dans votre phrase, flèches gauche et droite (Début, Fin) pour déplacer le mot, Suppr pour le retirer, flèche bas pour revenir aux mots à placer.",
+        "Rejouer avec un lecteur d’écran (NVDA, VoiceOver ou TalkBack) et l’option « Réduire les animations » du système."
+      ],
+      "expected": "L’étiquette suit le pointeur ou le doigt et une barre montre où elle tombera ; Échap annule le glissement ; la page ne défile pas pendant le geste et un simple toucher reste un toucher. Le contour du mot choisi au clavier est bien visible et le focus suit le mot déplacé ; le lecteur d’écran dit « « Gehe » placé en 2e position. », « déplacé », « retiré de votre phrase », puis le verdict et les mots « bien placé » ou « à déplacer ». Sur téléphone, la barre du bas de l’espace s’efface pendant la partie et « Vérifier » reste en bas, sous le pouce ; rien ne bouge avec « Réduire les animations »."
+    },
+    {
+      "id": "learner.jeux.phrase-fin",
+      "area": "jeux",
+      "title": "Phrase en désordre : fin de partie, tout le niveau, défi du jour et en direct",
+      "where": "/espace/jeux/phrase",
+      "steps": [
+        "Finir une partie avec une phrase manquée, une trouvée au second essai et une avec l’indice.",
+        "Jouer « Phrase en désordre · tout le niveau », puis le défi du jour quand il porte sur ce jeu ; recharger la page au milieu du défi et cliquer « Reprendre ma partie ».",
+        "Lancer une partie rapide en direct de Phrase en désordre et la finir."
+      ],
+      "expected": "Le score (sur 100 pour 5 phrases), le record et le rang ; « Les phrases de la partie » : d’abord « À revoir » (phrases manquées ou trouvées au second essai) avec la bonne phrase, l’indice du cours, « Écouter », « Votre phrase : » barrée et la règle d’ordre des mots, puis « Trouvées du premier coup » (repliées derrière « Afficher » au-delà de huit) ; chaque phrase avec ses points. « Rejouer » et « Défier un camarade ». La partie reprise repart à la première phrase encore ouverte, sans perdre les phrases déjà comptées ; la même liste suit le classement final en direct et le score du défi du jour."
     },
     {
       "id": "learner.jeux.mot-mystere",

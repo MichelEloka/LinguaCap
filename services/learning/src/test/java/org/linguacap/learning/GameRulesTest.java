@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.BooleanNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
@@ -282,6 +283,59 @@ class GameRulesTest {
         assertEquals(20, GameRules.sentencePoints(1, true));
         assertEquals(10, GameRules.sentencePoints(2, true));
         assertEquals(0, GameRules.sentencePoints(2, false));
+    }
+
+    @Test
+    void phraseEnDesordreIndicePlacesEtCorrection() {
+        Item item = new Item("s1", "das Haus", "das", "la maison", null, null, null, null, null,
+                List.of("groß.", "Das", "ist", "Haus"), "Das Haus ist groß.", null, null,
+                "Le verbe conjugué (« ist ») est en 2e position.");
+        // Places : « Das » et « groß. » justes, « ist » et « Haus » échangés.
+        assertEquals(List.of(true, false, false, true), GameRules.sentencePlaced(item, List.of("k1", "k2", "k3", "k0")));
+        // Indice : mots justes du début gardés, morceau suivant (non placé d'abord).
+        assertEquals(new GameRules.SentenceHint(0, "k1"), GameRules.sentenceHint(item, List.of()));
+        assertEquals(new GameRules.SentenceHint(1, "k3"), GameRules.sentenceHint(item, List.of("k1", "k2")));
+        assertEquals(new GameRules.SentenceHint(1, "k3"), GameRules.sentenceHint(item, List.of("k1", "k2", "k3")),
+                "le morceau attendu, même déjà placé plus loin");
+        assertEquals(new GameRules.SentenceHint(4, null), GameRules.sentenceHint(item, List.of("k1", "k3", "k2", "k0")),
+                "phrase déjà juste : rien à montrer");
+        assertEquals(400, status(() -> GameRules.sentenceHint(item, List.of("k1", "k1"))));
+        assertEquals(400, status(() -> GameRules.sentenceHint(item, List.of("k9"))));
+        Item twin = new Item("s2", "", null, "", null, null, null, null, null, List.of("die", "Katze", "die"), "die Katze die");
+        assertEquals(new GameRules.SentenceHint(1, "k1"), GameRules.sentenceHint(twin, List.of("k2")),
+                "deux mots identiques s'échangent");
+        assertEquals(List.of(true, true, true), GameRules.sentencePlaced(twin, List.of("k2", "k1", "k0")));
+        // Barème : l'indice retire 5 points à la phrase réussie (15 puis 5), rien à une phrase manquée ; 20 au plus.
+        assertEquals(15, GameRules.sentencePoints(1, true, true));
+        assertEquals(5, GameRules.sentencePoints(2, true, true));
+        assertEquals(0, GameRules.sentencePoints(2, false, true));
+        ObjectNode answers = JSON.createObjectNode();
+        ObjectNode attempts = answers.putObject("attempts");
+        attempts.putArray("s1").add(JSON.createObjectNode().put("correct", false).put("atMs", 3000)
+                        .set("order", JSON.createArrayNode().add("k1").add("k2").add("k3").add("k0")))
+                .add(JSON.createObjectNode().put("correct", true).put("atMs", 9000));
+        ArrayNode missed = attempts.putArray("s2");
+        missed.add(JSON.createObjectNode().put("correct", false).put("atMs", 12000));
+        missed.add(JSON.createObjectNode().put("correct", false).put("atMs", 15000)
+                .set("order", JSON.createArrayNode().add("k1").add("k0").add("k2")));
+        answers.putObject("hints").putObject("s1").put("atMs", 5000).put("position", 1);
+        Outcome outcome = GameRules.sentenceOutcome(List.of(item, twin), answers, 20_000L, 20_000);
+        assertEquals(5, outcome.score(), "second essai avec l'indice");
+        assertEquals(40, outcome.maxScore(), "20 par phrase, indice ou non");
+        GameRules.Detail first = outcome.details().get(0);
+        assertTrue(first.correct());
+        assertEquals("Das Haus ist groß.", first.expected(), "la phrase juste, même réussie");
+        assertEquals("Das ist Haus groß.", first.given(), "la phrase proposée au premier essai");
+        assertEquals("Le verbe conjugué (« ist ») est en 2e position.", first.note());
+        assertEquals(5, first.points());
+        GameRules.Detail second = outcome.details().get(1);
+        assertFalse(second.correct());
+        assertEquals("die Katze die", second.expected());
+        assertEquals("Katze die die", second.given(), "le dernier essai manqué");
+        assertNull(second.note());
+        assertEquals(0, second.points());
+        // Avancement d'une partie en direct : même barème.
+        assertEquals(5, LiveRaceRules.progress(GameRules.SENTENCE, List.of(item, twin), answers, 20_000).score());
     }
 
     @Test
