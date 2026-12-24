@@ -25,7 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { Link, useParams } from 'react-router-dom';
 import { Check, Flame, Hourglass, LogOut, Medal, RotateCcw, Swords, Timer, Trophy, UserRound, UsersRound, X, Zap } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
-import type { ReviewCard } from '../../integration/cards';
+import { localizedCard, type ReviewCard } from '../../integration/cards';
 import {
   checkedGame, finishRound, gameHref, gameLabels, isGridGame, isLetterGame, isSortGame, isTableGame, notifyGamesChanged, type GameAnswer, type GameResult,
   type GameRound, type RoundGameId,
@@ -36,6 +36,7 @@ import {
   durationText, leaveLiveRace, liveContentText, RACE_PROGRESS_MS, readLiveRace, sendRaceProgress, type LiveRace, type LiveRaceRunner,
 } from '../../integration/live-race';
 import { cardGameBoards } from '../cards/CardGames';
+import { cardWordRows, CardWords } from '../cards/CardWords';
 import { errorText, newClientId } from '../exchanges/common';
 import { useFocusMode } from '../exchanges/focus';
 import { Podium, rankText } from '../live-quiz/live-ui';
@@ -294,14 +295,22 @@ export function RaceBoardFor({ token, game, round, startedAt, deadline, live = f
   return null;
 }
 
-/** Élément d'une course vu comme une carte, pour les plateaux des jeux de cartes (mots du niveau, sans révision ici). */
+/**
+ * Élément d'une course vu comme une carte, pour les plateaux des jeux de cartes (mots du niveau, sans révision ici).
+ * EVO-147 : Relier les mots et Contre-la-montre montrent la traduction dans la langue de l'interface (comme seuls) ;
+ * Contre-la-montre reçoit la nature du mot (kind) pour tirer des traductions fausses vraisemblables.
+ */
 function itemCard(game: CardRaceGame) {
-  return (item: GameRound['items'][number]): ReviewCard => ({
-    id: item.id, facet: game === 'typing' ? 'recall' : 'meaning', state: 'review', dueAt: null, intervalDays: 0,
-    source: { kind: 'lexicon', levelCode: null, moduleId: null, moduleTitle: null, entryId: null, wordId: null },
-    word: item.word ?? '', article: item.article, plural: null, partOfSpeech: item.article ? 'noun' : null, translation: item.translation ?? '',
-    translationEn: item.translationEn, example: null, audio: null, next: null,
-  });
+  return (item: GameRound['items'][number]): ReviewCard => {
+    const card: ReviewCard = {
+      id: item.id, facet: game === 'typing' ? 'recall' : 'meaning', state: 'review', dueAt: null, intervalDays: 0,
+      source: { kind: 'lexicon', levelCode: null, moduleId: null, moduleTitle: null, entryId: null, wordId: null },
+      word: item.word ?? '', article: item.article, plural: null,
+      partOfSpeech: game === 'speed' && item.kind ? item.kind as ReviewCard['partOfSpeech'] : item.article ? 'noun' : null, translation: item.translation ?? '',
+      translationEn: item.translationEn, example: null, audio: null, next: null,
+    };
+    return game === 'match' || game === 'speed' ? localizedCard(card) : card;
+  };
 }
 
 function CardRace({ game, round, deadline, onAnswer, onDone }: {
@@ -406,6 +415,7 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
           {race.game === 'memory' && <div className="gm-stage"><MemoryPairs round={round} result={result} /></div>}
           {race.game === 'articles' && <div className="gm-stage"><ArticleWords round={round} result={result} /></div>}
           {race.game === 'sentence' && <div className="gm-stage"><SentenceList round={round} result={result} /></div>}
+          {(race.game === 'match' || race.game === 'speed') && <div className="gm-stage"><CardWords rows={cardWordRows(race.game, round, result)} /></div>}
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

@@ -1,0 +1,59 @@
+/* Relier les mots (EVO-147) : deux colonnes de fiches, mots allemands à gauche (article en couleur, liseré du genre),
+   traductions à droite ; une paire trouvée se relie d'un trait et porte son numéro des deux côtés, une paire fausse se
+   barre d'un trait pointillé et d'une croix. Les deux colonnes restent côte à côte jusqu'au téléphone (390 px). */
+.cg-match { display: grid; gap: var(--s-3); min-width: 0; }
+.cg-round { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.cg-match-board { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 7vw, 4.5rem); min-width: 0; }
+.cg-match-links { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cg-match-link line { stroke: var(--brand); stroke-width: 2; stroke-linecap: round; }
+.cg-match-link circle { fill: var(--brand); }
+.cg-match-link.is-wrong line { stroke: var(--danger); stroke-dasharray: 4 5; }
+.cg-match-link.is-wrong circle { fill: var(--danger); }
+.cg-match-col { display: grid; gap: .6rem; align-content: start; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.cg-match-col li { min-width: 0; }
+
+.cg-match-card { position: relative; display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 3.75rem; padding: .55rem .85rem;
+  border: 1px solid var(--line-strong); border-radius: var(--r-lg); color: var(--ink); background: var(--surface); font: inherit; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
+.cg-match-card.is-fr .cg-match-mark { order: -1; }
+.cg-match-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cg-match-word { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.2; }
+.cg-match-card .rc-article { font-size: .82rem; vertical-align: .08em; }
+.cg-match-meaning { line-height: 1.35; }
+/* Liseré du genre d'un nom, sur le bord extérieur (l'article garde sa couleur ; le liseré n'est qu'un repère de plus). */
+.cg-match-card.is-de::before { content: ''; position: absolute; top: .6rem; bottom: .6rem; left: -1px; width: 3px; border-radius: 0 3px 3px 0; background: transparent; }
+.cg-match-card.is-der::before { background: var(--der); }
+.cg-match-card.is-die::before { background: var(--die); }
+.cg-match-card.is-das::before { background: var(--das); }
+.cg-match-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .2rem; min-width: 1.5rem; color: var(--brand); }
+.cg-match-mark:empty { min-width: 0; }
+.cg-match-mark b { display: grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border-radius: var(--r-full); color: var(--brand-700);
+  background: var(--brand-50); font-size: var(--text-xs); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.cg-match-card:hover:not(:disabled) { border-color: var(--ink-2); }
+.cg-match-card:focus-visible { outline: none; box-shadow: var(--ring); }
+.cg-match-card.is-picked { border-color: var(--brand); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--brand); }
+.cg-match-card.is-picked:focus-visible { box-shadow: inset 0 0 0 1px var(--brand), var(--ring); }
+/* Paire trouvée : fiche apaisée (fond, bordure), texte toujours bien lisible (on relit ses paires). */
+.cg-match-card.is-matched, .cg-match-card.is-matched:disabled { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); color: var(--ink); background: var(--surface-2);
+  opacity: 1; cursor: default; }
+.cg-match-card.is-wrong { border-color: var(--danger); background: var(--danger-50); animation: cg-shake 320ms ease; }
+.cg-match-card.is-wrong .cg-match-mark { color: var(--danger); }
+@keyframes cg-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
+
+@media (max-width: 480px) {
+  .cg-match { gap: var(--s-2); }
+  .cg-match-board { column-gap: 1.5rem; }
+  .cg-match-col { gap: .5rem; }
+  .cg-match-card { gap: .35rem; min-height: 3.5rem; padding: .45rem .55rem; font-size: var(--text-sm); }
+  .cg-match-word { font-size: 1.02rem; }
+  .cg-match-card .rc-article { padding: .02rem .35rem; font-size: .75rem; }
+  .cg-match-mark { min-width: 1.25rem; }
+  .cg-match-card.is-matched .cg-match-mark svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-match-card { transition: none; }
+  .cg-match-card.is-wrong { animation: none; }
+}

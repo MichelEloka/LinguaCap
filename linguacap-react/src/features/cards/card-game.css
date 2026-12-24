@@ -1,0 +1,63 @@
+/* Plateaux refaits des jeux de cartes (EVO-147 : Relier les mots, Contre-la-montre) : compteurs en haut (chiffres en
+   serif, comme Der, die, das chrono), verdict bref sur une ligne de hauteur fixe, raccourcis clavier en dessous (cachés
+   au toucher). La barre d'onglets du bas s'efface pendant la partie sur téléphone. Thème sombre par les jetons ; aucun
+   mouvement quand l'appareil demande de les réduire. */
+
+.cg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); min-width: 0; min-height: 2.25rem; }
+.cg-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-5); margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.cg-stat { display: inline-flex; align-items: baseline; gap: .4rem; white-space: nowrap; }
+.cg-stat strong { color: var(--ink); font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; }
+.cg-stat.is-time { align-self: center; align-items: center; gap: .35rem; }
+.cg-stat.is-time strong { font-size: 1.2rem; }
+.cg-stat.is-time svg { flex: none; }
+.cg-pill { position: relative; display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .7rem; border: 1px solid var(--line); border-radius: var(--r-full);
+  color: var(--muted); font-size: var(--text-sm); white-space: nowrap; }
+.cg-pill strong { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cg-pill svg { flex: none; }
+.cg-pill.is-hot { border-color: transparent; color: var(--warning-700); background: var(--warning-50); }
+.cg-pill.is-hot svg { color: var(--warning); }
+.cg-pill.is-hot strong { color: var(--warning-700); }
+.cg-pill.is-low { border-color: transparent; color: var(--danger-700); background: var(--danger-50); }
+.cg-pill.is-low strong { color: var(--danger-700); }
+
+/* Verdict du coup précédent : bref, sur une ligne qui garde sa hauteur (rien ne bouge). */
+.cg-verdict { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 2.5rem; margin: 0; text-align: center; }
+.cg-verdict-chip { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; padding: .3rem .85rem; border-radius: var(--r-full); color: var(--ink);
+  font-size: var(--text-md); line-height: 1.35; animation: cg-in var(--t-base) var(--ease) both; }
+.cg-verdict-chip > svg { flex: none; }
+.cg-verdict-chip > span { min-width: 0; overflow-wrap: anywhere; }
+.cg-verdict-chip.is-right { background: var(--success-50); }
+.cg-verdict-chip.is-right > svg { color: var(--success); }
+.cg-verdict-chip.is-wrong { background: var(--danger-50); }
+.cg-verdict-chip.is-wrong > svg { color: var(--danger); }
+.cg-verdict-chip.is-round { background: var(--surface-2); }
+.cg-verdict-chip.is-round > svg { color: var(--brand); }
+.cg-verdict-de { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
+.cg-points { flex: none; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cg-rule { color: var(--muted); font-size: var(--text-sm); }
+.cg-keys { margin: 0; text-align: center; }
+/* Fin commune d'une partie seule (score, cartes révisées, mots) : la colonne de la séance. */
+.rc-game-end.is-common { width: min(100%, 640px); margin-inline: auto; }
+.rc-game-end.is-common .rc-recap.is-compact { border-radius: var(--r-md); }
+
+@keyframes cg-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (hover: none) and (pointer: coarse) {
+  .cg-keys, .cg-speed-choice kbd { display: none; }
+}
+/* Téléphones et tablettes tactiles : la partie prend l'écran, la barre d'onglets du bas s'efface (elle revient à la fin). */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .ws:has(:is(.cg-match, .cg-speed).is-playing) .ws-tabbar { display: none; }
+  .ws:has(:is(.cg-match, .cg-speed).is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 480px) {
+  .cg-stats { gap: var(--s-1) var(--s-4); }
+  .cg-stat strong { font-size: 1.3rem; }
+  .cg-stat.is-time strong { font-size: 1.1rem; }
+  .cg-verdict-chip { padding: .25rem .7rem; font-size: var(--text-sm); }
+  .cg-verdict-de { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-verdict-chip { animation: none; }
+}
