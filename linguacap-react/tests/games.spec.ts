@@ -233,7 +233,9 @@ test('Phrase en désordre : vérification par phrase, deux essais, solution mont
     }
     await page.getByRole('button', { name: 'Vérifier' }).click();
     await expect(page.getByText('Bravo, c’est la bonne phrase.')).toBeVisible();
-    await page.waitForTimeout(1000);
+    // EVO-147 : la phrase juste reste à l'écran (points, règle, son) jusqu'à « Phrase suivante ». Parcours complet : sentence.spec.ts.
+    await page.getByRole('button', { name: position === round.items.length - 1 ? 'Voir mon score' : 'Phrase suivante' }).click();
+    await pause(page);
   }
   await expect(page.getByRole('heading', { name: 'Phrase en désordre : partie terminée' })).toBeVisible();
   // 4 phrases justes au premier essai, une manquée : 80 points sur 100.

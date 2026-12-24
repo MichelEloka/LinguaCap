@@ -37,7 +37,8 @@ class LevelDrawsTest {
         }
         List<GamePools.Sentence> list = new ArrayList<>();
         for (int index = 1; index <= sentences; index++) {
-            String text = "Ich sehe das Wort" + index + " heute";
+            // EVO-147 : phrase à un seul ordre juste (verbe conjugué reconnu en 2e place, point final).
+            String text = "Das Wort" + index + " ist heute hier.";
             list.add(new GamePools.Sentence("w:m1/n" + index, "m1", text, List.of(text.split(" ")), "example", "m1/n" + index,
                     "das Wort" + index, "mot " + index));
         }

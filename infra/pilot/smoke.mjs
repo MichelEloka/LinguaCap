@@ -7382,14 +7382,57 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     return post(`/learning/games/rounds/${sentence.id}/answers`, kim.token, { itemId: item.id, order }, status);
   };
   const shuffled = sentence.items[0].tokens.map((token) => token.id);
-  assert.deepEqual(await check(sentences[0], shuffled), { correct: false, attemptsLeft: 1, solution: null, correctIds: null, explanation: null });
-  assert.deepEqual(await check(sentences[0], orderOf(sentences[0])), { correct: true, attemptsLeft: 0, solution: null, correctIds: null, explanation: null });
+  const wordsOf = (item) => item.sentence.normalize('NFC').trim().split(/\s+/);
+  const textsOf = (item, order) => order.map((id) => item.tokens[Number(id.slice(1))]);
+  // EVO-147 : essai manqué, place juste ou non de chaque mot (champs vérifiés un à un : la réponse peut en gagner).
+  const missedTry = await check(sentences[0], shuffled);
+  assert.deepEqual([missedTry.correct, missedTry.attemptsLeft, missedTry.solution, missedTry.correctIds, missedTry.explanation, missedTry.points],
+    [false, 1, null, null, null, undefined], 'Phrase : premier essai manqué');
+  assert.deepEqual(missedTry.placed, textsOf(sentences[0], shuffled).map((word, position) => word === wordsOf(sentences[0])[position]),
+    'Phrase : place juste ou non de chaque mot');
+  // Phrase close : la règle d'ordre des mots quand elle est sûre, et ses points (10 au second essai).
+  const solvedTry = await check(sentences[0], orderOf(sentences[0]));
+  assert.deepEqual([solvedTry.correct, solvedTry.attemptsLeft, solvedTry.solution, solvedTry.correctIds, solvedTry.placed, solvedTry.points],
+    [true, 0, null, null, undefined, 10], 'Phrase : juste au second essai');
+  assert.equal(solvedTry.explanation, sentences[0].explanation?.trim() ? sentences[0].explanation : null, 'Phrase : règle à la fermeture');
   await check(sentences[0], orderOf(sentences[0]), 409);
   await check(sentences[1], ['k0'], 400);
-  for (const item of sentences.slice(1)) assert.equal((await check(item, orderOf(item))).correct, true);
+  for (const item of sentences.slice(1)) {
+    const right = await check(item, orderOf(item));
+    assert.deepEqual([right.correct, right.points], [true, 20], 'Phrase : juste au premier essai');
+  }
   const sentenceResult = await finish(kim, sentence, [], sentenceStart);
   assert.deepEqual([sentenceResult.score, sentenceResult.correct, sentenceResult.flags],
     [10 + 20 * (sentences.length - 1), sentences.length, []], 'Phrase : 20 au premier essai, 10 au second');
+  // Correction : la phrase juste (aussi réussie), la phrase proposée à l'essai manqué, la règle et les points.
+  assert.deepEqual(sentenceResult.details.map((detail) => [detail.itemId, detail.correct, detail.expected, detail.points]),
+    sentences.map((item, index) => [item.id, true, item.sentence, index === 0 ? 10 : 20]), 'Phrase : correction de chaque phrase');
+  assert.equal(sentenceResult.details[0].given, textsOf(sentences[0], shuffled).join(' '), 'Phrase : phrase proposée à l’essai manqué');
+  assert.ok(sentenceResult.details.slice(1).every((detail) => detail.given === undefined), 'Phrase : rien de proposé sans essai manqué');
+
+  // EVO-147 : indice « mot suivant », sur une manche à part abandonnée ensuite (ni score, ni record, ni historique, ni
+  // classement : les décomptes de Kim plus bas ne changent pas). Un par phrase, 5 points de moins sur la phrase réussie.
+  const hintRound = await start(kim, 'sentence');
+  const hintItems = keyOf(hintRound.id);
+  const hint = async (item, order, status = 200) => {
+    await wait(300);
+    return post(`/learning/games/rounds/${hintRound.id}/answers`, kim.token, { itemId: item.id, order, hint: true }, status);
+  };
+  await hint(hintItems[0], ['k0', 'k0'], 400);
+  const firstHint = await hint(hintItems[0], []);
+  assert.deepEqual([firstHint.correct, firstHint.attemptsLeft, firstHint.hint?.position], [false, 2, 0], 'Indice : premier mot');
+  assert.equal(hintItems[0].tokens[Number(firstHint.hint.tokenId.slice(1))], wordsOf(hintItems[0])[0], 'Indice : le premier mot de la phrase');
+  assert.equal((await hint(hintItems[0], [], 409)).message, 'L’indice de cette phrase est déjà pris.');
+  const nextHint = await hint(hintItems[1], orderOf(hintItems[1]).slice(0, 1));
+  assert.equal(nextHint.hint.position, 1, 'Indice : début juste gardé');
+  assert.equal(hintItems[1].tokens[Number(nextHint.hint.tokenId.slice(1))], wordsOf(hintItems[1])[1], 'Indice : le mot suivant');
+  const doneHint = await hint(hintItems[2], orderOf(hintItems[2]));
+  assert.deepEqual([doneHint.hint.position, doneHint.hint.tokenId], [wordsOf(hintItems[2]).length, null], 'Indice : phrase déjà juste');
+  assert.equal((await hint(hintItems[2], [])).hint.position, 0, 'Indice : rien compté pour une phrase déjà juste');
+  await wait(300);
+  const hintedRight = await post(`/learning/games/rounds/${hintRound.id}/answers`, kim.token, { itemId: hintItems[0].id, order: orderOf(hintItems[0]) });
+  assert.deepEqual([hintedRight.correct, hintedRight.points], [true, 15], 'Indice : 15 au premier essai');
+  assert.equal(await post(`/learning/games/rounds/${hintRound.id}/abandon`, kim.token, {}, 204), null);
 
   // 2. Records : accueil, historique, route interne de Suivi.
   const after = await api('/learning/games', kim.token);
