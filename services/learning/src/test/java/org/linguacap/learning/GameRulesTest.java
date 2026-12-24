@@ -141,8 +141,12 @@ class GameRulesTest {
     }
 
     private static List<Item> tiles() {
+        return tiles(6);
+    }
+
+    private static List<Item> tiles(int pairs) {
         List<Item> tiles = new ArrayList<>();
-        for (int pair = 1; pair <= 6; pair++) {
+        for (int pair = 1; pair <= pairs; pair++) {
             tiles.add(new Item("d" + pair, "Wort" + pair, null, null, null, null, null, "de", "p" + pair, null, null));
             tiles.add(new Item("f" + pair, "mot" + pair, null, null, null, null, null, "fr", "p" + pair, null, null));
         }
@@ -174,6 +178,81 @@ class GameRulesTest {
         Outcome fast = GameRules.score(GameRules.MEMORY, tiles(), List.of(new Answer("d1", null, null, 50L),
                 new Answer("f1", null, null, 100L)), 1000L, 1000);
         assertTrue(fast.flags().contains(GameRules.TOO_FAST));
+    }
+
+    /** Retournements d'un sans-faute sur {@code pairs} paires, une seconde par retournement. */
+    private static List<Answer> perfect(int pairs) {
+        List<String> ids = new ArrayList<>();
+        for (int pair = 1; pair <= pairs; pair++) {
+            ids.add("d" + pair);
+            ids.add("f" + pair);
+        }
+        return flips(ids.toArray(String[]::new));
+    }
+
+    @Test
+    void pairesHuitEtDixRameneesASixPairesPourDesRecordsComparables() {
+        Outcome six = GameRules.score(GameRules.MEMORY, tiles(6), perfect(6), 12_000L, 13_000);
+        Outcome eight = GameRules.score(GameRules.MEMORY, tiles(8), perfect(8), 16_000L, 17_000);
+        Outcome ten = GameRules.score(GameRules.MEMORY, tiles(10), perfect(10), 20_000L, 21_000);
+        assertEquals(594, six.score(), "six paires : le barème d'avant");
+        assertEquals(594, eight.score(), "(800 − 8) × 6 / 8 : même échelle");
+        assertEquals(594, ten.score(), "(1000 − 10) × 6 / 10 : même échelle");
+        assertEquals(List.of(600, 600, 600), List.of(six.maxScore(), eight.maxScore(), ten.maxScore()), "600 au plus");
+        assertEquals(List.of(6, 8, 10), List.of(six.total(), eight.total(), ten.total()), "total : paires du plateau");
+        assertEquals(10, ten.moves(), "coups joués");
+        assertEquals(0, ten.hints());
+        Outcome misses = GameRules.score(GameRules.MEMORY, tiles(8), flips("d1", "f2", "d1", "f1", "d2", "f2"), 40_000L,
+                41_000);
+        assertEquals((200 - 10 - 20) * 6 / 8, misses.score(), "2 paires en 3 coups, 40 s, arrondi vers le bas");
+        assertEquals(3, misses.moves());
+        assertEquals(2, misses.correct());
+        assertEquals(8, misses.total());
+        assertEquals(594, GameRules.score(GameRules.MEMORY, tiles(4), perfect(4), 8_000L, 9_000).score(),
+                "quatre paires d'un défi du jour : (400 − 4) × 6 / 4");
+    }
+
+    @Test
+    void pairesCoupDePouceApresTroisCoupsManquesPourVingtPoints() {
+        // Coup de pouce trop tôt (aucun coup, puis deux coups manqués) : ignoré ; après trois coups manqués : compté ;
+        // un second à la suite : ignoré (les coups manqués repartent de zéro).
+        Outcome outcome = GameRules.score(GameRules.MEMORY, tiles(), flips("hint", "d1", "f2", "d1", "f3", "hint", "d1",
+                "f4", "hint", "hint", "d1", "f1"), 20_000L, 21_000);
+        assertEquals(1, outcome.hints());
+        assertEquals(4, outcome.moves(), "un coup de pouce n'est pas un coup");
+        assertEquals(1, outcome.correct());
+        assertEquals(100 - 30 - 20 - 10, outcome.score(), "100 − 3 × 10 − 20 − ⌊20/2⌋");
+        // La carte retournée reste ouverte pendant le coup de pouce : il montre sa paire.
+        Outcome open = GameRules.score(GameRules.MEMORY, tiles(), flips("d1", "f2", "d1", "f3", "d1", "f4", "d1", "hint",
+                "f1"), 10_000L, 11_000);
+        assertEquals(1, open.hints());
+        assertEquals(1, open.correct(), "(d1, f1) trouvé malgré le coup de pouce entre les deux cartes");
+        assertEquals(4, open.moves());
+        // Trois nouveaux coups manqués : un second coup de pouce est offert.
+        Outcome again = GameRules.score(GameRules.MEMORY, tiles(), flips("d1", "f2", "d1", "f3", "d1", "f4", "hint",
+                "d1", "f5", "d1", "f6", "d2", "f3", "hint"), 10_000L, 11_000);
+        assertEquals(2, again.hints());
+        assertEquals(0, again.correct());
+        // Tout trouvé : plus de coup de pouce.
+        List<Answer> done = new ArrayList<>(perfect(6));
+        done.add(new Answer("hint", null, null, 13_000L));
+        assertEquals(0, GameRules.score(GameRules.MEMORY, tiles(), done, 13_000L, 14_000).hints());
+        GameRules.MemoryReplay replay = GameRules.memoryReplay(tiles(), flips("d1", "f2", "d1", "f1", "d2", "f2"));
+        assertEquals(List.of(false, true, true), replay.moves());
+        assertEquals(2, replay.foundStreak(), "deux paires d'affilée à la fin");
+    }
+
+    @Test
+    void pairesTaillesDemandeesEtRefusees() {
+        assertEquals(6, GameRules.memoryPairs(GameRules.MEMORY, null), "six paires par défaut");
+        assertEquals(6, GameRules.memoryPairs(GameRules.MATCH, null));
+        assertEquals(8, GameRules.memoryPairs(GameRules.MEMORY, 8));
+        assertEquals(10, GameRules.memoryPairs(GameRules.MEMORY, 10));
+        assertEquals(400, status(() -> GameRules.memoryPairs(GameRules.MEMORY, 7)));
+        assertEquals(400, status(() -> GameRules.memoryPairs(GameRules.MEMORY, 12)));
+        assertEquals(400, status(() -> GameRules.memoryPairs(GameRules.MATCH, 8)), "pairs : Paires cachées seulement");
+        assertEquals(600, GameRules.rules(GameRules.MEMORY, tiles(10)).maxScore(), "600 quelle que soit la taille");
+        assertTrue(GameRules.memoryLacking(10).contains("10 paires"));
     }
 
     @Test
@@ -283,6 +362,69 @@ class GameRulesTest {
         }
         assertNull(GameContent.sentenceItems(contents.subList(0, 2), new Random(5)), "3 phrases au moins");
         assertNull(GameContent.memoryItems(contents.subList(0, 5), new Random(5)), "6 paires au moins");
+    }
+
+    @Test
+    void pairesDeHuitOuDixPairesAvecPlurielEtSonDuCours() {
+        List<Content> contents = new ArrayList<>();
+        String[] words = {"Haus", "Katze", "Hund", "Tisch", "Buch", "Apfel", "Brot", "Wasser", "Schule", "Stadt"};
+        for (int index = 0; index < words.length; index++) {
+            contents.add(new Content(CardRules.LEXICON, "A1/a1-m/w" + index, "A1", "a1-m", "Module", "w" + index, null,
+                    words[index], "das", index == 0 ? " die Häuser " : null, "noun", "mot " + index, null,
+                    new CardRules.AudioRef("asset-" + index, 2, index, index + 0.8), index, "word " + index));
+        }
+        assertEquals(List.of(6, 8, 10), GameContent.memorySizes(contents));
+        assertEquals(List.of(6, 8), GameContent.memorySizes(contents.subList(0, 9)));
+        assertEquals(List.of(), GameContent.memorySizes(contents.subList(0, 5)), "moins de six mots : pas de Paires");
+        List<Item> ten = GameContent.memoryItems(contents, new Random(11), 10);
+        assertEquals(20, ten.size());
+        assertEquals(10, ten.stream().map(Item::pair).distinct().count());
+        assertNull(GameContent.memoryItems(contents.subList(0, 9), new Random(11), 10), "neuf mots : pas dix paires");
+        Item house = ten.stream().filter(tile -> "de".equals(tile.lang()) && "Haus".equals(tile.word())).findFirst().orElseThrow();
+        assertEquals("die Häuser", house.plural(), "pluriel du cours, sans espaces");
+        assertEquals("asset-0@2", house.audio().key(), "segment du son du cours");
+        Item french = ten.stream().filter(tile -> "fr".equals(tile.lang()) && house.pair().equals(tile.pair())).findFirst()
+                .orElseThrow();
+        assertNull(french.plural());
+        assertNull(french.audio(), "la tuile française n'a pas de son");
+        GameRules.ItemView view = GameRules.view(GameRules.MEMORY, house);
+        assertEquals("die Häuser", view.plural());
+        assertNull(view.audio(), "adresse du son ajoutée au service de la manche seulement");
+        assertNull(GameRules.view(GameRules.MEMORY, french).plural());
+        assertNull(GameRules.view(GameRules.MEMORY, french).article());
+        String stored = GameStore.write(ten);
+        assertTrue(stored.contains("\"plural\":\"die Häuser\""));
+        assertEquals(1, stored.split("\"plural\"", -1).length - 1, "champs vides non écrits");
+    }
+
+    private static Content memoryContent(int index, String word, String translation, String english) {
+        return new Content(CardRules.LEXICON, "A1/a1-m/c" + index, "A1", "a1-m", "Module", "c" + index, null, word, null, null,
+                "phrase", translation, null, null, index, english);
+    }
+
+    @Test
+    void pairesSeulementDesTextesAssezCourtsPourUneCarte() {
+        List<Content> contents = new ArrayList<>();
+        contents.add(memoryContent(0, "Ich hätte gern ein Brot.", "Je voudrais un pain.", "I would like a loaf of bread."));
+        contents.add(memoryContent(1, "Veranstaltungskalender", "le calendrier des manifestations", "the events calendar"));
+        contents.add(memoryContent(2, "Kühlschrank", "le réfrigérateur", "the fridge, the refrigerator, the cooler"));
+        for (int index = 3; index < 6; index++) contents.add(memoryContent(index, "Wort" + index, "mot " + index, null));
+        assertEquals(24, contents.get(0).word().length());
+        assertEquals(32, contents.get(1).translation().length());
+        assertEquals(40, contents.get(2).translationEn().length());
+        assertEquals(List.of(6), GameContent.memorySizes(contents), "24, 32 et 40 caractères : sur une carte");
+
+        List<Content> phrase = new ArrayList<>(contents.subList(1, 6));
+        phrase.add(memoryContent(6, "Ich hätte gern ein Brötchen.", "Je voudrais un petit pain.", null));
+        assertEquals(List.of(), GameContent.memorySizes(phrase), "mot allemand de plus de 24 caractères : écarté");
+        assertNull(GameContent.memoryItems(phrase, new Random(3), 6));
+        List<Content> meaning = new ArrayList<>(contents.subList(1, 6));
+        meaning.add(memoryContent(6, "Termin", "le rendez-vous chez le médecin traitant", null));
+        assertEquals(List.of(), GameContent.memorySizes(meaning), "traduction de plus de 32 caractères : écartée");
+        List<Content> english = new ArrayList<>(contents.subList(1, 6));
+        english.add(memoryContent(6, "Termin", "le rendez-vous", "the appointment, the date, the deadline (formal)"));
+        assertEquals(List.of(), GameContent.memorySizes(english), "traduction anglaise de plus de 40 caractères : écartée");
+        assertEquals(6, GameContent.memoryItems(contents, new Random(3), 6).stream().map(Item::pair).distinct().count());
     }
 
     @Test

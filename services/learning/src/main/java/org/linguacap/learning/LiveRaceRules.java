@@ -335,8 +335,11 @@ final class LiveRaceRules {
         if (list.isEmpty()) return Progress.NONE;
         Set<String> flags = new LinkedHashSet<>();
         if (GameRules.MEMORY.equals(game)) {
+            // EVO-147 : série de paires trouvées d'affilée et justesse du dernier coup, comme les autres jeux.
             GameRules.Outcome outcome = GameRules.memory(items, list, elapsed, flags);
-            return new Progress(outcome.correct(), outcome.correct(), outcome.score(), 0, null);
+            GameRules.MemoryReplay replay = GameRules.memoryReplay(items, list);
+            Boolean last = replay.moves().isEmpty() ? null : replay.moves().getLast();
+            return new Progress(outcome.correct(), outcome.correct(), outcome.score(), replay.foundStreak(), last);
         }
         List<Answer> kept = GameRules.kept(game, items, list, flags);
         if (kept.isEmpty()) return Progress.NONE;

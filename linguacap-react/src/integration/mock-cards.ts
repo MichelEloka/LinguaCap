@@ -564,6 +564,8 @@ export async function gameEntries(learner: UserRec, request: Context['request'])
   return [...entries.values()].map((entry) => ({
     ref: `${entry.kind}:${entry.ref}`, word: entry.word, article: entry.article, translation: entry.translation,
     translationEn: entry.translationEn ?? null, example: entry.example, partOfSpeech: entry.partOfSpeech, levelCode: entry.levelCode,
+    // EVO-147 : pluriel et son du cours (Paires cachées).
+    plural: entry.plural ?? null, audio: entry.audio?.url ? { url: entry.audio.url, start: entry.audio.start, end: entry.audio.end } : null,
   }));
 }
 

@@ -189,6 +189,12 @@ class LiveRaceRulesTest {
                 answers("t1", "", 1000L, "t3", "", 1500L, "t1", "", 2500L, "t2", "", 3000L), 3000);
         assertEquals(1, memory.answered(), "une paire trouvée");
         assertEquals(1, memory.correct());
+        assertEquals(1, memory.streak(), "EVO-147 : paires trouvées d'affilée");
+        assertEquals(Boolean.TRUE, memory.last(), "dernier coup : paire trouvée");
+        LiveRaceRules.Progress missed = LiveRaceRules.progress(GameRules.MEMORY, tiles,
+                answers("t1", "", 1000L, "t3", "", 1500L), 1500);
+        assertEquals(0, missed.streak());
+        assertEquals(Boolean.FALSE, missed.last(), "dernier coup manqué");
         List<Item> sentences = List.of(sentence("s1"), sentence("s2"), sentence("s3"));
         ObjectNode checked = GameStore.JSON.createObjectNode();
         ObjectNode attempts = checked.putObject("attempts");

@@ -5245,11 +5245,36 @@
       "title": "Jouer à Paires cachées",
       "where": "/espace/jeux/paires",
       "steps": [
-        "Cliquer « Commencer ».",
+        "Garder « 6 paires » et cliquer « Commencer ».",
         "Retourner deux cartes qui ne vont pas ensemble, puis trouver les six paires.",
-        "Lire le score à la fin."
+        "Lire le score, la ligne « 6 paires sur 6 en … coups » et la liste « Les paires de la partie » à la fin."
       ],
-      "expected": "Les cartes sont face cachée ; les deux cartes fausses tremblent puis se retournent ; à la fin, le score sur 600 points s’affiche avec « Nouveau record ! » la première fois."
+      "expected": "De grandes cartes remplissent l’écran sans le faire défiler, mots entiers et lisibles (un long mot allemand se coupe entre deux syllabes) ; l’article du nom allemand est de sa couleur ; les deux cartes fausses tremblent puis se retournent ; à la fin, le score sur 600 points (avec « Nouveau record ! » la première fois), les coups joués et chaque paire avec son article, son pluriel et sa traduction, avec un bouton « Écouter » quand un son est disponible."
+    },
+    {
+      "id": "learner.jeux.paires-taille",
+      "area": "jeux",
+      "title": "Paires cachées à 8 ou 10 paires, coup de pouce",
+      "where": "/espace/jeux/paires",
+      "condition": "élève qui a vu assez de mots (sinon « Pas encore assez de mots » sous 8 ou 10 paires)",
+      "steps": [
+        "Choisir « 10 paires » sous « Taille de la partie » et cliquer « Commencer ».",
+        "Retourner trois fois de suite deux cartes qui ne vont pas ensemble, puis cliquer « Coup de pouce ».",
+        "Trouver toutes les paires, puis revenir sur la page du jeu."
+      ],
+      "expected": "Vingt cartes, toutes visibles sans défiler, aussi sur un téléphone ; le bouton « Coup de pouce −20 » n’apparaît qu’après trois coups manqués d’affilée et montre un instant une paire ; à la fin, « 10 paires sur 10 en … coups, 1 coup de pouce » et un score sur 600 (ramené à six paires, comparable à une partie de 6 paires) ; « 10 paires » reste choisi à la visite suivante."
+    },
+    {
+      "id": "learner.jeux.paires-clavier",
+      "area": "jeux",
+      "title": "Paires cachées au clavier et avec le son",
+      "where": "/espace/jeux/paires",
+      "steps": [
+        "Cliquer « Commencer », puis appuyer sur Tab jusqu’à la première carte.",
+        "Se déplacer avec les flèches, Début et Fin ; retourner une carte avec Entrée ou Espace.",
+        "Retourner une carte allemande, puis cliquer le haut-parleur en haut à droite du plateau et en retourner une autre."
+      ],
+      "expected": "Le contour de la carte choisie est bien visible ; les flèches suivent les lignes et les colonnes du plateau ; le mot allemand se prononce quand on le retourne (son du cours, sinon voix allemande de l’appareil s’il en a une) ; le haut-parleur barré coupe le son, et le réglage est gardé."
     },
     {
       "id": "learner.jeux.der-die-das",

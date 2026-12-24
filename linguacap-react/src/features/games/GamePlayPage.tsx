@@ -15,8 +15,8 @@ import { newClientId } from '../exchanges/common';
 import { errorText } from '../cards/cards-data';
 import {
   abandonRound, cardGameIds, checkSentence, finishRound, gameLabels, gridGameIds, isGridGame, isLetterGame, isSortGame, letterGameIds, notifyGamesChanged,
-  slugGame, sortGameIds, startRound, type GameAnswer, type GameId, type GridGameId, type LetterGameId, type SortGameId,
-  type GameItem, type GameResult, type GameRound,
+  slugGame, sortGameIds, startRound, type GameAnswer, type GameId, type GridGameId, type LetterGameId, type MemorySize, type SortGameId,
+  type GameResult, type GameRound,
 } from '../../integration/games';
 import { CardGamePage, type CardRoundGame } from './CardGamePage';
 import { OtherModes } from './GameModes';
@@ -24,6 +24,7 @@ import { GameOver } from './GameOver';
 import { GameShell, useRoundClock, useTicker } from './GameShell';
 import { CategoriesBoard, TableBoard } from './GridBoards';
 import { AnagramsBoard, LettersBoard, LongestBoard } from './LetterBoards';
+import { MemoryBoard, MemorySizeChoice } from './MemoryGame';
 import { MysteryGame } from './MysteryGame';
 import { RoundCorrections } from './RoundCorrections';
 import { SortBoard } from './SortBoard';
@@ -45,7 +46,7 @@ export function GamePlayPage({ token }: { token: string }) {
 }
 
 const intro: Record<RoundGame, { icon: typeof Timer; text: string; keys: string }> = {
-  memory: { icon: LayoutGrid, text: 'Douze cartes retournées : trouvez les six paires mot allemand et traduction. Chaque paire vaut 100 points ; un coup manqué en retire 10, et chaque tranche de deux secondes 1.', keys: 'Clavier : Tab pour aller de carte en carte, Entrée pour la retourner.' },
+  memory: { icon: LayoutGrid, text: 'Retournez les cartes deux par deux pour retrouver chaque mot allemand et sa traduction. Une paire vaut 100 points ; un coup manqué en retire 10, chaque tranche de deux secondes 1. Après trois coups manqués d’affilée, un coup de pouce peut vous montrer une paire, pour 20 points.', keys: 'Clavier : flèches pour aller de carte en carte, Entrée ou Espace pour la retourner.' },
   articles: { icon: Timer, text: 'Soixante secondes : donnez le bon article à chaque nom. +10 par bonne réponse, −5 par erreur. Les corrections s’affichent à la fin.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das.' },
   sentence: { icon: Shuffle, text: 'Remettez les mots dans l’ordre pour retrouver la phrase. Deux essais par phrase : 20 points au premier, 10 au second.', keys: 'Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer.' },
   genders: { icon: Tags, text: 'Les noms de vos cours, un à un : donnez leur article en 12 secondes, d’après leur terminaison, leur dernier mot ou leur sens. +10 par bonne réponse, −5 par erreur. La règle s’affiche après chaque réponse.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das ; Entrée pour le nom suivant.' },
@@ -67,6 +68,8 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   const [result, setResult] = useState<GameResult | null>(null);
   const [failure, setFailure] = useState('');
   const finishing = useRef(false);
+  // EVO-147 : taille de Paires cachées (null : serveur sans choix de taille, six paires).
+  const [pairs, setPairs] = useState<MemorySize | null>(null);
   const clock = useRoundClock(round);
   // EVO-146 : partie en cours, écran concentré (avant et après la partie, non).
   useFocusMode('partie', phase === 'playing' || phase === 'finishing');
@@ -77,7 +80,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
     setFailure('');
     finishing.current = false;
     try {
-      const opened = await startRound(token, game, { clientId: newClientId(), challengeId });
+      const opened = await startRound(token, game, { clientId: newClientId(), challengeId, ...(game === 'memory' && pairs ? { pairs } : {}) });
       setRound(opened);
       setPhase('playing');
     } catch (error) {
@@ -110,7 +113,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={isSortGame(game) || isGridGame(game) || isLetterGame(game) ? <RoundCorrections token={token} round={round} result={result} /> : <Corrections game={game} round={round} result={result} />} />;
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={isSortGame(game) || isGridGame(game) || isLetterGame(game) || game === 'memory' ? <RoundCorrections token={token} round={round} result={result} /> : <Corrections game={game} round={round} result={result} />} />;
   }
   if ((phase === 'playing' || phase === 'finishing') && round) {
     return (
@@ -135,6 +138,8 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
       <div className="gm-stage gm-ready">
         <span className="gm-card-icon" aria-hidden="true"><Icon size={22} /></span>
         <p>{intro[game].text}</p>
+        {game === 'memory' && <MemorySizeChoice token={token} value={pairs} onChange={setPairs} />}
+        {game === 'memory' && <p className="gm-hint">Le score est ramené à six paires : 8 ou 10 paires comptent pour les mêmes records et classements.</p>}
         <p className="gm-hint">{intro[game].keys}</p>
         {challengeId && <p className="gm-hint">Vous relevez un défi : votre meilleur score compte.</p>}
         {failure && <div role="alert"><Callout tone="warning" title="Partie impossible pour le moment"><p>{failure}</p>
@@ -158,70 +163,6 @@ function Corrections({ game, round, result }: { game: RoundGame; round: GameRoun
     <ul className="gm-details" aria-label="Corrections">
       {wrong.map((detail) => <li key={detail.itemId}><span lang="de">{words.get(detail.itemId)}</span><span lang="de">{detail.expected} {words.get(detail.itemId)}</span></li>)}
     </ul>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Paires
-// ---------------------------------------------------------------------------------------------------------------------
-
-export function MemoryBoard({ round, startedAt, onDone, onAnswers }: {
-  round: GameRound; startedAt: number; onDone: (answers: GameAnswer[]) => void; onAnswers?: (answers: GameAnswer[]) => void;
-}) {
-  const tiles = round.items;
-  const byId = useMemo(() => new Map(tiles.map((tile) => [tile.id, tile])), [tiles]);
-  const pairs = useMemo(() => new Set(tiles.map((tile) => tile.pair)).size, [tiles]);
-  const [open, setOpen] = useState<string[]>([]);
-  const [found, setFound] = useState<string[]>([]);
-  const [wrong, setWrong] = useState(false);
-  const [moves, setMoves] = useState(0);
-  const [message, setMessage] = useState('');
-  const flips = useRef<GameAnswer[]>([]);
-
-  function flip(tile: GameItem) {
-    if (wrong || open.includes(tile.id) || (tile.pair && found.includes(tile.pair)) || open.length >= 2) return;
-    flips.current.push({ itemId: tile.id, atMs: Math.max(0, Date.now() - startedAt) });
-    onAnswers?.(flips.current);
-    const next = [...open, tile.id];
-    if (next.length < 2) { setOpen(next); setMessage(`Carte retournée : ${tile.word}.`); return; }
-    setMoves((value) => value + 1);
-    const [first, second] = next.map((id) => byId.get(id) as GameItem);
-    if (first.pair && first.pair === second.pair) {
-      const list = [...found, first.pair];
-      setFound(list);
-      setOpen([]);
-      setMessage(`Paire trouvée : ${first.lang === 'de' ? first.word : second.word}, ${first.lang === 'fr' ? first.word : second.word}.`);
-      if (list.length >= pairs) window.setTimeout(() => onDone(flips.current), 500);
-      return;
-    }
-    setOpen(next);
-    setWrong(true);
-    setMessage('Ces deux cartes ne vont pas ensemble.');
-    window.setTimeout(() => { setOpen([]); setWrong(false); }, 900);
-  }
-
-  return (
-    <div className="gm-stage">
-      <p className="gm-hint" aria-live="polite">Paires : {found.length} sur {pairs} · Coups : {moves}</p>
-      <ul className="gm-memory" aria-label="Cartes de Paires cachées" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {tiles.map((tile, index) => {
-          const isFound = Boolean(tile.pair && found.includes(tile.pair));
-          const isOpen = open.includes(tile.id);
-          const shown = isFound || isOpen;
-          const state = isFound ? ' is-found' : isOpen ? (wrong ? ' is-open is-wrong' : ' is-open') : ' is-hidden';
-          return (
-            <li key={tile.id}>
-              <button type="button" className={`gm-tile${state}`} onClick={() => flip(tile)} disabled={isFound}
-                lang={shown && tile.lang === 'de' ? 'de' : undefined}
-                aria-label={shown ? `${tile.lang === 'de' ? `${tile.article ? `${tile.article} ` : ''}${tile.word}` : tile.word}${isFound ? ', trouvée' : ''}` : `Carte ${index + 1}, cachée`}>
-                {shown ? <span>{tile.lang === 'de' && tile.article ? <small>{tile.article}</small> : null}{tile.word}</span> : null}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="sr-only" aria-live="polite">{message}</p>
-    </div>
   );
 }
 

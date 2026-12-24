@@ -82,6 +82,10 @@ test('partie rapide de Paires cachées : même tirage, course en direct, podium,
   await expect(page.getByRole('heading', { name: /Vous gagnez la partie !|Vous terminez/ })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Podium' })).toBeVisible();
   await expect(side.getByText(/a terminé en \d+ s/)).toBeVisible();
+  // EVO-147 : les paires de la partie, mot allemand et traduction, toutes trouvées.
+  const pairs = page.getByRole('region', { name: 'Les paires de la partie' });
+  await expect(pairs.getByRole('listitem')).toHaveCount(6);
+  await expect(pairs.getByText('Paire trouvée')).toHaveCount(6);
   await expect(page.getByRole('link', { name: 'Rejouer' })).toHaveAttribute('href', '/espace/jeux/partie-rapide?jeu=memory&lancer=1');
   await expect(page.getByRole('link', { name: 'Jouer seul' })).toHaveAttribute('href', '/espace/jeux/paires');
   const best = (await games(page)).bests.find((item) => item.game === 'memory' && item.learnerId === NORA);

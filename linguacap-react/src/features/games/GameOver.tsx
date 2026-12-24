@@ -25,6 +25,20 @@ export function GameOverFeedbackSlot({ token, game, result }: { token: string; g
   return <GameEndPrompt token={token} game={game} title={gameLabels[game].label} />;
 }
 
+/**
+ * Bilan d'une partie : « 6 sur 6 réussis ». Paires cachées (EVO-147) : paires trouvées, coups et coups de pouce
+ * (« 6 paires sur 6 en 9 coups », « Sans faute : 6 paires en 6 coups »).
+ */
+export function countText(result: GameResult): string {
+  if (result.game === 'memory' && typeof result.moves === 'number') {
+    const hints = result.hints ?? 0;
+    if (result.correct === result.total && result.moves === result.total && !hints) return `Sans faute : ${result.total} paires en ${result.moves} coups`;
+    const pairs = `${result.correct} paire${result.correct > 1 ? 's' : ''} sur ${result.total} en ${result.moves} coup${result.moves > 1 ? 's' : ''}`;
+    return hints ? `${pairs}, ${hints} coup${hints > 1 ? 's' : ''} de pouce` : pairs;
+  }
+  return `${result.correct} sur ${result.total} réussi${result.correct > 1 ? 's' : ''}`;
+}
+
 /** Rang de l'élève dans son premier classement (cette semaine), ou null (quiz d'un défi : pas de classement d'école). */
 function useRank(token: string, played: PlayedGameId, active: boolean) {
   const [rank, setRank] = useState<{ row: GameBoardRow; scope: GameScope } | null>(null);
@@ -59,7 +73,7 @@ export function GameOver({ token, result, onReplay, replayLabel = 'Rejouer', can
         {!result.personalBest && result.previousBest !== null && <li>Votre record : {scoreText(result.previousBest)}</li>}
         {result.weekBest !== null && <li>Meilleur de la semaine : {scoreText(result.weekBest)}</li>}
         {rank && <li><Medal size={15} aria-hidden="true" /> {rank.row.rank}{rank.row.rank === 1 ? 'er' : 'e'} · {rank.scope.name}</li>}
-        <li>{result.correct} sur {result.total} réussi{result.correct > 1 ? 's' : ''}</li>
+        <li>{countText(result)}</li>
         {tooFast && <li className="is-warning">Partie trop rapide : elle ne compte ni pour les classements ni pour les défis.</li>}
         {result.flags.includes('late') && <li className="is-warning">Les réponses données après le temps imparti ne comptent pas.</li>}
       </ul>

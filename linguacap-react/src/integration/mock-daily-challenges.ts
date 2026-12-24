@@ -87,7 +87,7 @@ const units = (challenge: Pick<ChallengeRec, 'game' | 'items'>) => (challenge.ga
 function maxOf(game: DailyGame, items: LiveItem[]) {
   // EVO-160 : jeux de lettres (LetterGames.maxScore) : mots possibles, plus long mot de chaque tirage, 20 par mot.
   if (isLetterGame(game)) return letterScoreOf(game, items);
-  if (game === 'memory') return 100 * Math.floor(items.length / 2);
+  if (game === 'memory') return 600; // EVO-147 : score ramené à six paires.
   if (game === 'sentence') return 20 * items.length;
   return 10 * (isTableGame(game) ? cellsOf(items) : items.length);
 }

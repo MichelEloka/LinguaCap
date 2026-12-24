@@ -28,7 +28,7 @@ import {
 } from '../../integration/daily-challenges';
 import { errorText, newClientId } from '../exchanges/common';
 import { rankText } from '../live-quiz/live-ui';
-import { GameOverFeedbackSlot } from './GameOver';
+import { countText, GameOverFeedbackSlot } from './GameOver';
 import { RoundCorrections } from './RoundCorrections';
 import { RoundPlay } from './RoundPlay';
 import './games.css';
@@ -310,7 +310,7 @@ function DailyOver({ token, challenge, round, result, onBoard, onBack }: {
           {!tooFast && mine && detail && (
             <li className="is-best"><Medal size={15} aria-hidden="true" /> {`${rankText(mine.rank)} sur ${detail.challenge.players} au niveau ${challenge.levelCode}`}</li>
           )}
-          <li>{`${result.correct} sur ${result.total} réussi${result.correct > 1 ? 's' : ''}`}</li>
+          <li>{countText(result)}</li>
           {result.personalBest && !tooFast && result.game !== 'quiz' && <li className="is-best"><Trophy size={15} aria-hidden="true" /> Nouveau record !</li>}
           {tooFast && <li className="is-warning">Partie trop rapide : elle ne compte pas au classement du défi.</li>}
           {result.flags.includes('late') && <li className="is-warning">Les réponses données après le temps imparti ne comptent pas.</li>}

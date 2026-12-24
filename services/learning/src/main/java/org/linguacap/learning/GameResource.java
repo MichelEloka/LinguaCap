@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -71,6 +72,7 @@ public class GameResource {
     @Inject CardStore cards;
     @Inject GamePools pools;
     @Inject LexiconService lexicon;
+    @Inject LexiconContent lexicons;
 
     // ---------------------------------------------------------------------------------------------------------------
     // Accueil
@@ -83,7 +85,9 @@ public class GameResource {
         String languageId = language(me);
         Instant now = Instant.now();
         Collection<Content> contents = contents(learnerId, languageId, now);
-        boolean memory = GameContent.memoryItems(contents, new Random(0)) != null;
+        // EVO-147 : tailles de Paires cachées possibles (6, 8, 10 paires) ; le jeu s'ouvre à six paires.
+        List<Integer> memorySizes = GameContent.memorySizes(contents);
+        boolean memory = !memorySizes.isEmpty();
         boolean articles = GameContent.articleItems(contents, new Random(0)) != null;
         boolean sentences = GameContent.sentenceItems(contents, new Random(0)) != null;
         SortSource sorting = sortSource(learnerId, languageId, contents);
@@ -110,7 +114,8 @@ public class GameResource {
                     default -> cards;
                 };
                 games.add(new GameSummary(game, available, available ? null : GameRules.LOCKED, best(all.get(game)),
-                        best(week.get(game)), today.getOrDefault(game, 0)));
+                        best(week.get(game)), today.getOrDefault(game, 0),
+                        GameRules.MEMORY.equals(game) ? memorySizes : null));
             }
             RoundRow mystery = GameStore.mysteryToday(connection, learnerId, now);
             int tries = mystery == null ? 0 : guesses(mystery).size();
@@ -132,7 +137,7 @@ public class GameResource {
             GamePools.Pool pool = pools.level(learnerId, languageId, level);
             return pool == null ? null
                     : new LevelSummary(level, LevelDraws.availableGames(pool, pools.earlier(learnerId, languageId, level),
-                            lexicon.extras(languageId)));
+                            lexicon.extras(languageId)), GameContent.memorySizes(GamePools.contents(pool)));
         } catch (WebApplicationException unavailable) {
             return null;
         }
@@ -220,6 +225,7 @@ public class GameResource {
         String game = GameRules.roundGame(gameValue);
         if (request == null) throw HttpError.badRequest("Indiquez clientId.");
         UUID clientId = required(request.clientId(), "clientId invalide.");
+        int pairs = GameRules.memoryPairs(game, request.pairs());
         if (request.source() != null && !LEVEL_SOURCE.equals(request.source())) {
             throw HttpError.badRequest("source : « level » ou rien.");
         }
@@ -241,8 +247,8 @@ public class GameResource {
         long seed = SEEDS.nextLong();
         // EVO-154 : niveau de la manche (niveau en cours de l'élève), pour les parcours enregistrés des parties en direct.
         String level = LiveRaceResource.level(paths, learnerId);
-        List<Item> items = LEVEL_SOURCE.equals(request.source()) ? levelItems(learnerId, languageId, level, game, seed)
-                : items(learnerId, languageId, game, request.cardIds(), seed, now);
+        List<Item> items = LEVEL_SOURCE.equals(request.source()) ? levelItems(learnerId, languageId, level, game, pairs, seed)
+                : items(learnerId, languageId, game, request.cardIds(), pairs, seed, now);
         boolean[] created = {false};
         RoundRow round = store.transaction("start round", connection -> {
             GameStore.lock(connection, learnerId);
@@ -718,7 +724,8 @@ public class GameResource {
         }
         GameResult result = new GameResult(round.id(), round.game(), outcome.score(), outcome.maxScore(), outcome.correct(),
                 outcome.total(), outcome.durationMs(), outcome.flags(), personalBest,
-                previous == null ? null : previous.score(), weekBest, outcome.details(), challenge);
+                previous == null ? null : previous.score(), weekBest, outcome.details(), challenge, outcome.moves(),
+                outcome.hints());
         GameStore.finish(connection, round.id(), outcome, answers, GameStore.JSON.valueToTree(result), now);
         return result;
     }
@@ -752,8 +759,12 @@ public class GameResource {
         return null;
     }
 
-    /** Éléments d'une manche tirés des cours vus (409 si le contenu ne suffit pas). */
-    private List<Item> items(UUID learnerId, String languageId, String game, List<String> cardIds, long seed, Instant now) {
+    /**
+     * Éléments d'une manche tirés des cours vus (409 si le contenu ne suffit pas) ; pairs : taille de Paires cachées
+     * (EVO-147).
+     */
+    private List<Item> items(UUID learnerId, String languageId, String game, List<String> cardIds, int pairs, long seed,
+                             Instant now) {
         Random random = new Random(seed);
         if (GameRules.CARD_GAMES.contains(game)) {
             CardDeck.Deck deck = decks.deck(learnerId, languageId, now, false);
@@ -780,21 +791,35 @@ public class GameResource {
             return letters;
         }
         List<Item> items = switch (game) {
-            case GameRules.MEMORY -> GameContent.memoryItems(contents, random);
+            case GameRules.MEMORY -> GameContent.memoryItems(contents, random, pairs);
             case GameRules.ARTICLES -> GameContent.articleItems(contents, random);
             default -> GameContent.sentenceItems(contents, random);
         };
+        if (items == null && GameRules.MEMORY.equals(game) && pairs > GameRules.MEMORY_PAIRS
+                && GameContent.memoryItems(contents, new Random(0)) != null) {
+            throw HttpError.conflict(GameRules.memoryLacking(pairs));
+        }
         if (items == null) throw HttpError.conflict(GameRules.LOCKED);
         return items;
     }
 
     /**
      * EVO-157 : éléments d'une manche « sur tout le niveau » : réservoir du cours publié du niveau en cours de l'élève,
-     * longueur habituelle du jeu ; 409 sans niveau en cours ou si le réservoir ne suffit pas pour ce jeu.
+     * longueur habituelle du jeu (Paires cachées : la taille choisie, EVO-147) ; 409 sans niveau en cours ou si le
+     * réservoir ne suffit pas pour ce jeu.
      */
-    private List<Item> levelItems(UUID learnerId, String languageId, String level, String game, long seed) {
+    private List<Item> levelItems(UUID learnerId, String languageId, String level, String game, int pairs, long seed) {
         if (level == null) throw HttpError.conflict(NO_LEVEL);
         GamePools.Pool pool = pools.level(learnerId, languageId, level);
+        if (GameRules.MEMORY.equals(game)) {
+            List<Item> tiles = pool == null ? null : GameContent.memoryItems(GamePools.contents(pool), new Random(seed), pairs);
+            if (tiles != null) return tiles;
+            if (pairs > GameRules.MEMORY_PAIRS && pool != null
+                    && GameContent.memoryItems(GamePools.contents(pool), new Random(0)) != null) {
+                throw HttpError.conflict(GameRules.memoryLacking(pairs));
+            }
+            throw HttpError.conflict(levelLacking(level));
+        }
         List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game) || LetterGames.is(game)
                 ? pools.earlier(learnerId, languageId, level) : List.of();
         LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, earlier, lexicon.extras(languageId),
@@ -815,7 +840,32 @@ public class GameResource {
             ChallengeRow row = store.read("read challenge", connection -> GameStore.challenge(connection, round.challengeId(), false));
             if (row != null) challenge = new RoundChallenge(row.id(), row.targetScore());
         }
-        return roundView(round, now, challenge);
+        GameRound view = roundView(round, now, challenge);
+        return GameRules.MEMORY.equals(round.game()) ? withSounds(view, round) : view;
+    }
+
+    /**
+     * Paires cachées (EVO-147) : adresse temporaire du son de lexique des cartes allemandes qui en ont un (mots des cours
+     * vus). Sans Médias, les cartes restent sans son : le navigateur prend la voix allemande s'il en a une.
+     */
+    private GameRound withSounds(GameRound view, RoundRow round) {
+        Map<String, Map<String, Object>> wanted = new LinkedHashMap<>();
+        for (Item item : round.items()) {
+            if (item.audio() == null) continue;
+            wanted.put(item.audio().key(), Map.of("assetId", item.audio().assetId(), "version", item.audio().assetVersion()));
+        }
+        if (wanted.isEmpty()) return view;
+        Map<String, JsonNode> files = lexicons.files(round.learnerId(), wanted);
+        List<GameRules.ItemView> items = new ArrayList<>();
+        for (int i = 0; i < view.items().size(); i++) {
+            CardRules.AudioRef audio = round.items().get(i).audio();
+            JsonNode file = audio == null ? null : files.get(audio.key());
+            String url = file == null ? null : file.path("url").asText(null);
+            items.add(url == null ? view.items().get(i)
+                    : view.items().get(i).withAudio(new LexiconContent.LexiconAudio(url, audio.start(), audio.end())));
+        }
+        return new GameRound(view.id(), view.game(), view.status(), view.startedAt(), view.expiresAt(),
+                view.timeLimitSeconds(), view.serverTime(), List.copyOf(items), view.rules(), view.challenge(), view.closed());
     }
 
     /** Vue du joueur d'une manche (corrigé jamais servi) ; closed : phrases ou questions déjà corrigées (reprise). */
@@ -896,8 +946,16 @@ public class GameResource {
 
     public record Best(int score, String at) {}
 
-    /** reason : pourquoi le jeu n'est pas encore ouvert (null s'il l'est) ; todayPlayed : parties terminées aujourd'hui. */
-    public record GameSummary(String game, boolean available, String reason, Best best, Best weekBest, int todayPlayed) {}
+    /**
+     * reason : pourquoi le jeu n'est pas encore ouvert (null s'il l'est) ; todayPlayed : parties terminées aujourd'hui ;
+     * pairs (EVO-147, Paires cachées seulement) : tailles possibles avec les mots déjà vus (6, 8, 10).
+     */
+    public record GameSummary(String game, boolean available, String reason, Best best, Best weekBest, int todayPlayed,
+                              @JsonInclude(JsonInclude.Include.NON_NULL) List<Integer> pairs) {
+        public GameSummary(String game, boolean available, String reason, Best best, Best weekBest, int todayPlayed) {
+            this(game, available, reason, best, weekBest, todayPlayed, null);
+        }
+    }
 
     public record MysterySummary(boolean available, boolean done, boolean solved, int tries) {}
 
@@ -910,13 +968,28 @@ public class GameResource {
     public record GamesOverview(List<GameSummary> games, MysterySummary mystery, ChallengeCounts challenges,
                                 LevelSummary level) {}
 
-    /** Niveau en cours de l'élève et jeux qu'il peut jouer sur tout le niveau (EVO-157). */
-    public record LevelSummary(String levelCode, List<String> games) {}
+    /**
+     * Niveau en cours de l'élève et jeux qu'il peut jouer sur tout le niveau (EVO-157) ; memoryPairs (EVO-147) : tailles
+     * de Paires cachées possibles sur le niveau.
+     */
+    public record LevelSummary(String levelCode, List<String> games,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) List<Integer> memoryPairs) {
+        public LevelSummary(String levelCode, List<String> games) {
+            this(levelCode, games, null);
+        }
+    }
 
-    /** source (EVO-157) : « level » pour tirer la manche du réservoir du niveau ; absent : cours vus et cartes du jour. */
-    public record StartRequest(String clientId, String challengeId, List<String> cardIds, String source) {
+    /**
+     * source (EVO-157) : « level » pour tirer la manche du réservoir du niveau ; absent : cours vus et cartes du jour.
+     * pairs (EVO-147) : taille d'une manche de Paires cachées, 6 (par défaut), 8 ou 10 paires.
+     */
+    public record StartRequest(String clientId, String challengeId, List<String> cardIds, String source, Integer pairs) {
         public StartRequest(String clientId, String challengeId, List<String> cardIds) {
-            this(clientId, challengeId, cardIds, null);
+            this(clientId, challengeId, cardIds, null, null);
+        }
+
+        public StartRequest(String clientId, String challengeId, List<String> cardIds, String source) {
+            this(clientId, challengeId, cardIds, source, null);
         }
     }
 
@@ -985,11 +1058,21 @@ public class GameResource {
 
     /**
      * Résultat recalculé : personalBest (nouveau record depuis toujours), previousBest (record d'avant), weekBest
-     * (record de la semaine après la manche), flags (too_fast, late, clock), correction par élément.
+     * (record de la semaine après la manche), flags (too_fast, late, clock), correction par élément ; moves et hints
+     * (EVO-147, Paires cachées seulement) : coups joués et coups de pouce pris.
      */
     public record GameResult(UUID roundId, String game, int score, int maxScore, int correct, int total, long durationMs,
                              List<String> flags, boolean personalBest, Integer previousBest, Integer weekBest,
-                             List<GameRules.Detail> details, ChallengeOutcome challenge) {}
+                             List<GameRules.Detail> details, ChallengeOutcome challenge,
+                             @JsonInclude(JsonInclude.Include.NON_NULL) Integer moves,
+                             @JsonInclude(JsonInclude.Include.NON_NULL) Integer hints) {
+        public GameResult(UUID roundId, String game, int score, int maxScore, int correct, int total, long durationMs,
+                          List<String> flags, boolean personalBest, Integer previousBest, Integer weekBest,
+                          List<GameRules.Detail> details, ChallengeOutcome challenge) {
+            this(roundId, game, score, maxScore, correct, total, durationMs, flags, personalBest, previousBest, weekBest,
+                    details, challenge, null, null);
+        }
+    }
 
     public record PlayedRound(UUID id, String game, Integer score, Integer maxScore, Integer correct, Integer total,
                               Integer durationMs, String finishedAt, List<String> flags, UUID challengeId) {}

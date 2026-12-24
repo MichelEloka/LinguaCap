@@ -12,6 +12,7 @@
  * Ce module ne contient que des types, des libellés et de petites aides d'appel.
  */
 import { requestApi } from './api';
+import type { LexiconAudio } from './v4';
 
 /** EVO-158 : jeux de classement (Genre avancé, Pluriels, Prépositions et cas, Verbes). */
 export type SortGameId = 'genders' | 'plurals' | 'cases' | 'verbs';
@@ -41,13 +42,20 @@ export const cardGameIds: readonly RoundGameId[] = ['match', 'typing', 'listenin
 export const checkedGame = (game: PlayedGameId) => game === 'sentence' || game === 'quiz' || isSortGame(game) || isTableGame(game) || isLetterGame(game);
 
 export interface GameBest { score: number; at: string }
-export interface GameSummary { game: GameId; available: boolean; reason: string | null; best: GameBest | null; weekBest: GameBest | null; todayPlayed: number }
+export interface GameSummary {
+  game: GameId; available: boolean; reason: string | null; best: GameBest | null; weekBest: GameBest | null; todayPlayed: number;
+  /** EVO-147, Paires cachées seulement : tailles de plateau possibles avec les mots des cours vus (6, 8, 10 paires). */
+  pairs?: MemorySize[];
+}
+/** EVO-147 : taille d'un plateau de Paires cachées, en paires. */
+export type MemorySize = 6 | 8 | 10;
+export const memorySizes: MemorySize[] = [6, 8, 10];
 export interface GamesOverview {
   games: GameSummary[];
   mystery: { available: boolean; done: boolean; solved: boolean; tries: number };
   challenges: { received: number; sent: number };
   /** EVO-157 : niveau en cours et jeux jouables sur tout le niveau (réservoir de son cours publié) ; null sans niveau. */
-  level?: { levelCode: string; games: RoundGameId[] } | null;
+  level?: { levelCode: string; games: RoundGameId[]; memoryPairs?: MemorySize[] } | null;
 }
 
 export interface GameToken { id: string; text: string }
@@ -81,6 +89,12 @@ export interface GameItem {
    * Lettres mêlées : `translation`, `article` (nom) et `kind` (nature du mot) servent d'indices.
    */
   goal?: number | null;
+  /**
+   * EVO-147, Paires cachées : pluriel du cours (« die Häuser ») et son du lexique (segment, adresse temporaire) de la carte
+   * allemande ; absents sinon. Servent à la liste des paires de la fin et au son joué au retournement.
+   */
+  plural?: string | null;
+  audio?: LexiconAudio | null;
 }
 export interface GridHeader { label: string; hint?: string | null; hintEn?: string | null }
 /** Case d'un tableau : texte avant la saisie (« den neu » + terminaison), réponse seulement pour une case donnée. */
@@ -139,6 +153,8 @@ export interface GameResult {
   roundId: string; game: PlayedGameId; score: number; maxScore: number; correct: number; total: number; durationMs: number;
   flags: ('too_fast' | 'late' | 'clock')[]; personalBest: boolean; previousBest: number | null; weekBest: number | null;
   details: GameDetail[]; challenge: { challengeId: string; status: ChallengeEntryStatus; targetScore: number | null; beaten: boolean } | null;
+  /** EVO-147, Paires cachées seulement : coups joués et coups de pouce pris. */
+  moves?: number; hints?: number;
 }
 export interface SentenceCheck {
   correct: boolean; attemptsLeft: number; solution: string | null;
@@ -259,7 +275,7 @@ export const scoreText = (score: number) => `${score} ${score > 1 ? 'points' : '
 
 export const fetchGames = (token: string) => requestApi<GamesOverview>('/learning/games', token);
 /** `source: 'level'` (EVO-157) : manche tirée du réservoir du cours publié de tout le niveau (pas des cartes du jour). */
-export const startRound = (token: string, game: RoundGameId, body: { clientId: string; challengeId?: string | null; cardIds?: string[]; source?: 'level' }) =>
+export const startRound = (token: string, game: RoundGameId, body: { clientId: string; challengeId?: string | null; cardIds?: string[]; source?: 'level'; pairs?: MemorySize }) =>
   requestApi<GameRound>(`/learning/games/${game}/rounds`, token, { method: 'POST', body });
 export const finishRound = (token: string, roundId: string, body: { answers: GameAnswer[]; durationMs: number; clientId: string }) =>
   requestApi<GameResult>(`/learning/games/rounds/${encodeURIComponent(roundId)}/finish`, token, { method: 'POST', body });

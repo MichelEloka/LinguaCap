@@ -31,7 +31,8 @@ import org.linguacap.common.HttpError;
  *   contracts/typing-tolerance.json) ;</li>
  *   <li>speed (Contre-la-montre, 60 s), articles (Der, die, das chrono, 60 s) : 10 par bonne réponse, −5 par erreur,
  *   0 au moins ;</li>
- *   <li>memory (Paires) : journal des retournements rejoué, {@code max(0, 100·paires − 10·(coups − paires) − ⌊s/2⌋)} ;</li>
+ *   <li>memory (Paires) : journal des retournements rejoué, {@code max(0, 100·paires − 10·(coups − paires) − 20·coups de
+ *   pouce − ⌊s/2⌋)}, ramené à six paires (× 6 / paires du plateau, EVO-147 : 6, 8 ou 10 paires, toujours 600 au plus) ;</li>
  *   <li>sentence (Phrase en désordre) : chaque phrase vérifiée par le serveur, 2 essais, 20 au premier, 10 au second ;</li>
  *   <li>mystery (Mot mystère du jour) : voir {@link MysteryRules}.</li>
  * </ul>
@@ -91,7 +92,14 @@ final class GameRules {
     static final int CARD_MIN = 2;
     static final int CARD_MAX = 50;
     static final int MATCH_MIN = 3;
+    /** Paires d'une manche de Paires cachées par défaut, et échelle du score (600 points au plus). */
     static final int MEMORY_PAIRS = 6;
+    /** EVO-147 : tailles de Paires cachées au choix de l'élève (seul et « Tout le niveau »). */
+    static final List<Integer> MEMORY_SIZES = List.of(6, 8, 10);
+    /** EVO-147 : coup de pouce de Paires cachées, retournement « hint » du journal, 20 points de moins avant l'échelle. */
+    static final String MEMORY_HINT = "hint";
+    static final int MEMORY_HINT_COST = 20;
+    static final int MEMORY_HINT_AFTER = 3;
     static final int ARTICLES_ITEMS = 40;
     static final int ARTICLES_MIN = 10;
     static final int SENTENCES = 5;
@@ -125,8 +133,10 @@ final class GameRules {
      * explanation = la règle, kind = type de question, context = indice servi, example = phrase du cours), élément d'un
      * jeu de grille (EVO-159, {@link GridGames} : colonne de Stadt, Land, Fluss — libellés de la catégorie, kind =
      * catégorie, context = lettre, grid.words = mots acceptés — ou tableau — word et translation = titre, kind = type de
-     * tableau, context = temps ou modèle, explanation = la règle, grid = cases et formes justes). Les champs ajoutés après
-     * coup ne sont pas écrits quand ils sont vides (les manches déjà enregistrées gardent leur forme).
+     * tableau, context = temps ou modèle, explanation = la règle, grid = cases et formes justes). EVO-147 : tuile allemande
+     * de Paires cachées, plural (pluriel du cours) et audio (segment du son du lexique, adresse demandée à Médias au service
+     * de la manche). Les champs ajoutés après coup ne sont pas écrits quand ils sont vides (les manches déjà enregistrées
+     * gardent leur forme).
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
@@ -134,7 +144,18 @@ final class GameRules {
                 List<String> correctIds, String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String kind,
                 @JsonInclude(JsonInclude.Include.NON_NULL) String context,
                 @JsonInclude(JsonInclude.Include.NON_NULL) String example,
-                @JsonInclude(JsonInclude.Include.NON_NULL) GridGames.Grid grid) {
+                @JsonInclude(JsonInclude.Include.NON_NULL) GridGames.Grid grid,
+                @JsonInclude(JsonInclude.Include.NON_NULL) String plural,
+                @JsonInclude(JsonInclude.Include.NON_NULL) CardRules.AudioRef audio) {
+        /** Élément sans les champs de Paires cachées d'EVO-147 (pluriel, son). */
+        Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
+             String facet, String lang, String pair, List<String> tokens, String sentence, List<Choice> options,
+             List<String> correctIds, String explanation, String kind, String context, String example,
+             GridGames.Grid grid) {
+            this(id, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens, sentence, options,
+                    correctIds, explanation, kind, context, example, grid, null, null);
+        }
+
         /** Élément d'un jeu de mots (sans les champs du quiz). */
         Item(String id, String word, String article, String translation, String translationEn, String partOfSpeech,
              String facet, String lang, String pair, List<String> tokens, String sentence) {
@@ -182,9 +203,19 @@ final class GameRules {
                     explanation, kind, context, null, grid);
         }
 
+        /**
+         * Tuile de Paires cachées (EVO-147), sans identifiant (donné au mélange) : texte, article, traductions, langue,
+         * paire ; pluriel et son pour la tuile allemande.
+         */
+        static Item tile(String word, String article, String translation, String translationEn, String lang, String pair,
+                         String plural, CardRules.AudioRef audio) {
+            return new Item(null, word, article, translation, translationEn, null, null, lang, pair, null, null, null, null,
+                    null, null, null, null, null, plural, audio);
+        }
+
         Item withId(String value) {
             return new Item(value, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens,
-                    sentence, options, correctIds, explanation, kind, context, example, grid);
+                    sentence, options, correctIds, explanation, kind, context, example, grid, plural, audio);
         }
     }
 
@@ -201,14 +232,30 @@ final class GameRules {
      * (indice : phrase du cours, préposition…), écrits seulement quand ils servent (les autres jeux gardent leur forme).
      * Jeux de grille (EVO-159) : grid, les cases d'un tableau sans leurs réponses (jamais les mots acceptés d'une colonne
      * de Stadt, Land, Fluss). Jeux de lettres (EVO-160) : context (lettres du tirage, mélangées) et goal (mots possibles
-     * de Moisson de mots, lettres du plus long mot possible de Mot-fleuve), jamais les mots acceptés.
+     * de Moisson de mots, lettres du plus long mot possible de Mot-fleuve), jamais les mots acceptés. Paires cachées
+     * (EVO-147) : la tuile allemande porte son pluriel (plural) et, s'il existe dans le cours, le segment de son du mot
+     * (audio, adresse temporaire de Médias) ; écrits seulement quand ils existent.
      */
     public record ItemView(String id, String word, String article, String translation, String translationEn, String lang,
                            String pair, List<Token> tokens, List<Choice> options,
                            @JsonInclude(JsonInclude.Include.NON_NULL) String kind,
                            @JsonInclude(JsonInclude.Include.NON_NULL) String context,
                            @JsonInclude(JsonInclude.Include.NON_NULL) GridGames.Grid grid,
-                           @JsonInclude(JsonInclude.Include.NON_NULL) Integer goal) {
+                           @JsonInclude(JsonInclude.Include.NON_NULL) Integer goal,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String plural,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) LexiconContent.LexiconAudio audio) {
+        ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
+                 List<Token> tokens, List<Choice> options, String kind, String context, GridGames.Grid grid, Integer goal) {
+            this(id, word, article, translation, translationEn, lang, pair, tokens, options, kind, context, grid, goal, null,
+                    null);
+        }
+
+        /** Même tuile avec le son du mot (EVO-147 : adresse temporaire reçue de Médias). */
+        ItemView withAudio(LexiconContent.LexiconAudio value) {
+            return new ItemView(id, word, article, translation, translationEn, lang, pair, tokens, options, kind, context,
+                    grid, goal, plural, value);
+        }
+
         ItemView(String id, String word, String article, String translation, String translationEn, String lang, String pair,
                  List<Token> tokens, List<Choice> options, String kind, String context, GridGames.Grid grid) {
             this(id, word, article, translation, translationEn, lang, pair, tokens, options, kind, context, grid, null);
@@ -262,9 +309,16 @@ final class GameRules {
         }
     }
 
-    /** Résultat recalculé d'une manche. */
+    /**
+     * Résultat recalculé d'une manche ; moves et hints (EVO-147, Paires cachées seulement, null sinon) : coups joués et
+     * coups de pouce pris.
+     */
     record Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags,
-                   List<Detail> details) {}
+                   List<Detail> details, Integer moves, Integer hints) {
+        Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags, List<Detail> details) {
+            this(score, maxScore, correct, total, durationMs, flags, details, null, null);
+        }
+    }
 
     /** Règles servies avec la manche ; questionSeconds : temps par question du quiz d'un défi (EVO-161), sinon null. */
     public record RulesView(int maxScore, int perCorrect, int perWrong, Integer attempts, Integer timeLimitSeconds,
@@ -286,6 +340,22 @@ final class GameRules {
         if (MYSTERY.equals(value)) throw HttpError.badRequest("Le mot mystère se joue depuis sa page, une fois par jour.");
         if (value == null || !ROUND_GAMES.contains(value)) throw HttpError.badRequest("Jeu inconnu.");
         return value;
+    }
+
+    /**
+     * EVO-147 : taille demandée d'une manche de Paires cachées (pairs) : 6 par défaut, 6, 8 ou 10 ; 400 pour une autre
+     * valeur ou pour un autre jeu.
+     */
+    static int memoryPairs(String game, Integer pairs) {
+        if (pairs == null) return MEMORY_PAIRS;
+        if (!MEMORY.equals(game)) throw HttpError.badRequest("pairs ne sert qu’à Paires cachées.");
+        if (!MEMORY_SIZES.contains(pairs)) throw HttpError.badRequest("Paires cachées : 6, 8 ou 10 paires.");
+        return pairs;
+    }
+
+    /** EVO-147 : 409 d'une taille de Paires cachées que les mots disponibles ne permettent pas. */
+    static String memoryLacking(int pairs) {
+        return "Pas encore assez de mots différents pour " + pairs + " paires : choisissez moins de paires.";
     }
 
     static boolean timed(String game) {
@@ -326,7 +396,8 @@ final class GameRules {
     static RulesView rules(String game, int items) {
         return switch (game) {
             case SPEED, ARTICLES -> new RulesView(10 * items, 10, -5, null, TIMED_SECONDS);
-            case MEMORY -> new RulesView(100 * Math.max(0, items / 2), 100, -10, null, null);
+            // EVO-147 : 100 par paire, −10 par coup manqué, puis ramené à six paires : 600 au plus, quelle que soit la taille.
+            case MEMORY -> new RulesView(100 * MEMORY_PAIRS, 100, -10, null, null);
             case SENTENCE -> new RulesView(20 * items, 20, 0, SENTENCE_ATTEMPTS, null);
             case TYPING -> new RulesView(10 * items, 10, 0, null, null);
             case MYSTERY -> new RulesView(600, 100, 0, MysteryRules.MAX_TRIES, null);
@@ -349,8 +420,10 @@ final class GameRules {
     /** Vue du joueur d'un élément. */
     static ItemView view(String game, Item item) {
         return switch (game) {
+            // EVO-147 : pluriel de la tuile allemande (montré à la fin) ; le son s'ajoute au service de la manche.
             case MEMORY -> new ItemView(item.id(), item.word(), "de".equals(item.lang()) ? item.article() : null, null,
-                    "fr".equals(item.lang()) ? item.translationEn() : null, item.lang(), item.pair(), null);
+                    "fr".equals(item.lang()) ? item.translationEn() : null, item.lang(), item.pair(), null, null, null, null,
+                    null, null, "de".equals(item.lang()) ? item.plural() : null, null);
             case ARTICLES -> new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null, null);
             case SENTENCE -> {
                 List<Token> tokens = new ArrayList<>();
@@ -517,22 +590,47 @@ final class GameRules {
     }
 
     /**
-     * Paires rejouées : les retournements forment des coups de deux tuiles distinctes encore cachées (un retournement
-     * invalide est ignoré) ; un coup qui réunit les deux tuiles d'une paire la trouve. Trop rapide : moins de 250 ms entre
-     * deux coups.
+     * Partie de Paires cachées rejouée : paires trouvées (dans l'ordre), coups (vrai : la paire est trouvée), instants
+     * des coups et coups de pouce pris (EVO-147).
      */
-    static Outcome memory(List<Item> tiles, List<Answer> flips, long durationMs, Set<String> flags) {
+    record MemoryReplay(Set<String> found, List<Boolean> moves, List<Long> moveTimes, int hints) {
+        /** Paires trouvées d'affilée à la fin du journal. */
+        int foundStreak() {
+            int streak = 0;
+            for (int index = moves.size() - 1; index >= 0 && moves.get(index); index--) streak++;
+            return streak;
+        }
+    }
+
+    /**
+     * Paires rejouées : les retournements forment des coups de deux tuiles distinctes encore cachées (un retournement
+     * invalide est ignoré) ; un coup qui réunit les deux tuiles d'une paire la trouve. EVO-147 : un retournement « hint »
+     * est un coup de pouce, offert après trois coups manqués d'affilée (depuis la dernière paire trouvée ou le dernier coup
+     * de pouce) tant qu'il reste une paire ; ailleurs il est ignoré. Il ne compte pas comme un coup et laisse la carte
+     * déjà retournée ouverte.
+     */
+    static MemoryReplay memoryReplay(List<Item> tiles, List<Answer> flips) {
         Map<String, Item> byId = new HashMap<>();
         tiles.forEach(tile -> byId.put(tile.id(), tile));
+        long allPairs = tiles.stream().map(Item::pair).distinct().count();
         Set<String> found = new LinkedHashSet<>();
         Set<String> matched = new HashSet<>();
-        int moves = 0;
-        String first = null;
+        List<Boolean> moves = new ArrayList<>();
         List<Long> moveTimes = new ArrayList<>();
+        int hints = 0;
+        int missed = 0;
+        String first = null;
         int count = 0;
         for (Answer flip : flips == null ? List.<Answer>of() : flips) {
             if (++count > MAX_ANSWERS) throw HttpError.badRequest("Trop de réponses pour cette manche.");
             if (flip == null || flip.itemId() == null) continue;
+            if (MEMORY_HINT.equals(flip.itemId())) {
+                if (missed >= MEMORY_HINT_AFTER && found.size() < allPairs) {
+                    hints++;
+                    missed = 0;
+                }
+                continue;
+            }
             Item tile = byId.get(flip.itemId());
             if (tile == null || matched.contains(tile.id())) continue;
             if (first == null) {
@@ -540,24 +638,48 @@ final class GameRules {
                 continue;
             }
             if (first.equals(tile.id())) continue;
-            moves++;
             moveTimes.add(flip.atMs() == null ? 0 : Math.max(0, flip.atMs()));
             Item other = byId.get(first);
-            if (other.pair() != null && other.pair().equals(tile.pair())) {
+            boolean pair = other.pair() != null && other.pair().equals(tile.pair());
+            if (pair) {
                 matched.add(other.id());
                 matched.add(tile.id());
                 found.add(tile.pair());
             }
+            moves.add(pair);
+            missed = pair ? 0 : missed + 1;
             first = null;
         }
+        return new MemoryReplay(found, List.copyOf(moves), List.copyOf(moveTimes), hints);
+    }
+
+    /**
+     * Score de Paires cachées : {@code max(0, 100·paires − 10·(coups − paires) − 20·coups de pouce − ⌊s/2⌋)}, ramené à six
+     * paires (× 6 / paires du plateau, arrondi vers le bas) : 600 au plus pour 6, 8 ou 10 paires, records et classements
+     * comparables (EVO-147). Six paires : le barème d'avant, inchangé.
+     */
+    static int memoryScore(int pairs, int found, int moves, int hints, long durationMs) {
+        long raw = Math.max(0L, 100L * found - 10L * (moves - found) - (long) MEMORY_HINT_COST * hints - durationMs / 2000);
+        return pairs <= 0 ? 0 : (int) (raw * MEMORY_PAIRS / pairs);
+    }
+
+    /**
+     * Paires rejouées ({@link #memoryReplay}) et notées ({@link #memoryScore}). Trop rapide : moins de 250 ms entre deux
+     * coups.
+     */
+    static Outcome memory(List<Item> tiles, List<Answer> flips, long durationMs, Set<String> flags) {
+        MemoryReplay replay = memoryReplay(tiles, flips);
+        List<Long> moveTimes = new ArrayList<>(replay.moveTimes());
         moveTimes.sort(Long::compare);
         tooFast(moveTimes, flags);
-        int pairs = found.size();
-        int score = Math.max(0, 100 * pairs - 10 * (moves - pairs) - (int) (durationMs / 2000));
         Set<String> allPairs = new LinkedHashSet<>();
         tiles.forEach(tile -> allPairs.add(tile.pair()));
-        List<Detail> details = allPairs.stream().map(pair -> new Detail(pair, found.contains(pair), null)).toList();
-        return new Outcome(score, 100 * allPairs.size(), pairs, allPairs.size(), durationMs, List.copyOf(flags), details);
+        int found = replay.found().size();
+        int moves = replay.moves().size();
+        int score = memoryScore(allPairs.size(), found, moves, replay.hints(), durationMs);
+        List<Detail> details = allPairs.stream().map(pair -> new Detail(pair, replay.found().contains(pair), null)).toList();
+        return new Outcome(score, 100 * MEMORY_PAIRS, found, allPairs.size(), durationMs, List.copyOf(flags), details, moves,
+                replay.hints());
     }
 
     /**

@@ -65,7 +65,7 @@ test('Paires cachées : journal des retournements rejoué, record, défi possibl
   await tiles.nth(index(first.id)).click();
   await pause(page);
   await tiles.nth(index(other.id)).click();
-  await expect(page.locator('.gm-tile.is-wrong')).toHaveCount(2);
+  await expect(page.locator('.gm-mem-card.is-wrong')).toHaveCount(2);
   await page.waitForTimeout(1000);
   for (const pair of [...new Set(round.items.map((item) => item.pair))]) {
     const [a, b] = round.items.filter((item) => item.pair === pair);
@@ -76,7 +76,7 @@ test('Paires cachées : journal des retournements rejoué, record, défi possibl
   }
   await expect(page.getByRole('heading', { name: 'Paires cachées : partie terminée' })).toBeVisible();
   await expect(page.getByText('Nouveau record !')).toBeVisible();
-  await expect(page.getByText('6 sur 6 réussis')).toBeVisible();
+  await expect(page.getByText('6 paires sur 6 en 7 coups')).toBeVisible();
   const best = (await games(page)).bests.find((item) => item.game === 'memory' && item.learnerId === '00000000-0000-4000-8000-000000000105');
   // 6 paires, 7 coups : 600 − 10 − ⌊secondes/2⌋.
   expect(best?.score).toBeGreaterThan(560);
