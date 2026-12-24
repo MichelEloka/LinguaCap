@@ -7339,6 +7339,30 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     '10 par bonne réponse, −5 par erreur, une réponse par nom, réponses tardives ignorées');
   assert.ok(articlesResult.flags.includes('late') && !articlesResult.flags.includes('too_fast'));
 
+  // EVO-147 : article vérifié à chaque réponse, sur une manche à part abandonnée ensuite (ni score, ni record, ni
+  // historique, ni classement : les décomptes de Kim plus bas ne changent pas).
+  const checkedRound = await start(kim, 'articles');
+  const checkedNouns = keyOf(checkedRound.id);
+  const verdict = (noun, choice, status = 200, extra = {}) => post(`/learning/games/rounds/${checkedRound.id}/answers`, kim.token,
+    { itemId: noun.id, choice, ...extra }, status);
+  const rightVerdict = await verdict(checkedNouns[0], checkedNouns[0].article, 200, { atMs: 400 });
+  assert.deepEqual([rightVerdict.correct, rightVerdict.attemptsLeft, rightVerdict.solution, rightVerdict.correctIds],
+    [true, 0, `${checkedNouns[0].article} ${checkedNouns[0].word}`, [checkedNouns[0].article]], 'Bon article : verdict tout de suite');
+  await verdict(checkedNouns[0], checkedNouns[0].article, 409, { atMs: 600 });
+  await verdict(checkedNouns[1], 'den', 400, { atMs: 800 });
+  await verdict({ id: 'inconnu' }, 'der', 404, { atMs: 800 });
+  const wrongVerdict = await verdict(checkedNouns[1], other(checkedNouns[1].article), 200, { atMs: 1_000 });
+  assert.deepEqual([wrongVerdict.correct, wrongVerdict.attemptsLeft, wrongVerdict.solution],
+    [false, 1, `${checkedNouns[1].article} ${checkedNouns[1].word}`], 'Nom manqué : il pourra revenir');
+  await verdict(checkedNouns[1], checkedNouns[1].article, 409, { atMs: 1_200 });
+  for (const [index, noun] of checkedNouns.slice(2, 4).entries()) await verdict(noun, noun.article, 200, { atMs: 1_400 + 200 * index });
+  const backVerdict = await verdict(checkedNouns[1], checkedNouns[1].article, 200, { atMs: 2_000 });
+  assert.deepEqual([backVerdict.correct, backVerdict.attemptsLeft], [true, 0], 'Nom retrouvé après deux autres réponses');
+  await verdict(checkedNouns[1], checkedNouns[1].article, 409, { atMs: 2_200 });
+  localSql(local.container, `update learning.game_rounds set started_at = now() - interval '70 seconds' where id = '${checkedRound.id}';`);
+  await verdict(checkedNouns[4], checkedNouns[4].article, 409);
+  assert.equal(await post(`/learning/games/rounds/${checkedRound.id}/abandon`, kim.token, {}, 204), null);
+
   // Phrase en désordre : chaque phrase vérifiée par le serveur ; la première au second essai (10), les autres au premier (20).
   const sentenceStart = Date.now();
   const sentence = await start(kim, 'sentence');

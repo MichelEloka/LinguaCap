@@ -5281,12 +5281,38 @@
       "area": "jeux",
       "title": "Jouer à Der, die, das chrono",
       "where": "/espace/jeux/der-die-das",
+      "condition": "élève qui a vu au moins dix noms dans ses cours (sinon « Terminez quelques leçons pour débloquer ce jeu. »)",
       "steps": [
         "Cliquer « Commencer ».",
-        "Répondre avec les boutons der, die, das ou les touches 1, 2, 3 pendant 60 secondes.",
-        "Lire les corrections à la fin."
+        "Répondre juste à quelques noms avec les boutons der, die, das, puis se tromper exprès sur un nom.",
+        "Continuer quelques noms : le nom manqué revient avec « Deuxième chance · +5 » ; donner cette fois le bon article.",
+        "Laisser le temps s’écouler, ou répondre jusqu’au bout, puis lire la fin."
       ],
-      "expected": "L’article n’est jamais montré pendant la partie ; à la fin, le score (+10, −5) et la liste des corrections s’affichent."
+      "expected": "Le nom s’affiche en grand avec sa traduction, sans son article ; chaque réponse donne aussitôt un verdict discret (« +10 », ou « −5 » avec le bon article en couleur) sans arrêter le jeu ; les compteurs points, justes, erreurs et « d’affilée » suivent ; la barre du temps et le chrono passent au rouge dans les dix dernières secondes ; le nom retrouvé rend « retrouvé · +5 ». À la fin : le score sur 400 points (avec « Nouveau record ! » la première fois), « Meilleure série : … d’affilée », puis « Les noms de la partie », erreurs d’abord sous « À revoir » (votre réponse barrée, « Retrouvé ensuite : +5 », règle du genre quand il y en a une sûre), puis « Justes du premier coup » ; chaque nom avec son article en couleur, son pluriel et sa traduction, et un bouton « Écouter » quand un son est disponible."
+    },
+    {
+      "id": "learner.jeux.der-die-das-clavier",
+      "area": "jeux",
+      "title": "Der, die, das chrono au clavier et avec un lecteur d’écran",
+      "where": "/espace/jeux/der-die-das",
+      "steps": [
+        "Cliquer « Commencer », puis répondre avec les touches 1, 2, 3 (rangée du haut ou pavé numérique, aussi sur un clavier AZERTY sans Maj).",
+        "Répondre ensuite avec les flèches gauche (der), bas (die) et droite (das).",
+        "Rejouer avec un lecteur d’écran (NVDA, VoiceOver ou TalkBack) et écouter les annonces."
+      ],
+      "expected": "Les trois boutons ne bougent jamais et montrent leur touche (pas sur un écran tactile) ; le bouton de la touche appuyée s’enfonce un instant ; avec Tab, le contour du bouton atteint est bien visible ; le lecteur d’écran annonce chaque nom et sa traduction, puis « Juste. » ou « Faux, c’est die Lampe. », et « Deuxième chance » au retour d’un nom manqué ; avec « Réduire les animations » du système, rien ne bouge ni ne clignote."
+    },
+    {
+      "id": "learner.jeux.der-die-das-fin",
+      "area": "jeux",
+      "title": "Der, die, das chrono : longue liste de fin, tout le niveau et défi du jour",
+      "where": "/espace/jeux/niveau/der-die-das",
+      "steps": [
+        "Cliquer « Commencer » sur « Der, die, das chrono · tout le niveau » et répondre aux trente noms en faisant quelques erreurs.",
+        "À la fin, cliquer « Afficher » à droite de « Justes du premier coup », puis « Masquer ».",
+        "Relever le défi du jour quand il porte sur Der, die, das chrono, et comparer la fin."
+      ],
+      "expected": "Les erreurs restent en tête de la liste ; les noms justes se replient derrière « Afficher » quand il y en a plus de huit et au moins une erreur, et s’ouvrent sans recharger la page ; le score est sur 300 points pour tout le niveau ; la même liste des noms suit le score du défi du jour, avec le classement de l’école et « Meilleure série »."
     },
     {
       "id": "learner.jeux.phrase",
