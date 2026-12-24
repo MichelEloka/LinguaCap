@@ -24,7 +24,7 @@ import './daily.css';
 /** Contenu d'une manche normale tirée du niveau (LevelDraws, longueur normale). */
 const levelContent: Record<RoundGameId, string> = {
   memory: 'Des paires mot allemand et traduction, tirées de tous les cours du niveau : 6, 8 ou 10 paires, au choix.',
-  articles: 'Soixante secondes pour donner l’article de trente noms du niveau ; un nom manqué revient un peu plus loin.',
+  articles: 'Soixante secondes pour donner l’article de quarante noms du niveau, comme en partie seule ; un nom manqué revient un peu plus loin.',
   sentence: 'Cinq phrases des cours et des exercices du niveau à remettre dans l’ordre.',
   match: 'Dix mots du niveau à relier à leur traduction.',
   typing: 'Dix mots du niveau à écrire en allemand.',
@@ -74,7 +74,8 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }}
+    // EVO-147 : « Rejouer » relance aussitôt une manche du niveau (même taille de Paires cachées), comme partout.
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); void begin(); }}
       details={<RoundCorrections token={token} round={round} result={result} />} />;
   }
   if (phase === 'playing' && round) {
@@ -90,7 +91,7 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
     <section className="gm-shell" aria-labelledby="gm-level-title">
       <div className="gm-shell-head">
         <div><p className="eyebrow">{level ? `Jeux · tout le niveau ${level.levelCode}` : 'Jeux · tout le niveau'}</p><h1 id="gm-level-title">{label}</h1></div>
-        <Link className="btn btn-ghost btn-sm" to={gamesHref}>Tous les jeux</Link>
+        <Link className="btn btn-ghost btn-sm gm-all" to={gamesHref}>Tous les jeux</Link>
       </div>
       <div className="gm-stage gm-ready">
         <span className="gm-card-icon" aria-hidden="true"><BookOpenCheck size={22} /></span>

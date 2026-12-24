@@ -12,6 +12,7 @@
  * Ce module ne contient que des types, des libellés et de petites aides d'appel.
  */
 import { requestApi } from './api';
+import { activeLocale } from '../i18n/locale';
 import type { LexiconAudio } from './v4';
 
 /** EVO-158 : jeux de classement (Genre avancé, Pluriels, Prépositions et cas, Verbes). */
@@ -281,7 +282,7 @@ export const gameLabels: Record<PlayedGameId, { label: string; description: stri
   typing: { label: 'Écrire le mot', description: 'Lisez la traduction et écrivez le mot allemand, avec son article pour un nom.' },
   listening: { label: 'Écoute', description: 'Écoutez le mot allemand et choisissez sa traduction parmi quatre.' },
   speed: { label: 'Contre-la-montre', description: 'Vrai ou faux : le mot et la traduction vont-ils ensemble ? Soixante secondes.' },
-  genders: { label: 'Genre avancé', description: 'Der, die ou das d’après la terminaison, le dernier mot d’un nom composé ou le sens : la règle après chaque réponse.' },
+  genders: { label: 'Genre avancé', description: 'Der, die ou das d’après la terminaison, le dernier mot d’un nom composé ou le sens.' },
   plurals: { label: 'Pluriels', description: 'Rangez chaque nom d’après son pluriel : ‑e, ‑er, ‑n ou ‑en, ‑s, avec ou sans inflexion, ou sans terminaison.' },
   cases: { label: 'Prépositions et cas', description: 'Accusatif, datif ou génitif : rangez les prépositions et les groupes des phrases du cours selon leur cas.' },
   verbs: { label: 'Verbes', description: 'Séparable ou non, parfait avec haben ou sein, fort, faible ou mixte : rangez chaque verbe du cours.' },
@@ -324,7 +325,9 @@ export const cardKeyGame = (key: string | null): RoundGameId | null =>
 export const slugGame = (slug: string | undefined): GameId | null =>
   (Object.entries(gameSlugs).find(([, value]) => value === slug)?.[0] as GameId | undefined) ?? null;
 
-export const scoreText = (score: number) => `${score} ${score > 1 ? 'points' : 'point'}`;
+/** « point » ou « points » : singulier jusqu'à 1 en français, pour 1 seulement en anglais (« 0 points »). */
+export const pointWord = (score: number) => ((activeLocale() === 'en' ? score === 1 : score <= 1) ? 'point' : 'points');
+export const scoreText = (score: number) => `${score} ${pointWord(score)}`;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Appels

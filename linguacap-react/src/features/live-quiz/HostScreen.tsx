@@ -301,7 +301,7 @@ export function HostScreen({ token }: { token: string }) {
               .map((player) => (
                 <li key={player.playerId} className={player.removed ? 'is-removed' : ''}>
                   <span className="lq-roster-rank">{player.removed ? '—' : rankText(player.rank)}</span>
-                  <span className="lq-roster-name">{player.name}<small>{player.removed ? 'Retiré' : pointsText(player.score)}</small></span>
+                  <span className="lq-roster-name">{player.name}<small>{player.removed ? 'Retiré de la partie' : pointsText(player.score)}</small></span>
                   {control && !player.removed && !isEnded(view.status) && (
                     <button type="button" className="btn btn-ghost btn-sm" disabled={busy} aria-label={`Retirer ${player.name}`}
                       onClick={() => act(() => removeLivePlayer(token, gameId, player.playerId))}>
@@ -400,7 +400,7 @@ export function ResultsDrawer({ results, onClose }: { results: LiveResults; onCl
                     const row = marks?.get(player.playerId) ?? [];
                     return (
                       <tr key={player.playerId} className={player.removed ? 'is-removed' : ''}>
-                        <td>{player.removed ? 'Retiré' : rankText(player.rank)}</td><td>{player.name}</td>
+                        <td>{player.removed ? 'Retiré de la partie' : rankText(player.rank)}</td><td>{player.name}</td>
                         <td>{player.score.toLocaleString('fr-FR')}</td><td>{player.correct} / {results.questionCount}</td>
                         {marks && (
                           <>

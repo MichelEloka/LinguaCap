@@ -179,12 +179,7 @@
   .mw-key.is-correct:hover { background: var(--brand-50); }
   .mw-key.is-absent:hover { background: var(--sunken); }
   .mw-key.is-submit:hover { background: var(--brand); }
-  /* Partie en cours : la barre du bas s'efface (le clavier du jeu prend sa place) ; elle revient à la fin. */
-  .ws:has(.mw.is-playing) .ws-tabbar { display: none; }
-  .ws:has(.mw.is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
   .mw-board { --mw-max: min(3.4rem, max(2.3rem, calc((100dvh - 31.5rem) / 6.5))); }
-  /* Le bouton de retour de la barre du haut mène déjà à l'accueil des jeux. */
-  .mw .mw-all { display: none; }
 }
 
 /* Téléphone : grille et clavier d'un bord à l'autre, numéros des essais masqués (lus par les lecteurs d'écran). */

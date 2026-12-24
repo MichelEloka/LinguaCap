@@ -30,7 +30,7 @@ import { gameCard, gameEntries, reviewLiveAnswers } from './mock-cards';
 import { gameClasses } from './mock-classes';
 import { gameSchoolOf } from './mock-schools';
 import { notify } from './mock-exchanges';
-import { checkTyped, cleanTyped, typable, typingPoints, type TypedVerdict } from '../features/cards/card-games';
+import { checkTyped, cleanTyped, closeMeanings, typable, typingPoints, type TypedVerdict } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
   GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterGameId, LetterProposal, LetterStatus, MysteryEntry, MysteryRejected, MysteryState, MysteryStats, PlayedGameId,
@@ -1606,12 +1606,14 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
   let items: ItemRec[] | null;
   if (body.source !== undefined && body.source !== null && body.source !== 'level') throw invalid('source : « level » ou rien.');
   if (body.source === 'level') {
-    // EVO-157 : tout le niveau en cours (réservoir de ses cours publiés), longueur normale.
+    // EVO-157 : tout le niveau en cours (réservoir de ses cours publiés), longueur de la partie seule (EVO-147 : Der,
+    // die, das chrono en 40 noms au plus, comme LevelDraws.soloDraw).
     if (Array.isArray(body.cardIds) && body.cardIds.length) throw invalid('cardIds ne sert qu’aux jeux de cartes du jour.');
     const levelCode = learnerLevel(actor);
     if (!levelCode) throw conflict('Choisissez d’abord votre niveau (votre parcours) pour jouer sur tout le niveau.');
     const pool = await levelEntries(request, levelCode);
-    items = game === 'memory' ? memoryItems(pool, next, pairs) : levelDraw(game, 'normal', pool, next);
+    items = game === 'memory' ? memoryItems(pool, next, pairs)
+      : levelDraw(game, game === 'articles' ? 'long' : 'normal', pool, next);
     if (!items && game === 'memory' && pairs > 6 && memoryItems(pool, random(0)) !== null) throw conflict(memoryLacking(pairs));
     if (!items) throw conflict(`Les cours du niveau ${levelCode} n’ont pas encore assez de mots pour ce jeu : choisissez-en un autre.`);
   } else if (['match', 'typing', 'listening', 'speed'].includes(game)) {
@@ -1806,8 +1808,16 @@ function finish({ actor, params, body }: Context): GameResult {
     const right = new Map(outcome.details.map((detail) => [detail.itemId, detail.correct]));
     // EVO-147 (LiveRaceReviews.grade) : Écrire le mot presque juste ou avec l'indice (moins de 10 points) → « Difficile ».
     const hard = new Set(outcome.details.filter((detail) => round.game === 'typing' && detail.correct && (detail.points ?? 10) < 10).map((detail) => detail.itemId));
+    const kept = keptAnswers(round, answers);
+    // EVO-147 (LiveRaceReviews.verdicts) : Relier les mots, une carte dont la traduction a d'abord été donnée à tort à un
+    // autre mot (confondue), reliée juste ensuite → « Difficile », comme en solo.
+    if (round.game === 'match') {
+      for (const answer of kept) {
+        if (typeof answer.answer === 'string' && answer.answer !== answer.itemId && !right.get(answer.itemId) && right.get(answer.answer)) hard.add(answer.answer);
+      }
+    }
     const sources = new Map(round.items.map((item) => [item.id, item.source]));
-    reviewLiveAnswers(actor.id, round.game, round.id, keptAnswers(round, answers).map((answer) => ({ source: sources.get(answer.itemId), correct: right.get(answer.itemId) ?? false,
+    reviewLiveAnswers(actor.id, round.game, round.id, kept.map((answer) => ({ source: sources.get(answer.itemId), correct: right.get(answer.itemId) ?? false,
       ...(hard.has(answer.itemId) ? { grade: 'hard' as const } : {}) })));
   }
   return result;
@@ -1844,15 +1854,21 @@ function history({ actor, query }: Context) {
 type MysteryArticle = 'der' | 'die' | 'das';
 interface MysteryCandidate { ref: string; word: string; article: MysteryArticle | null; translation: string; partOfSpeech: string | null }
 /** Liste A1 de repli (mots courants, rédigés pour LinguaKlar), la même que le service : aucun homographe. */
-const FALLBACK: MysteryCandidate[] = ([
-  ['haus', 'das', 'la maison'], ['hund', 'der', 'le chien'], ['katze', 'die', 'le chat'], ['tisch', 'der', 'la table'],
-  ['buch', 'das', 'le livre'], ['apfel', 'der', 'la pomme'], ['brot', 'das', 'le pain'], ['wasser', 'das', 'l’eau'],
-  ['schule', 'die', 'l’école'], ['stadt', 'die', 'la ville'], ['freund', 'der', 'l’ami'], ['bahnhof', 'der', 'la gare'],
-  ['milch', 'die', 'le lait'], ['garten', 'der', 'le jardin'], ['straße', 'die', 'la rue'], ['fenster', 'das', 'la fenêtre'],
-  ['zimmer', 'das', 'la chambre'], ['kaffee', 'der', 'le café'], ['blume', 'die', 'la fleur'],
-] as [string, MysteryArticle, string][]).map(([word, article, translation]) => ({
-  ref: `builtin/${word.replace('ß', 'ss')}`, word, article, translation, partOfSpeech: null,
+const FALLBACK_LIST: [string, MysteryArticle, string, string][] = [
+  ['haus', 'das', 'la maison', 'the house'], ['hund', 'der', 'le chien', 'the dog'], ['katze', 'die', 'le chat', 'the cat'],
+  ['tisch', 'der', 'la table', 'the table'], ['buch', 'das', 'le livre', 'the book'], ['apfel', 'der', 'la pomme', 'the apple'],
+  ['brot', 'das', 'le pain', 'the bread'], ['wasser', 'das', 'l’eau', 'the water'], ['schule', 'die', 'l’école', 'the school'],
+  ['stadt', 'die', 'la ville', 'the town'], ['freund', 'der', 'l’ami', 'the friend'], ['bahnhof', 'der', 'la gare', 'the station'],
+  ['milch', 'die', 'le lait', 'the milk'], ['garten', 'der', 'le jardin', 'the garden'], ['straße', 'die', 'la rue', 'the street'],
+  ['fenster', 'das', 'la fenêtre', 'the window'], ['zimmer', 'das', 'la chambre', 'the room'], ['kaffee', 'der', 'le café', 'the coffee'],
+  ['blume', 'die', 'la fleur', 'the flower'],
+];
+const fallbackRef = (word: string) => `builtin/${word.replace('ß', 'ss')}`;
+const FALLBACK: MysteryCandidate[] = FALLBACK_LIST.map(([word, article, translation]) => ({
+  ref: fallbackRef(word), word, article, translation, partOfSpeech: null,
 }));
+/** EVO-147 : traduction anglaise des mots de la liste fixe (MysteryRules.FALLBACK_EN). */
+const FALLBACK_EN = new Map(FALLBACK_LIST.map(([word, , , english]) => [fallbackRef(word), english]));
 const WORD = /^[a-zäöüß]{4,8}$/;
 const MYSTERY_TRIES = 6;
 const HINT_AFTER = 3;
@@ -2008,7 +2024,7 @@ async function mysteryEntryOf(actor: UserRec, request: Context['request'], word:
     return !clean || clean.includes('(') || clean === '-' || clean === '–' || clean.includes(' ') ? null : clean;
   };
   if (!own && !row) {
-    return { word: display, article: word.article, plural: null, partOfSpeech: word.article ? 'noun' : null, translation: word.translation, translationEn: null, example: null, audio: null };
+    return { word: display, article: word.article, plural: null, partOfSpeech: word.article ? 'noun' : null, translation: word.translation, translationEn: (word.ref ? FALLBACK_EN.get(word.ref) : null) ?? null, example: null, audio: null };
   }
   return {
     word: bareMystery(own?.word ?? row?.word) ?? display, article: word.article, plural: plural(own?.plural ?? row?.plural),
@@ -2762,30 +2778,36 @@ export function levelDraw(game: RoundGameId, length: DrawLength, entries: Entry[
 
 /**
  * Quiz court d'un défi (comme Évaluations `live/questions`) : questions à choix rédigées à partir du lexique du niveau,
- * sens d'un mot et article d'un nom en alternance, explication comprise ; null s'il y en a moins de 3.
+ * sens d'un mot et article d'un nom en alternance, explication comprise ; null s'il y en a moins de 3. EVO-147 (comme
+ * LiveSafety) : jamais deux fois la même question, ni d'intrus trop proche de la bonne réponse (`closeMeanings`).
  */
 export function levelQuizItems(entries: Entry[], count: number, next: () => number): ItemRec[] | null {
   const words = shuffle(readable(entries).filter((entry) => entry.word.length <= 40 && entry.translation.length <= 60), next);
   const german = (entry: Entry) => (entry.article ? `${entry.article} ${entry.word}` : entry.word);
   const items: ItemRec[] = [];
   const letters = ['a', 'b', 'c', 'd'];
+  const asked = new Set<string>();
   for (const [index, entry] of words.entries()) {
     if (items.length >= count) break;
     const id = `q${items.length + 1}`;
+    if (asked.has(german(entry).toLocaleLowerCase('de'))) continue;
     const explanation = `${german(entry)} : ${entry.translation}`;
     if (index % 2 === 1 && entry.article) {
       const options = ['der', 'die', 'das'].map((label, position) => ({ id: letters[position], label }));
       items.push({ id, word: `Quel est l’article de « ${entry.word} » ?`, article: null, translation: null, translationEn: null, lang: null, tokens: null,
         options, correctIds: [letters[['der', 'die', 'das'].indexOf(entry.article)]], explanation, source: entry.ref });
+      asked.add(german(entry).toLocaleLowerCase('de'));
       continue;
     }
     const others = shuffle(words.filter((other) => other !== entry && translationKey(other.translation) !== translationKey(entry.translation)
-      && (other.partOfSpeech === entry.partOfSpeech || !entry.partOfSpeech)), next).slice(0, 3);
+      && (other.partOfSpeech === entry.partOfSpeech || !entry.partOfSpeech) && !closeMeanings(entry, other)), next)
+      .filter((other, at, list) => list.slice(0, at).every((before) => !closeMeanings(before, other))).slice(0, 3);
     if (others.length < 2) continue;
     const labels = shuffle([entry.translation, ...others.map((other) => other.translation)], next);
     const options = labels.map((label, position) => ({ id: letters[position], label }));
     items.push({ id, word: `Que veut dire « ${german(entry)} » ?`, article: null, translation: null, translationEn: null, lang: null, tokens: null,
       options, correctIds: [letters[labels.indexOf(entry.translation)]], explanation, source: entry.ref });
+    asked.add(german(entry).toLocaleLowerCase('de'));
   }
   return items.length < 3 ? null : items;
 }

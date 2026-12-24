@@ -1,6 +1,6 @@
 /**
  * Corrections d'une manche jouée hors de l'écran habituel du jeu (EVO-157 tout le niveau, EVO-161 défi) : les éléments
- * manqués et la bonne réponse, douze au plus (jeux de classement EVO-158 : la forme juste). Jeux de cartes (EVO-147 :
+ * manqués et la bonne réponse, douze au plus (jeux de classement EVO-158 : la forme juste, « Écouter » sur le mot allemand). Jeux de cartes (EVO-147 :
  * Relier les mots, Contre-la-montre, Écrire le mot, Écoute) : CardWords, les mots de la partie, à revoir d'abord (article,
  * pluriel, traduction, son, traduction reliée, réponse donnée, mot écrit et l'écart, traduction choisie, carte retrouvée) ; Paires cachées (EVO-147) : MemoryPairs, la liste des paires de la partie (article,
  * pluriel, traduction, son) ; Der, die, das chrono (EVO-147) : ArticleWords, les noms de la partie, erreurs d'abord
@@ -15,6 +15,7 @@ import { ArticleWords } from './ArticlesGame';
 import { GridCorrections } from './GridBoards';
 import { LetterCorrections } from './LetterBoards';
 import { MemoryPairs } from './MemoryGame';
+import { SayWord } from './SayWord';
 import { SentenceList } from './SentenceGame';
 import { cardWordRows, CardWords } from '../cards/CardWords';
 
@@ -43,7 +44,11 @@ export function RoundCorrections({ token, round, result }: { token?: string; rou
         // Jeux de classement : « Inséparable · bezahlen », la case (française) puis la forme (allemande).
         const split = isSortGame(game) && expected ? /^(.+?) · (.+)$/.exec(expected) : null;
         return (
-          <li key={detail.itemId}><span lang={askedLang}>{asked ?? '—'}</span>
+          <li key={detail.itemId}>
+            <span className="gm-details-asked">
+              {askedLang && asked && <SayWord id={detail.itemId} word={asked} audio={detail.audio ?? null} />}
+              <span lang={askedLang} translate={askedLang ? 'no' : undefined}>{asked ?? '—'}</span>
+            </span>
             {split ? <span><span>{split[1]}</span> · <span lang="de">{split[2]}</span></span> : <span lang={expectedLang}>{expected}</span>}</li>
         );
       })}

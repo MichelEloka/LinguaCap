@@ -112,6 +112,15 @@ class MysteryRulesTest {
         assertFalse(MysteryRules.safe(new Candidate("lexicon:A1/m/x", "Kaffee", "der", " ", "noun")), "sans traduction");
         assertFalse(MysteryRules.safe(entry("Entschuldigung", "die", "noun")), "trop long");
         assertTrue(MysteryRules.FALLBACK.stream().allMatch(MysteryRules::safe), "liste fixe : que des mots sûrs");
+        // EVO-147 : chaque mot de la liste fixe a sa traduction anglaise (indice et fiche dans l'interface anglaise).
+        for (Candidate fixed : MysteryRules.FALLBACK) {
+            String english = MysteryRules.fallbackEnglish(fixed.sourceRef());
+            assertNotNull(english, fixed.sourceRef());
+            assertTrue(english.startsWith("the "), english);
+        }
+        assertEquals(MysteryRules.FALLBACK.size(), MysteryRules.FALLBACK_EN.size());
+        assertNull(MysteryRules.fallbackEnglish("lexicon:A1/m/haus"));
+        assertNull(MysteryRules.fallbackEnglish(null));
         assertEquals("Haus", MysteryRules.display("haus", "das"));
         assertEquals("Straße", MysteryRules.display("straße", "die"));
         assertEquals("kommen", MysteryRules.display("kommen", null));

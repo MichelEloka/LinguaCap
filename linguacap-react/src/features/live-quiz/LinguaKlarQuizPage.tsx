@@ -94,7 +94,7 @@ export function LinguaKlarQuizPage({ token }: { token: string }) {
         description={overview?.levelCode
           ? `Le ${scheduleDays(overview.schedule)} à ${scheduleHour(overview.schedule)}, un quiz de ${overview.schedule.questionCount} questions pour tous les élèves du niveau ${overview.levelCode}. Manqué ? Rejouez-le seul pendant ${overview.schedule.replayDays} jours.`
           : 'Des quiz ouverts à tous les élèves d’un même niveau, trois soirs par semaine.'}
-        action={<Link className="btn btn-outline" to="/espace/jeux">Tous les jeux</Link>} />
+        action={<Link className="btn btn-outline gm-all" to="/espace/jeux">Tous les jeux</Link>} />
       {problem && <p className="inline-message warning" role="alert">{problem}</p>}
       {live.loading ? <SkeletonCard lines={4} label="Chargement des quiz LinguaKlar…" /> : !overview ? (
         <div role="alert"><Callout tone="warning" title="Quiz LinguaKlar indisponibles"><p>{live.error ? errorText(live.error) : 'Réessayez dans un instant.'}</p></Callout></div>

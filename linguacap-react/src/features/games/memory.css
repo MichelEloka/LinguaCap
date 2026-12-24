@@ -87,22 +87,6 @@
 .gm-mem-sizes { width: min(100%, 32rem); text-align: left; }
 .gm-mem-sizes .kit-choices-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-/* Paires de la partie (fin) */
-.gm-mem-pairs { display: grid; gap: var(--s-2); width: min(100%, 42rem); min-width: 0; text-align: left; }
-.gm-mem-pairs h3 { margin: 0; font-size: var(--text-md); font-weight: 600; }
-.gm-mem-pairs ul { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
-.gm-mem-pairs li { display: grid; grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1fr) auto; grid-template-areas: 'listen de meaning state';
-  align-items: center; gap: .25rem var(--s-3); min-height: 3.25rem; padding: .4rem 0; border-bottom: 1px solid var(--line); }
-.gm-mem-listen { grid-area: listen; }
-.gm-mem-listen[aria-pressed='true'] { color: var(--brand-700); }
-.gm-mem-pair-de { grid-area: de; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem; min-width: 0; }
-.gm-mem-pair-de .gm-mem-article { font-size: var(--text-xs); }
-.gm-mem-pair-de strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
-.gm-mem-pair-de small { flex-basis: 100%; color: var(--muted); font-size: var(--text-sm); }
-.gm-mem-pair-meaning { grid-area: meaning; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
-.gm-mem-pair-state { grid-area: state; display: inline-flex; align-items: center; color: var(--brand); font-size: var(--text-sm); white-space: nowrap; }
-.gm-mem-pairs li.is-missed .gm-mem-pair-state { color: var(--muted); }
-
 /* Téléphones et tablettes tactiles : place prise par la barre du bas, cartes plus serrées. */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
   .gm-mem { --mem-room: calc(100dvh - 21rem); --mem-gap: var(--s-2); gap: var(--s-3); }
@@ -127,7 +111,6 @@
   .gm-mem-stat strong { font-size: 1.3rem; }
   .gm-mem-sizes .kit-choice { justify-content: center; padding: .7rem .5rem; text-align: center; }
   .gm-mem-sizes .kit-choice-check { display: none; }
-  .gm-mem-pairs li { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'listen de state' '. meaning meaning'; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -40,7 +40,6 @@
 /* Liste des mots de la fin, Écrire le mot (EVO-147) : mot écrit presque juste (droit, souligné en pointillé), écart expliqué. */
 .cg-slip-typed { color: var(--ink-2); font-weight: 600; text-decoration: underline dotted; text-underline-offset: .2em; }
 .cg-slip-note { display: block; margin-top: .1rem; color: var(--muted); }
-.gm-art-group li.is-close .gm-art-word-state { color: var(--warning-700); }
 /* Fin commune d'une partie seule (score, cartes révisées, mots) : la colonne de la séance. */
 .rc-game-end.is-common { width: min(100%, 640px); margin-inline: auto; }
 .rc-game-end.is-common .rc-recap.is-compact { border-radius: var(--r-md); }
@@ -49,11 +48,6 @@
 
 @media (hover: none) and (pointer: coarse) {
   .cg-keys, .cg-speed-choice kbd { display: none; }
-}
-/* Téléphones et tablettes tactiles : la partie prend l'écran, la barre d'onglets du bas s'efface (elle revient à la fin). */
-@media (max-width: 760px), (hover: none) and (pointer: coarse) {
-  .ws:has(:is(.cg-match, .cg-speed, .cg-type, .cg-listen).is-playing) .ws-tabbar { display: none; }
-  .ws:has(:is(.cg-match, .cg-speed, .cg-type, .cg-listen).is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 480px) {
   .cg-stats { gap: var(--s-1) var(--s-4); }

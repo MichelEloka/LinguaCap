@@ -227,6 +227,10 @@ test('invitation à une partie rapide de Paires cachées : bandeau, salle, dépa
   // Pas de bandeau d'invitation pendant la course.
   await expect(page.locator('.lq-match-banner')).toHaveCount(0);
   await page.getByRole('button', { name: 'Quitter la partie' }).click();
+  // EVO-147 : quitter se confirme, comme dans tous les jeux.
+  const leaving = page.getByRole('dialog', { name: 'Quitter la partie ?' });
+  await expect(leaving).toContainText('Les autres joueurs continuent sans vous');
+  await leaving.getByRole('button', { name: 'Quitter la partie' }).click();
   await expect(page.getByText('Vous avez quitté la partie', { exact: true })).toBeVisible();
   await expect(page.getByText('Les autres joueurs continuent : votre manche ne compte pas.')).toBeVisible();
   await expect(side).toContainText('a quitté la partie');

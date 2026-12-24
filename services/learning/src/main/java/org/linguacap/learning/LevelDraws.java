@@ -63,6 +63,15 @@ final class LevelDraws {
         };
     }
 
+    /**
+     * Manche « sur tout le niveau » (EVO-157, hors Paires cachées) : la longueur de la partie seule, pour des records
+     * comparables (EVO-147 : Der, die, das chrono en 40 noms au plus, {@link GameRules#ARTICLES_ITEMS}, tous ceux du
+     * niveau s'il en a moins, 10 au moins) ; la longueur normale pour les autres jeux ; null si le réservoir ne suffit pas.
+     */
+    static Draw soloDraw(String game, GamePools.Pool pool, Collection<GamePools.Pool> earlier, Lexicon.Extras extras, long seed) {
+        return draw(game, GameRules.ARTICLES.equals(game) ? LONG : NORMAL, pool, earlier, extras, new Random(seed));
+    }
+
     /** Tirage d'un jeu dans le réservoir ; null si le réservoir ne suffit pas pour ce jeu à cette longueur. */
     static Draw draw(String game, String length, GamePools.Pool pool, Random random) {
         return draw(game, length, pool, List.of(), random);

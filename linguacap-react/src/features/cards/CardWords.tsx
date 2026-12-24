@@ -5,7 +5,7 @@
  * erreur ce qui s'est passé : traduction reliée d'abord (Relier les mots), réponse donnée et traduction montrée
  * (Contre-la-montre), mot écrit et l'écart expliqué (Écrire le mot : un presque juste ou un mot trouvé avec l'indice est
  * aussi à revoir), traduction choisie (Écoute), carte retrouvée ou non à son retour. Même présentation que la liste de
- * Der, die, das chrono (classes `gm-art-words`, articles.css).
+ * Der, die, das chrono et Paires cachées (classes `gm-art-words`, word-list.css).
  *
  * Deux sources : une manche du serveur (tout le niveau, défi du jour, direct, corrections : `cardWordRows`) ou les cartes
  * du jour d'une partie seule (`cardWordRowsFromCards`, avec les réponses envoyées : la traduction montrée est celle de la
@@ -19,7 +19,7 @@ import type { GameAnswer, GameItem, GameResult, GameRound } from '../../integrat
 import type { GermanArticle, LexiconAudio } from '../../integration/v4';
 import { spokenWord, useWordSound, type SpokenItem } from '../games/word-sound';
 import { checkTyped, translationKey } from './card-games';
-import '../games/articles.css';
+import '../games/word-list.css';
 
 /** Au-delà, les mots justes se replient quand la partie a des erreurs. */
 const FOLD_AFTER = 8;
@@ -197,7 +197,7 @@ export function CardWords({ rows, title = 'Les mots de la partie' }: { rows: rea
                   <span className="gm-art-word-state">
                     {row.correct && row.close ? <><EqualApproximately size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Presque juste</span></>
                       : row.correct ? <><Check size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Juste</span></>
-                      : <><X size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Faux</span></>}
+                      : <><X size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Mauvaise réponse</span></>}
                   </span>
                   {more && (
                     <span className="gm-art-word-more">

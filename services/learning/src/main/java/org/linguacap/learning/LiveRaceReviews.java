@@ -23,8 +23,8 @@ import org.linguacap.learning.GameStore.RoundRow;
  * Contre-la-montre). En ligne, le tirage est commun (lexique du niveau commun, mêmes mots pour tous) : une réponse ne
  * compte comme révision que si le mot est dans le jeu de cartes de l'élève et que sa carte de la face exercée est à
  * réviser maintenant (échue, ni nouvelle ni mise de côté), une seule fois par mot et par jour (une carte sœur déjà revue
- * aujourd'hui l'exclut) ; juste → « Bien », faux → « À revoir » ; EVO-147, Écrire le mot presque juste ou avec l'indice
- * → « Difficile » (comme en solo). Une partie ne crée jamais de carte, n'avance jamais une
+ * aujourd'hui l'exclut) ; juste → « Bien », faux → « À revoir » ; EVO-147, Écrire le mot presque juste ou avec l'indice,
+ * Relier les mots juste après avoir été confondu → « Difficile » (comme en solo). Une partie ne crée jamais de carte, n'avance jamais une
  * carte qui n'est pas due et ne compte pas une manche « trop rapide ». En solo, les jeux se jouent avec les cartes du
  * jour et chaque réponse est une révision (page du jeu, comme dans « Mes cartes »).
  */
@@ -108,8 +108,7 @@ final class LiveRaceReviews {
         outcome.details().forEach(detail -> grades.put(detail.itemId(), grade(round.game(), detail)));
         List<GameRules.Answer> kept = GameRules.kept(round.game(), round.items(), answers == null ? List.of() : answers,
                 new LinkedHashSet<>());
-        List<Verdict> verdicts = kept.stream()
-                .map(answer -> new Verdict(answer.itemId(), grades.getOrDefault(answer.itemId(), AGAIN))).toList();
+        List<Verdict> verdicts = verdicts(round.game(), kept, grades);
         List<Planned> plan = plan(round.game(), verdicts, sources,
                 CardStore.cards(connection, round.learnerId(), round.languageId()),
                 reviewedToday(connection, round.learnerId(), now), now);
@@ -125,6 +124,27 @@ final class LiveRaceReviews {
             }
         }
         return reviewed;
+    }
+
+    /**
+     * Notes des réponses gardées, dans l'ordre : celle de la correction de chaque mot (sans correction : « À revoir ») ;
+     * Relier les mots (EVO-147, comme en solo) : un mot relié juste dont la traduction a d'abord été donnée à tort à un
+     * autre mot (carte confondue) → « Difficile ».
+     */
+    static List<Verdict> verdicts(String game, List<GameRules.Answer> kept, Map<String, String> grades) {
+        Set<String> confused = new HashSet<>();
+        if (GameRules.MATCH.equals(game)) {
+            for (GameRules.Answer answer : kept) {
+                String chosen = answer.answer() != null && answer.answer().isTextual() ? answer.answer().asText() : null;
+                if (chosen != null && !chosen.equals(answer.itemId()) && AGAIN.equals(grades.getOrDefault(answer.itemId(), AGAIN))) {
+                    confused.add(chosen);
+                }
+            }
+        }
+        return kept.stream().map(answer -> {
+            String grade = grades.getOrDefault(answer.itemId(), AGAIN);
+            return new Verdict(answer.itemId(), GOOD.equals(grade) && confused.contains(answer.itemId()) ? HARD : grade);
+        }).toList();
     }
 
     /**

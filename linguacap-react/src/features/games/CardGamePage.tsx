@@ -18,7 +18,7 @@ import { cardGameKeys, gameLabels, notifyGamesChanged } from '../../integration/
 import { canHear, CardGameSession, gameInfo } from '../cards/CardGames';
 import { gameCards, gameUnavailable } from '../cards/card-games';
 import { errorText, plural } from '../cards/cards-data';
-import { OtherModes } from './GameModes';
+import { ChallengeNote, OtherModes } from './GameModes';
 import '../cards/cards.css';
 import './games.css';
 
@@ -68,14 +68,14 @@ export function CardGamePage({ token, game }: { token: string; game: CardRoundGa
       <section className="gm-shell" aria-labelledby="gm-card-game-title">
         <div className="gm-shell-head">
           <div><p className="eyebrow">Jeux</p><h1 id="gm-card-game-title">{gameLabels[game].label}</h1></div>
-          <Link className="btn btn-ghost btn-sm" to="/espace/jeux">Tous les jeux</Link>
+          <Link className="btn btn-ghost btn-sm gm-all" to="/espace/jeux">Tous les jeux</Link>
         </div>
         <div className="gm-stage gm-ready">
           <span className="gm-card-icon" aria-hidden="true"><Icon size={22} /></span>
           <p>{gameInfo[key].description}</p>
           {RULES[game] && <p className="gm-hint">{RULES[game]}</p>}
           <p className="gm-hint">Seul, vous jouez avec vos cartes du jour : chaque réponse compte comme une révision.</p>
-          {challengeId && <p className="gm-hint">Vous relevez un défi : votre meilleur score compte.</p>}
+          {challengeId && <ChallengeNote token={token} challengeId={challengeId} />}
           {failure && (
             <div role="alert"><Callout tone="warning" title="Cartes indisponibles"><p>{failure}</p>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setTick((value) => value + 1)}><RotateCcw size={15} aria-hidden="true" /> Réessayer</button>

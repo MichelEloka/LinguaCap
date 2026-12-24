@@ -130,7 +130,7 @@ export function DailyChallengePage({ token }: { token: string }) {
         description={overview?.levelCode
           ? `Chaque jour à 17 h, un jeu ou un quiz court tiré des cours du niveau ${overview.levelCode}, ouvert 24 heures. Une seule partie compte pour le classement du niveau.`
           : 'Chaque jour à 17 h, un jeu ou un quiz court tiré des cours de votre niveau, ouvert 24 heures.'}
-        action={<Link className="btn btn-outline" to="/espace/jeux">Tous les jeux</Link>} />
+        action={<Link className="btn btn-outline gm-all" to="/espace/jeux">Tous les jeux</Link>} />
       {problem && <p className="inline-message warning" role="alert">{problem}</p>}
       {live.loading ? <SkeletonCard lines={4} label="Chargement des défis…" /> : !overview ? (
         <div role="alert"><Callout tone="warning" title="Défis indisponibles"><p>{live.error ? errorText(live.error) : 'Réessayez dans un instant.'}</p></Callout></div>

@@ -132,7 +132,7 @@ test('essai manqué coché mot par mot, bonne phrase et règle, indice, clavier,
   // Le premier mot à déplacer reçoit le focus.
   await expect(line(page).getByRole('button').nth(rightAt.indexOf(false))).toBeFocused();
   await verify(page);
-  await expect(page.getByText('Pas cette fois : voici la bonne phrase.')).toBeVisible();
+  await expect(page.getByText('Mauvaise réponse : voici la bonne phrase.')).toBeVisible();
   await expect(page.locator('.gm-sen-solution')).toHaveText(`La bonne phrase : ${missed.sentence}`);
   await expect(bank(page)).toHaveCount(0);
   if (missed.explanation) await expect(page.locator('.gm-sen-rule')).toContainText(`Ordre des mots${missed.explanation.split('\n')[0]}`);
@@ -375,7 +375,26 @@ test('interface en anglais : consignes, marques et annonces traduites, phrases a
   await expect(page.getByRole('list', { name: 'Your sentence' }).getByRole('button').first()).toHaveText(served[0]);
   await pause(page);
   await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(page.getByText('Not this time: here is the right sentence.')).toBeVisible();
+  await expect(page.getByText('Wrong answer: here is the right sentence.')).toBeVisible();
   await expect(page.locator('.gm-sen-solution')).toHaveText(`The right sentence: ${item.sentence}`);
   await expect(page.getByRole('button', { name: 'Next sentence' })).toBeVisible();
+
+  // EVO-147 : fin de partie en anglais : le bilan dit ce qu'il compte, jamais « item » pour « point ».
+  await page.getByRole('button', { name: 'Next sentence' }).click();
+  for (let at = 1; at < round.items.length; at++) {
+    await expect(page.getByText(`Sentence ${at + 1} of ${round.items.length}`)).toBeVisible();
+    for (let left = round.items[at].tokens.length; left > 0; left--) {
+      await page.getByRole('list', { name: 'Words to place' }).getByRole('button').first().click();
+    }
+    const onward = page.getByRole('button', { name: at === round.items.length - 1 ? 'See my score' : 'Next sentence' });
+    for (let attempt = 0; attempt < 2 && !await onward.isVisible(); attempt++) {
+      await pause(page);
+      await page.getByRole('button', { name: 'Check', exact: true }).click();
+      await expect(onward.or(page.getByText('Not yet: you have 1 try left.'))).toBeVisible();
+    }
+    await onward.click();
+  }
+  await expect(page.getByRole('heading', { name: 'Jumbled sentence: game over' })).toBeVisible();
+  await expect(page.locator('.gm-badges')).toContainText(new RegExp(`\\d of ${round.items.length} sentences correct`));
+  await expect(page.locator('.gm-over')).not.toContainText(/\bitems?\b/);
 });

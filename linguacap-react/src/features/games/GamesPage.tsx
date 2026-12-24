@@ -11,8 +11,12 @@
  * fournir (trop peu d'éléments dans ses cours publiés) n'est pas affiché. EVO-159 : « Jeux de grille » (Stadt, Land, Fluss,
  * Conjugaison, Déclinaison), même règle d'affichage. EVO-160 : « Jeux de lettres » (Moisson de mots, Mot-fleuve, Lettres
  * mêlées), sur le lexique LinguaKlar du niveau, même règle d'affichage.
+ *
+ * EVO-147 (harmonisation) : accès rapide aux familles de jeux sous le titre (pastilles qui mènent à chaque section,
+ * défilant d'un bloc sur téléphone) ; grilles équilibrées selon le nombre de cartes (trois cartes sur trois colonnes, quatre
+ * sur quatre ou deux, jamais une carte seule sur sa ligne) ; cartes plus serrées sur téléphone.
  */
-import { useEffect } from 'react';
+import { useEffect, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CaseUpper, Copy, Flame, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Puzzle, Radio, Rows3, Shuffle, Signpost, Split, Swords, Table2, Tags,
@@ -39,6 +43,20 @@ const icons: Record<GameId, LucideIcon> = {
 };
 const memoryGames: GameId[] = ['memory', 'articles', 'sentence'];
 const cardGames: GameId[] = ['match', 'typing', 'listening', 'speed'];
+
+/** Grille de cartes équilibrée selon leur nombre (games.css : `is-3`, `is-4`). */
+const gridClass = (count: number) => `gm-grid is-${Math.min(count, 4)}`;
+
+/** Accès rapide aux familles de jeux : la section s'affiche en haut de l'écran et son titre prend le focus. */
+function jump(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  const heading = document.getElementById(id);
+  if (!heading) return;
+  event.preventDefault();
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (heading.closest('section') ?? heading).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
+}
 
 function GameCard({ summary, live = true }: { summary: GameSummary; live?: boolean }) {
   const Icon = icons[summary.game];
@@ -133,6 +151,15 @@ export function GamesPage({ token }: { token: string }) {
         <div role="alert"><Callout tone="warning" title="Jeux indisponibles"><p>{live.error ? errorText(live.error) : 'Réessayez dans un instant.'}</p></Callout></div>
       ) : (
         <>
+          <nav className="gm-jump" aria-label="Familles de jeux">
+            {[
+              ['gm-level-games', 'Avec votre niveau'], ['gm-memory-games', 'Jeux de mémoire'],
+              ...(sortGames.length ? [['gm-sort-games', 'Jeux de classement']] : []), ...(gridGames.length ? [['gm-grid-games', 'Jeux de grille']] : []),
+              ...(letterGames.length ? [['gm-letter-games', 'Jeux de lettres']] : []), ['gm-card-games', 'Avec vos cartes du jour'],
+              ...(overview.level?.games.length ? [['gm-level-pool', `Tout le niveau ${overview.level.levelCode}`]] : []),
+            ].map(([id, label]) => <a key={id} href={`#${id}`} onClick={(event) => jump(event, id)}>{label}</a>)}
+          </nav>
+
           <MysteryHero mystery={mystery} />
 
           <div className="gm-strip">
@@ -145,9 +172,9 @@ export function GamesPage({ token }: { token: string }) {
           <JoinQuizCard token={token} />
 
           {/* EVO-140/141 : jouer avec les élèves du même niveau, sans professeur. */}
-          <section className="gm-section" aria-labelledby="gm-level-games">
+          <section className="gm-section gm-family" aria-labelledby="gm-level-games">
             <h2 id="gm-level-games">Avec les élèves de votre niveau</h2>
-            <div className="gm-grid">
+            <div className={gridClass(3)}>
               {/* EVO-161 : défi LinguaKlar du jour. */}
               <DailyChallengeCard token={token} />
               <article className="gm-card" aria-labelledby="gm-card-linguaklar">
@@ -169,15 +196,15 @@ export function GamesPage({ token }: { token: string }) {
             </div>
           </section>
 
-          <section className="gm-section" aria-labelledby="gm-memory-games">
+          <section className="gm-section gm-family" aria-labelledby="gm-memory-games">
             <h2 id="gm-memory-games">Jeux de mémoire</h2>
-            <div className="gm-grid">{memoryGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
+            <div className={gridClass(memoryGames.filter((game) => byGame.has(game)).length)}>{memoryGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
           </section>
           {sortGames.length > 0 && (
-            <section className="gm-section" aria-labelledby="gm-sort-games">
+            <section className="gm-section gm-family" aria-labelledby="gm-sort-games">
               <h2 id="gm-sort-games">Jeux de classement</h2>
               <p className="gm-muted">Rangez chaque mot de vos cours dans la bonne case : genre, pluriel, cas ou type de verbe. La règle s’affiche après chaque réponse.</p>
-              <div className="gm-grid">
+              <div className={gridClass(sortGames.filter((game) => byGame.has(game)).length)}>
                 {sortGames.map((game) => byGame.get(game) && (
                   <GameCard key={game} summary={byGame.get(game) as GameSummary} live={levelGames.includes(game)} />
                 ))}
@@ -185,10 +212,10 @@ export function GamesPage({ token }: { token: string }) {
             </section>
           )}
           {gridGames.length > 0 && (
-            <section className="gm-section" aria-labelledby="gm-grid-games">
+            <section className="gm-section gm-family" aria-labelledby="gm-grid-games">
               <h2 id="gm-grid-games">Jeux de grille</h2>
-              <p className="gm-muted">Écrivez vous-même les mots et les formes : un mot par thème de vos cours, ou les cases d’un tableau de conjugaison et de déclinaison, corrigées case par case.</p>
-              <div className="gm-grid">
+              <p className="gm-muted">Écrivez vous-même les mots et les formes : un mot par thème de vos cours, ou les cases d’un tableau, corrigées une à une.</p>
+              <div className={gridClass(gridGames.filter((game) => byGame.has(game)).length)}>
                 {gridGames.map((game) => byGame.get(game) && (
                   <GameCard key={game} summary={byGame.get(game) as GameSummary} live={levelGames.includes(game)} />
                 ))}
@@ -196,20 +223,20 @@ export function GamesPage({ token }: { token: string }) {
             </section>
           )}
           {letterGames.length > 0 && (
-            <section className="gm-section" aria-labelledby="gm-letter-games">
+            <section className="gm-section gm-family" aria-labelledby="gm-letter-games">
               <h2 id="gm-letter-games">Jeux de lettres</h2>
               <p className="gm-muted">Des lettres tirées des mots de vos cours : trouvez le plus de mots, le plus long ou le mot caché. Un mot refusé qui existe vraiment ? Signalez-le à la fin de la partie.</p>
-              <div className="gm-grid">
+              <div className={gridClass(letterGames.filter((game) => byGame.has(game)).length)}>
                 {letterGames.map((game) => byGame.get(game) && (
                   <GameCard key={game} summary={byGame.get(game) as GameSummary} live={levelGames.includes(game)} />
                 ))}
               </div>
             </section>
           )}
-          <section className="gm-section" aria-labelledby="gm-card-games">
+          <section className="gm-section gm-family" aria-labelledby="gm-card-games">
             <h2 id="gm-card-games"><Layers size={18} aria-hidden="true" /> Avec vos cartes du jour</h2>
             <p className="gm-muted">Seul, vous jouez avec vos cartes du jour : chaque réponse compte comme une révision. En direct, tout le monde joue avec les mêmes mots du niveau.</p>
-            <div className="gm-grid">{cardGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
+            <div className={gridClass(cardGames.filter((game) => byGame.has(game)).length)}>{cardGames.map((game) => byGame.get(game) && <GameCard key={game} summary={byGame.get(game) as GameSummary} />)}</div>
           </section>
           {/* EVO-157 : chaque jeu sur tous les cours publiés du niveau. */}
           <LevelGames level={overview.level} />

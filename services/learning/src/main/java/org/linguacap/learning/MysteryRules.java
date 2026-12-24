@@ -110,6 +110,24 @@ final class MysteryRules {
             new Candidate("builtin/kaffee", "kaffee", "der", "le café"),
             new Candidate("builtin/blume", "blume", "die", "la fleur"));
 
+    /** EVO-147 : traduction anglaise des mots de la liste fixe (indice et fiche du mot dans l'interface anglaise). */
+    static final Map<String, String> FALLBACK_EN = Map.ofEntries(
+            Map.entry("builtin/haus", "the house"), Map.entry("builtin/hund", "the dog"),
+            Map.entry("builtin/katze", "the cat"), Map.entry("builtin/tisch", "the table"),
+            Map.entry("builtin/buch", "the book"), Map.entry("builtin/apfel", "the apple"),
+            Map.entry("builtin/brot", "the bread"), Map.entry("builtin/wasser", "the water"),
+            Map.entry("builtin/schule", "the school"), Map.entry("builtin/stadt", "the town"),
+            Map.entry("builtin/freund", "the friend"), Map.entry("builtin/bahnhof", "the station"),
+            Map.entry("builtin/milch", "the milk"), Map.entry("builtin/garten", "the garden"),
+            Map.entry("builtin/strasse", "the street"), Map.entry("builtin/fenster", "the window"),
+            Map.entry("builtin/zimmer", "the room"), Map.entry("builtin/kaffee", "the coffee"),
+            Map.entry("builtin/blume", "the flower"));
+
+    /** Traduction anglaise d'un mot de la liste fixe ; null pour un mot d'une autre source (le lexique la donne). */
+    static String fallbackEnglish(String sourceRef) {
+        return sourceRef == null ? null : FALLBACK_EN.get(sourceRef);
+    }
+
     private MysteryRules() {}
 
     /** Mot de lexique utilisable : un seul mot, 4 à 8 lettres a à z, ä, ö, ü, ß (minuscules) ; null sinon. */

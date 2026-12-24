@@ -1628,7 +1628,7 @@
         "Réécouter avec le grand bouton (ou Espace, ou R), puis « Lentement » (ou L).",
         "Choisir une traduction (au doigt ou avec les touches 1 à 4), une fois juste et une fois faux, puis « Mot suivant » (ou Entrée)."
       ],
-      "expected": "Le mot se fait entendre à son arrivée : son du cours, sinon voix allemande de l’appareil ; « Lentement » le redit plus lentement. Quatre grandes propositions numérotées, toutes de vraies traductions d’autres mots, jamais une autre traduction juste du même mot. Après le choix, le mot allemand s’affiche (article en couleur, pluriel), la bonne réponse porte « bonne réponse » et une coche, un choix faux « votre choix » et une croix ; le verdict bref dit « Juste : … » ou « Non : … » avec les points (« +10 », « aucun point »). Le mot manqué revient en fin de partie avec « Deuxième chance · +5 ». Sans son possible (son coupé par l’appareil, aucune voix allemande), l’écran le dit (« Pas de son sur cet appareil : voici le mot écrit. ») et montre le mot écrit : la partie continue."
+      "expected": "Le mot se fait entendre à son arrivée : son du cours, sinon voix allemande de l’appareil ; « Lentement » le redit plus lentement. Quatre grandes propositions numérotées, toutes de vraies traductions d’autres mots, jamais une autre traduction juste du même mot. Après le choix, le mot allemand s’affiche (article en couleur, pluriel), la bonne réponse porte « bonne réponse » et une coche, un choix faux « votre choix » et une croix ; le verdict bref dit « Juste : … » ou « Mauvaise réponse : … » avec les points (« +10 », « aucun point »). Le mot manqué revient en fin de partie avec « Deuxième chance · +5 ». Sans son possible (son coupé par l’appareil, aucune voix allemande), l’écran le dit (« Pas de son sur cet appareil : voici le mot écrit. ») et montre le mot écrit : la partie continue."
     },
     {
       "id": "learner.cartes.jeu-ecrire-ecoute-clavier",
@@ -1664,7 +1664,7 @@
         "Dans la liste des mots, toucher « Écouter » sur un mot, puis « Afficher » les mots justes s’ils sont repliés.",
         "Cliquer « Rejouer », puis, sur une autre fin de partie, « Défier un camarade »."
       ],
-      "expected": "La fin donne le score (« 90 / 100 points »), « 9 sur 10 réussis », le record et le rang, « Meilleure série : 9 d’affilée », et le nombre de cartes révisées. « Les mots de la partie » : d’abord « À revoir » (article en couleur, pluriel, traduction, « Relié d’abord à » ou « Vous avez dit Vrai à » avec la traduction barrée, « Retrouvé ensuite : +5 »), puis « Justes du premier coup », repliés au-delà de huit. « Écouter » lit le son du cours, ou la voix allemande de l’appareil. « Rejouer » relance une partie avec les cartes suivantes (« Revenir au jeu » quand il n’en reste plus) ; « Défier un camarade » ouvre le défi. Les réponses comptent comme des révisions dans « Mes cartes » : une seule par réponse, un mot relié à la mauvaise traduction revient bientôt.",
+      "expected": "La fin donne le score (« 90 / 100 points »), « 9 mots sur 10 réussis », le record et le rang, « Meilleure série : 9 d’affilée », et le nombre de cartes révisées. « Les mots de la partie » : d’abord « À revoir » (article en couleur, pluriel, traduction, « Relié d’abord à » ou « Vous avez dit Vrai à » avec la traduction barrée, « Retrouvé ensuite : +5 »), puis « Justes du premier coup », repliés au-delà de huit. « Écouter » lit le son du cours, ou la voix allemande de l’appareil. « Rejouer » relance une partie avec les cartes suivantes (« Revenir au jeu » quand il n’en reste plus) ; « Défier un camarade » ouvre le défi. Les réponses comptent comme des révisions dans « Mes cartes » : une seule par réponse, un mot relié à la mauvaise traduction revient bientôt.",
       "condition": "Élève qui a des cartes à revoir"
     },
     {
@@ -5242,7 +5242,7 @@
       "steps": [
         "Avec deux comptes élèves du même niveau, choisir sur le premier le jeu « Paires cachées » (ou Relier les mots, Der, die, das chrono…) et cliquer « Lancer une partie rapide ».",
         "Sur le second, ouvrir l’invitation et rejoindre la partie.",
-        "Jouer en même temps sur les deux comptes, puis faire quitter le second (« Quitter la partie ») avant la fin."
+        "Jouer en même temps sur les deux comptes, puis faire quitter le second (« Quitter la partie », puis confirmer) avant la fin."
       ],
       "expected": "Après un compte à rebours, les deux joueurs ont le même tirage ; le « Classement en direct » montre, pour chacun, « Prénom I. », l’avancement (barre et « 2 paires sur 6 »), la dernière réponse juste ou fausse, la série de bonnes réponses et le score, et les places bougent en douceur. Le départ du second (« a quitté la partie ») n’arrête pas le premier ; à la fin : podium, « Rejouer », « Jouer seul » et « Classements ». Aucune messagerie.",
       "condition": "Deux comptes élèves du même niveau"
@@ -5393,7 +5393,7 @@
         "Répondre ensuite avec les flèches gauche (der), bas (die) et droite (das).",
         "Rejouer avec un lecteur d’écran (NVDA, VoiceOver ou TalkBack) et écouter les annonces."
       ],
-      "expected": "Les trois boutons ne bougent jamais et montrent leur touche (pas sur un écran tactile) ; le bouton de la touche appuyée s’enfonce un instant ; avec Tab, le contour du bouton atteint est bien visible ; le lecteur d’écran annonce chaque nom et sa traduction, puis « Juste. » ou « Faux, c’est die Lampe. », et « Deuxième chance » au retour d’un nom manqué ; avec « Réduire les animations » du système, rien ne bouge ni ne clignote."
+      "expected": "Les trois boutons ne bougent jamais et montrent leur touche (pas sur un écran tactile) ; le bouton de la touche appuyée s’enfonce un instant ; avec Tab, le contour du bouton atteint est bien visible ; le lecteur d’écran annonce chaque nom et sa traduction, puis « Juste. » ou « Mauvaise réponse, c’est die Lampe. », et « Deuxième chance » au retour d’un nom manqué ; avec « Réduire les animations » du système, rien ne bouge ni ne clignote."
     },
     {
       "id": "learner.jeux.der-die-das-fin",
@@ -5401,11 +5401,11 @@
       "title": "Der, die, das chrono : longue liste de fin, tout le niveau et défi du jour",
       "where": "/espace/jeux/niveau/der-die-das",
       "steps": [
-        "Cliquer « Commencer » sur « Der, die, das chrono · tout le niveau » et répondre aux trente noms en faisant quelques erreurs.",
+        "Cliquer « Commencer » sur « Der, die, das chrono · tout le niveau » et répondre au plus de noms possible (quarante, comme en partie seule) en faisant quelques erreurs.",
         "À la fin, cliquer « Afficher » à droite de « Justes du premier coup », puis « Masquer ».",
         "Relever le défi du jour quand il porte sur Der, die, das chrono, et comparer la fin."
       ],
-      "expected": "Les erreurs restent en tête de la liste ; les noms justes se replient derrière « Afficher » quand il y en a plus de huit et au moins une erreur, et s’ouvrent sans recharger la page ; le score est sur 300 points pour tout le niveau ; la même liste des noms suit le score du défi du jour, avec le classement de l’école et « Meilleure série »."
+      "expected": "Les erreurs restent en tête de la liste ; les noms justes se replient derrière « Afficher » quand il y en a plus de huit et au moins une erreur, et s’ouvrent sans recharger la page ; le score est sur 400 points pour tout le niveau, comme en partie seule (moins si le niveau a moins de quarante noms) ; la même liste des noms suit le score du défi du jour, avec le classement de l’école et « Meilleure série »."
     },
     {
       "id": "learner.jeux.phrase",
@@ -5418,7 +5418,7 @@
         "Cliquer « Vérifier » avec un ordre faux, lire les marques, déplacer les mots à déplacer, puis vérifier de nouveau en se trompant encore.",
         "Cliquer « Phrase suivante » et trouver la phrase suivante du premier coup."
       ],
-      "expected": "Les mots sont de grandes étiquettes lisibles, sur deux zones (« Votre phrase », comme une ligne de cahier, et « Mots à placer ») ; « Phrase 1 sur 5 », les pastilles d’avancement et les points suivent. Au premier essai manqué : « Pas encore : il vous reste 1 essai. », « Bien placés : 2 sur 5. », une coche sur les mots bien placés et une croix sur ceux à déplacer (lisibles sans les couleurs), avec la légende « bien placé » / « à déplacer ». Au second : « Pas cette fois : voici la bonne phrase. », la bonne phrase sous la vôtre, la règle « Ordre des mots » quand elle est sûre (verbe en 2e position, verbe à la fin après « weil », etc.) et « Écouter ». Phrase juste : « Bravo, c’est la bonne phrase. » et « +20 points » (10 au second essai) ; la phrase reste affichée jusqu’à « Phrase suivante ». Une phrase n’a jamais deux ordres justes : un ordre juste n’est jamais refusé."
+      "expected": "Les mots sont de grandes étiquettes lisibles, sur deux zones (« Votre phrase », comme une ligne de cahier, et « Mots à placer ») ; « Phrase 1 sur 5 », les pastilles d’avancement et les points suivent. Au premier essai manqué : « Pas encore : il vous reste 1 essai. », « Bien placés : 2 sur 5. », une coche sur les mots bien placés et une croix sur ceux à déplacer (lisibles sans les couleurs), avec la légende « bien placé » / « à déplacer ». Au second : « Mauvaise réponse : voici la bonne phrase. », la bonne phrase sous la vôtre, la règle « Ordre des mots » quand elle est sûre (verbe en 2e position, verbe à la fin après « weil », etc.) et « Écouter ». Phrase juste : « Bravo, c’est la bonne phrase. » et « +20 points » (10 au second essai) ; la phrase reste affichée jusqu’à « Phrase suivante ». Une phrase n’a jamais deux ordres justes : un ordre juste n’est jamais refusé."
     },
     {
       "id": "learner.jeux.phrase-indice",
@@ -5556,7 +5556,7 @@
         "Cliquer « Relever le défi » et jouer.",
         "Revenir sur « Défis » et ouvrir « Détails »."
       ],
-      "expected": "À la fin de la partie, « Défi battu, bravo ! » si le score dépasse celui à battre ; le détail liste les participants en « Prénom I. »."
+      "expected": "Avant de commencer, l’écran du jeu dit qui a lancé le défi et le score à battre (« Défi de Chloé M. : battez 420 points ; votre meilleur score compte. »). À la fin de la partie, « Défi battu, bravo ! » si le score dépasse celui à battre ; le détail liste les participants en « Prénom I. »."
     },
     {
       "id": "learner.jeux.defi-lancer",
@@ -5603,7 +5603,7 @@
       "steps": [
         "Commencer le défi, répondre à une ou deux questions, puis recharger la page.",
         "Cliquer « Reprendre ma partie » : la partie reprend à la première question sans réponse.",
-        "Cliquer « Abandonner », lire l’avertissement, puis « Abandonner la partie »."
+        "Cliquer « Quitter la partie », lire l’avertissement, puis confirmer « Quitter la partie »."
       ],
       "expected": "La partie reprise ne repose pas les questions déjà répondues ; abandonnée, elle « ne compte pas au classement » et le défi ne se rejoue pas (« Vous avez déjà joué ce défi : une seule partie compte. »)."
     },
@@ -5658,7 +5658,7 @@
         "Sur un troisième nom, ne rien faire pendant 12 secondes.",
         "Terminer la partie."
       ],
-      "expected": "Chaque nom vient de vos cours. Après chaque réponse : « Juste ! +10 points » ou « Pas cette fois · −5 points », la bonne case en vert, la règle en une phrase simple (terminaison, dernier mot d’un nom composé, sens ou verbe d’origine), ses exceptions courantes en dessous, et la phrase du cours quand il y en a une (« Dans le cours : … »). Sans réponse : « Temps écoulé », compté comme une erreur. À la fin : le score (jamais sous 0), les records et les corrections (le nom avec le bon article). Pendant la partie, aucune vignette ne s’affiche."
+      "expected": "Chaque nom vient de vos cours. Après chaque réponse : « Juste ! +10 points » ou « Mauvaise réponse · −5 points », la bonne case en vert, la règle en une phrase simple (terminaison, dernier mot d’un nom composé, sens ou verbe d’origine), ses exceptions courantes en dessous, et la phrase du cours quand il y en a une (« Dans le cours : … »). Sans réponse : « Temps écoulé », compté comme une erreur. À la fin : le score (jamais sous 0), les records et les corrections (le nom avec le bon article). Pendant la partie, aucune vignette ne s’affiche."
     },
     {
       "id": "learner.jeux.pluriels",
@@ -5826,7 +5826,7 @@
       "condition": "élève avec un parcours en cours",
       "steps": [
         "Dans « Jeux », section « Jeux de lettres », ouvrir « Moisson de mots », puis cliquer « Commencer ».",
-        "Écrire au clavier un mot du tirage, puis toucher des lettres pour en former un autre ; valider avec Entrée ou « Valider ».",
+        "Écrire au clavier un mot du tirage, puis toucher des lettres pour en former un autre ; valider avec Entrée ou « Proposer ce mot ».",
         "Écrire un mot avec ä, ö, ü ou ß sous la forme ae, oe, ue ou ss ; écrire un nom avec son article (« der Tee »).",
         "Proposer un mot déjà trouvé, un mot de deux lettres, un mot avec une lettre absente du tirage, puis un mot inventé.",
         "Cliquer « Mélanger », puis « J’ai fini » (ou laisser passer les deux minutes)."

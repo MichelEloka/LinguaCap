@@ -337,11 +337,6 @@ button.lq-tile:disabled { cursor: default; color: var(--ink); }
   .lq-quiz { grid-template-columns: minmax(0, 1fr); }
   .lq-quiz-actions { justify-content: flex-start; max-width: none; }
 }
-/* Téléphone : réponses l'une sous l'autre, à portée du pouce, et barre du bas de l'espace effacée pendant la partie. */
-@media (max-width: 760px) {
-  .ws:has(:is(.lq-player, .lq-host).is-playing) .ws-tabbar { display: none; }
-  .ws:has(:is(.lq-player, .lq-host).is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
-}
 @media (max-width: 620px) {
   .lq-host-head { grid-template-columns: minmax(0, 1fr); }
   .lq-host-tools { justify-content: flex-start; }

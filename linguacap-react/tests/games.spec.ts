@@ -47,6 +47,16 @@ test('accueil des jeux : entrée « Jeux », jeux de mémoire, jeux des cartes, 
   // EVO-160 : plus les trois jeux de lettres.
   await expect(page.getByRole('link', { name: /^En direct : / })).toHaveCount(17);
   await expect(page.getByRole('link', { name: /Défis · 1 à relever/ })).toBeVisible();
+
+  // EVO-147 : accès rapide aux familles de jeux ; la section choisie vient en haut et son titre prend le focus.
+  const families = page.getByRole('navigation', { name: 'Familles de jeux' });
+  await expect(families.getByRole('link').first()).toHaveText('Avec votre niveau');
+  expect((await families.getByRole('link').allInnerTexts()).slice(0, 6)).toEqual(['Avec votre niveau', 'Jeux de mémoire',
+    'Jeux de classement', 'Jeux de grille', 'Jeux de lettres', 'Avec vos cartes du jour']);
+  await families.getByRole('link', { name: 'Jeux de lettres' }).click();
+  await expect(page.locator('#gm-letter-games')).toBeFocused();
+  await expect.poll(() => page.locator('#gm-letter-games').evaluate((node) => Math.round(node.getBoundingClientRect().top)))
+    .toBeLessThan(200);
 });
 
 test('Paires cachées : journal des retournements rejoué, record, défi possible', async ({ page }) => {
@@ -117,14 +127,14 @@ test('Der, die, das chrono : verdict à chaque réponse, nom manqué qui revient
     expect(item, `nom affiché « ${shown} »`).toBeTruthy();
     const answer = item.answer as string;
     if (turn === 0) {
-      // Une erreur d'abord : verdict tout de suite (−5) et annonce « Faux, c'est die Lampe ».
+      // Une erreur d'abord : verdict tout de suite (−5) et annonce « Mauvaise réponse, c'est die Lampe ».
       missed = item;
       expected -= 5;
       await page.keyboard.press(answer === 'der' ? '2' : '1');
       await expect(verdict).toHaveClass(/is-wrong/);
       await expect(verdict).toContainText('−5');
       await expect(verdict).toContainText(`${answer} ${shown}`);
-      await expect(live).toContainText(`Faux, c’est ${answer} ${shown}`);
+      await expect(live).toContainText(`Mauvaise réponse, c’est ${answer} ${shown}`);
       await expect(page.locator('.gm-art-stat.is-wrong')).toContainText('1');
     } else if (item.id === missed?.id) {
       // Le nom manqué revient quelques noms plus loin : le retrouver rend 5 points (l'erreur est effacée).

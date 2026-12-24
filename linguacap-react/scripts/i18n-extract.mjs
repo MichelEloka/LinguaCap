@@ -46,8 +46,9 @@ export function looksLikeText(raw) {
   const words = text.split(' ');
   // Un seul mot : un mot capitalisé (« Annuler », « Professeur »), jamais un identifiant (« learner », « btnPrimary »).
   if (words.length === 1) return /^[A-ZÀ-Ö][a-zà-ÿ]+[.!?:]?$/.test(text) || /^[A-ZÀ-Ö][a-zà-ÿ]+(['’-][A-Za-zà-ÿ]+)+[.!?]?$/.test(text);
-  // Plusieurs mots : au moins deux mots alphabétiques et aucun jeton de classe ou de chemin (« btn btn-primary »).
-  if (words.some((word) => /[-_/=]|^[a-z]+[A-Z]/.test(word) && !/^[A-Za-zà-ÿ]+-[a-zà-ÿ]+[.,!?]?$/.test(word))) return false;
+  // Plusieurs mots : au moins deux mots alphabétiques et aucun jeton de classe ou de chemin (« btn btn-primary ») ;
+  // un mot à traits d'union reste un mot (« a-t-il », « vont-ils »).
+  if (words.some((word) => /[-_/=]|^[a-z]+[A-Z]/.test(word) && !/^[A-Za-zà-ÿ]+(-[a-zà-ÿ]+)+[.,!?]?$/.test(word))) return false;
   const alpha = words.filter((word) => /^[A-Za-zÀ-ÿ'’]{2,}[.,;:!?]?$/.test(word));
   return alpha.length >= 2;
 }

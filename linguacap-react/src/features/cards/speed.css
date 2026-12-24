@@ -12,7 +12,7 @@
 /* Barre du temps (seul) : celle du cadre ailleurs, au rouge de même dans les dix dernières secondes. */
 .cg-track { height: 4px; border-radius: var(--r-full); background: var(--sunken); overflow: hidden; }
 .cg-track span { display: block; height: 100%; border-radius: inherit; background: var(--warning); transition: width 100ms linear; }
-.cg-speed.is-low .cg-track span, .gm-shell:has(.cg-speed.is-low) .gm-track span { background: var(--danger); }
+.cg-speed.is-low .cg-track span { background: var(--danger); }
 
 /* La paire : mot allemand (article en couleur), « = », traduction ; la taille suit la carte, les longs mots passent à la ligne. */
 .cg-speed-card { position: relative; display: grid; align-content: center; justify-items: center; gap: .35rem; min-width: 0; min-height: 0; padding: var(--s-5);

@@ -13,6 +13,7 @@ import { encodeQr, qrPath } from '../certificates/qr';
 import { secondsLeft } from '../../integration/live-quiz-channel';
 import type { LiveOption } from '../../integration/live-quiz';
 import { activeLocale } from '../../i18n/locale';
+import { pointWord } from '../../integration/games';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -127,7 +128,7 @@ export function rankText(rank: number | null | undefined) {
   }
   return rank === 1 ? '1er' : `${rank}e`;
 }
-export const pointsText = (points: number) => `${points.toLocaleString('fr-FR')} point${points > 1 ? 's' : ''}`;
+export const pointsText = (points: number) => `${points.toLocaleString('fr-FR')} ${pointWord(points)}`;
 
 /** Série de bonnes réponses en cours (à partir de 2) : flamme et nombre, sobre. */
 export function StreakBadge({ streak, compact = false }: { streak: number; compact?: boolean }) {

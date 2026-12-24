@@ -82,7 +82,7 @@ export function RevealPulse({ live, meId }: { live?: LiveStateLive; meId: string
             <li key={row.playerId} className={`${row.correct ? 'is-right' : row.answered ? 'is-wrong' : 'is-none'}${row.playerId === meId ? ' is-me' : ''}`}>
               {row.correct ? <Check size={16} aria-hidden="true" /> : row.answered ? <X size={16} aria-hidden="true" /> : <Minus size={16} aria-hidden="true" />}
               <span className="lq-pulse-name">{row.playerId === meId ? 'Vous' : row.name}</span>
-              <span className="lq-pulse-what">{row.answered ? `${row.correct ? 'juste' : 'faux'} en ${msText(row.ms ?? 0)}` : 'pas de réponse'}</span>
+              <span className="lq-pulse-what">{!row.answered ? 'pas de réponse' : row.correct ? `juste en ${msText(row.ms ?? 0)}` : `faux en ${msText(row.ms ?? 0)}`}</span>
               {row.points > 0 && <span className="lq-pulse-points">{`+${row.points.toLocaleString('fr-FR')}`}</span>}
               <StreakBadge streak={row.streak} />
             </li>

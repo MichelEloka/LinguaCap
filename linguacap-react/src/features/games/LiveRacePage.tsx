@@ -23,7 +23,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, Flame, Hourglass, LogOut, Medal, RotateCcw, Swords, Timer, Trophy, UserRound, UsersRound, X, Zap } from 'lucide-react';
+import { Check, Flame, Hourglass, Medal, RotateCcw, Swords, Timer, Trophy, UserRound, UsersRound, X, Zap } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { localizedCard, type ReviewCard } from '../../integration/cards';
 import {
@@ -43,7 +43,7 @@ import { Podium, rankText } from '../live-quiz/live-ui';
 import { ArticlesBoard, ArticleWords } from './ArticlesGame';
 import { SentenceBoard, SentenceList } from './SentenceGame';
 import { MemoryBoard, MemoryPairs } from './MemoryGame';
-import { useTicker } from './GameShell';
+import { QuitGame, useTicker } from './GameShell';
 import { CategoriesBoard, GridCorrections, LiveGridBoard, TableBoard } from './GridBoards';
 import { AnagramsBoard, LetterCorrections, LettersBoard, LongestBoard } from './LetterBoards';
 import { SortBoard } from './SortBoard';
@@ -214,12 +214,12 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
               <Timer size={16} aria-hidden="true" /> {playing ? clock : timedGame(game) ? `${race.raceSeconds} s` : '0 s'}
             </span>
             {me && !hiddenScores(race) && <span className="gm-meter" aria-live="polite"><Trophy size={16} aria-hidden="true" /> {me.score.toLocaleString('fr-FR')}</span>}
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void quit()}><LogOut size={15} aria-hidden="true" /> Quitter la partie</button>
+            <QuitGame onQuit={() => void quit()}><p>Les autres joueurs continuent sans vous : votre manche ne comptera pas.</p></QuitGame>
           </div>
         )}
       </header>
       {playing && timedGame(game) && (
-        <div className="gm-track" aria-hidden="true"><span style={{ width: `${(left / (race.raceSeconds * 1000)) * 100}%` }} /></div>
+        <div className={`gm-track${left <= 10_000 ? ' is-low' : ''}`} aria-hidden="true"><span style={{ width: `${(left / (race.raceSeconds * 1000)) * 100}%` }} /></div>
       )}
       <div className={`lr-layout${playing || countdown ? ' is-playing' : ''}`} style={{ '--lr-runners': String(race.runners.length) } as CSSProperties}>
         <div className="lr-main">
@@ -336,8 +336,10 @@ function runnerText(runner: LiveRaceRunner, game: RoundGameId): string {
   if (runner.state === 'left') return 'a quitté la partie';
   if (runner.state === 'timeout') return 'temps écoulé';
   if (runner.state === 'finished') {
-    const time = runner.durationMs !== null ? ` en ${durationText(runner.durationMs)}` : '';
-    return runner.me ? `terminé${time}` : `a terminé${time}`;
+    // Le temps fait partie du texte (« terminé en 13 s ») pour que la traduction le garde à sa place.
+    if (runner.durationMs === null) return runner.me ? 'terminé' : 'a terminé';
+    const time = durationText(runner.durationMs);
+    return runner.me ? `terminé en ${time}` : `a terminé en ${time}`;
   }
   const done = runner.answered;
   if (runner.total === null) return `${done} réponse${done > 1 ? 's' : ''}`;
@@ -399,8 +401,8 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
       {race.over ? (
         <section className="gm-stage lr-final" aria-labelledby="lr-final-title">
           <h2 id="lr-final-title">{me ? (me.rank === 1 ? 'Vous gagnez la partie !' : `Vous terminez ${rankText(me.rank)}`) : 'Partie terminée'}</h2>
-          <Podium top={race.runners.slice(0, 3).map((runner) => ({ playerId: runner.id, name: runner.me ? `${runner.name} (vous)` : runner.name,
-            score: runner.score, rank: runner.rank }))} />
+          <Podium top={race.runners.slice(0, 3).map((runner) => ({ playerId: runner.id, name: runner.name, score: runner.score, rank: runner.rank }))}
+            meId={me?.id} />
           <div className="gm-actions"><RaceEndActions race={race} /></div>
         </section>
       ) : (
@@ -411,14 +413,18 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
       {race.over && race.grid && <LiveGridBoard grid={race.grid} />}
       {result ? (
         <>
-          <RoundScore token={token} result={result} />
-          {isCardGame(race.game) && <p className="gm-hint">Les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision.</p>}
-          {isGridGame(race.game) && <div className="gm-stage"><GridCorrections token={token} round={round} result={result} /></div>}
-          {isLetterGame(race.game) && <div className="gm-stage"><LetterCorrections token={token} round={round} result={result} /></div>}
-          {race.game === 'memory' && <div className="gm-stage"><MemoryPairs round={round} result={result} /></div>}
-          {race.game === 'articles' && <div className="gm-stage"><ArticleWords round={round} result={result} /></div>}
-          {race.game === 'sentence' && <div className="gm-stage"><SentenceList round={round} result={result} /></div>}
-          {isCardGame(race.game) && <div className="gm-stage"><CardWords rows={cardWordRows(race.game, round, result)} /></div>}
+          {/* EVO-147 : les mots ou corrections de la partie avant l'avis de fin de jeu, comme seul. */}
+          <RoundScore token={token} result={result} ranking={!race.over} details={(
+            <>
+              {isCardGame(race.game) && <p className="gm-hint">Les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision.</p>}
+              {isGridGame(race.game) && <GridCorrections token={token} round={round} result={result} />}
+              {isLetterGame(race.game) && <LetterCorrections token={token} round={round} result={result} />}
+              {race.game === 'memory' && <MemoryPairs round={round} result={result} />}
+              {race.game === 'articles' && <ArticleWords round={round} result={result} />}
+              {race.game === 'sentence' && <SentenceList round={round} result={result} />}
+              {isCardGame(race.game) && <CardWords rows={cardWordRows(race.game, round, result)} />}
+            </>
+          )} />
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

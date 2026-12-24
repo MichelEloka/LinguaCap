@@ -870,8 +870,9 @@ public class GameResource {
             }
         }
         if (content == null || !word.word().equals(MysteryRules.candidateWord(content.word()))) {
+            // Liste fixe (EVO-147) : sa traduction anglaise ; un mot du lexique illisible n'en a pas.
             return new MysteryEntry(display, word.article(), null, word.article() != null ? "noun" : null, word.translation(),
-                    null, null, null);
+                    MysteryRules.fallbackEnglish(source), null, null);
         }
         LexiconContent.LexiconAudio audio = null;
         CardRules.AudioRef sound = content.audio();
@@ -1069,8 +1070,8 @@ public class GameResource {
 
     /**
      * EVO-157 : éléments d'une manche « sur tout le niveau » : réservoir du cours publié du niveau en cours de l'élève,
-     * longueur habituelle du jeu (Paires cachées : la taille choisie, EVO-147) ; 409 sans niveau en cours ou si le
-     * réservoir ne suffit pas pour ce jeu.
+     * longueur de la partie seule (Paires cachées : la taille choisie ; Der, die, das chrono : 40 noms, EVO-147) ; 409
+     * sans niveau en cours ou si le réservoir ne suffit pas pour ce jeu.
      */
     private List<Item> levelItems(UUID learnerId, String languageId, String level, String game, int pairs, long seed) {
         if (level == null) throw HttpError.conflict(NO_LEVEL);
@@ -1086,8 +1087,7 @@ public class GameResource {
         }
         List<GamePools.Pool> earlier = SortGames.is(game) || GridGames.is(game) || LetterGames.is(game)
                 ? pools.earlier(learnerId, languageId, level) : List.of();
-        LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, pool, earlier, lexicon.extras(languageId),
-                new Random(seed));
+        LevelDraws.Draw draw = LevelDraws.soloDraw(game, pool, earlier, lexicon.extras(languageId), seed);
         if (draw == null) throw HttpError.conflict(levelLacking(level));
         return draw.items();
     }

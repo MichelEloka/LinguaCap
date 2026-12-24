@@ -22,6 +22,7 @@ import { gameLabels, notifyGamesChanged } from '../../integration/games';
 import { useLive } from '../../integration/live';
 import { errorText, plural } from '../exchanges/common';
 import { ChallengeDialog, type ChallengeWhen, type DialogGame } from '../games/ChallengeDialog';
+import { rankText } from '../live-quiz/live-ui';
 import './classmate.css';
 
 const outcomeTones: Record<DuelOutcome, BadgeTone> = {
@@ -29,7 +30,6 @@ const outcomeTones: Record<DuelOutcome, BadgeTone> = {
 };
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 const firstName = (name: string) => name.split(/\s+/)[0] || name;
-const rankText = (rank: number) => (rank === 1 ? '1er' : `${rank}e`);
 
 export function ClassmatePage({ token }: { token: string }) {
   const { learnerId = '' } = useParams();

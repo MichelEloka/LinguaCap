@@ -149,7 +149,7 @@ export function WeekGrid({ days, variant = 'strip', label }: { days: CalendarDay
 
 export function CalendarLegend({ items }: { items: { tone: EventTone; label: string }[] }) {
   return (
-    <ul className="lx-legend" aria-label="Légende">
+    <ul className="lx-legend" aria-label="Légende du calendrier">
       {items.map((item) => <li key={item.tone}><span className={`lx-legend-dot is-${item.tone}`} aria-hidden="true" />{item.label}</li>)}
     </ul>
   );

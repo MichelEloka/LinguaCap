@@ -106,9 +106,9 @@ export function DailyAdminPage({ token }: { token: string }) {
                     <span>
                       <strong>{`${challenge.title} · niveau ${challenge.levelCode}`}</strong>
                       <small className="muted">{`${dailyGameLine(challenge)} · ${challenge.kind === 'daily' ? 'défi du jour' : 'envoyé par l’équipe'}`}</small>
-                      <small className="muted">{`${capitalize(parisWhen(challenge.opensAt))} → ${parisWhen(challenge.closesAt)}${challenge.status === 'cancelled' ? '' : challenge.announced ? ' · annoncé' : ` · annonce ${parisWhen(challenge.announceAt)}`}`}</small>
+                      <small className="muted">{`${capitalize(parisWhen(challenge.opensAt))} → ${parisWhen(challenge.closesAt)}`}{challenge.status === 'cancelled' ? null : challenge.announced ? ' · annoncé' : ` · annonce ${parisWhen(challenge.announceAt)}`}</small>
                       {challenge.status !== 'upcoming' && challenge.status !== 'cancelled' && (
-                        <small className="muted">{`${playersText(challenge.players)}${challenge.top.length ? ` · ${challenge.top.map((row) => `${rankText(row.rank)} ${row.name} (${row.score.toLocaleString('fr-FR')})`).join(', ')}` : ''}`}</small>
+                        <small className="muted">{playersText(challenge.players)}{challenge.top.length > 0 && ` · ${challenge.top.map((row) => `${rankText(row.rank)} ${row.name} (${row.score.toLocaleString('fr-FR')})`).join(', ')}`}</small>
                       )}
                     </span>
                     <Badge tone={dailyStatusTones[challenge.status]}>{dailyStatusLabels[challenge.status]}</Badge>
@@ -151,7 +151,7 @@ function PoolsCard({ levels }: { levels: DailyAdminLevel[] }) {
                 <small className="muted">{level.counts
                   ? `${plural(level.counts.modules, 'module', 'modules')} · ${plural(level.counts.words, 'mot', 'mots')} dont ${plural(level.counts.nouns, 'nom', 'noms')} et ${plural(level.counts.verbs, 'verbe', 'verbes')} · ${plural(level.counts.sentences + level.counts.exerciseSentences, 'phrase', 'phrases')}`
                   : 'Réservoir en préparation.'}</small>
-                <small className="muted">{`${gamesText(level.games.length)}${level.builtAt ? ` · mis à jour ${parisWhen(level.builtAt)}` : ''}`}</small>
+                <small className="muted">{gamesText(level.games.length)}{level.builtAt && ` · mis à jour ${parisWhen(level.builtAt)}`}</small>
               </span>
             </li>
           ))}

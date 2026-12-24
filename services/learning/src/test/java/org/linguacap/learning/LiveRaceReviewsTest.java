@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -80,6 +81,24 @@ class LiveRaceReviewsTest {
         CardRow haus = card("a1:m1:haus", "recall", CardRules.REVIEW, PAST);
         assertEquals(List.of(new Planned(haus.id(), "hard")), LiveRaceReviews.plan(GameRules.TYPING,
                 List.of(new Verdict("c1", "hard")), Map.of("c1", "lexicon|a1:m1:haus"), List.of(haus), Set.of(), NOW));
+    }
+
+    @Test
+    void relierUneCarteConfondueEstDifficileCommeEnSolo() {
+        // c1 relié d'abord à la traduction de c2 (faux), puis c2 relié juste : c2 a été confondue → « Difficile ».
+        JsonNodeFactory json = JsonNodeFactory.instance;
+        List<GameRules.Answer> kept = List.of(new GameRules.Answer("c1", json.textNode("c2"), null, 1000L),
+                new GameRules.Answer("c2", json.textNode("c2"), null, 2000L),
+                new GameRules.Answer("c3", json.textNode("c3"), null, 3000L));
+        Map<String, String> grades = Map.of("c1", "again", "c2", "good", "c3", "good");
+        assertEquals(List.of(new Verdict("c1", "again"), new Verdict("c2", "hard"), new Verdict("c3", "good")),
+                LiveRaceReviews.verdicts(GameRules.MATCH, kept, grades));
+        // Même traduction (filet de sécurité du serveur) : la réponse est juste, rien n'est confondu.
+        assertEquals(List.of(new Verdict("c1", "good"), new Verdict("c2", "good"), new Verdict("c3", "good")),
+                LiveRaceReviews.verdicts(GameRules.MATCH, kept, Map.of("c1", "good", "c2", "good", "c3", "good")));
+        // Autres jeux : la note de la correction seule ; sans correction, « À revoir ».
+        assertEquals(List.of(new Verdict("c1", "again"), new Verdict("c2", "good"), new Verdict("c3", "again")),
+                LiveRaceReviews.verdicts(GameRules.LISTENING, kept, Map.of("c1", "again", "c2", "good")));
     }
 
     @Test
