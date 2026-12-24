@@ -16008,5 +16008,8 @@
  ": « {0} » ? Vrai ou faux.": ": “{0}”? True or false.",
  "Temps écoulé.": "Time’s up.",
  "Toutes les cartes sont passées.": "All cards done.",
- "Non :": "No:"
+ "Non :": "No:",
+ "restantes": "left",
+ "restante": "left",
+ "justes": "correct"
 }
