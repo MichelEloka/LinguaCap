@@ -180,8 +180,6 @@
   .mw-key.is-absent:hover { background: var(--sunken); }
   .mw-key.is-submit:hover { background: var(--brand); }
   .mw-board { --mw-max: min(3.4rem, max(2.3rem, calc((100dvh - 31.5rem) / 6.5))); }
-  /* Le bouton de retour de la barre du haut mène déjà à l'accueil des jeux. */
-  .mw .mw-all { display: none; }
 }
 
 /* Téléphone : grille et clavier d'un bord à l'autre, numéros des essais masqués (lus par les lecteurs d'écran). */

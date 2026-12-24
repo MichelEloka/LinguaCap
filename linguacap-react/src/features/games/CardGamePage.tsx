@@ -68,7 +68,7 @@ export function CardGamePage({ token, game }: { token: string; game: CardRoundGa
       <section className="gm-shell" aria-labelledby="gm-card-game-title">
         <div className="gm-shell-head">
           <div><p className="eyebrow">Jeux</p><h1 id="gm-card-game-title">{gameLabels[game].label}</h1></div>
-          <Link className="btn btn-ghost btn-sm" to="/espace/jeux">Tous les jeux</Link>
+          <Link className="btn btn-ghost btn-sm gm-all" to="/espace/jeux">Tous les jeux</Link>
         </div>
         <div className="gm-stage gm-ready">
           <span className="gm-card-icon" aria-hidden="true"><Icon size={22} /></span>

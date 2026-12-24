@@ -143,7 +143,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   return (
     <section className="gm-shell" aria-labelledby="gm-ready-title">
       <div className="gm-shell-head"><div><p className="eyebrow">Jeux</p><h1 id="gm-ready-title">{gameLabels[game].label}</h1></div>
-        <Link className="btn btn-ghost btn-sm" to="/espace/jeux">Tous les jeux</Link></div>
+        <Link className="btn btn-ghost btn-sm gm-all" to="/espace/jeux">Tous les jeux</Link></div>
       <div className="gm-stage gm-ready">
         <span className="gm-card-icon" aria-hidden="true"><Icon size={22} /></span>
         <p>{intro[game].text}</p>

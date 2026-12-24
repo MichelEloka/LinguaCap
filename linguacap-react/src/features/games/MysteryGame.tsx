@@ -221,7 +221,7 @@ export function MysteryGame({ token }: { token: string }) {
           )}</div>
         <div className="mw-head-side">
           {!finished && <span className="gm-meter mw-try">{`Essai ${Math.min(tries + 1, current.maxTries)} sur ${current.maxTries}`}</span>}
-          <Link className="btn btn-ghost btn-sm mw-all" to="/espace/jeux">Tous les jeux</Link>
+          <Link className="btn btn-ghost btn-sm gm-all" to="/espace/jeux">Tous les jeux</Link>
         </div>
       </header>
       <div className="gm-stage mw-stage">

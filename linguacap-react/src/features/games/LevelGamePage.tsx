@@ -91,7 +91,7 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
     <section className="gm-shell" aria-labelledby="gm-level-title">
       <div className="gm-shell-head">
         <div><p className="eyebrow">{level ? `Jeux · tout le niveau ${level.levelCode}` : 'Jeux · tout le niveau'}</p><h1 id="gm-level-title">{label}</h1></div>
-        <Link className="btn btn-ghost btn-sm" to={gamesHref}>Tous les jeux</Link>
+        <Link className="btn btn-ghost btn-sm gm-all" to={gamesHref}>Tous les jeux</Link>
       </div>
       <div className="gm-stage gm-ready">
         <span className="gm-card-icon" aria-hidden="true"><BookOpenCheck size={22} /></span>
