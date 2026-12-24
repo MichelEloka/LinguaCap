@@ -185,10 +185,13 @@ test('390 px en thème sombre : défi du jour, quiz et administration sans défi
   await expect(page.locator('.dc-card').first()).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  await expect(page.locator('.ws-tabbar')).toBeVisible();
   await page.locator('.dc-card').first().getByRole('button', { name: 'Jouer : Défi LinguaKlar du jour' }).click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await expect(page.locator('.dc-quiz .lq-buttons button').first()).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  // EVO-147 : pendant une partie, la barre du bas laisse toute la place au jeu (règle commune de l'espace).
+  await expect(page.locator('.ws-tabbar')).toBeHidden();
   // Réponses du quiz : cibles de 44 px au moins au téléphone.
   const box = await page.locator('.dc-quiz .lq-buttons button').first().boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);

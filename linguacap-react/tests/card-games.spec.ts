@@ -689,7 +689,7 @@ test('interface en anglais : Contre-la-montre traduit (Vrai et Faux, compteurs, 
   await page.waitForTimeout(400);
   await page.getByRole('button', { name: 'True' }).click();
   await expect(page.locator('.cg-verdict-chip')).toBeVisible();
-  await expect(page.locator('.cg-verdict-chip')).toContainText(/It was true:|No:|=|≠/);
+  await expect(page.locator('.cg-verdict-chip')).toContainText(/It was true:|Wrong answer:|=|≠/);
   await page.waitForTimeout(400);
   await page.getByRole('button', { name: 'False' }).click();
   await expect(page.locator('.cg-stats')).toContainText(/correct/);
@@ -768,7 +768,7 @@ test('interface en anglais : Écrire le mot et Écoute traduits (consignes, bout
   for (const text of await choices.allTextContents()) expect([...byEnglish.keys()].some((value) => text.includes(value))).toBe(true);
   await expect(page.getByRole('button', { name: 'Slowly' })).toBeVisible();
   await page.keyboard.press('1');
-  await expect(page.locator('.cg-verdict-chip')).toContainText(/Correct:|No:/);
+  await expect(page.locator('.cg-verdict-chip')).toContainText(/Correct:|Wrong answer:/);
   await expect(page.locator('.cg-listen-choice.is-right')).toContainText('correct answer');
   await expect(page.locator('.cg-listen')).not.toContainText(/Écoutez|Lentement|bonne réponse|votre choix|Mot suivant|justes?|erreurs?|Entrée/);
 });

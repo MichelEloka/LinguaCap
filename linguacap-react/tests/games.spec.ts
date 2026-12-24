@@ -47,6 +47,16 @@ test('accueil des jeux : entrée « Jeux », jeux de mémoire, jeux des cartes, 
   // EVO-160 : plus les trois jeux de lettres.
   await expect(page.getByRole('link', { name: /^En direct : / })).toHaveCount(17);
   await expect(page.getByRole('link', { name: /Défis · 1 à relever/ })).toBeVisible();
+
+  // EVO-147 : accès rapide aux familles de jeux ; la section choisie vient en haut et son titre prend le focus.
+  const families = page.getByRole('navigation', { name: 'Familles de jeux' });
+  await expect(families.getByRole('link').first()).toHaveText('Avec votre niveau');
+  expect((await families.getByRole('link').allInnerTexts()).slice(0, 6)).toEqual(['Avec votre niveau', 'Jeux de mémoire',
+    'Jeux de classement', 'Jeux de grille', 'Jeux de lettres', 'Avec vos cartes du jour']);
+  await families.getByRole('link', { name: 'Jeux de lettres' }).click();
+  await expect(page.locator('#gm-letter-games')).toBeFocused();
+  await expect.poll(() => page.locator('#gm-letter-games').evaluate((node) => Math.round(node.getBoundingClientRect().top)))
+    .toBeLessThan(200);
 });
 
 test('Paires cachées : journal des retournements rejoué, record, défi possible', async ({ page }) => {
