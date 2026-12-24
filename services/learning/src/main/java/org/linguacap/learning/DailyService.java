@@ -284,7 +284,7 @@ public class DailyService {
 
     /**
      * Partie d'un défi (201 et la manche ; 200 et la même manche pour une reprise) : défi ouvert de mon niveau, une seule
-     * partie ; 409 sinon.
+     * partie ; 409 sinon. Renvoie la vue de la manche, sa création et la manche (EVO-147 : sons des mots ajoutés ensuite).
      */
     Object[] play(UUID learnerId, UUID challengeId, UUID clientId) {
         Learner learner = learner(learnerId);
@@ -302,7 +302,7 @@ public class DailyService {
                 RoundRow round = play.roundId() == null ? null : GameStore.lockRound(connection, play.roundId());
                 if (DailyRules.PLAYING.equals(play.status()) && round != null && round.open()
                         && now.isBefore(round.expiresAt().toInstant())) {
-                    return new Object[] {GameResource.roundView(round, now, null), false};
+                    return new Object[] {GameResource.roundView(round, now, null), false, round};
                 }
                 if (DailyRules.PLAYING.equals(play.status())) {
                     if (round != null && round.open()) GameStore.setStatus(connection, round.id(), "void", now);
@@ -321,7 +321,7 @@ public class DailyService {
                     seed, challenge.items(), now, DailyRules.roundExpiry(challenge.game(), challenge.items().size(), now,
                             challenge.closesAt().toInstant()), clientId, null, challenge.levelCode());
             DailyStore.insertPlay(connection, challengeId, learnerId, learner.name(), round.id(), now);
-            return new Object[] {GameResource.roundView(round, now, null), true};
+            return new Object[] {GameResource.roundView(round, now, null), true, round};
         });
     }
 

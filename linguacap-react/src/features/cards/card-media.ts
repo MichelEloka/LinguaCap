@@ -10,7 +10,8 @@ import { spokenParts, type SpokenPart } from '../speech/speech-match';
 
 /**
  * Lecteur partagé : un seul élément audio ; `play` lit un segment et s'arrête à sa fin (contrôle à chaque image), un
- * second appel sur la même clé l'interrompt. `onError` : son illisible (adresse expirée, réseau).
+ * second appel sur la même clé l'interrompt. `onError` : son illisible (adresse expirée, réseau). `rate` (EVO-147,
+ * écoute lente d'Écoute) : vitesse de lecture, 1 par défaut, hauteur de la voix gardée.
  */
 export function useSegmentAudio(onError: () => void) {
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -30,7 +31,7 @@ export function useSegmentAudio(onError: () => void) {
 
   useEffect(() => () => { ticket.current += 1; cancelAnimationFrame(frame.current); audio.current?.pause(); }, []);
 
-  const play = useCallback((key: string, segment: CardAudio | null, toggle = true) => {
+  const play = useCallback((key: string, segment: CardAudio | null, toggle = true, rate = 1) => {
     if (!segment?.url) return;
     if (toggle && playing === key) { stop(); return; }
     cancelAnimationFrame(frame.current);
@@ -51,6 +52,7 @@ export function useSegmentAudio(onError: () => void) {
     const start = () => {
       if (ticket.current !== current) return;
       element.currentTime = segment.start;
+      element.playbackRate = rate;
       element.play().then(() => {
         if (ticket.current !== current) return;
         setPlaying(key);

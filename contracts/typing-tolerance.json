@@ -1,5 +1,5 @@
 {
-  "description": "Cas de référence de la tolérance de « Écrire le mot » (EVO-068, lot B EVO-121) : même verdict côté serveur (GameRules.typed, Java, qui recalcule le score) et côté interface (card-games.ts checkTyped, qui affiche la correction). exact : 10 points ; close (presque : article oublié ou faux hors face « genre », majuscule d'un nom, ä ö ü ß écrits ae oe ue ss, faute de frappe : une lettre à partir de 4 lettres, deux à partir de 9) : 5 points ; wrong et skipped : 0.",
+  "description": "Cas de référence de la tolérance de « Écrire le mot » (EVO-068, lot B EVO-121, EVO-147) : même verdict côté serveur (GameRules.typed, Java, qui recalcule le score) et côté interface (card-games.ts checkTyped, qui affiche la correction). Avant comparaison : espaces réduits, ponctuation finale retirée, apostrophes typographiques (’ ‘ ʼ ` ´) ramenées à l’apostrophe droite (EVO-147). exact : 10 points ; close (presque : article oublié ou faux hors face « genre », majuscule d'un nom, ä ö ü ß écrits ae oe ue ss ou sans tréma a o u s quelle que soit la longueur du mot (EVO-147), « sich » oublié d'un verbe réfléchi (EVO-147), faute de frappe : une lettre à partir de 4 lettres, deux à partir de 9) : 5 points ; wrong et skipped : 0. EVO-147 : l'indice (première lettre et nombre de lettres) retire 5 points au mot, 0 au moins ; une carte manquée retrouvée à son retour (partie seule) rapporte 5 points.",
   "cases": [
     { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der Kopf", "verdict": "exact" },
     { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "der Kopf.", "verdict": "exact" },
@@ -22,6 +22,15 @@
     { "word": "gehen", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "laufen", "verdict": "wrong" },
     { "word": "Tschüss / Tschüs", "article": null, "partOfSpeech": "interjection", "facet": "meaning", "input": "tschüs", "verdict": "exact" },
     { "word": "groß", "article": null, "partOfSpeech": "adjective", "facet": "meaning", "input": "gross", "verdict": "close" },
+    { "word": "für", "article": null, "partOfSpeech": "preposition", "facet": "meaning", "input": "fur", "verdict": "close" },
+    { "word": "Bär", "article": "der", "partOfSpeech": "noun", "facet": "recall", "input": "der Bar", "verdict": "close" },
+    { "word": "Bär", "article": "der", "partOfSpeech": "noun", "facet": "recall", "input": "der Baer", "verdict": "close" },
+    { "word": "Wie geht’s?", "article": null, "partOfSpeech": "phrase", "facet": "meaning", "input": "Wie geht's", "verdict": "exact" },
+    { "word": "Wie geht’s?", "article": null, "partOfSpeech": "phrase", "facet": "meaning", "input": "wie geht’s ?", "verdict": "exact" },
+    { "word": "Wie geht’s?", "article": null, "partOfSpeech": "phrase", "facet": "meaning", "input": "Wie gehts", "verdict": "close" },
+    { "word": "sich anmelden", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "sich anmelden", "verdict": "exact" },
+    { "word": "sich anmelden", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "anmelden", "verdict": "close" },
+    { "word": "sich anmelden", "article": null, "partOfSpeech": "verb", "facet": "meaning", "input": "melden", "verdict": "wrong" },
     { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "", "verdict": "skipped" },
     { "word": "Kopf", "article": "der", "partOfSpeech": "noun", "facet": "meaning", "input": "   ", "verdict": "skipped" }
   ]

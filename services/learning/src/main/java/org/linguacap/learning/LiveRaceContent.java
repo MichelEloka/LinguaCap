@@ -104,9 +104,12 @@ final class LiveRaceContent {
     /** Mots d'un jeu de cartes, {@code wanted} au plus et {@code min} au moins (EVO-161 : longueur d'un défi). */
     static List<Item> cards(String game, Collection<Content> contents, Random random, Map<String, String> sources, int wanted,
                             int min) {
+        // EVO-147 : Écrire le mot ne tire que des mots qui s'écrivent (ni phrase à compléter, ni phrase entière).
+        boolean typing = GameRules.TYPING.equals(game);
         List<Content> pool = new ArrayList<>(GameContent.readable(contents).stream()
                 .filter(content -> content.word().length() <= GameContent.MAX_WORD
-                        && content.translation().length() <= GameContent.MAX_TRANSLATION)
+                        && content.translation().length() <= GameContent.MAX_TRANSLATION
+                        && (!typing || GameContent.typable(content.word())))
                 .toList());
         Collections.shuffle(pool, random);
         Set<String> translations = new HashSet<>();

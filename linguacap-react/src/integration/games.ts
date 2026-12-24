@@ -140,7 +140,11 @@ export interface GameRound {
   closed?: string[];
 }
 /** Réponse : `atMs` depuis le début de la manche ; Contre-la-montre : `shownCardId` (traduction montrée), `answer` vrai ou faux. */
-export interface GameAnswer { itemId: string; answer?: string | boolean | null; shownCardId?: string | null; atMs: number }
+export interface GameAnswer {
+  itemId: string; answer?: string | boolean | null; shownCardId?: string | null; atMs: number;
+  /** EVO-147, Écrire le mot : indice pris (première lettre et nombre de lettres), 5 points de moins sur le mot. */
+  hint?: boolean;
+}
 /**
  * Correction d'un élément. EVO-159, jeux de grille (champs présents seulement quand ils servent) : `given` (mot écrit dans
  * une colonne), `note` (remarque : article, « presque »), `points`, `answers` (réponses possibles de la colonne), `cells`
@@ -157,6 +161,13 @@ export interface GameDetail {
    * `expected` donne l'article, `given` l'article d'une erreur et `note` la règle du genre quand elle est sûre.
    */
   plural?: string | null; recovered?: boolean | null; audio?: LexiconAudio | null;
+  /**
+   * EVO-147, Écrire le mot et Écoute : `expected` la bonne réponse (mot avec son article, traduction), `given` la réponse
+   * donnée quand elle n'était pas exacte (juste avec `given` : presque), `points` ceux de la carte (retour compris ;
+   * absents : carte pas jouée, la partie s'est arrêtée avant),
+   * `recovered` le retour d'une carte manquée, `hint` vrai si l'indice a été pris.
+   */
+  hint?: boolean | null;
 }
 export type ChallengeEntryStatus = 'pending' | 'played' | 'won' | 'declined' | 'expired';
 export interface GameResult {
@@ -165,7 +176,10 @@ export interface GameResult {
   details: GameDetail[]; challenge: { challengeId: string; status: ChallengeEntryStatus; targetScore: number | null; beaten: boolean } | null;
   /** EVO-147, Paires cachées seulement : coups joués et coups de pouce pris. */
   moves?: number; hints?: number;
-  /** EVO-147, Der, die, das chrono seulement : plus longue série de bonnes réponses (retours compris), sans effet sur les points. */
+  /**
+   * EVO-147 (Der, die, das chrono, Relier les mots, Contre-la-montre, Écrire le mot, Écoute) : plus longue série de bonnes
+   * réponses (retours compris), sans effet sur les points.
+   */
   bestStreak?: number;
 }
 export interface SentenceCheck {

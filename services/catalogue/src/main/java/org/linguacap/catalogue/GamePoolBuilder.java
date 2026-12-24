@@ -1,5 +1,6 @@
 package org.linguacap.catalogue;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.text.Normalizer;
@@ -20,7 +21,8 @@ import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
  * construit uniquement depuis le cours LinguaKlar (aucune source tierce).
  * <ul>
  *   <li>mots : chaque entrée du lexique des modules, dans l'ordre du cours, sans doublon (même article et même mot : la
- *   première entrée gagne) ; un nom garde son genre (der, die, das) et son pluriel ;</li>
+ *   première entrée gagne) ; un nom garde son genre (der, die, das) et son pluriel ; un mot garde la référence de son son
+ *   dans le cours (EVO-147 : Écoute, Écrire le mot et Paires cachées sur tout le niveau et au défi du jour) ;</li>
  *   <li>verbes : infinitif, réfléchi, particule séparable, auxiliaire du parfait (haben ou sein), participe passé,
  *   prétérit et formes du présent, lus dans la note de l'entrée (« séparable : an|kommen · Perfekt : ist angekommen »,
  *   « stritt, hat gestritten », « ich nehme, du nimmst, er nimmt ») — une note ambiguë ne donne rien plutôt qu'une forme
@@ -31,10 +33,12 @@ import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
  *   en ordre des exercices et des révisions (une seule solution, 3 à 10 morceaux, sans support audio).</li>
  * </ul>
  * Le format ({@link #FORMAT}) change dès que le contenu du réservoir change : un réservoir plus ancien est reconstruit.
+ * Un réservoir enregistré se relit même s'il porte un champ inconnu (EVO-147) : un retour arrière du Catalogue garde
+ * les jeux du niveau au lieu de les rendre indisponibles.
  */
 final class GamePoolBuilder {
-    /** Format du réservoir ; à augmenter à chaque changement de ce qui est construit. */
-    static final int FORMAT = 1;
+    /** Format du réservoir ; à augmenter à chaque changement de ce qui est construit (2, EVO-147 : son des mots). */
+    static final int FORMAT = 2;
     static final int MAX_WORDS = 3000;
     static final int MAX_SENTENCES = 2000;
     static final int SENTENCE_MIN_WORDS = 4;
@@ -97,20 +101,39 @@ final class GamePoolBuilder {
     record SourceOrder(String moduleId, String lessonId, String questionId, String prompt, List<List<String>> answers) {}
 
     /** Réservoir d'un cours publié, tel qu'il est enregistré et servi. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Pool(int format, UUID versionId, String languageId, String levelCode, String builtAt, Counts counts,
                        List<ModuleRef> modules, List<Word> words, List<Sentence> sentences) {}
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record ModuleRef(String id, String title, int position) {}
 
     /**
      * Mot du réservoir. ref : « module/entrée » (la carte du lexique correspondante est « NIVEAU/module/entrée ») ;
      * article : der, die ou das (noms) ou null ; plural : forme complète du pluriel ou null ; verb : formes du verbe ou
-     * null ; governs : rections lues dans la note ([] sinon) ; order : rang dans le cours.
+     * null ; governs : rections lues dans la note ([] sinon) ; order : rang dans le cours ; audio (EVO-147) : son du mot
+     * dans le cours ou null.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Word(String ref, String moduleId, String entryId, String word, String article, String plural,
                        String partOfSpeech, String translation, String translationEn, String example, Verb verb,
-                       List<Government> governs, int order) {}
+                       List<Government> governs, int order, Audio audio) {
+        /** Mot sans son. */
+        public Word(String ref, String moduleId, String entryId, String word, String article, String plural,
+                    String partOfSpeech, String translation, String translationEn, String example, Verb verb,
+                    List<Government> governs, int order) {
+            this(ref, moduleId, entryId, word, article, plural, partOfSpeech, translation, translationEn, example, verb, governs,
+                    order, null);
+        }
+    }
+
+    /**
+     * Son d'un mot (EVO-147) : fichier de Médias (assetId, version) et passage en secondes, comme l'entrée du lexique ;
+     * Apprentissage en demande l'adresse temporaire au moment de la partie.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Audio(String assetId, int assetVersion, double start, double end) {}
 
     /**
      * Verbe : infinitive (sans « sich » ni préposition), reflexive, separable (true, false ou null si la note ne dit
@@ -118,11 +141,13 @@ final class GamePoolBuilder {
      * present (formes données par la note : ich, du, er, wir, ihr, Sie).
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Verb(String infinitive, boolean reflexive, Boolean separable, String prefix, String auxiliary,
                        String participle, String preterite, Map<String, String> present) {}
 
     /** Rection : préposition (ou null : complément sans préposition), cas, question wo ou wohin (prépositions mixtes). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Government(String preposition, @JsonProperty("case") String grammaticalCase, String question) {}
 
     /**
@@ -131,10 +156,12 @@ final class GamePoolBuilder {
      * hintTranslation.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Sentence(String ref, String moduleId, String text, List<String> tokens, String source, String wordRef,
                            String hint, String hintTranslation) {}
 
     /** Comptes du réservoir (administration, contrôle des jeux possibles). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Counts(int modules, int words, int nouns, int plurals, int verbs, int participles, int separable,
                          int governments, int sentences, int exerciseSentences) {}
 
@@ -214,7 +241,13 @@ final class GamePoolBuilder {
         String example = clean(entry.example());
         return new Word(moduleId + "/" + entry.id(), moduleId, entry.id(), word, article, plural,
                 partOfSpeech.isEmpty() ? null : partOfSpeech, translation, translationEn.isEmpty() ? null : translationEn,
-                example.isEmpty() ? null : example, verb, governs, order);
+                example.isEmpty() ? null : example, verb, governs, order, audio(entry.audio()));
+    }
+
+    /** Son de l'entrée (EVO-147), comme les cartes du lexique : fichier nommé et passage non vide ; null sinon. */
+    static Audio audio(VersionDocument.VocabularyAudio audio) {
+        if (audio == null || audio.assetId() == null || audio.assetId().isBlank() || !(audio.end() > audio.start())) return null;
+        return new Audio(audio.assetId().strip(), audio.assetVersion(), audio.start(), audio.end());
     }
 
     /** Formes d'un verbe lues dans sa note (et dans l'entrée : « sich », préposition finale). */

@@ -65,6 +65,24 @@ class LiveRaceReviewsTest {
     }
 
     @Test
+    void ecrireLeMotPresqueJusteOuAvecLIndiceEstDifficile() {
+        assertEquals("good", LiveRaceReviews.grade(GameRules.TYPING, GameRules.Detail.turn("k", true, "der Kopf", null, 10, null,
+                null, false)));
+        assertEquals("hard", LiveRaceReviews.grade(GameRules.TYPING, GameRules.Detail.turn("k", true, "der Kopf", "Kopf", 5, null,
+                null, false)), "presque juste");
+        assertEquals("hard", LiveRaceReviews.grade(GameRules.TYPING, GameRules.Detail.turn("k", true, "der Kopf", null, 5, null,
+                null, true)), "avec l'indice");
+        assertEquals("again", LiveRaceReviews.grade(GameRules.TYPING, GameRules.Detail.turn("k", false, "der Kopf", "Hand", 0,
+                null, null, false)));
+        assertEquals("good", LiveRaceReviews.grade(GameRules.LISTENING, GameRules.Detail.turn("k", true, "la tête", null, 10,
+                null, null, false)));
+        assertEquals("good", LiveRaceReviews.grade(GameRules.SPEED, GameRules.Detail.card("k", true, null, null, null, null)));
+        CardRow haus = card("a1:m1:haus", "recall", CardRules.REVIEW, PAST);
+        assertEquals(List.of(new Planned(haus.id(), "hard")), LiveRaceReviews.plan(GameRules.TYPING,
+                List.of(new Verdict("c1", "hard")), Map.of("c1", "lexicon|a1:m1:haus"), List.of(haus), Set.of(), NOW));
+    }
+
+    @Test
     void lIdentifiantDeRevisionEstPropreALaMancheEtALaCarte() {
         UUID round = UUID.randomUUID();
         UUID card = UUID.randomUUID();

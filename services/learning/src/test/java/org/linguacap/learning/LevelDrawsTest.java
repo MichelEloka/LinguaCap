@@ -150,5 +150,43 @@ class LevelDrawsTest {
         assertTrue(pool.sentences().isEmpty());
         assertEquals("Bonjour", pool.moduleTitle("m1"));
         assertEquals("", pool.moduleTitle("m9"));
+        assertNull(pool.words().get(0).audio(), "réservoir du format 1 : sans son");
+    }
+
+    @Test
+    void leSonDuCoursSuitLesMotsDuReservoirJusquALaManche() throws Exception {
+        // EVO-147 : réservoir du format 2 ; un passage vide ne donne pas de son.
+        JsonNode body = GameStore.JSON.readTree("""
+                {"format": 2, "versionId": "8a5a3b7e-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "languageId": "de", "levelCode": "A1",
+                 "builtAt": "2026-12-24T10:00:00Z",
+                 "counts": {"modules": 1, "words": 2, "nouns": 1, "plurals": 0, "verbs": 0, "participles": 0, "separable": 0,
+                            "governments": 0, "sentences": 0, "exerciseSentences": 0},
+                 "modules": [{"id": "m1", "title": "Bonjour", "position": 1}],
+                 "words": [{"ref": "m1/e1", "moduleId": "m1", "entryId": "e1", "word": "Haus", "article": "das",
+                            "partOfSpeech": "noun", "translation": "maison", "order": 1,
+                            "audio": {"assetId": "lexique-m1", "assetVersion": 3, "start": 1.5, "end": 2.25}},
+                           {"ref": "m1/e2", "moduleId": "m1", "entryId": "e2", "word": "hallo", "partOfSpeech": "interjection",
+                            "translation": "salut", "order": 2, "audio": {"assetId": "lexique-m1", "assetVersion": 3, "start": 4, "end": 4}}]}
+                """);
+        List<Content> contents = GamePools.contents(GamePools.parse(body));
+        assertEquals(new CardRules.AudioRef("lexique-m1", 3, 1.5, 2.25), contents.get(0).audio());
+        assertNull(contents.get(1).audio(), "passage vide");
+        GamePools.Pool pool = pool(12, 0, 0);
+        List<GamePools.Word> words = new ArrayList<>();
+        for (GamePools.Word word : pool.words()) {
+            words.add(new GamePools.Word(word.ref(), word.moduleId(), word.entryId(), word.word(), word.article(), word.plural(),
+                    word.partOfSpeech(), word.translation(), word.translationEn(), word.example(), word.verb(), word.governs(),
+                    word.order(), new GamePools.Audio("lexique-" + word.moduleId(), 1, word.order(), word.order() + .8)));
+        }
+        GamePools.Pool sounded = new GamePools.Pool(2, pool.versionId(), pool.languageId(), pool.levelCode(), pool.builtAt(),
+                pool.counts(), pool.modules(), words, pool.sentences());
+        for (String game : List.of(GameRules.LISTENING, GameRules.TYPING, GameRules.MEMORY)) {
+            LevelDraws.Draw draw = LevelDraws.draw(game, LevelDraws.NORMAL, sounded, new Random(5));
+            assertNotNull(draw, game);
+            for (Item item : draw.items()) {
+                if (GameRules.MEMORY.equals(game) && !"de".equals(item.lang())) continue;
+                assertNotNull(item.audio(), game + " : son du cours de " + item.word());
+            }
+        }
     }
 }

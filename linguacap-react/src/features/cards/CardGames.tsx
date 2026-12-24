@@ -7,8 +7,9 @@
  * EVO-154 : les jeux se jouent depuis « Jeux » (page de chaque jeu : solo, défi, partie rapide) ; leurs plateaux
  * (`cardGameBoards`) servent aussi aux parties en direct, à tout le niveau et au défi du jour (`live` : mots du niveau,
  * pas de carte qui revient, chrono commun). EVO-147 : un fichier par plateau (MatchGame, TypingGame, ListeningGame,
- * SpeedGame ; parties communes dans card-game-kit) ; Relier les mots et Contre-la-montre finissent sur la fin commune des
- * jeux (score, record, rang, série, « Rejouer », « Défier un camarade ») avec les cartes révisées et la liste des mots.
+ * SpeedGame ; parties communes dans card-game-kit) ; les quatre jeux finissent sur la fin commune des jeux (score,
+ * record, rang, série, « Rejouer », « Défier un camarade ») avec les cartes révisées et la liste des mots (Écrire le mot
+ * et Écoute refaits ensuite : mot écrit ou traduction choisie dans la liste).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Headphones, Keyboard, Layers, Link2, RotateCw, Timer, Trophy } from 'lucide-react';
@@ -125,8 +126,8 @@ const games: Record<PlayableGame, (props: GameProps) => ReactNode> = {
 export const cardGameBoards: Record<'match' | 'typing' | 'listening' | 'speed', (props: GameProps) => ReactNode> = {
   match: MatchGame, typing: TypingGame, listening: ListeningGame, speed: SpeedGame,
 };
-/** EVO-147 : jeux refaits, qui finissent sur la fin commune des jeux (les deux autres gardent le bilan des révisions). */
-const commonEnd = (game: PlayableGame) => game === 'pairs' || game === 'speed';
+/** EVO-147 : les quatre jeux refaits finissent sur la fin commune des jeux (sans manche notée : le bilan des révisions). */
+const commonEnd = (game: PlayableGame) => game === 'pairs' || game === 'speed' || game === 'typing' || game === 'listening';
 
 /**
  * Manche notée d'un jeu de cartes (lot B) : ouverte au début du jeu avec les cartes du jeu (2 à 50), réponses envoyées à
@@ -239,7 +240,7 @@ export function CardGameSession({ game, token, deck, loadMore, onClose, challeng
             details={(
               <>
                 {totals.reviewed > 0 && <SessionRecap compact totals={totals} summary={log.summary} />}
-                <CardWords rows={cardWordRowsFromCards(game === 'pairs' ? 'match' : 'speed', round.cards, scored.result, scored.played)} />
+                <CardWords rows={cardWordRowsFromCards(game === 'pairs' ? 'match' : game, round.cards, scored.result, scored.played)} />
               </>
             )} />
         </div>

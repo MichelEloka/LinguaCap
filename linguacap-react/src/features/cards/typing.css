@@ -1,0 +1,109 @@
+/* Écrire le mot (EVO-147) : compteurs en haut (card-game.css), puis une carte : la traduction en grand (serif), la
+   nature du mot, le champ large et clair (l'article d'un nom dans ses trois boutons à gauche), les lettres allemandes,
+   l'indice en cases (première lettre, une case par lettre), puis « Vérifier », « Indice » et « Je ne sais pas ». Verdict
+   dans la carte, lisible sans couleur : un mot (« Juste ! », « Presque juste », « Pas tout à fait »), une icône, les
+   lettres à corriger soulignées dans la bonne réponse et barrées dans la réponse écrite, une phrase d'explication. Thème
+   sombre par les jetons ; aucun mouvement quand l'appareil demande de les réduire. */
+
+.cg-type { display: grid; gap: var(--s-3); min-width: 0; }
+.cg-type-card { position: relative; display: grid; gap: var(--s-4); min-width: 0; padding: var(--s-5) var(--s-5) var(--s-4); border: 1px solid var(--line);
+  border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-xs); }
+.cg-type-card.is-again { border-color: color-mix(in srgb, var(--warning) 55%, var(--line)); }
+.cg-type-card.is-right { border-color: color-mix(in srgb, var(--success) 55%, var(--line)); }
+.cg-type-card.is-close { border-color: color-mix(in srgb, var(--warning) 70%, var(--line)); }
+.cg-type-card.is-wrong { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+
+/* La question : traduction en grand, nature du mot dessous. */
+.cg-type-prompt { display: grid; justify-items: center; gap: .4rem; min-width: 0; text-align: center; }
+.cg-type-ask { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.cg-type-fr { max-width: 34rem; margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(1.7rem, 4.2vw, 2.5rem); font-weight: 600;
+  line-height: 1.18; overflow-wrap: anywhere; }
+.cg-type-kind { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .55rem; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+
+/* Le champ, large ; un nom a ses trois articles à gauche (choisis : souligné et en couleur, lu « enfoncé »). */
+.cg-type-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); width: min(100%, 34rem); margin-inline: auto; }
+.cg-type-entry.has-article { grid-template-columns: auto minmax(0, 1fr); }
+.cg-type-articles { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.cg-type-article { min-width: 3.1rem; padding: 0 .55rem; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--ink-2);
+  font: inherit; font-size: 1.05rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
+.cg-type-article:last-child { border-right: 0; }
+.cg-type-article:hover:not(:disabled) { background: var(--surface-2); }
+.cg-type-article:focus-visible { position: relative; z-index: 1; outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.cg-type-article[aria-pressed="true"] { box-shadow: inset 0 -3px 0 currentColor; }
+.cg-type-article[aria-pressed="true"]:focus-visible { box-shadow: inset 0 -3px 0 currentColor, inset 0 0 0 2px var(--ink); }
+.cg-type-article.is-der[aria-pressed="true"] { color: var(--der); background: var(--der-50); }
+.cg-type-article.is-die[aria-pressed="true"] { color: var(--die); background: var(--die-50); }
+.cg-type-article.is-das[aria-pressed="true"] { color: var(--das); background: var(--das-50); }
+.cg-type-article:disabled { cursor: default; }
+.cg-type-article:disabled:not([aria-pressed="true"]) { color: var(--subtle); }
+.cg-type-input { width: 100%; min-width: 0; min-height: 3.6rem; padding: .55rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink); font-family: var(--font-display); font-size: 1.55rem; font-weight: 600; line-height: 1.2;
+  transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
+.cg-type-input::placeholder { color: var(--subtle); font-weight: 400; }
+.cg-type-input:focus { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
+.cg-type-input[readonly] { background: var(--surface-2); color: var(--ink-2); }
+
+/* Lettres allemandes (clavier commun des exercices) : assez grandes pour le pouce. */
+.cg-type-keys .sx-keys { justify-content: center; opacity: 1; }
+.cg-type-keys .sx-key { min-width: 44px; height: 42px; font-family: var(--font-display); font-size: 1.15rem; }
+
+/* Indice : une case par lettre (la première montrée), les signes laissés visibles, le tout redit en toutes lettres. */
+.cg-type-hint { display: grid; justify-items: center; gap: .4rem; min-width: 0; }
+.cg-type-slots { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: .3rem; max-width: 100%; }
+.cg-type-slot { display: inline-grid; place-items: end center; width: 1.55rem; height: 2.05rem; border-bottom: 2px solid var(--ink-2); color: var(--ink);
+  font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+.cg-type-slot.is-shown { color: var(--brand-700); }
+.cg-type-slot.is-sign { width: auto; border-bottom-color: transparent; color: var(--muted); }
+.cg-type-gap { width: .85rem; }
+.cg-type-hint-text { color: var(--muted); font-size: var(--text-sm); }
+
+/* Actions : Vérifier en grand, Indice (son coût écrit), Je ne sais pas ; après la réponse, Écouter et Mot suivant. */
+.cg-type-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
+.cg-type-check { flex: 1 1 11rem; max-width: 18rem; }
+.cg-type-hint-button { gap: .45rem; }
+.cg-type-cost { color: var(--muted); font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
+.cg-type-hint-button:disabled .cg-type-cost { display: none; }
+.cg-type-next { flex: 1 1 13rem; max-width: 20rem; }
+
+/* Verdict : fond doux du ton, icône et mot ; lignes « Vous avez écrit », « Il fallait écrire », explication. */
+.cg-type-verdict { display: grid; justify-items: center; gap: .55rem; min-width: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+  background: var(--surface-2); text-align: center; animation: cg-in var(--t-base) var(--ease) both; }
+.cg-type-verdict.is-right { background: var(--success-50); }
+.cg-type-verdict.is-close { background: var(--warning-50); }
+.cg-type-verdict.is-wrong { background: var(--danger-50); }
+.cg-type-verdict-head { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .55rem; margin: 0; color: var(--ink);
+  font-size: var(--text-lg); }
+.cg-type-verdict-head svg { flex: none; }
+.cg-type-verdict.is-right .cg-type-verdict-head svg { color: var(--success); }
+.cg-type-verdict.is-close .cg-type-verdict-head svg { color: var(--warning-700); }
+.cg-type-verdict.is-wrong .cg-type-verdict-head svg { color: var(--danger); }
+.cg-type-verdict .cg-points { font-size: var(--text-sm); }
+.cg-type-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .6rem; min-width: 0; max-width: 100%; margin: 0; }
+.cg-type-label { color: var(--muted); font-size: var(--text-sm); }
+.cg-type-given { color: var(--ink-2); font-size: 1.15rem; overflow-wrap: anywhere; }
+.cg-type-answer { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .45rem; min-width: 0; }
+.cg-type-answer strong { color: var(--ink); font-family: var(--font-display); font-size: clamp(1.55rem, 4vw, 2.1rem); font-weight: 600; line-height: 1.15;
+  overflow-wrap: anywhere; }
+.cg-type-answer .rc-article { align-self: center; }
+.cg-type-plural { color: var(--muted); font-size: var(--text-sm); }
+.cg-type-note { max-width: 32rem; margin: 0; color: var(--ink-2); font-size: var(--text-md); line-height: 1.45; }
+/* Lettres à corriger : soulignées (bonne réponse), barrées (réponse écrite) ; la forme se lit sans la couleur. */
+.cg-type-mark.is-answer { color: var(--brand-700); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+.cg-type-mark.is-given { color: var(--danger-700); text-decoration: line-through; text-decoration-thickness: 2px; }
+.rc-article.is-marked { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+
+@media (max-width: 480px) {
+  .cg-type-card { gap: var(--s-3); padding: var(--s-4) var(--s-3) var(--s-3); }
+  .cg-type-article { min-width: 2.6rem; padding: 0 .35rem; font-size: .98rem; }
+  .cg-type-input { min-height: 3.3rem; padding: .5rem .75rem; font-size: 1.35rem; }
+  .cg-type-keys .sx-keys { flex-wrap: nowrap; gap: .25rem; }
+  .cg-type-keys .sx-key { flex: 1 1 0; min-width: 0; max-width: 46px; }
+  .cg-type-check, .cg-type-next { flex-basis: 100%; max-width: none; }
+  .cg-type-hint-button, .cg-type-skip, .cg-type-listen { flex: 1 1 0; min-width: 0; }
+  .cg-type-slot { width: 1.3rem; font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-type-verdict { animation: none; }
+  .cg-type-article, .cg-type-input { transition: none; }
+}
