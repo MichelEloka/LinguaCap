@@ -1,6 +1,6 @@
 /**
  * Partie d'une manche déjà ouverte (EVO-157 « tout le niveau », EVO-161 défi LinguaKlar) : cadre du jeu (chrono, score,
- * « Abandonner » après confirmation), plateau du jeu (ceux des parties en direct ; le quiz court pour un défi), réponses
+ * « Quitter la partie » après confirmation), plateau du jeu (ceux des parties en direct ; le quiz court pour un défi), réponses
  * suivies au fil du jeu, fin de manche (score recalculé par le serveur). La manche se termine seule juste avant son
  * échéance (défi qui ferme, jeu sans chrono de 30 minutes). Écran concentré pendant la partie (EVO-146).
  */
@@ -11,7 +11,6 @@ import {
 } from '../../integration/games';
 import { errorText, newClientId } from '../exchanges/common';
 import { useFocusMode } from '../exchanges/focus';
-import { ConfirmDialog } from '../pilot/editor-parts';
 import { GameShell } from './GameShell';
 import { RaceBoardFor } from './LiveRacePage';
 import { QuizBoard } from './QuizBoard';
@@ -21,7 +20,6 @@ export function RoundPlay({ token, round, title, eyebrow, abandonText, onFinishe
   onFinished: (result: GameResult) => void; onAbandoned: () => void; onFailed: (message: string) => void;
 }) {
   const [phase, setPhase] = useState<'playing' | 'finishing'>('playing');
-  const [confirming, setConfirming] = useState(false);
   const answers = useRef<GameAnswer[]>([]);
   const finishing = useRef(false);
   useFocusMode('partie', true);
@@ -68,21 +66,13 @@ export function RoundPlay({ token, round, title, eyebrow, abandonText, onFinishe
   }
 
   return (
-    <>
-      <GameShell round={round} title={title} eyebrow={eyebrow} running={phase === 'playing'} startedAt={startedAt}
-        onAbandon={phase === 'playing' ? () => setConfirming(true) : undefined}>
-        {phase === 'finishing' ? <SkeletonCard lines={3} label="Calcul de votre score…" />
-          : round.game === 'quiz' ? <QuizBoard token={token} round={round} onDone={quizDone} />
-          : <RaceBoardFor token={token} game={round.game as RoundGameId} round={round} startedAt={startedAt}
-              deadline={round.game === 'speed' ? startedAt + (round.timeLimitSeconds ?? 60) * 1000 : undefined}
-              onAnswers={track} onAnswer={trackOne} onChecked={checked} onDone={done} />}
-      </GameShell>
-      {confirming && (
-        <ConfirmDialog title="Abandonner la partie ?" confirm="Abandonner la partie" tone="danger" onConfirm={() => { void abandon(); }}
-          onClose={() => setConfirming(false)}>
-          {abandonText}
-        </ConfirmDialog>
-      )}
-    </>
+    <GameShell round={round} title={title} eyebrow={eyebrow} running={phase === 'playing'} startedAt={startedAt}
+      onQuit={phase === 'playing' ? () => { void abandon(); } : undefined} quitText={abandonText}>
+      {phase === 'finishing' ? <SkeletonCard lines={3} label="Calcul de votre score…" />
+        : round.game === 'quiz' ? <QuizBoard token={token} round={round} onDone={quizDone} />
+        : <RaceBoardFor token={token} game={round.game as RoundGameId} round={round} startedAt={startedAt}
+            deadline={round.game === 'speed' ? startedAt + (round.timeLimitSeconds ?? 60) * 1000 : undefined}
+            onAnswers={track} onAnswer={trackOne} onChecked={checked} onDone={done} />}
+    </GameShell>
   );
 }

@@ -5242,7 +5242,7 @@
       "steps": [
         "Avec deux comptes élèves du même niveau, choisir sur le premier le jeu « Paires cachées » (ou Relier les mots, Der, die, das chrono…) et cliquer « Lancer une partie rapide ».",
         "Sur le second, ouvrir l’invitation et rejoindre la partie.",
-        "Jouer en même temps sur les deux comptes, puis faire quitter le second (« Quitter la partie ») avant la fin."
+        "Jouer en même temps sur les deux comptes, puis faire quitter le second (« Quitter la partie », puis confirmer) avant la fin."
       ],
       "expected": "Après un compte à rebours, les deux joueurs ont le même tirage ; le « Classement en direct » montre, pour chacun, « Prénom I. », l’avancement (barre et « 2 paires sur 6 »), la dernière réponse juste ou fausse, la série de bonnes réponses et le score, et les places bougent en douceur. Le départ du second (« a quitté la partie ») n’arrête pas le premier ; à la fin : podium, « Rejouer », « Jouer seul » et « Classements ». Aucune messagerie.",
       "condition": "Deux comptes élèves du même niveau"
@@ -5603,7 +5603,7 @@
       "steps": [
         "Commencer le défi, répondre à une ou deux questions, puis recharger la page.",
         "Cliquer « Reprendre ma partie » : la partie reprend à la première question sans réponse.",
-        "Cliquer « Abandonner », lire l’avertissement, puis « Abandonner la partie »."
+        "Cliquer « Quitter la partie », lire l’avertissement, puis confirmer « Quitter la partie »."
       ],
       "expected": "La partie reprise ne repose pas les questions déjà répondues ; abandonnée, elle « ne compte pas au classement » et le défi ne se rejoue pas (« Vous avez déjà joué ce défi : une seule partie compte. »)."
     },

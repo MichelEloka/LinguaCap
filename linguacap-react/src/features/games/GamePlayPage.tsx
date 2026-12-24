@@ -120,7 +120,8 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   }
   if ((phase === 'playing' || phase === 'finishing') && round) {
     return (
-      <GameShell round={round} running={phase === 'playing'} startedAt={clock.startedAt} onAbandon={phase === 'playing' ? () => void abandon() : undefined}>
+      <GameShell round={round} running={phase === 'playing'} startedAt={clock.startedAt} onQuit={phase === 'playing' ? () => void abandon() : undefined}
+        quitText={<p>{challengeId ? 'Cette partie ne comptera ni pour vos records, ni pour les classements, ni pour le défi : vous pourrez le retenter avant l’échéance.' : 'Cette partie ne comptera ni pour vos records ni pour les classements.'}</p>}>
         {phase === 'finishing' ? <SkeletonCard lines={3} label="Calcul de votre score…" />
           : game === 'memory' ? <MemoryBoard round={round} startedAt={clock.startedAt} onDone={finish} />
           : game === 'articles' ? <ArticlesBoard token={token} round={round} startedAt={clock.startedAt} onDone={finish} />

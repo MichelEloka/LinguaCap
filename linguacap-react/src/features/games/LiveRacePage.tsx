@@ -23,7 +23,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Check, Flame, Hourglass, LogOut, Medal, RotateCcw, Swords, Timer, Trophy, UserRound, UsersRound, X, Zap } from 'lucide-react';
+import { Check, Flame, Hourglass, Medal, RotateCcw, Swords, Timer, Trophy, UserRound, UsersRound, X, Zap } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { localizedCard, type ReviewCard } from '../../integration/cards';
 import {
@@ -43,7 +43,7 @@ import { Podium, rankText } from '../live-quiz/live-ui';
 import { ArticlesBoard, ArticleWords } from './ArticlesGame';
 import { SentenceBoard, SentenceList } from './SentenceGame';
 import { MemoryBoard, MemoryPairs } from './MemoryGame';
-import { useTicker } from './GameShell';
+import { QuitGame, useTicker } from './GameShell';
 import { CategoriesBoard, GridCorrections, LiveGridBoard, TableBoard } from './GridBoards';
 import { AnagramsBoard, LetterCorrections, LettersBoard, LongestBoard } from './LetterBoards';
 import { SortBoard } from './SortBoard';
@@ -214,7 +214,7 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
               <Timer size={16} aria-hidden="true" /> {playing ? clock : timedGame(game) ? `${race.raceSeconds} s` : '0 s'}
             </span>
             {me && !hiddenScores(race) && <span className="gm-meter" aria-live="polite"><Trophy size={16} aria-hidden="true" /> {me.score.toLocaleString('fr-FR')}</span>}
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void quit()}><LogOut size={15} aria-hidden="true" /> Quitter la partie</button>
+            <QuitGame onQuit={() => void quit()}><p>Les autres joueurs continuent sans vous : votre manche ne comptera pas.</p></QuitGame>
           </div>
         )}
       </header>

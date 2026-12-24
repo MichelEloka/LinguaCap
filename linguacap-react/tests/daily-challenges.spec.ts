@@ -98,10 +98,10 @@ test('élève : Paires cachées abandonnée, elle ne compte pas et ne se rejoue 
   await daily.getByRole('button', { name: 'Jouer : Défi LinguaKlar du jour' }).click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await expect(page.getByRole('list', { name: 'Cartes de Paires cachées' }).getByRole('listitem')).toHaveCount(12);
-  await page.getByRole('button', { name: 'Abandonner' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Abandonner la partie ?' });
+  await page.getByRole('button', { name: 'Quitter la partie' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Quitter la partie ?' });
   await expect(dialog).toContainText('vous ne pourrez pas rejouer ce défi');
-  await dialog.getByRole('button', { name: 'Abandonner la partie' }).click();
+  await dialog.getByRole('button', { name: 'Quitter la partie' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Défi LinguaKlar du jour' })).toBeVisible();
   await expect(daily).toContainText('Partie abandonnée : elle ne compte pas au classement.');
@@ -120,9 +120,9 @@ test('élève : jeux sur tout le niveau, tirés du réservoir des cours publiés
   await expect(page.getByText(/même les modules que vous n’avez pas encore commencés/)).toBeVisible();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await expect(page.getByRole('list', { name: 'Cartes de Paires cachées' }).getByRole('listitem')).toHaveCount(12);
-  await page.getByRole('button', { name: 'Abandonner' }).click();
-  await expect(page.getByRole('dialog', { name: 'Abandonner la partie ?' })).toContainText('ni pour vos records ni pour les classements');
-  await page.getByRole('dialog', { name: 'Abandonner la partie ?' }).getByRole('button', { name: 'Abandonner la partie' }).click();
+  await page.getByRole('button', { name: 'Quitter la partie' }).click();
+  await expect(page.getByRole('dialog', { name: 'Quitter la partie ?' })).toContainText('ni pour vos records ni pour les classements');
+  await page.getByRole('dialog', { name: 'Quitter la partie ?' }).getByRole('button', { name: 'Quitter la partie' }).click();
   await expect(page.getByRole('button', { name: 'Commencer' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Tous les jeux' }).click();

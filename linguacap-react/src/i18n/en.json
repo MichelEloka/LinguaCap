@@ -16131,5 +16131,8 @@
  "(?U)[\\s.!?…:;]+$": "(?U)[\\s.!?…:;]+$",
  "{0} (vous)": "{0} (you)",
  "Question {0} :": "Question {0}:",
- "Question {0} : {1}": "Question {0}: {1}"
+ "Question {0} : {1}": "Question {0}: {1}",
+ "Quitter la partie ?": "Leave the game?",
+ "Les autres joueurs continuent sans vous : votre manche ne comptera pas.": "The other players carry on without you: your round won’t count.",
+ "Cette partie ne comptera ni pour vos records, ni pour les classements, ni pour le défi : vous pourrez le retenter avant l’échéance.": "This game won’t count for your records, the leaderboards or the challenge: you can try again before the deadline."
 }
