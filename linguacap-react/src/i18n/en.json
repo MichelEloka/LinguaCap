@@ -16193,5 +16193,6 @@
  "a terminé en {0}": "finished in {0}",
  "a terminé": "finished",
  "juste en {0}": "correct in {0}",
- "faux en {0}": "wrong in {0}"
+ "faux en {0}": "wrong in {0}",
+ "Sujet d'examen illisible.": "Unreadable exam subject."
 }

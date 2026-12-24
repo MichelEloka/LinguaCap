@@ -27,6 +27,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, Check, ChevronDown, Lightbulb, RotateCcw, Volume2, X } from 'lucide-react';
 import { useToast } from '../../design/kit';
 import { activeLocale } from '../../i18n/locale';
+import { translated } from '../../i18n/translator';
 import {
   checkSentence, pointWord, SENTENCE_HINT_COST, sentenceHint, type GameDetail, type GameItem, type GameResult, type GameRound, type GameToken,
   type SentenceCheck,
@@ -38,6 +39,10 @@ import './sentence.css';
 const english = () => activeLocale() === 'en';
 /** Place dans la phrase, pour le lecteur d'écran : « en 1re position », « en 2e position ». */
 const where = (position: number) => (position === 1 ? 'en 1re position' : `en ${position}e position`);
+/** Place du mot dans une annonce : le gabarit est traduit, le mot allemand reste tel quel (« du? » n'est pas « Du »). */
+const SLOT = '§§';
+/** Annonce pour le lecteur d'écran, déjà dans la langue de l'interface (la zone d'annonce n'est plus retraduite). */
+const announcement = (template: string, word = '') => translated(template).replace(SLOT, word);
 
 function meaningOf(item: GameItem): { text: string; lang: 'fr' | 'en' } {
   if (english() && item.translationEn?.trim()) return { text: item.translationEn.trim(), lang: 'en' };
@@ -156,7 +161,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
     if (rest.join(' ') === placed.join(' ')) return;
     const moved = placed.includes(id);
     setPlaced(rest);
-    say(moved ? `« ${textOf(id)} » déplacé ${where(position + 1)}.` : `« ${textOf(id)} » placé ${where(position + 1)}.`);
+    say(announcement(moved ? `« ${SLOT} » déplacé ${where(position + 1)}.` : `« ${SLOT} » placé ${where(position + 1)}.`, textOf(id)));
     if (focus !== undefined) focusNext.current = focus;
   }
 
@@ -165,7 +170,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
     const at = placed.indexOf(id);
     const rest = placed.filter((value) => value !== id);
     setPlaced(rest);
-    say(`« ${textOf(id)} » retiré de votre phrase.`);
+    say(announcement(`« ${SLOT} » retiré de votre phrase.`, textOf(id)));
     if (focusNeighbour) {
       const neighbour = rest[Math.min(at, rest.length - 1)];
       focusNext.current = neighbour ? `line:${neighbour}` : `bank:${id}`;
@@ -181,7 +186,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
   function clear() {
     if (!editable || !placed.length) return;
     setPlaced([]);
-    say('Phrase effacée : tous les mots sont revenus dans les mots à placer.');
+    say(announcement('Phrase effacée : tous les mots sont revenus dans les mots à placer.'));
   }
 
   function next() {
@@ -566,7 +571,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
       {phase === 'open' && (
         <p className="gm-sen-keys">Clavier : Entrée place ou retire le mot choisi ; dans votre phrase, flèches gauche et droite pour le déplacer.</p>
       )}
-      <p className="sr-only" aria-live="polite">{announce}</p>
+      <p className="sr-only" aria-live="polite" translate="no">{announce}</p>
       {drag && createPortal(
         <span className="gm-sen-chip is-ghost" lang="de" translate="no" aria-hidden="true"
           style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, minWidth: drag.width }}>{draggedText}</span>,
