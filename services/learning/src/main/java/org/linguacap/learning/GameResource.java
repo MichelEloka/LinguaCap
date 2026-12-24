@@ -121,7 +121,12 @@ public class GameResource {
             RoundRow mystery = GameStore.mysteryToday(connection, learnerId, now);
             int tries = mystery == null ? 0 : guesses(mystery).size();
             boolean solved = mystery != null && mystery.finished() && mystery.score() != null && mystery.score() > 0;
-            return new GamesOverview(games, new MysterySummary(true, mystery != null && mystery.finished(), solved, tries),
+            // EVO-147 : longueur du mot (déjà montrée dans la partie), périmètre et série de jours joués.
+            String todayWord = mystery == null || mystery.items().isEmpty() ? null : mystery.items().get(0).word();
+            Integer length = todayWord == null ? null : todayWord.codePointCount(0, todayWord.length());
+            int streak = MysteryRules.stats(GameStore.mysteryDays(connection, learnerId), CardRules.day(now)).streak();
+            return new GamesOverview(games, new MysterySummary(true, mystery != null && mystery.finished(), solved, tries,
+                    schoolId != null ? "school" : "learner", length, streak),
                     new ChallengeCounts(GameStore.receivedOpen(connection, learnerId, schoolId, now),
                             GameStore.sentOpen(connection, learnerId, now)), level);
         });
@@ -612,17 +617,29 @@ public class GameResource {
     // ---------------------------------------------------------------------------------------------------------------
     // Mot mystère du jour
 
-    /** Mot du jour de l'élève (celui de son école, sinon le sien) : la manche se crée seule ; solution à la fin. */
+    static final String MYSTERY_PLAYED = "Le mot du jour est déjà joué : revenez demain.";
+    static final String HINT_LATER = "L’indice s’ouvre après trois essais.";
+
+    /**
+     * Mot du jour de l'élève (celui de son école, sinon le sien) : la manche se crée seule ; solution, fiche du mot et
+     * score à la fin. EVO-147 : indice, mots refusés, statistiques de l'élève et heure du mot suivant.
+     */
     @GET
     @Path("/mystery/today")
     public MysteryState mystery() {
         UUID learnerId = actor.id();
         JsonNode me = learner(learnerId);
-        Today today = today(learnerId, language(me), Instant.now());
-        return state(today.round(), today.word());
+        String languageId = language(me);
+        Instant now = Instant.now();
+        Today today = today(learnerId, languageId, now);
+        return state(learnerId, languageId, today.round(), today.word(), null, now);
     }
 
-    /** Un essai, vérifié par le serveur ; 400 pour une longueur ou des caractères refusés ; 409 si le jour est joué. */
+    /**
+     * Un essai, vérifié par le serveur ; 400 pour une longueur ou des caractères refusés ; 409 si le jour est joué.
+     * EVO-147 : un mot absent du lexique LinguaKlar (ou déjà proposé) ne coûte pas d'essai : la réponse le dit dans
+     * {@code rejected} ; un mot absent du lexique est gardé pour un signalement « ce mot existe » à la fin.
+     */
     @POST
     @Path("/mystery/guesses")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -630,17 +647,31 @@ public class GameResource {
         UUID learnerId = actor.id();
         JsonNode me = learner(learnerId);
         if (request == null || request.guess() == null) throw HttpError.badRequest("Proposez un mot (guess).");
+        String languageId = language(me);
         Instant now = Instant.now();
-        Today today = today(learnerId, language(me), now);
+        Today today = today(learnerId, languageId, now);
         DailyWord word = today.word();
         String guess = MysteryRules.guess(request.guess(), word.length());
+        // Lexique lu hors de la transaction (Catalogue, gardé en mémoire), seulement pour un essai qui n'est pas la solution.
+        MysteryRules.Dictionary dictionary = guess.equals(word.word()) ? null : dictionary(learnerId, languageId);
         String name = Circles.shortName(me.path("displayName").asText(""));
+        Rejected[] rejected = {null};
         RoundRow round = store.transaction("guess mystery", connection -> {
             RoundRow current = mine(connection, today.round().id(), learnerId);
-            if (!current.open()) throw HttpError.conflict("Le mot du jour est déjà joué : revenez demain.");
+            if (!current.open()) throw HttpError.conflict(MYSTERY_PLAYED);
             List<String> guesses = new ArrayList<>(guesses(current));
+            ObjectNode answers = answers(current);
+            String refusal = MysteryRules.refusal(guess, word.word(), guesses, dictionary);
+            if (refusal != null) {
+                rejected[0] = new Rejected(guess, refusal);
+                if (MysteryRules.UNKNOWN.equals(refusal)) {
+                    ArrayNode list = answers.putArray("refused");
+                    MysteryRules.refused(refused(current), guess).forEach(list::add);
+                    GameStore.saveAnswers(connection, current.id(), answers);
+                }
+                return GameStore.lockRound(connection, current.id());
+            }
             guesses.add(guess);
-            ObjectNode answers = GameStore.JSON.createObjectNode();
             ArrayNode list = answers.putArray("guesses");
             guesses.forEach(list::add);
             boolean solved = guess.equals(word.word());
@@ -648,15 +679,46 @@ public class GameResource {
                 GameStore.saveAnswers(connection, current.id(), answers);
             } else {
                 long elapsed = Duration.between(current.startedAt().toInstant(), now).toMillis();
-                int score = MysteryRules.score(guesses.size(), solved);
-                GameRules.Outcome outcome = new GameRules.Outcome(score, 600, solved ? 1 : 0, 1,
+                boolean hint = answers.path("hint").asBoolean(false);
+                int score = MysteryRules.score(guesses.size(), solved, hint);
+                // Mots refusés de la partie : signalables « ce mot existe » (EVO-160) depuis la correction enregistrée.
+                List<LetterGames.Proposal> words = refused(current).stream()
+                        .map(text -> new LetterGames.Proposal(text, LetterGames.UNKNOWN, null, 0, null, true)).toList();
+                GameRules.Outcome outcome = new GameRules.Outcome(score, MysteryRules.MAX_SCORE, solved ? 1 : 0, 1,
                         Math.min(GameRules.MAX_DURATION_MS, Math.max(0, elapsed)), List.of(),
-                        List.of(new GameRules.Detail("w", solved, solved ? null : word.word())));
+                        List.of(new GameRules.Detail("w", solved, solved ? null : word.word(), null, null, null, null, null,
+                                words.isEmpty() ? null : words, null)));
                 complete(connection, current, outcome, answers, name, now);
             }
             return GameStore.lockRound(connection, current.id());
         });
-        return state(round, word);
+        return state(learnerId, languageId, round, word, rejected[0], now);
+    }
+
+    /**
+     * EVO-147 : indice du mot du jour (sa traduction), après trois essais ; il retire 50 points au score si le mot est
+     * trouvé. Rejouable sans effet ; 409 avant trois essais ou si le jour est joué.
+     */
+    @POST
+    @Path("/mystery/hint")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public MysteryState hint(JsonNode body) {
+        UUID learnerId = actor.id();
+        JsonNode me = learner(learnerId);
+        String languageId = language(me);
+        Instant now = Instant.now();
+        Today today = today(learnerId, languageId, now);
+        RoundRow round = store.transaction("mystery hint", connection -> {
+            RoundRow current = mine(connection, today.round().id(), learnerId);
+            if (!current.open()) throw HttpError.conflict(MYSTERY_PLAYED);
+            if (current.answers() != null && current.answers().path("hint").asBoolean(false)) return current;
+            if (!MysteryRules.hintOpen(guesses(current).size(), false)) throw HttpError.conflict(HINT_LATER);
+            ObjectNode answers = answers(current);
+            answers.put("hint", true);
+            GameStore.saveAnswers(connection, current.id(), answers);
+            return GameStore.lockRound(connection, current.id());
+        });
+        return state(learnerId, languageId, round, today.word(), null, now);
     }
 
     private record Today(DailyWord word, RoundRow round) {}
@@ -689,12 +751,15 @@ public class GameResource {
     }
 
     /**
-     * Tirage du mot : école, entrées présentes chez au moins la moitié de ses élèves ; élève sans école, ses propres
-     * mots ; repli, premiers modules A1 publiés puis la liste fixe.
+     * Tirage du mot : école, entrées présentes chez au moins la moitié de ses élèves ; élève sans école, les mots des cours
+     * de ses cartes (jamais ceux de son carnet) ; repli, premiers modules A1 publiés puis la liste fixe. EVO-147 : seuls les
+     * mots sûrs ({@link MysteryRules#safe}) et sans double écriture dans le lexique LinguaKlar.
      */
     private MysteryRules.Candidate choose(UUID learnerId, String languageId, UUID schoolId, UUID scopeId, LocalDate day,
                                           Instant now) {
         List<MysteryRules.Candidate> candidates = new ArrayList<>();
+        MysteryRules.Dictionary dictionary = dictionary(learnerId, languageId);
+        Set<String> unsafe = dictionary == null ? Set.of() : dictionary.unsafe();
         try {
             if (schoolId != null) {
                 List<UUID> learners = circles.schoolMembersOrEmpty(learnerId, schoolId).stream()
@@ -704,13 +769,14 @@ public class GameResource {
                 List<String> pool = MysteryRules.schoolPool(counts, learners.size());
                 if (!pool.isEmpty()) decks.lexicon(learnerId, languageId, pool).values().forEach(content -> candidates.add(candidate(content)));
             } else {
-                contents(learnerId, languageId, now).forEach(content -> candidates.add(candidate(content)));
+                contents(learnerId, languageId, now).stream().filter(content -> CardRules.LEXICON.equals(content.kind()))
+                        .forEach(content -> candidates.add(candidate(content)));
             }
-            MysteryRules.Candidate picked = MysteryRules.pick(candidates, scopeId, day);
+            MysteryRules.Candidate picked = MysteryRules.pick(candidates, scopeId, day, unsafe);
             if (picked != null) return picked;
             List<MysteryRules.Candidate> first = decks.firstModules(learnerId, languageId, "A1", 3).stream()
                     .map(GameResource::candidate).toList();
-            picked = MysteryRules.pick(first, scopeId, day);
+            picked = MysteryRules.pick(first, scopeId, day, unsafe);
             if (picked != null) return picked;
         } catch (WebApplicationException error) {
             LOG.warnf("Mystery word sources unavailable (HTTP %d): fallback list", error.getResponse().getStatus());
@@ -720,10 +786,72 @@ public class GameResource {
 
     private static MysteryRules.Candidate candidate(Content content) {
         return new MysteryRules.Candidate(content.kind() + ":" + content.ref(), content.word(), content.article(),
-                content.translation());
+                content.translation(), content.partOfSpeech());
     }
 
-    private MysteryState state(RoundRow round, DailyWord word) {
+    /**
+     * EVO-147 : lexique des essais, mots des cours publiés de tous les niveaux (réservoirs des jeux, gardés en mémoire) et
+     * lignes du lexique LinguaKlar ; null si un cours publié est illisible ou s'il n'y en a aucun (tout mot compte alors).
+     */
+    private MysteryRules.Dictionary dictionary(UUID learnerId, String languageId) {
+        List<GamePools.Pool> all = new ArrayList<>();
+        for (String level : org.linguacap.common.Cefr.LEVELS) {
+            try {
+                GamePools.Pool pool = pools.level(learnerId, languageId, level);
+                if (pool != null) all.add(pool);
+            } catch (WebApplicationException unavailable) {
+                return null;
+            }
+        }
+        if (all.isEmpty()) return null;
+        return MysteryRules.dictionary(Lexicon.words(all, null, lexicon.extras(languageId), "C2", true));
+    }
+
+    /**
+     * EVO-147 : fiche du mot à la fin (et traduction anglaise de l'indice) : le mot avec sa majuscule, son article, son
+     * pluriel, sa nature, ses traductions, l'exemple du cours et le son du cours (adresse temporaire de Médias, jamais
+     * gardée) ; sans cours lisible, le mot du jour seul (majuscule d'un nom, article, traduction).
+     */
+    private MysteryEntry entry(UUID learnerId, String languageId, DailyWord word) {
+        String display = MysteryRules.display(word.word(), word.article());
+        Content content = null;
+        String source = word.sourceRef();
+        String prefix = CardRules.LEXICON + ":";
+        if (source != null && source.startsWith(prefix)) {
+            String ref = source.substring(prefix.length());
+            try {
+                content = decks.lexicon(learnerId, languageId, List.of(ref)).get(ref);
+            } catch (WebApplicationException unavailable) {
+                LOG.debugf("Mystery entry unavailable (HTTP %d)", unavailable.getResponse().getStatus());
+            }
+        }
+        if (content == null || !word.word().equals(MysteryRules.candidateWord(content.word()))) {
+            return new MysteryEntry(display, word.article(), null, word.article() != null ? "noun" : null, word.translation(),
+                    null, null, null);
+        }
+        LexiconContent.LexiconAudio audio = null;
+        CardRules.AudioRef sound = content.audio();
+        if (sound != null) {
+            try {
+                Map<String, Map<String, Object>> wanted = new LinkedHashMap<>();
+                wanted.put(sound.key(), Map.of("assetId", sound.assetId(), "version", sound.assetVersion()));
+                JsonNode file = lexicons.files(learnerId, wanted).get(sound.key());
+                String url = file == null ? null : file.path("url").asText(null);
+                if (url != null) audio = new LexiconContent.LexiconAudio(url, sound.start(), sound.end());
+            } catch (WebApplicationException unavailable) {
+                LOG.debugf("Mystery word sound unavailable (HTTP %d)", unavailable.getResponse().getStatus());
+            }
+        }
+        return new MysteryEntry(MysteryRules.bare(content.word()), word.article(), Lexicon.plural(content.plural()),
+                content.partOfSpeech(), word.translation(), blank(content.translationEn()), blank(content.example()), audio);
+    }
+
+    private static String blank(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+
+    private MysteryState state(UUID learnerId, String languageId, RoundRow round, DailyWord word, Rejected rejected,
+                               Instant now) {
         List<MysteryRules.Guess> guesses = new ArrayList<>();
         boolean solved = false;
         for (String guess : guesses(round)) {
@@ -731,15 +859,35 @@ public class GameResource {
             solved |= guess.equals(word.word());
         }
         boolean finished = !round.open();
+        boolean hintUsed = round.answers() != null && round.answers().path("hint").asBoolean(false);
+        MysteryEntry entry = finished || hintUsed ? entry(learnerId, languageId, word) : null;
+        MysteryHint hint = hintUsed ? new MysteryHint(word.translation(), entry == null ? null : entry.translationEn()) : null;
+        MysteryRules.Stats stats = store.read("read mystery stats",
+                connection -> MysteryRules.stats(GameStore.mysteryDays(connection, learnerId), CardRules.day(now)));
         return new MysteryState(word.day().toString(), word.scopeKind(), word.length(), MysteryRules.MAX_TRIES, guesses,
                 solved, finished, finished ? word.word() : null, finished ? word.article() : null,
-                finished ? word.translation() : null, finished ? round.score() : null, round.id());
+                finished ? word.translation() : null, finished ? round.score() : null, round.id(),
+                finished ? entry : null, hintUsed, hint, MysteryRules.HINT_AFTER, MysteryRules.HINT_COST, refused(round),
+                rejected, stats, CardRules.dayStart(word.day().plusDays(1)).toInstant().toString());
     }
 
     private static List<String> guesses(RoundRow round) {
         List<String> list = new ArrayList<>();
         if (round.answers() != null) round.answers().path("guesses").forEach(node -> list.add(node.asText()));
         return list;
+    }
+
+    /** EVO-147 : mots refusés de la partie (absents du lexique), dans l'ordre. */
+    private static List<String> refused(RoundRow round) {
+        List<String> list = new ArrayList<>();
+        if (round.answers() != null) round.answers().path("refused").forEach(node -> list.add(node.asText()));
+        return list;
+    }
+
+    /** Réponses de la manche à compléter (essais, indice, mots refusés), copiées. */
+    private static ObjectNode answers(RoundRow round) {
+        return round.answers() != null && round.answers().isObject() ? ((ObjectNode) round.answers()).deepCopy()
+                : GameStore.JSON.createObjectNode();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -1029,7 +1177,16 @@ public class GameResource {
         }
     }
 
-    public record MysterySummary(boolean available, boolean done, boolean solved, int tries) {}
+    /**
+     * Mot mystère de l'accueil des jeux ; EVO-147 : scope (school : le mot de l'école, learner : un mot à soi), length
+     * (lettres du mot du jour, null tant que la partie n'est pas ouverte), streak (jours joués d'affilée).
+     */
+    public record MysterySummary(boolean available, boolean done, boolean solved, int tries, String scope,
+                                 @JsonInclude(JsonInclude.Include.NON_NULL) Integer length, int streak) {
+        public MysterySummary(boolean available, boolean done, boolean solved, int tries) {
+            this(available, done, solved, tries, "learner", null, 0);
+        }
+    }
 
     /** received : défis à relever ; sent : défis lancés encore ouverts. */
     public record ChallengeCounts(int received, int sent) {}
@@ -1174,8 +1331,40 @@ public class GameResource {
 
     public record GuessRequest(String guess) {}
 
-    /** Mot mystère : solution, article, traduction et score servis seulement à la fin (finished). */
+    /**
+     * Mot mystère : solution, article, traduction et score servis seulement à la fin (finished). EVO-147 : entry (fiche
+     * du mot, à la fin seulement), hintUsed et hint (traduction, une fois l'indice demandé), hintAfter et hintCost (règle
+     * de l'indice), refused (mots absents du lexique, sans essai coûté), rejected (essai refusé par cette réponse),
+     * stats (parties de l'élève), nextAt (mot suivant, minuit à Paris).
+     */
     public record MysteryState(String day, String scope, int length, int maxTries, List<MysteryRules.Guess> guesses,
                                boolean solved, boolean finished, String solution, String article, String translation,
-                               Integer score, UUID roundId) {}
+                               Integer score, UUID roundId,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) MysteryEntry entry,
+                               boolean hintUsed,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) MysteryHint hint,
+                               int hintAfter, int hintCost, List<String> refused,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) Rejected rejected,
+                               MysteryRules.Stats stats, String nextAt) {
+        public MysteryState(String day, String scope, int length, int maxTries, List<MysteryRules.Guess> guesses,
+                            boolean solved, boolean finished, String solution, String article, String translation,
+                            Integer score, UUID roundId) {
+            this(day, scope, length, maxTries, guesses, solved, finished, solution, article, translation, score, roundId,
+                    null, false, null, MysteryRules.HINT_AFTER, MysteryRules.HINT_COST, List.of(), null,
+                    MysteryRules.Stats.NONE, null);
+        }
+    }
+
+    /** EVO-147 : essai refusé sans coûter d'essai : unknown (absent du lexique LinguaKlar) ou repeated (déjà proposé). */
+    public record Rejected(String word, String reason) {}
+
+    /** EVO-147 : indice du mot mystère, sa traduction française et, si le cours la donne, anglaise. */
+    public record MysteryHint(String translation, @JsonInclude(JsonInclude.Include.NON_NULL) String translationEn) {}
+
+    /**
+     * EVO-147 : fiche du mot mystère à la fin : mot avec sa majuscule (« Haus »), article, pluriel, nature, traductions,
+     * exemple du cours, son du cours (adresse temporaire) ; les champs absents du cours restent null.
+     */
+    public record MysteryEntry(String word, String article, String plural, String partOfSpeech, String translation,
+                               String translationEn, String example, LexiconContent.LexiconAudio audio) {}
 }

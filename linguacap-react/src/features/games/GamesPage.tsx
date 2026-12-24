@@ -15,8 +15,8 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  CaseUpper, Copy, Grid3x3, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Puzzle, Radio, Rows3, Shuffle, Signpost, Split, Swords, Table2, Tags,
-  Timer, Trophy, UsersRound, Waves, Wheat, Zap, type LucideIcon,
+  CaseUpper, Copy, Flame, Headphones, Keyboard, Layers, LayoutGrid, Link2, Medal, Puzzle, Radio, Rows3, Shuffle, Signpost, Split, Swords, Table2, Tags,
+  Timer, Trophy, UsersRound, Waves, Wheat, WholeWord, Zap, type LucideIcon,
 } from 'lucide-react';
 import { LogoMark } from '../../components/Logo';
 import { levelQuizPath, livePlayPath, quickMatchPath } from '../../integration/live-linguaklar';
@@ -33,7 +33,7 @@ import { DailyChallengeCard, LevelGames } from './DailyChallengeCard';
 import './games.css';
 
 const icons: Record<GameId, LucideIcon> = {
-  memory: LayoutGrid, articles: Timer, sentence: Shuffle, mystery: Grid3x3, match: Link2, typing: Keyboard, listening: Headphones, speed: Zap,
+  memory: LayoutGrid, articles: Timer, sentence: Shuffle, mystery: WholeWord, match: Link2, typing: Keyboard, listening: Headphones, speed: Zap,
   genders: Tags, plurals: Copy, cases: Signpost, verbs: Split, categories: CaseUpper, conjugation: Rows3, declension: Table2,
   letters: Wheat, longest: Waves, anagrams: Puzzle,
 };
@@ -72,6 +72,41 @@ function GameCard({ summary, live = true }: { summary: GameSummary; live?: boole
   );
 }
 
+/**
+ * Mot mystère du jour en tête de l'accueil (EVO-147) : carte du cahier (filet et trait d'accent), état de la partie du jour,
+ * cases du mot (marquées « trouvé » une fois le mot trouvé, sans aucune lettre) et série de jours joués.
+ */
+function MysteryHero({ mystery }: { mystery: GamesOverview['mystery'] | undefined }) {
+  const school = mystery?.scope !== 'learner';
+  const tries = mystery?.tries ?? 0;
+  const streak = mystery?.streak ?? 0;
+  const text = mystery?.done
+    ? (mystery.solved ? (tries > 1 ? `Trouvé en ${tries} essais : revenez demain pour un nouveau mot.` : 'Trouvé du premier coup : revenez demain pour un nouveau mot.')
+      : 'Pas trouvé aujourd’hui : un nouveau mot vous attend demain.')
+    : tries ? (tries > 1 ? `Partie en cours : ${tries} essais sur 6.` : 'Partie en cours : 1 essai sur 6.')
+      : mystery?.length ? `Un mot allemand de ${mystery.length} lettres : six essais pour le trouver, lettre par lettre.`
+        : 'Un mot allemand à trouver en six essais, lettre par lettre.';
+  return (
+    <section className={`gm-hero${mystery?.done ? ' is-done' : ''}`} aria-labelledby="gm-mystery-hero">
+      <span className="gm-hero-icon" aria-hidden="true"><WholeWord size={24} strokeWidth={1.75} /></span>
+      <div className="gm-hero-main">
+        <p className="eyebrow">{school ? 'Chaque jour · le même mot pour toute l’école' : 'Chaque jour · un mot tiré de vos cours'}</p>
+        <h2 id="gm-mystery-hero">{gameLabels.mystery.label}</h2>
+        <p>{text}</p>
+        {mystery?.length ? (
+          <span className={`gm-hero-slots${mystery.done && mystery.solved ? ' is-solved' : ''}`} aria-hidden="true">
+            {Array.from({ length: mystery.length }, (_, index) => <span key={index} />)}
+          </span>
+        ) : null}
+      </div>
+      <div className="gm-hero-side">
+        {streak > 0 && <span className="gm-hero-streak"><Flame size={15} strokeWidth={1.75} aria-hidden="true" /> {streak > 1 ? `Série : ${streak} jours` : 'Série : 1 jour'}</span>}
+        <Link className="btn btn-primary" to={gameHref('mystery')}>{mystery?.done ? 'Voir le mot du jour' : tries ? 'Reprendre la partie' : 'Jouer au mot mystère'}</Link>
+      </div>
+    </section>
+  );
+}
+
 export function GamesPage({ token }: { token: string }) {
   const live = useLive<GamesOverview>('games:overview', () => fetchGames(token), { kinds: ['games'] });
   useEffect(() => {
@@ -98,15 +133,7 @@ export function GamesPage({ token }: { token: string }) {
         <div role="alert"><Callout tone="warning" title="Jeux indisponibles"><p>{live.error ? errorText(live.error) : 'Réessayez dans un instant.'}</p></Callout></div>
       ) : (
         <>
-          <section className="gm-hero" aria-labelledby="gm-mystery-hero">
-            <div>
-              <h2 id="gm-mystery-hero">{gameLabels.mystery.label}</h2>
-              <p>{mystery?.done ? (mystery.solved ? `Trouvé en ${mystery.tries} essai${mystery.tries > 1 ? 's' : ''} : revenez demain pour un nouveau mot.` : 'Pas trouvé aujourd’hui : un nouveau mot vous attend demain.')
-                : mystery?.tries ? `Partie en cours : ${mystery.tries} essai${mystery.tries > 1 ? 's' : ''} sur 6.` : 'Le même mot pour toute l’école : six essais pour le trouver.'}</p>
-            </div>
-            <span className="gm-hero-tiles" aria-hidden="true">{['W', 'O', 'R', 'T'].map((letter, index) => <span key={letter} className={index < 2 ? 'is-correct' : ''}>{letter}</span>)}</span>
-            <Link className="btn btn-primary" to={gameHref('mystery')}>{mystery?.done ? 'Voir le mot du jour' : 'Jouer au mot mystère'}</Link>
-          </section>
+          <MysteryHero mystery={mystery} />
 
           <div className="gm-strip">
             <Link className="btn btn-outline" to="/espace/jeux/defis"><Swords size={17} aria-hidden="true" /> Défis

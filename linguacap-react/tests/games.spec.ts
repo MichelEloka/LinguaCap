@@ -246,25 +246,27 @@ test('Mot mystère du jour : le même mot pour l’école, retour lettre par let
   await expect(page.getByText('le même mot pour toute l’école', { exact: false })).toBeVisible();
   const word = (await games(page)).words.find((item) => item.key.startsWith('school:'))?.word as string;
   expect(word).toMatch(/^[a-zäöüß]{4,8}$/);
-  const reversed = [...word].reverse().join('');
-  const wrong = reversed === word ? 'z'.repeat(word.length) : reversed;
+  // EVO-147 : un essai doit être un mot du lexique LinguaKlar (sinon il est refusé sans coûter d'essai) ; les mots de
+  // repli du mot du jour y sont toujours. Le parcours complet (indice, mot refusé, statistiques) : mystery.spec.ts.
+  const known = ['haus', 'hund', 'buch', 'brot', 'katze', 'tisch', 'apfel', 'stadt', 'milch', 'blume', 'wasser', 'schule', 'freund',
+    'garten', 'zimmer', 'kaffee', 'bahnhof', 'fenster'];
+  const wrong = known.find((item) => item.length === [...word].length && item !== word) as string;
   // Clavier de l'ordinateur pour le premier essai (lettres sans accent), clavier à l'écran pour le second.
   await page.keyboard.type(wrong);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('list', { name: `Essai 1 : ${wrong}` })).toBeVisible();
   const firstRow = page.getByRole('list', { name: `Essai 1 : ${wrong}` }).getByRole('listitem');
-  await expect(firstRow).toHaveCount(word.length);
+  await expect(firstRow).toHaveCount([...word].length);
   for (const [position, letter] of [...wrong].entries()) {
-    const status = letter === word[position] ? 'bien placée' : word.includes(letter) ? null : 'absente';
+    const status = letter === [...word][position] ? 'bien placée' : word.includes(letter) ? null : 'absente du mot';
     if (status) await expect(firstRow.nth(position)).toHaveAttribute('aria-label', `${letter}, ${status}`);
   }
   // La solution n'est servie qu'à la fin.
-  await expect(page.getByText('Le mot du jour :')).toHaveCount(0);
-  for (const letter of word) await page.locator('.gm-key', { hasText: new RegExp(`^${letter}$`) }).first().click();
-  await page.getByRole('button', { name: 'Valider' }).click();
-  await expect(page.getByRole('heading', { name: 'Trouvé, bravo !' })).toBeVisible();
+  await expect(page.getByText('Le mot du jour', { exact: true })).toHaveCount(0);
+  for (const letter of word) await page.locator('.mw-key', { hasText: new RegExp(`^${letter}$`) }).first().click();
+  await page.getByRole('button', { name: 'Entrée' }).click();
+  await expect(page.getByRole('heading', { name: 'Trouvé en 2 essais' })).toBeVisible();
   await expect(page.locator('.gm-over-score')).toContainText('500');
-  await expect(page.getByText(`Le mot du jour :`)).toBeVisible();
+  await expect(page.getByText('Le mot du jour', { exact: true })).toBeVisible();
   await page.goto('/espace/jeux');
   await expect(page.getByText('Trouvé en 2 essais : revenez demain pour un nouveau mot.')).toBeVisible();
 });

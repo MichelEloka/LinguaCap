@@ -30,7 +30,7 @@ import org.linguacap.common.IdentityClient;
  * élèves.
  *
  * <p>Un signalement porte sur un mot écrit et refusé dans une manche terminée de l'élève (jeux de lettres, Stadt, Land,
- * Fluss), relu dans la correction enregistrée par le serveur ; un même mot une fois tant qu'il attend ; 10 par jour au
+ * Fluss, mot mystère du jour depuis EVO-147), relu dans la correction enregistrée par le serveur ; un même mot une fois tant qu'il attend ; 10 par jour au
  * plus. Avant d'être accepté, un mot signalé n'est jamais montré aux autres élèves. Une décision vaut pour tous les
  * signalements du même mot et rend chacun anonyme ; l'élève reçoit un avis. Un mot accepté compte pour les parties
  * suivantes de tous les élèves du niveau, jamais pour les scores, records ou classements déjà enregistrés.
@@ -45,8 +45,9 @@ public class LexiconService {
     static final int REPORTS_PER_DAY = 10;
     static final int MAX_MEANING = 140;
     static final int PAGE = 100;
+    /** EVO-147 : aussi le mot mystère du jour (mot refusé sans coûter d'essai, gardé dans la correction de la partie). */
     static final List<String> REPORT_GAMES = List.of(GameRules.CATEGORIES, GameRules.LETTERS, GameRules.LONGEST,
-            GameRules.ANAGRAMS);
+            GameRules.ANAGRAMS, GameRules.MYSTERY);
     /** Motifs d'un refus (liste courte), avec leur texte dans l'avis de l'élève. */
     static final Map<String, String> REASONS = reasons();
     private static final Pattern WORD = Pattern.compile("\\p{L}([\\p{L}'’ -]{0,58}\\p{L})?");

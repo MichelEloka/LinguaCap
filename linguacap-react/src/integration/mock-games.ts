@@ -33,20 +33,20 @@ import { notify } from './mock-exchanges';
 import { checkTyped } from '../features/cards/card-games';
 import type {
   Challenge, ChallengeEntryStatus, ChallengeRecipients, GameAnswer, GameBoard, GameDetail, GameId, GameItem, GamePeriod, GameResult,
-  GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterGameId, LetterProposal, LetterStatus, MysteryState, PlayedGameId,
+  GameRound, GamesOverview, GridGameId, GridWord, CellCheck, LetterGameId, LetterProposal, LetterStatus, MysteryEntry, MysteryRejected, MysteryState, MysteryStats, PlayedGameId,
   MemorySize, QuizChoice, RoundGameId, SortGameId,
 } from './games';
 import { gameLabels, gridGameIds, memorySizes, isGridGame, isLetterGame, isSortGame, isTableGame, letterGameIds, sortGameIds } from './games';
 import { gridCategories, gridTables, type GridBankWord } from './mock-grid-bank';
 import {
-  addReport, columnExtras, keyOf, knownExtra, letterLexicon, loadCourseLibrary, pendingOf, reportsToday, roundReports, REPORTS_PER_DAY,
+  addReport, columnExtras, keyOf, knownExtra, letterLexicon, loadCourseLibrary, mysteryEntry, mysteryLexicon, pendingOf, reportsToday, roundReports, REPORTS_PER_DAY,
   type LetterForm,
 } from './mock-lexicon';
 import { sortBank } from './mock-sort-bank';
 import {
   articleAttempts, articleNouns, articlePoints, articleProgress, articleTry, articleTurns, genderLexicon, genderRule, type ArticleAttempt,
 } from './mock-articles';
-import { pilotDayOf } from './pilot-day';
+import { pilotDayOf, pilotToday } from './pilot-day';
 import type { Lexicon } from './v4';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -87,6 +87,8 @@ interface RoundRec {
   /** Essais vérifiés au fil du jeu ; tableaux (EVO-159) : cases écrites et cases justes. */
   attempts: Record<string, AttemptRec[]>;
   guesses: string[]; dailyWord: string | null;
+  /** EVO-147, mot mystère : mots refusés (absents du lexique) et indice pris. */
+  refused?: string[]; hint?: boolean;
   /** EVO-159 : réponses de Stadt, Land, Fluss gardées à la fin (barème classique d'une partie en direct). */
   answers?: GameAnswer[];
   /** EVO-154 : partie en direct de la manche (mock-live-race.ts). */
@@ -99,8 +101,11 @@ interface ChallengeRec {
   status: 'open' | 'closed' | 'cancelled'; closedAt: string | null; clientId: string;
 }
 interface EntryRec { challengeId: string; learnerId: string; learnerName: string; status: ChallengeEntryStatus; bestScore: number | null; playedAt: string | null }
-interface WordRec { key: string; word: string; article: 'der' | 'die' | 'das' | null; translation: string; scope: 'school' | 'learner' }
-interface GamesData { rounds: RoundRec[]; bests: BestRec[]; challenges: ChallengeRec[]; entries: EntryRec[]; words: WordRec[] }
+/** Mot du jour d'un périmètre ; `ref` (EVO-147) : sa source (« lexicon:… », « builtin/… »). */
+interface WordRec { key: string; word: string; article: 'der' | 'die' | 'das' | null; translation: string; scope: 'school' | 'learner'; ref?: string | null }
+/** EVO-147 : mot mystère joué un jour d'avant le simulateur (statistiques et série de l'élève, sans manche). */
+interface MysteryDay { learnerId: string; day: string; solved: boolean; tries: number }
+interface GamesData { rounds: RoundRec[]; bests: BestRec[]; challenges: ChallengeRec[]; entries: EntryRec[]; words: WordRec[]; days?: MysteryDay[] }
 
 const TILLEULS = '00000000-0000-4000-8000-00000000ec01';
 const PEOPLE = { chloe: '00000000-0000-4000-8000-00000000ec21', samuel: '00000000-0000-4000-8000-00000000ec22', lina: '00000000-0000-4000-8000-00000000ec23' };
@@ -118,12 +123,19 @@ function seed(): GamesData {
   const best = (learnerId: string, game: GameId, score: number, durationMs: number): BestRec[] => (['week', 'all'] as GamePeriod[])
     .map((period) => ({ learnerId, game, period, periodStart: period === 'week' ? week : '2000-01-01', score, durationMs, roundId: `seed-${learnerId}-${game}`, achievedAt: at }));
   const due = new Date(Date.now() + 2 * DAY).toISOString();
+  // EVO-147 : mot mystère du jour déjà joué aujourd'hui par Chloé et Lina (classement du jour de l'école).
+  const day = (learnerId: string, score: number, durationMs: number): BestRec => ({ learnerId, game: 'mystery', period: 'day', periodStart: today(),
+    score, durationMs, roundId: `seed-${learnerId}-mystery-day`, achievedAt: at });
+  // EVO-147 : jours d'avant de Nora (série de 4 jours jusqu'à hier, meilleure série de 6 jours, un mot manqué).
+  const past: [number, boolean, number][] = [[-1, true, 3], [-2, true, 4], [-3, false, 6], [-4, true, 2], [-8, true, 5], [-9, true, 3], [-10, true, 4],
+    [-11, true, 4], [-12, true, 6], [-13, true, 3]];
   return {
     rounds: [],
     bests: [
       ...best(PEOPLE.chloe, 'memory', 520, 46_000), ...best(PEOPLE.samuel, 'memory', 430, 61_000), ...best(PEOPLE.lina, 'memory', 520, 52_000),
       ...best(PEOPLE.chloe, 'articles', 180, 60_000), ...best(PEOPLE.samuel, 'articles', 140, 60_000),
       ...best(PEOPLE.chloe, 'sentence', 80, 95_000), ...best(PEOPLE.lina, 'mystery', 400, 120_000),
+      ...best(PEOPLE.chloe, 'mystery', 500, 95_000), day(PEOPLE.chloe, 500, 95_000), day(PEOPLE.lina, 300, 160_000),
     ],
     challenges: [{
       id: '00000000-0000-4000-8000-00000000ab01', authorId: PEOPLE.chloe, authorRole: 'learner', authorName: 'Chloé M.', game: 'memory',
@@ -132,6 +144,7 @@ function seed(): GamesData {
     }],
     entries: [{ challengeId: '00000000-0000-4000-8000-00000000ab01', learnerId: NORA, learnerName: 'Nora', status: 'pending', bestScore: null, playedAt: null }],
     words: [],
+    days: past.map(([offset, solved, tries]) => ({ learnerId: NORA, day: pilotToday(offset), solved, tries })),
   };
 }
 const data = () => extensionState<GamesData>('games', seed);
@@ -1353,6 +1366,8 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
   };
   const day = today();
   const mystery = store.rounds.find((round) => round.learnerId === actor.id && round.game === 'mystery' && pilotDayOf(round.startedAt) === day) ?? null;
+  const school = learnerSchool(actor);
+  const todayKey = store.words.find((item) => item.key === `${school ? 'school' : 'learner'}:${school?.id ?? actor.id}:${day}`) ?? null;
   const levelCode = learnerLevel(actor);
   const pool = levelCode ? await levelEntries(request, levelCode) : [];
   return {
@@ -1362,7 +1377,11 @@ async function overview({ actor, request }: Context): Promise<GamesOverview> {
       ...(game === 'memory' ? { pairs: memorySizesOf(entries) } : {}),
       todayPlayed: store.rounds.filter((round) => round.learnerId === actor.id && round.game === game && round.status === 'finished' && !!round.finishedAt && pilotDayOf(round.finishedAt) === day).length,
     })),
-    mystery: { available: true, done: mystery?.status === 'finished', solved: Boolean(mystery?.result && mystery.result.score > 0), tries: mystery?.guesses.length ?? 0 },
+    mystery: {
+      available: true, done: mystery?.status === 'finished', solved: Boolean(mystery?.result && mystery.result.score > 0), tries: mystery?.guesses.length ?? 0,
+      // EVO-147 : périmètre, longueur du mot du jour s'il est déjà tiré, série de jours joués.
+      scope: learnerSchool(actor) ? 'school' : 'learner', ...(todayKey ? { length: [...todayKey.word].length } : {}), streak: mysteryStats(actor.id).streak,
+    },
     challenges: { received: received(actor).filter((item) => playable(actor, item)).length, sent: store.challenges.filter((item) => item.authorId === actor.id && isOpen(item)).length },
   };
 }
@@ -1590,18 +1609,70 @@ function history({ actor, query }: Context) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Mot mystère du jour
+// Mot mystère du jour (comme MysteryRules.java et GameResource.java ; EVO-147 : mot sûr, lexique des essais, indice,
+// statistiques, fiche du mot)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Liste A1 du simulateur (mots courants, rédigés pour LinguaKlar), même repli que le service. */
-const FALLBACK: { word: string; article: 'der' | 'die' | 'das'; translation: string }[] = [
-  { word: 'haus', article: 'das', translation: 'la maison' }, { word: 'hund', article: 'der', translation: 'le chien' },
-  { word: 'katze', article: 'die', translation: 'le chat' }, { word: 'tisch', article: 'der', translation: 'la table' },
-  { word: 'buch', article: 'das', translation: 'le livre' }, { word: 'apfel', article: 'der', translation: 'la pomme' },
-  { word: 'brot', article: 'das', translation: 'le pain' }, { word: 'wasser', article: 'das', translation: 'l’eau' },
-  { word: 'schule', article: 'die', translation: 'l’école' }, { word: 'stadt', article: 'die', translation: 'la ville' },
-];
+type MysteryArticle = 'der' | 'die' | 'das';
+interface MysteryCandidate { ref: string; word: string; article: MysteryArticle | null; translation: string; partOfSpeech: string | null }
+/** Liste A1 de repli (mots courants, rédigés pour LinguaKlar), la même que le service : aucun homographe. */
+const FALLBACK: MysteryCandidate[] = ([
+  ['haus', 'das', 'la maison'], ['hund', 'der', 'le chien'], ['katze', 'die', 'le chat'], ['tisch', 'der', 'la table'],
+  ['buch', 'das', 'le livre'], ['apfel', 'der', 'la pomme'], ['brot', 'das', 'le pain'], ['wasser', 'das', 'l’eau'],
+  ['schule', 'die', 'l’école'], ['stadt', 'die', 'la ville'], ['freund', 'der', 'l’ami'], ['bahnhof', 'der', 'la gare'],
+  ['milch', 'die', 'le lait'], ['garten', 'der', 'le jardin'], ['straße', 'die', 'la rue'], ['fenster', 'das', 'la fenêtre'],
+  ['zimmer', 'das', 'la chambre'], ['kaffee', 'der', 'le café'], ['blume', 'die', 'la fleur'],
+] as [string, MysteryArticle, string][]).map(([word, article, translation]) => ({
+  ref: `builtin/${word.replace('ß', 'ss')}`, word, article, translation, partOfSpeech: null,
+}));
 const WORD = /^[a-zäöüß]{4,8}$/;
+const MYSTERY_TRIES = 6;
+const HINT_AFTER = 3;
+const HINT_COST = 50;
+const MAX_REFUSED = 20;
+const MYSTERY_PARTS = new Set(['noun', 'verb', 'adjective', 'adverb', 'number', 'expression']);
+/** Minuscules qui sont aussi un autre mot courant (MysteryRules.HOMOGRAPHS) : jamais mot du jour. */
+const HOMOGRAPHS = new Set(['morgen', 'essen', 'leben', 'husten', 'treffen', 'aussehen', 'wissen', 'laut', 'recht', 'fest', 'wagen',
+  'würde', 'nichts', 'schaden', 'deutsch', 'reisen', 'fragen', 'rauchen']);
+const MYSTERY_PLAYED = 'Le mot du jour est déjà joué : revenez demain.';
+const HINT_LATER = 'L’indice s’ouvre après trois essais.';
+const isMysteryArticle = (value: unknown): value is MysteryArticle => value === 'der' || value === 'die' || value === 'das';
+
+/** Mot sans article, écrit comme la source l'écrit (MysteryRules.bare) ; null s'il est vide. */
+function bareMystery(word: string | null | undefined) {
+  let value = (word ?? '').normalize('NFC').trim();
+  for (const article of ['der ', 'die ', 'das ', 'Der ', 'Die ', 'Das ']) if (value.startsWith(article)) value = value.slice(article.length).trim();
+  return value || null;
+}
+/** Mot de lexique utilisable (MysteryRules.candidateWord) : un mot de 4 à 8 lettres, en minuscules ; null sinon. */
+function mysteryWord(word: string | null | undefined) {
+  const lower = bareMystery(word)?.toLocaleLowerCase('de') ?? null;
+  return lower && WORD.test(lower) ? lower : null;
+}
+/** Mot sûr pour le mot du jour (MysteryRules.safe) : traduction, mot plein, majuscule seulement pour un nom avec son article. */
+function safeMystery(candidate: MysteryCandidate) {
+  const lower = mysteryWord(candidate.word);
+  if (!lower || !candidate.translation?.trim() || HOMOGRAPHS.has(lower)) return false;
+  const noun = isMysteryArticle(candidate.article);
+  const part = candidate.partOfSpeech;
+  if (part && !MYSTERY_PARTS.has(part)) return false;
+  if (noun && part && part !== 'noun') return false;
+  if (part === 'noun' && !noun) return false;
+  const first = (bareMystery(candidate.word) as string)[0];
+  return noun || first === first.toLocaleLowerCase('de');
+}
+/** Tirage reproductible parmi les mots sûrs, hors mots écartés par le lexique, sans doublon, triés par référence. */
+function pickMystery(candidates: MysteryCandidate[], key: string, unsafe: Set<string>) {
+  const byWord = new Map<string, MysteryCandidate>();
+  [...candidates].filter(safeMystery).filter((candidate) => !unsafe.has(mysteryWord(candidate.word) as string))
+    .sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0))
+    .forEach((candidate) => {
+      const lower = mysteryWord(candidate.word) as string;
+      if (!byWord.has(lower)) byWord.set(lower, { ...candidate, word: lower, translation: candidate.translation.trim() });
+    });
+  const list = [...byWord.values()];
+  return list.length ? list[hash(key) % list.length] : null;
+}
 
 async function todayWord(actor: UserRec, request: Context['request']): Promise<WordRec> {
   const school = learnerSchool(actor);
@@ -1610,14 +1681,18 @@ async function todayWord(actor: UserRec, request: Context['request']): Promise<W
   const store = data();
   const known = store.words.find((item) => item.key === key);
   if (known) return known;
-  let pool: { word: string; article: 'der' | 'die' | 'das' | null; translation: string }[] = FALLBACK;
+  // Le simulateur n'a pas les jeux de cartes des autres élèves : une école tire dans la liste fixe ; un élève sans école,
+  // dans les mots des cours de ses cartes (jamais ceux de son carnet).
+  await loadCourseLibrary(request);
+  const unsafe = mysteryLexicon()?.unsafe ?? new Set<string>();
+  let chosen: MysteryCandidate | null = null;
   if (!school) {
-    const own = readable(await gameEntries(actor, request)).map((entry) => ({ word: entry.word.trim().toLocaleLowerCase('de'), article: entry.article, translation: entry.translation }))
-      .filter((entry) => WORD.test(entry.word)).sort((a, b) => a.word.localeCompare(b.word));
-    if (own.length) pool = own;
+    const own = readable(await gameEntries(actor, request)).filter((entry) => entry.ref.startsWith('lexicon:'))
+      .map((entry) => ({ ref: entry.ref, word: entry.word, article: entry.article, translation: entry.translation, partOfSpeech: entry.partOfSpeech ?? null }));
+    chosen = pickMystery(own, key, unsafe);
   }
-  const chosen = pool[hash(key) % pool.length];
-  const word: WordRec = { key, word: chosen.word, article: chosen.article, translation: chosen.translation, scope };
+  chosen ??= pickMystery(FALLBACK, key, new Set()) as MysteryCandidate;
+  const word: WordRec = { key, word: chosen.word, article: chosen.article, translation: chosen.translation, scope, ref: chosen.ref };
   store.words.push(word);
   return word;
 }
@@ -1634,50 +1709,158 @@ function feedback(guess: string, solution: string): { letter: string; status: Le
   });
   return g.map((letter, index) => ({ letter, status: status[index] }));
 }
+/** Points (MysteryRules.score) : (7 − essais) × 100 si le mot est trouvé, moins 50 avec l'indice ; 0 sinon. */
+const mysteryScore = (tries: number, solved: boolean, hint: boolean) => (solved ? Math.max(0, (MYSTERY_TRIES + 1 - tries) * 100 - (hint ? HINT_COST : 0)) : 0);
+/** Raison d'un essai refusé sans coûter d'essai (MysteryRules.refusal), ou null s'il compte. */
+function mysteryRefusal(guess: string, solution: string, guesses: string[], lexicon: { forms: Set<string> } | null): MysteryRejected['reason'] | null {
+  if (guesses.includes(guess)) return 'repeated';
+  if (guess === solution || !lexicon) return null;
+  if (FALLBACK.some((item) => item.word === guess)) return null;
+  return lexicon.forms.has(guess) ? null : 'unknown';
+}
+/** Minuit à Paris au début d'un jour (AAAA-MM-JJ). */
+function parisMidnight(day: string) {
+  for (const offset of ['+01:00', '+02:00']) {
+    const at = new Date(`${day}T00:00:00${offset}`);
+    if (pilotDayOf(at) === day && pilotDayOf(new Date(at.getTime() - 1)) !== day) return at.toISOString();
+  }
+  return new Date(`${day}T00:00:00+01:00`).toISOString();
+}
+const shiftDay = (day: string, offset: number) => {
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+};
+/** Statistiques de l'élève (MysteryRules.stats) : parties terminées (et jours d'avant du simulateur), série, répartition. */
+function mysteryStats(learnerId: string): MysteryStats {
+  const store = data();
+  const day = today();
+  const days = new Map<string, { solved: boolean; tries: number }>();
+  for (const round of store.rounds) {
+    if (round.learnerId !== learnerId || round.game !== 'mystery' || round.status !== 'finished' || !round.dailyWord) continue;
+    const played = round.dailyWord.slice(-10);
+    if (played <= day && !days.has(played)) days.set(played, { solved: (round.result?.score ?? 0) > 0, tries: round.guesses.length });
+  }
+  for (const past of store.days ?? []) {
+    if (past.learnerId === learnerId && past.day <= day && !days.has(past.day)) days.set(past.day, past);
+  }
+  const distribution = Array.from({ length: MYSTERY_TRIES }, () => 0);
+  if (!days.size) return { played: 0, solved: 0, streak: 0, best: 0, distribution };
+  let solved = 0;
+  for (const item of days.values()) {
+    if (!item.solved) continue;
+    solved++;
+    distribution[Math.min(MYSTERY_TRIES, Math.max(1, item.tries)) - 1]++;
+  }
+  let cursor = days.has(day) ? day : shiftDay(day, -1);
+  let streak = 0;
+  while (days.has(cursor)) { streak++; cursor = shiftDay(cursor, -1); }
+  let best = 0;
+  let run = 0;
+  let previous: string | null = null;
+  for (const played of [...days.keys()].sort()) {
+    run = previous && shiftDay(previous, 1) === played ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = played;
+  }
+  return { played: days.size, solved, streak, best: Math.max(best, streak), distribution };
+}
+/**
+ * Fiche du mot du jour (GameResource.entry) : entrée du cours de l'élève (pluriel, exemple, son), sinon ligne du lexique
+ * (le simulateur tire l'école dans la liste fixe : sa fiche vient du lexique quand le mot y est), sinon le mot seul.
+ */
+async function mysteryEntryOf(actor: UserRec, request: Context['request'], word: WordRec): Promise<MysteryEntry> {
+  const display = word.article ? `${word.word[0].toLocaleUpperCase('de')}${word.word.slice(1)}` : word.word;
+  const entries = await gameEntries(actor, request);
+  const own = entries.find((entry) => entry.ref === word.ref && mysteryWord(entry.word) === word.word)
+    ?? entries.find((entry) => entry.ref.startsWith('lexicon:') && mysteryWord(entry.word) === word.word && (entry.article ?? null) === word.article);
+  const row = mysteryEntry(word.word, word.article);
+  const plural = (value: string | null | undefined) => {
+    const clean = (value ?? '').normalize('NFC').trim().replace(/^die /, '').trim();
+    return !clean || clean.includes('(') || clean === '-' || clean === '–' || clean.includes(' ') ? null : clean;
+  };
+  if (!own && !row) {
+    return { word: display, article: word.article, plural: null, partOfSpeech: word.article ? 'noun' : null, translation: word.translation, translationEn: null, example: null, audio: null };
+  }
+  return {
+    word: bareMystery(own?.word ?? row?.word) ?? display, article: word.article, plural: plural(own?.plural ?? row?.plural),
+    partOfSpeech: own?.partOfSpeech ?? row?.partOfSpeech ?? null, translation: word.translation,
+    translationEn: (own?.translationEn ?? row?.translationEn)?.trim() || null, example: own?.example?.trim() || null,
+    audio: own?.audio?.url ? own.audio : null,
+  };
+}
 async function mysteryRound(actor: UserRec, request: Context['request']) {
   const word = await todayWord(actor, request);
   const store = data();
   let round = store.rounds.find((item) => item.learnerId === actor.id && item.game === 'mystery' && item.dailyWord === word.key);
   if (!round) {
-    const midnight = new Date(Date.now() + DAY);
     round = {
       id: newId(), learnerId: actor.id, game: 'mystery', items: [{ id: 'w', word: null, article: null, translation: null, translationEn: null, lang: null, tokens: null }],
-      status: 'open', startedAt: now(), expiresAt: midnight.toISOString(), finishedAt: null, result: null, challengeId: null, clientId: newId(),
+      status: 'open', startedAt: now(), expiresAt: parisMidnight(shiftDay(today(), 1)), finishedAt: null, result: null, challengeId: null, clientId: newId(),
       attempts: {}, guesses: [], dailyWord: word.key,
     };
     store.rounds.push(round);
   }
   return { word, round };
 }
-function mysteryView(word: WordRec, round: RoundRec): MysteryState {
+async function mysteryView(actor: UserRec, request: Context['request'], word: WordRec, round: RoundRec, rejected?: MysteryRejected): Promise<MysteryState> {
   const finished = round.status !== 'open';
+  const hintUsed = Boolean(round.hint);
+  const entry = finished || hintUsed ? await mysteryEntryOf(actor, request, word) : null;
+  const day = word.key.slice(-10);
   return {
-    day: today(), scope: word.scope, length: [...word.word].length, maxTries: 6, guesses: round.guesses.map((guess) => ({ word: guess, letters: feedback(guess, word.word) })),
+    day, scope: word.scope, length: [...word.word].length, maxTries: MYSTERY_TRIES, guesses: round.guesses.map((guess) => ({ word: guess, letters: feedback(guess, word.word) })),
     solved: round.guesses.includes(word.word), finished, solution: finished ? word.word : null, article: finished ? word.article : null,
     translation: finished ? word.translation : null, score: finished ? round.result?.score ?? 0 : null, roundId: round.id,
+    ...(finished && entry ? { entry } : {}), hintUsed,
+    ...(hintUsed ? { hint: { translation: word.translation, ...(entry?.translationEn ? { translationEn: entry.translationEn } : {}) } } : {}),
+    hintAfter: HINT_AFTER, hintCost: HINT_COST, refused: [...(round.refused ?? [])], ...(rejected ? { rejected } : {}),
+    stats: mysteryStats(actor.id), nextAt: parisMidnight(shiftDay(day, 1)),
   };
 }
 async function mysteryToday({ actor, request }: Context) {
   requireLearner(actor);
   const { word, round } = await mysteryRound(actor, request);
-  return mysteryView(word, round);
+  return mysteryView(actor, request, word, round);
 }
 async function mysteryGuess({ actor, body, request }: Context) {
   requireLearner(actor);
   const { word, round } = await mysteryRound(actor, request);
-  if (round.status !== 'open') throw conflict('Le mot du jour est déjà joué : revenez demain.');
+  if (round.status !== 'open') throw conflict(MYSTERY_PLAYED);
   const length = [...word.word].length;
-  const guess = String(body.guess ?? '').trim().toLocaleLowerCase('de');
+  const guess = String(body.guess ?? '').normalize('NFC').trim().toLocaleLowerCase('de');
   if ([...guess].length !== length || !WORD.test(guess)) throw invalid(`Le mot doit avoir ${length} lettres (a à z, ä, ö, ü, ß).`);
+  if (guess !== word.word) await loadCourseLibrary(request);
+  const reason = mysteryRefusal(guess, word.word, round.guesses, guess === word.word ? null : mysteryLexicon());
+  if (reason) {
+    if (reason === 'unknown') {
+      const list = round.refused ?? [];
+      if (!list.includes(guess) && list.length < MAX_REFUSED) round.refused = [...list, guess];
+    }
+    return mysteryView(actor, request, word, round, { word: guess, reason });
+  }
   round.guesses.push(guess);
   const solved = guess === word.word;
-  if (solved || round.guesses.length >= 6) {
-    const score = solved ? (7 - round.guesses.length) * 100 : 0;
+  if (solved || round.guesses.length >= MYSTERY_TRIES) {
+    const score = mysteryScore(round.guesses.length, solved, Boolean(round.hint));
+    const words: LetterProposal[] = (round.refused ?? []).map((text) => ({ text, status: 'unknown', points: 0, reportable: true }));
     complete(actor, round, { score, maxScore: 600, correct: solved ? 1 : 0, total: 1, durationMs: Math.min(3_600_000, Date.now() - Date.parse(round.startedAt)),
-      flags: [], details: [{ itemId: 'w', correct: solved, expected: solved ? null : word.word }] });
+      flags: [], details: [{ itemId: 'w', correct: solved, expected: solved ? null : word.word, ...(words.length ? { words } : {}) }] });
   }
   signal();
-  return mysteryView(word, round);
+  return mysteryView(actor, request, word, round);
+}
+/** EVO-147 : indice (la traduction) après trois essais ; rejouable sans effet ; 409 avant, ou si le jour est joué. */
+async function mysteryHint({ actor, request }: Context) {
+  requireLearner(actor);
+  const { word, round } = await mysteryRound(actor, request);
+  if (round.status !== 'open') throw conflict(MYSTERY_PLAYED);
+  if (!round.hint) {
+    if (round.guesses.length < HINT_AFTER) throw conflict(HINT_LATER);
+    round.hint = true;
+    signal();
+  }
+  return mysteryView(actor, request, word, round);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1930,7 +2113,7 @@ function scopes({ actor }: Context) {
 // EVO-160 : « ce mot existe » (comme LexiconService.report et roundReports)
 // ---------------------------------------------------------------------------------------------------------------------
 
-const REPORT_GAMES = ['categories', 'letters', 'longest', 'anagrams'];
+const REPORT_GAMES = ['categories', 'letters', 'longest', 'anagrams', 'mystery'];
 const REPORT_WITHIN = 7 * DAY;
 /** Mot écrit sans son article (StadtLandFluss.bare), nettoyé ; null s'il est vide. */
 function bare(typed: string | null | undefined) {
@@ -1998,6 +2181,7 @@ export const routes: Route[] = [
   ['GET', /^\/learning\/games\/history$/, history],
   ['GET', /^\/learning\/games\/mystery\/today$/, mysteryToday],
   ['POST', /^\/learning\/games\/mystery\/guesses$/, mysteryGuess],
+  ['POST', /^\/learning\/games\/mystery\/hint$/, mysteryHint],
   ['GET', /^\/learning\/challenges$/, listChallenges],
   ['POST', /^\/learning\/challenges$/, create],
   ['GET', /^\/learning\/challenges\/recipients$/, recipients],

@@ -220,6 +220,41 @@ export function letterLexicon(levelCode: string | null): LetterForm[] {
   return [...forms.values()];
 }
 
+const MYSTERY_FORM = /^[a-zäöüß]{4,8}$/;
+/**
+ * EVO-147, mot mystère (comme MysteryRules.dictionary) : formes actives de tout le lexique (minuscules, 4 à 8 lettres) et
+ * minuscules écartées du tirage (deux écritures, comme « Morgen » et « morgen », un nom à deux genres, un mot masqué) ;
+ * null tant qu'aucun cours publié n'est lu (tout mot de la bonne longueur compte alors).
+ */
+export function mysteryLexicon(): { forms: Set<string>; unsafe: Set<string> } | null {
+  if (!library) return null;
+  const forms = new Set<string>();
+  const spellings = new Map<string, Set<string>>();
+  const unsafe = new Set<string>();
+  for (const entry of lexiconEntries(true)) {
+    for (const form of entry.forms) {
+      const clean = form.normalize('NFC').trim();
+      const lower = clean.toLocaleLowerCase('de');
+      if (!MYSTERY_FORM.test(lower)) continue;
+      const lemma = clean === entry.word;
+      const set = spellings.get(lower) ?? new Set<string>();
+      set.add(`${clean}|${lemma && entry.article ? entry.article : ''}`);
+      spellings.set(lower, set);
+      if (entry.state === 'active') forms.add(lower);
+      else if (lemma) unsafe.add(lower);
+    }
+  }
+  for (const [lower, set] of spellings) if (set.size > 1) unsafe.add(lower);
+  return { forms, unsafe };
+}
+
+/** EVO-147 : mot actif du lexique pour la fiche du mot du jour (minuscules et article), mots des cours d'abord. */
+export function mysteryEntry(lower: string, article: string | null) {
+  const entries = lexiconEntries(false).filter((entry) => entry.word.normalize('NFC').trim().toLocaleLowerCase('de') === lower
+    && (entry.article ?? null) === (article ?? null));
+  return entries.find((entry) => entry.source === 'course') ?? entries[0] ?? null;
+}
+
 /** Mots hors cours d'une colonne de Stadt, Land, Fluss (thème donné par l'équipe), et mots des cours masqués. */
 export function columnExtras(levelCode: string | null, theme: string) {
   const hidden = new Set(lexiconEntries(true).filter((entry) => entry.state === 'hidden').map((entry) => entry.key));

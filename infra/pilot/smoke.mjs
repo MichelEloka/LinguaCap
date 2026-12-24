@@ -7515,29 +7515,75 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   await post('/learning/challenges', zoe.token, { game: 'memory', to: { kind: 'class', id: klass.id }, dueInDays: 2,
     clientId: randomUUID() }, 403);
 
-  // 6. Mot mystère du jour : le même pour l'école, fixé une fois ; solution servie à la fin seulement.
+  // 6. Mot mystère du jour : le même pour l'école, fixé une fois ; solution servie à la fin seulement. EVO-147 : un essai
+  // absent du lexique LinguaKlar, ou déjà proposé, ne coûte pas d'essai ; indice après trois essais (50 points de moins) ;
+  // statistiques et série de l'élève ; fiche du mot à la fin ; mot refusé signalable « ce mot existe ».
   const kimWord = await api('/learning/games/mystery/today', kim.token);
   const maxWord = await api('/learning/games/mystery/today', max.token);
   assert.deepEqual([kimWord.scope, kimWord.day, kimWord.length, kimWord.maxTries], [maxWord.scope, maxWord.day, maxWord.length, 6]);
   assert.equal(kimWord.scope, 'school');
-  assert.ok([kimWord.solution, kimWord.article, kimWord.translation, maxWord.solution].every((value) => value === null)
-    && !kimWord.finished, 'Solution absente avant la fin');
+  assert.ok([kimWord.solution, kimWord.article, kimWord.translation, kimWord.entry, kimWord.hint, maxWord.solution]
+    .every((value) => value == null) && !kimWord.finished, 'Solution, fiche et indice absents avant la fin');
+  assert.deepEqual([kimWord.hintUsed, kimWord.hintAfter, kimWord.hintCost, kimWord.refused, kimWord.stats?.played],
+    [false, 3, 50, [], 0], 'Partie neuve : indice fermé, aucun mot refusé, aucune partie jouée');
+  assert.ok(Date.parse(kimWord.nextAt) > Date.now(), 'Heure du mot suivant');
   assert.equal(localQuery(local.container, `select count(*) from learning.daily_words where scope_kind = 'school'
     and scope_id = '${schoolId}' and day = '${kimWord.day}';`), '1', 'Un mot pour toute l’école');
   const solution = localQuery(local.container, `select word from learning.daily_words where scope_kind = 'school'
     and scope_id = '${schoolId}' and day = '${kimWord.day}';`);
   assert.equal([...solution].length, kimWord.length);
+  // Mots de la liste fixe du mot du jour (MysteryRules.FALLBACK) : toujours acceptés comme essais.
+  const mysteryFixed = ['haus', 'hund', 'katze', 'tisch', 'buch', 'apfel', 'brot', 'wasser', 'schule', 'stadt', 'freund',
+    'bahnhof', 'milch', 'garten', 'straße', 'fenster', 'zimmer', 'kaffee', 'blume'];
+  const misses = mysteryFixed.filter((word) => [...word].length === kimWord.length && word !== solution);
   await post('/learning/games/mystery/guesses', kim.token, { guess: 'ab' }, 400);
-  const miss = await post('/learning/games/mystery/guesses', kim.token, { guess: 'q'.repeat(kimWord.length) });
-  assert.deepEqual([miss.guesses.length, miss.finished, miss.solution], [1, false, null]);
-  assert.ok(miss.guesses[0].letters.every((letter) => ['absent', 'present', 'correct'].includes(letter.status)));
+  const invented = 'q'.repeat(kimWord.length);
+  const unknownGuess = await post('/learning/games/mystery/guesses', kim.token, { guess: invented });
+  assert.deepEqual([unknownGuess.rejected?.word, unknownGuess.rejected?.reason, unknownGuess.guesses.length, unknownGuess.refused],
+    [invented, 'unknown', 0, [invented]], 'Mot absent du lexique : refusé, aucun essai compté, gardé pour la fin');
+  // Un essai faux (si la liste fixe a un mot de cette longueur), puis le même mot : refusé, déjà proposé.
+  const kimMisses = misses.slice(0, 1);
+  for (const word of kimMisses) {
+    const miss = await post('/learning/games/mystery/guesses', kim.token, { guess: word });
+    assert.deepEqual([miss.guesses.length, miss.finished, miss.solution, miss.rejected], [1, false, null, undefined]);
+    assert.ok(miss.guesses[0].letters.every((letter) => ['absent', 'present', 'correct'].includes(letter.status)));
+    const again = await post('/learning/games/mystery/guesses', kim.token, { guess: word[0].toUpperCase() + word.slice(1) });
+    assert.deepEqual([again.rejected?.reason, again.guesses.length], ['repeated', 1], 'Mot déjà proposé : aucun essai compté');
+  }
+  assert.equal((await post('/learning/games/mystery/hint', kim.token, {}, 409)).message, 'L’indice s’ouvre après trois essais.');
   // Majuscule du nom allemand acceptée (« ß » n'a pas de majuscule d'une lettre : seule l'initiale change).
   const solved = await post('/learning/games/mystery/guesses', kim.token,
     { guess: solution[0].toUpperCase() + solution.slice(1) });
-  assert.deepEqual([solved.solved, solved.finished, solved.solution, solved.score], [true, true, solution, 500],
-    'Trouvé au deuxième essai : (7 − 2) × 100');
+  const kimTries = kimMisses.length + 1;
+  assert.deepEqual([solved.solved, solved.finished, solved.solution, solved.score, solved.hintUsed],
+    [true, true, solution, (7 - kimTries) * 100, false], `Trouvé en ${kimTries} essai(s) : (7 − essais) × 100`);
+  assert.equal(solved.entry?.word?.toLowerCase(), solution, 'Fiche du mot à la fin');
+  assert.deepEqual([solved.stats.played, solved.stats.solved, solved.stats.streak, solved.stats.best,
+    solved.stats.distribution[kimTries - 1]], [1, 1, 1, 1, 1], 'Statistiques : une partie, trouvée, série d’un jour');
+  // « Ce mot existe » : le mot refusé de la partie, une fois ; un mot compté ne se signale pas.
+  const mysteryReports = `/learning/games/rounds/${solved.roundId}/word-reports`;
+  const mysteryReport = await post(mysteryReports, kim.token, { itemId: 'w', word: invented }, 201);
+  assert.deepEqual([mysteryReport.word, mysteryReport.status], [invented, 'pending'], 'Mot refusé signalé');
+  if (kimMisses.length) {
+    assert.equal((await post(mysteryReports, kim.token, { itemId: 'w', word: kimMisses[0] }, 409)).message,
+      'Ce mot n’a pas été refusé dans cette partie.');
+  }
   await post('/learning/games/mystery/guesses', kim.token, { guess: solution }, 409);
+  await post('/learning/games/mystery/hint', kim.token, {}, 409);
   assert.equal((await api('/learning/games/mystery/today', max.token)).solution, null, 'Toujours caché pour Max');
+  // Indice (Max, même mot) : après trois essais faux, la traduction du mot sans le mot ; 50 points de moins.
+  if (misses.length >= 3) {
+    for (const word of misses.slice(0, 3)) await post('/learning/games/mystery/guesses', max.token, { guess: word });
+    const translation = localQuery(local.container, `select translation from learning.daily_words where scope_kind = 'school'
+      and scope_id = '${schoolId}' and day = '${kimWord.day}';`);
+    const hinted = await post('/learning/games/mystery/hint', max.token, {});
+    assert.deepEqual([hinted.hintUsed, hinted.hint?.translation, hinted.solution, hinted.entry, hinted.guesses.length],
+      [true, translation, null, undefined, 3], 'Indice : la traduction, jamais le mot');
+    assert.equal((await post('/learning/games/mystery/hint', max.token, {})).hintUsed, true, 'Indice redemandé sans effet');
+    const maxSolved = await post('/learning/games/mystery/guesses', max.token, { guess: solution });
+    assert.deepEqual([maxSolved.score, maxSolved.hintUsed, maxSolved.hint?.translation], [250, true, translation],
+      'Trouvé en 4 essais avec l’indice : (7 − 4) × 100 − 50');
+  }
   assert.equal((await api('/learning/games/mystery/today', outsider.token)).scope, 'learner', 'Sans école : mot personnel');
 
   // 7. Réglages des cartes, séance minutée ; carte SM-2 convertie à la lecture (échéance inchangée), révisée en FSRS.
@@ -7580,7 +7626,8 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   console.log('Recette des jeux, défis et cartes FSRS réussie · Paires, Der/die/das, Phrase en désordre (scores recalculés, '
     + 'score envoyé refusé, trop rapide hors record, manche échue), records, classement de l’école (retrait), défi de '
     + 'l’école battu et clos par la route interne, avis, défi entre camarades battu, classement et défi d’une classe, mot du '
-    + 'jour de l’école, réglages des cartes, conversion SM-2 → FSRS, heure du rappel.');
+    + 'jour de l’école (mot inconnu ou déjà proposé sans essai coûté, indice, statistiques, mot refusé signalé), '
+    + 'réglages des cartes, conversion SM-2 → FSRS, heure du rappel.');
 }
 
 // --- Rencontres en ligne prof-élève (EVO-137) ----------------------------------------------------------------------------

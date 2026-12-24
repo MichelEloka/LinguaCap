@@ -20035,7 +20035,7 @@
           "Jeux"
         ],
         "summary": "Proposer un mot (vérifié par le serveur, 6 essais)",
-        "description": "400 « Le mot doit avoir N lettres (a à z, ä, ö, ü, ß). » ; 409 si le jour est déjà joué.",
+        "description": "400 « Le mot doit avoir N lettres (a à z, ä, ö, ü, ß). » ; 409 si le jour est déjà joué. EVO-147 : un mot absent du lexique LinguaKlar (mots des cours publiés et leurs formes, mots de l’équipe, signalements acceptés) ou déjà proposé ne coûte pas d’essai : 200 avec `rejected` ; un mot absent du lexique est gardé dans `refused` et se signale « ce mot existe » à la fin (POST …/rounds/{roundId}/word-reports, itemId « w »). Sans lexique lisible, tout mot de la bonne longueur compte.",
         "requestBody": {
           "required": true,
           "content": {
@@ -22357,6 +22357,48 @@
             "$ref": "#/components/responses/Error"
           },
           "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/games/mystery/hint": {
+      "post": {
+        "operationId": "hintMystery",
+        "tags": [
+          "Jeux"
+        ],
+        "summary": "Indice du mot mystère (sa traduction, après 3 essais, −50 points)",
+        "description": "EVO-147 : ouvre l’indice de la partie du jour (traduction du mot) ; rejouable sans effet. 409 « L’indice s’ouvre après trois essais. » ou si le jour est déjà joué.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Partie du jour, indice compris",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MysteryState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
             "$ref": "#/components/responses/Error"
           },
           "409": {
@@ -57492,8 +57534,25 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 6
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "school",
+                  "learner"
+                ]
+              },
+              "length": {
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 8
+              },
+              "streak": {
+                "type": "integer",
+                "minimum": 0
               }
-            }
+            },
+            "description": "Mot mystère du jour de l’élève. EVO-147 : scope (school : le mot de toute l’école, learner : un mot à soi, élève sans école), length (lettres du mot, absent tant que la partie n’est pas ouverte), streak (jours joués d’affilée, aujourd’hui ou hier compris)."
           },
           "challenges": {
             "type": "object",
@@ -58528,7 +58587,7 @@
           "score",
           "roundId"
         ],
-        "description": "Mot mystère du jour : solution, article, traduction et score servis seulement à la fin (finished).",
+        "description": "Mot mystère du jour : solution, article, traduction, fiche du mot et score servis seulement à la fin (finished). EVO-147 : hintUsed et hint (traduction, une fois l’indice demandé), hintAfter et hintCost (l’indice s’ouvre après 3 essais et retire 50 points), refused (mots absents du lexique, sans essai coûté), rejected (essai refusé par cette réponse), stats (parties de l’élève), nextAt (mot suivant, minuit à Paris). Score : (7 − essais) × 100, moins 50 avec l’indice.",
         "properties": {
           "day": {
             "type": "string",
@@ -58612,6 +58671,44 @@
           },
           "roundId": {
             "$ref": "#/components/schemas/Uuid"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/MysteryEntry"
+          },
+          "hintUsed": {
+            "type": "boolean"
+          },
+          "hint": {
+            "$ref": "#/components/schemas/MysteryHint"
+          },
+          "hintAfter": {
+            "type": "integer",
+            "enum": [
+              3
+            ]
+          },
+          "hintCost": {
+            "type": "integer",
+            "enum": [
+              50
+            ]
+          },
+          "refused": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejected": {
+            "$ref": "#/components/schemas/MysteryRejected"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/MysteryStats"
+          },
+          "nextAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -62232,6 +62329,182 @@
               "none",
               "solo"
             ]
+          }
+        }
+      },
+      "MysteryRejected": {
+        "type": "object",
+        "required": [
+          "word",
+          "reason"
+        ],
+        "description": "EVO-147 : essai refusé sans coûter d’essai : unknown (absent du lexique LinguaKlar : il pourra se signaler « ce mot existe » à la fin), repeated (déjà proposé).",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "repeated"
+            ]
+          }
+        }
+      },
+      "MysteryHint": {
+        "type": "object",
+        "required": [
+          "translation"
+        ],
+        "description": "EVO-147 : indice du mot mystère : sa traduction française, et anglaise si le cours la donne.",
+        "properties": {
+          "translation": {
+            "type": "string"
+          },
+          "translationEn": {
+            "type": "string"
+          }
+        }
+      },
+      "MysteryEntry": {
+        "type": "object",
+        "required": [
+          "word",
+          "article",
+          "plural",
+          "partOfSpeech",
+          "translation",
+          "translationEn",
+          "example",
+          "audio"
+        ],
+        "description": "EVO-147 : fiche du mot mystère, servie à la fin seulement : le mot avec sa majuscule (« Haus »), son article, son pluriel, sa nature, ses traductions, l’exemple du cours et le son du cours (adresse temporaire de Médias) ; null pour ce que le cours ne donne pas.",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "article": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "der",
+                  "die",
+                  "das"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plural": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "partOfSpeech": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translation": {
+            "type": "string"
+          },
+          "translationEn": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "example": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audio": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "url",
+                  "start",
+                  "end"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "type": "number"
+                  },
+                  "end": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MysteryStats": {
+        "type": "object",
+        "required": [
+          "played",
+          "solved",
+          "streak",
+          "best",
+          "distribution"
+        ],
+        "description": "EVO-147 : parties terminées de l’élève sur 12 mois : jouées, mots trouvés, série de jours joués (aujourd’hui ou hier compris), meilleure série, mots trouvés en 1, 2 … 6 essais.",
+        "properties": {
+          "played": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "solved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "streak": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "best": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "distribution": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         }
       }
