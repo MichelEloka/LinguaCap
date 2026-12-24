@@ -55,8 +55,11 @@ export function loadDictionary(dictionary: Dictionary) {
   shortPatterns = [];
   cache = new Map();
   for (const [key, value] of Object.entries(dictionary)) {
-    if (!value || value === key) continue;
+    if (!value) continue;
+    // Une traduction identique (« point », « Description ») est gardée telle quelle : sans elle, « point » passerait
+    // par « Point » → « Item » (règle de la minuscule) et « 1 point » deviendrait « 1 item ».
     if (!/\{\d+\}/.test(key)) { exact.set(key, value); continue; }
+    if (value === key) continue;
     const pieces = key.split(/\{(\d+)\}/);
     let source = '^';
     let literal = '';

@@ -16148,5 +16148,16 @@
  "Familles de jeux": "Game families",
  "Avec votre niveau": "With your level",
  "Écrivez vous-même les mots et les formes : un mot par thème de vos cours, ou les cases d’un tableau, corrigées une à une.": "Write the words and forms yourself: one word per theme from your courses, or the cells of a table, checked one by one.",
- "Der, die ou das d’après la terminaison, le dernier mot d’un nom composé ou le sens.": "Der, die or das from the ending, the last word of a compound noun or the meaning."
+ "Der, die ou das d’après la terminaison, le dernier mot d’un nom composé ou le sens.": "Der, die or das from the ending, the last word of a compound noun or the meaning.",
+ "{0} question{1} sur {2} réussie{3}": "{0} of {2} questions correct",
+ "{0} phrase{1} sur {2} réussie{3}": "{0} of {2} sentences correct",
+ "{0} réponse{1} sur {2} juste{3}": "{0} of {2} answers correct",
+ "{0} case{1} sur {2} réussie{3}": "{0} of {2} cells correct",
+ "{0} nom{1} sur {2} réussi{3}": "{0} of {2} nouns correct",
+ "{0} verbe{1} sur {2} réussi{3}": "{0} of {2} verbs correct",
+ "{0} mot{1} sur {2} trouvé{3}": "{0} of {2} words found",
+ "{0} mot{1} sur {2} réussi{3}": "{0} of {2} words correct",
+ "Mot non trouvé": "Word not found",
+ "0 point": "0 points",
+ "Mot trouvé": "Word found"
 }

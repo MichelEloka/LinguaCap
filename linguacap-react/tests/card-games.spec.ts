@@ -300,7 +300,7 @@ test('Relier les mots : une erreur fait revoir le mot (« Difficile » pour la t
   // Fin commune des jeux : score du serveur (10 par mot relié du premier coup), série, cartes révisées, mots de la partie.
   await expect(page.getByRole('heading', { name: 'Relier les mots : partie terminée' })).toBeVisible();
   await expect(page.locator('.gm-over-score')).toHaveText('90 / 100 points');
-  await expect(page.getByText('9 sur 10 réussis')).toBeVisible();
+  await expect(page.getByText('9 mots sur 10 réussis')).toBeVisible();
   await expect(page.getByText('Meilleure série : 9 d’affilée')).toBeVisible();
   await expect(page.getByText(/10 cartes révisées · 90\s%\sde réussite/)).toBeVisible();
   const missed = page.getByRole('list', { name: 'À revoir' });
@@ -550,7 +550,7 @@ test('Contre-la-montre : une carte manquée revient trois cartes plus loin, deux
   await page.getByRole('button', { name: 'Terminer' }).click();
   // Score du serveur : −5 + 3 × 10 + 5 ; la carte reste à revoir, retrouvée ensuite.
   await expect(page.locator('.gm-over-score')).toHaveText('30 / 100 points');
-  await expect(page.getByText('3 sur 4 réussis')).toBeVisible();
+  await expect(page.getByText('3 réponses sur 4 justes')).toBeVisible();
   await expect(page.getByText('Meilleure série : 4 d’affilée')).toBeVisible();
   const missed = page.getByRole('list', { name: 'À revoir' });
   await expect(missed).toContainText(first);
