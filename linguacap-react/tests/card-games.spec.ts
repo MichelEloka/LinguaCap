@@ -420,3 +420,71 @@ test('téléphone : page du jeu, deux colonnes de paires et Vrai ou Faux sans d�
   expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(64);
 });
+
+/** Interface en anglais (préférences de Nora), avant d'ouvrir un jeu sans `reset`. */
+async function toEnglish(page: Page) {
+  await page.goto('/espace/profil?onglet=preferences&as=eleve-parcours&reset=1');
+  await page.getByRole('radiogroup', { name: 'Langue de l’interface' }).getByRole('radio', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+}
+
+test('interface en anglais : Relier les mots traduit (consigne, manches, compteurs, verdicts, liste de la fin), mots allemands gardés', async ({ page }) => {
+  await toEnglish(page);
+
+  // Relier les mots : traductions anglaises, consigne et compteurs traduits, verdict d'une mauvaise paire.
+  await page.goto('/espace/jeux/relier');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+  await page.getByRole('button', { name: 'Play solo' }).click();
+  const cards = await page.evaluate((learner) => {
+    const mock = (window as unknown as { linguacapMock: { state: () => { extensions: { cards: { cards: (MockCard & { snapshot: { translationEn?: string | null } })[] } } } } }).linguacapMock;
+    return mock.state().extensions.cards.cards.filter((item) => item.learnerId === learner);
+  }, NORA);
+  const english = new Map(cards.map((item) => [item.snapshot.word, item.snapshot.translationEn ?? item.snapshot.translation]));
+  const german = page.getByRole('list', { name: 'German words' }).getByRole('button');
+  const translated = page.getByRole('list', { name: 'Translations' }).getByRole('button');
+  await expect(german).toHaveCount(5);
+  await expect(page.locator('.cg-round')).toHaveText('Round 1 of 2');
+  await expect(page.locator('.cg-verdict')).toHaveText('Tap a word, then its translation · 10 points on the first try');
+  const firstWord = ((await german.first().textContent())?.trim() ?? '').replace(/^(der|die|das) /, '');
+  const shown = (await translated.allTextContents()).map((text) => text.trim());
+  expect(shown.every((text) => [...english.values()].some((value) => text.includes(value)))).toBe(true);
+  const wrong = shown.find((text) => !text.includes(english.get(firstWord) as string)) as string;
+  await german.first().click();
+  await expect(page.locator('.cg-verdict')).toHaveText('Choose its translation.');
+  await translated.filter({ hasText: wrong }).click();
+  await expect(page.locator('.cg-match')).toContainText('1 error');
+  await expect(page.locator('.cg-match-card.is-wrong')).toHaveCount(0);
+  for (const round of [1, 2]) {
+    await expect(page.locator('.cg-round')).toHaveText(`Round ${round} of 2`);
+    for (let index = 0; index < 5; index++) {
+      const word = ((await german.nth(index).textContent())?.trim() ?? '').replace(/^(der|die|das) /, '');
+      await german.nth(index).click();
+      await translated.filter({ hasText: english.get(word) as string }).click();
+      await expect(german.nth(index)).toBeDisabled();
+    }
+  }
+  await expect(page.getByRole('heading', { name: 'Link the words: game over' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Words of the game' })).toBeVisible();
+  const missed = page.getByRole('list', { name: 'To review' });
+  await expect(missed).toContainText(firstWord);
+  await expect(missed).toContainText(`First matched with ${wrong}`);
+});
+
+test('interface en anglais : Contre-la-montre traduit (Vrai et Faux, compteurs, verdict), rien de français dans le plateau', async ({ page }) => {
+  await toEnglish(page);
+  await page.goto('/espace/jeux/contre-la-montre');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 10_000 });
+  await page.getByRole('button', { name: 'Play solo' }).click();
+  await expect(page.getByRole('button', { name: 'True' })).toBeVisible();
+  await expect(page.locator('.cg-verdict')).toHaveText('+10 per correct answer · −5 per mistake');
+  // (Un appui dans les 260 ms qui suivent l'arrivée d'une carte est ignoré : double appui.)
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'True' }).click();
+  await expect(page.locator('.cg-verdict-chip')).toBeVisible();
+  await expect(page.locator('.cg-verdict-chip')).toContainText(/It was true:|No:|=|≠/);
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'False' }).click();
+  await expect(page.locator('.cg-stats')).toContainText(/correct/);
+  await expect(page.locator('.cg-speed')).not.toContainText(/justes?|erreurs?|restantes?|Vrai|Faux/);
+  await expect(page.locator('.rc-counts')).toContainText('left');
+});
