@@ -172,7 +172,7 @@ export function ListeningGame({ cards, pool, record, onDone, onProgress, onAnswe
           <span key={last.seq} className={`cg-verdict-chip ${last.right ? 'is-right' : 'is-wrong'}`}>
             {last.right ? <Check size={16} strokeWidth={2.5} /> : <X size={16} strokeWidth={2.5} />}
             <span>
-              {last.right ? 'Juste : ' : 'Non : '}
+              {last.right ? 'Juste : ' : 'Mauvaise réponse : '}
               <span lang="de" translate="no" className="cg-verdict-de">{headword}</span>
               {` = ${current.translation}`}
             </span>
@@ -209,7 +209,7 @@ export function ListeningGame({ cards, pool, record, onDone, onProgress, onAnswe
       </p>
       <p className="sr-only" aria-live="polite">
         <Fragment key={`${key}-${chosen === null ? 'asked' : 'answered'}`}>
-          {last && (last.right ? 'Bonne réponse. ' : `Non. La bonne réponse : ${current.translation}. `)}
+          {last && (last.right ? 'Juste. ' : `Mauvaise réponse. La bonne réponse : ${current.translation}. `)}
           {last && <><span lang="de">{headword}</span>{'. '}</>}
           {!last && written && <>{'Pas de son : le mot est écrit. '}<span lang="de">{headword}</span>{'. '}</>}
           {!last && back && 'Deuxième chance. '}

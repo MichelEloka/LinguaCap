@@ -58,7 +58,7 @@ async function sortOne(page: Page, item: SortItem, mode: Mode, { keyboard = fals
   }
   const reveal = board.locator('.gm-sort-reveal');
   await expect(reveal).toBeVisible();
-  await expect(reveal.locator('.gm-sort-verdict')).toContainText(mode === 'right' ? 'Juste ! +10 points' : mode === 'timeout' ? 'Temps écoulé' : 'Pas cette fois');
+  await expect(reveal.locator('.gm-sort-verdict')).toContainText(mode === 'right' ? 'Juste ! +10 points' : mode === 'timeout' ? 'Temps écoulé' : 'Mauvaise réponse');
   if (item.sentence) await expect(reveal.locator('.gm-sort-solution')).toHaveText(item.sentence);
   if (firstLine(item)) await expect(reveal.locator('.gm-sort-rule')).toContainText(firstLine(item));
   if (item.example) await expect(reveal.locator('.gm-sort-example')).toContainText(item.example);

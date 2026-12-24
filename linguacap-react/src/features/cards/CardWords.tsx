@@ -197,7 +197,7 @@ export function CardWords({ rows, title = 'Les mots de la partie' }: { rows: rea
                   <span className="gm-art-word-state">
                     {row.correct && row.close ? <><EqualApproximately size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Presque juste</span></>
                       : row.correct ? <><Check size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Juste</span></>
-                      : <><X size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Faux</span></>}
+                      : <><X size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Mauvaise réponse</span></>}
                   </span>
                   {more && (
                     <span className="gm-art-word-more">

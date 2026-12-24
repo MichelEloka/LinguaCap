@@ -119,7 +119,7 @@ export function QuizBoard({ token, round, onDone }: { token: string; round: Game
         <div className={`dc-quiz-reveal is-${outcome}`} role="status">
           <p className="dc-quiz-verdict">
             {outcome === 'right' ? <Check size={18} aria-hidden="true" /> : outcome === 'timeout' ? <Clock size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
-            {outcome === 'right' ? 'Juste ! +10 points' : outcome === 'timeout' ? 'Temps écoulé' : 'Pas cette fois'}
+            {outcome === 'right' ? 'Juste ! +10 points' : outcome === 'timeout' ? 'Temps écoulé' : 'Mauvaise réponse'}
           </p>
           {outcome !== 'right' && expected && <p>Bonne réponse : <strong>{expected}</strong></p>}
           {reveal.check.explanation && <p className="muted">{reveal.check.explanation}</p>}

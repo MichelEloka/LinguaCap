@@ -1628,7 +1628,7 @@
         "Réécouter avec le grand bouton (ou Espace, ou R), puis « Lentement » (ou L).",
         "Choisir une traduction (au doigt ou avec les touches 1 à 4), une fois juste et une fois faux, puis « Mot suivant » (ou Entrée)."
       ],
-      "expected": "Le mot se fait entendre à son arrivée : son du cours, sinon voix allemande de l’appareil ; « Lentement » le redit plus lentement. Quatre grandes propositions numérotées, toutes de vraies traductions d’autres mots, jamais une autre traduction juste du même mot. Après le choix, le mot allemand s’affiche (article en couleur, pluriel), la bonne réponse porte « bonne réponse » et une coche, un choix faux « votre choix » et une croix ; le verdict bref dit « Juste : … » ou « Non : … » avec les points (« +10 », « aucun point »). Le mot manqué revient en fin de partie avec « Deuxième chance · +5 ». Sans son possible (son coupé par l’appareil, aucune voix allemande), l’écran le dit (« Pas de son sur cet appareil : voici le mot écrit. ») et montre le mot écrit : la partie continue."
+      "expected": "Le mot se fait entendre à son arrivée : son du cours, sinon voix allemande de l’appareil ; « Lentement » le redit plus lentement. Quatre grandes propositions numérotées, toutes de vraies traductions d’autres mots, jamais une autre traduction juste du même mot. Après le choix, le mot allemand s’affiche (article en couleur, pluriel), la bonne réponse porte « bonne réponse » et une coche, un choix faux « votre choix » et une croix ; le verdict bref dit « Juste : … » ou « Mauvaise réponse : … » avec les points (« +10 », « aucun point »). Le mot manqué revient en fin de partie avec « Deuxième chance · +5 ». Sans son possible (son coupé par l’appareil, aucune voix allemande), l’écran le dit (« Pas de son sur cet appareil : voici le mot écrit. ») et montre le mot écrit : la partie continue."
     },
     {
       "id": "learner.cartes.jeu-ecrire-ecoute-clavier",
@@ -5393,7 +5393,7 @@
         "Répondre ensuite avec les flèches gauche (der), bas (die) et droite (das).",
         "Rejouer avec un lecteur d’écran (NVDA, VoiceOver ou TalkBack) et écouter les annonces."
       ],
-      "expected": "Les trois boutons ne bougent jamais et montrent leur touche (pas sur un écran tactile) ; le bouton de la touche appuyée s’enfonce un instant ; avec Tab, le contour du bouton atteint est bien visible ; le lecteur d’écran annonce chaque nom et sa traduction, puis « Juste. » ou « Faux, c’est die Lampe. », et « Deuxième chance » au retour d’un nom manqué ; avec « Réduire les animations » du système, rien ne bouge ni ne clignote."
+      "expected": "Les trois boutons ne bougent jamais et montrent leur touche (pas sur un écran tactile) ; le bouton de la touche appuyée s’enfonce un instant ; avec Tab, le contour du bouton atteint est bien visible ; le lecteur d’écran annonce chaque nom et sa traduction, puis « Juste. » ou « Mauvaise réponse, c’est die Lampe. », et « Deuxième chance » au retour d’un nom manqué ; avec « Réduire les animations » du système, rien ne bouge ni ne clignote."
     },
     {
       "id": "learner.jeux.der-die-das-fin",
@@ -5418,7 +5418,7 @@
         "Cliquer « Vérifier » avec un ordre faux, lire les marques, déplacer les mots à déplacer, puis vérifier de nouveau en se trompant encore.",
         "Cliquer « Phrase suivante » et trouver la phrase suivante du premier coup."
       ],
-      "expected": "Les mots sont de grandes étiquettes lisibles, sur deux zones (« Votre phrase », comme une ligne de cahier, et « Mots à placer ») ; « Phrase 1 sur 5 », les pastilles d’avancement et les points suivent. Au premier essai manqué : « Pas encore : il vous reste 1 essai. », « Bien placés : 2 sur 5. », une coche sur les mots bien placés et une croix sur ceux à déplacer (lisibles sans les couleurs), avec la légende « bien placé » / « à déplacer ». Au second : « Pas cette fois : voici la bonne phrase. », la bonne phrase sous la vôtre, la règle « Ordre des mots » quand elle est sûre (verbe en 2e position, verbe à la fin après « weil », etc.) et « Écouter ». Phrase juste : « Bravo, c’est la bonne phrase. » et « +20 points » (10 au second essai) ; la phrase reste affichée jusqu’à « Phrase suivante ». Une phrase n’a jamais deux ordres justes : un ordre juste n’est jamais refusé."
+      "expected": "Les mots sont de grandes étiquettes lisibles, sur deux zones (« Votre phrase », comme une ligne de cahier, et « Mots à placer ») ; « Phrase 1 sur 5 », les pastilles d’avancement et les points suivent. Au premier essai manqué : « Pas encore : il vous reste 1 essai. », « Bien placés : 2 sur 5. », une coche sur les mots bien placés et une croix sur ceux à déplacer (lisibles sans les couleurs), avec la légende « bien placé » / « à déplacer ». Au second : « Mauvaise réponse : voici la bonne phrase. », la bonne phrase sous la vôtre, la règle « Ordre des mots » quand elle est sûre (verbe en 2e position, verbe à la fin après « weil », etc.) et « Écouter ». Phrase juste : « Bravo, c’est la bonne phrase. » et « +20 points » (10 au second essai) ; la phrase reste affichée jusqu’à « Phrase suivante ». Une phrase n’a jamais deux ordres justes : un ordre juste n’est jamais refusé."
     },
     {
       "id": "learner.jeux.phrase-indice",
@@ -5658,7 +5658,7 @@
         "Sur un troisième nom, ne rien faire pendant 12 secondes.",
         "Terminer la partie."
       ],
-      "expected": "Chaque nom vient de vos cours. Après chaque réponse : « Juste ! +10 points » ou « Pas cette fois · −5 points », la bonne case en vert, la règle en une phrase simple (terminaison, dernier mot d’un nom composé, sens ou verbe d’origine), ses exceptions courantes en dessous, et la phrase du cours quand il y en a une (« Dans le cours : … »). Sans réponse : « Temps écoulé », compté comme une erreur. À la fin : le score (jamais sous 0), les records et les corrections (le nom avec le bon article). Pendant la partie, aucune vignette ne s’affiche."
+      "expected": "Chaque nom vient de vos cours. Après chaque réponse : « Juste ! +10 points » ou « Mauvaise réponse · −5 points », la bonne case en vert, la règle en une phrase simple (terminaison, dernier mot d’un nom composé, sens ou verbe d’origine), ses exceptions courantes en dessous, et la phrase du cours quand il y en a une (« Dans le cours : … »). Sans réponse : « Temps écoulé », compté comme une erreur. À la fin : le score (jamais sous 0), les records et les corrections (le nom avec le bon article). Pendant la partie, aucune vignette ne s’affiche."
     },
     {
       "id": "learner.jeux.pluriels",

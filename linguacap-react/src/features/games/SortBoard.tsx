@@ -149,7 +149,7 @@ export function SortBoard({ token, round, onDone, onChecked }: {
   const lines = (reveal?.check.explanation ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
   const points = Math.max(0, tally.right * round.rules.perCorrect + tally.wrong * perWrong);
   // +10 par bonne case dans les quatre jeux ; la pénalité (Genre avancé : −5) s'affiche à part, la même dans les deux langues.
-  const verdict = outcome === 'right' ? 'Juste ! +10 points' : outcome === 'timeout' ? 'Temps écoulé' : 'Pas cette fois';
+  const verdict = outcome === 'right' ? 'Juste ! +10 points' : outcome === 'timeout' ? 'Temps écoulé' : 'Mauvaise réponse';
   const penalty = outcome !== 'right' && perWrong < 0 ? ` · ${String(perWrong).replace('-', '−')} points` : '';
   const promptId = `gm-sort-q-${item.id}`;
 

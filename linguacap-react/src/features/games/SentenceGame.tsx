@@ -512,7 +512,7 @@ export function SentenceBoard({ token, round, onDone, onChecked }: { token: stri
           </>
         )}
         {verdict?.kind === 'missed' && (
-          <p className="gm-sen-verdict-main"><X size={18} strokeWidth={2.5} aria-hidden="true" /> Pas cette fois : voici la bonne phrase.</p>
+          <p className="gm-sen-verdict-main"><X size={18} strokeWidth={2.5} aria-hidden="true" /> Mauvaise réponse : voici la bonne phrase.</p>
         )}
         {verdict?.kind === 'hint' && (
           <>

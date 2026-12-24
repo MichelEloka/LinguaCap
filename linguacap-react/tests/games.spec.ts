@@ -117,14 +117,14 @@ test('Der, die, das chrono : verdict à chaque réponse, nom manqué qui revient
     expect(item, `nom affiché « ${shown} »`).toBeTruthy();
     const answer = item.answer as string;
     if (turn === 0) {
-      // Une erreur d'abord : verdict tout de suite (−5) et annonce « Faux, c'est die Lampe ».
+      // Une erreur d'abord : verdict tout de suite (−5) et annonce « Mauvaise réponse, c'est die Lampe ».
       missed = item;
       expected -= 5;
       await page.keyboard.press(answer === 'der' ? '2' : '1');
       await expect(verdict).toHaveClass(/is-wrong/);
       await expect(verdict).toContainText('−5');
       await expect(verdict).toContainText(`${answer} ${shown}`);
-      await expect(live).toContainText(`Faux, c’est ${answer} ${shown}`);
+      await expect(live).toContainText(`Mauvaise réponse, c’est ${answer} ${shown}`);
       await expect(page.locator('.gm-art-stat.is-wrong')).toContainText('1');
     } else if (item.id === missed?.id) {
       // Le nom manqué revient quelques noms plus loin : le retrouver rend 5 points (l'erreur est effacée).

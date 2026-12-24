@@ -160,7 +160,7 @@ export function SpeedGame({ cards, record, onDone, onProgress, onAnswer, live = 
           <span key={last.seq} className={`cg-verdict-chip ${last.right ? 'is-right' : 'is-wrong'}`}>
             {last.right ? <Check size={16} strokeWidth={2.5} /> : <X size={16} strokeWidth={2.5} />}
             <span>
-              {!last.right && (last.truth ? 'C’était vrai : ' : 'Non : ')}
+              {!last.right && (last.truth ? 'C’était vrai : ' : 'Mauvaise réponse : ')}
               <span lang="de" translate="no" className="cg-verdict-de">{lastWord}</span>
               {last.right && !last.truth ? ` ≠ ${last.shown}` : ` = ${last.truth ? last.shown : last.card.translation}`}
             </span>
@@ -181,7 +181,7 @@ export function SpeedGame({ cards, record, onDone, onProgress, onAnswer, live = 
       <p className="gm-hint cg-keys">Clavier : ←, F ou 1 pour Faux · →, V ou 2 pour Vrai.</p>
       <p className="sr-only" aria-live="polite">
         <Fragment key={key}>
-          {last && (last.right ? 'Juste. ' : <>Faux : <span lang="de">{lastWord}</span>{` veut dire « ${last.card.translation} ». `}</>)}
+          {last && (last.right ? 'Juste. ' : <>Mauvaise réponse : <span lang="de">{lastWord}</span>{` veut dire « ${last.card.translation} ». `}</>)}
           {!over && current && prompt && <>{entry?.back && 'Deuxième chance : '}<span lang="de">{cardHeadword(current)}</span>{` : « ${prompt.translation} » ? Vrai ou faux.`}</>}
           {over && (remaining <= 0 ? 'Temps écoulé.' : 'Toutes les cartes sont passées.')}
         </Fragment>

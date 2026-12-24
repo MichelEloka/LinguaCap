@@ -348,7 +348,7 @@ export function ArticlesBoard({ token, round, startedAt, onDone, onAnswers }: {
       <p className="sr-only" aria-live="polite">
         {spoken && (
           <Fragment key={spoken.key}>
-            {spoken.verdict && (spoken.verdict.right ? <>Juste. </> : <>Faux, c’est <span lang="de">{`${spoken.verdict.article ?? ''} ${spoken.verdict.word}`.trim()}</span>. </>)}
+            {spoken.verdict && (spoken.verdict.right ? <>Juste. </> : <>Mauvaise réponse, c’est <span lang="de">{`${spoken.verdict.article ?? ''} ${spoken.verdict.word}`.trim()}</span>. </>)}
             {spoken.word && <>{spoken.again && <>Deuxième chance : </>}<span lang="de">{spoken.word}</span>{spoken.meaning && <>, <span translate="no">{spoken.meaning}</span></>}.</>}
           </Fragment>
         )}
@@ -433,7 +433,7 @@ export function ArticleWords({ round, result }: { round: GameRound | null; resul
                   <span className="gm-art-word-meaning" lang={meaning.lang} translate="no">{meaning.text}</span>
                   <span className="gm-art-word-state">
                     {detail.correct ? <><Check size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Juste</span></>
-                      : <><X size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Faux</span></>}
+                      : <><X size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Mauvaise réponse</span></>}
                   </span>
                   {more && (
                     <span className="gm-art-word-more">

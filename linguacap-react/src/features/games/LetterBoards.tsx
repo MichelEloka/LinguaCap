@@ -504,7 +504,7 @@ export function AnagramsBoard({ token, round, onDone, onChecked }: {
         <div className={`gm-sort-reveal is-${reveal?.correct ? 'right' : reveal?.passed ? 'timeout' : 'wrong'}`} role="status">
           <p className="gm-sort-verdict">
             {reveal?.correct ? <Check size={18} aria-hidden="true" /> : reveal?.passed ? <SkipForward size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
-            {reveal?.correct ? `Juste ! +${reveal.points} points` : reveal?.passed ? 'Mot passé' : 'Pas cette fois'}
+            {reveal?.correct ? `Juste ! +${reveal.points} points` : reveal?.passed ? 'Mot passé' : 'Mauvaise réponse'}
           </p>
           {reveal?.solution && <p className="gm-sort-solution" lang="de" translate="no">{reveal.solution}</p>}
           {meaning && <p className="gm-muted" translate="no">{meaning}</p>}

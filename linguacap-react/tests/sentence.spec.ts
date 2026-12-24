@@ -132,7 +132,7 @@ test('essai manqué coché mot par mot, bonne phrase et règle, indice, clavier,
   // Le premier mot à déplacer reçoit le focus.
   await expect(line(page).getByRole('button').nth(rightAt.indexOf(false))).toBeFocused();
   await verify(page);
-  await expect(page.getByText('Pas cette fois : voici la bonne phrase.')).toBeVisible();
+  await expect(page.getByText('Mauvaise réponse : voici la bonne phrase.')).toBeVisible();
   await expect(page.locator('.gm-sen-solution')).toHaveText(`La bonne phrase : ${missed.sentence}`);
   await expect(bank(page)).toHaveCount(0);
   if (missed.explanation) await expect(page.locator('.gm-sen-rule')).toContainText(`Ordre des mots${missed.explanation.split('\n')[0]}`);

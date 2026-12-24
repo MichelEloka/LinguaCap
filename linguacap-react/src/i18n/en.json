@@ -16134,5 +16134,9 @@
  "Question {0} : {1}": "Question {0}: {1}",
  "Quitter la partie ?": "Leave the game?",
  "Les autres joueurs continuent sans vous : votre manche ne comptera pas.": "The other players carry on without you: your round won’t count.",
- "Cette partie ne comptera ni pour vos records, ni pour les classements, ni pour le défi : vous pourrez le retenter avant l’échéance.": "This game won’t count for your records, the leaderboards or the challenge: you can try again before the deadline."
+ "Cette partie ne comptera ni pour vos records, ni pour les classements, ni pour le défi : vous pourrez le retenter avant l’échéance.": "This game won’t count for your records, the leaderboards or the challenge: you can try again before the deadline.",
+ "Mauvaise réponse :": "Wrong answer:",
+ "Mauvaise réponse : voici la bonne phrase.": "Wrong answer: here is the right sentence.",
+ "Mauvaise réponse, c’est": "Wrong answer, it’s",
+ "Mauvaise réponse. La bonne réponse : {0}.": "Wrong answer. The correct answer: {0}."
 }
