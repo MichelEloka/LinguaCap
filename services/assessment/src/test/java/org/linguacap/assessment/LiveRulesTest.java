@@ -193,13 +193,42 @@ class LiveRulesTest {
     }
 
     @Test
-    void laSerieAjouteCentPointsDesLaDeuxiemeBonneReponseJusquACinqCents() {
+    void laSerieAjouteCinquantePointsDesLaDeuxiemeBonneReponseJusquADeuxCentCinquante() {
         Question question = quiz().get(0);
         assertEquals(1000, LiveRules.score(true, question, 20, 0, 0).points(), "première : sans bonus");
-        assertEquals(1100, LiveRules.score(true, question, 20, 0, 1).points(), "deuxième : +100");
-        assertEquals(1300, LiveRules.score(true, question, 20, 0, 3).points());
-        assertEquals(1500, LiveRules.score(true, question, 20, 0, 9).points(), "+500 au plus");
+        assertEquals(1050, LiveRules.score(true, question, 20, 0, 1).points(), "deuxième : +50");
+        assertEquals(1150, LiveRules.score(true, question, 20, 0, 3).points(), "quatrième : +150");
+        assertEquals(1250, LiveRules.score(true, question, 20, 0, 5).points(), "sixième : +250");
+        assertEquals(1250, LiveRules.score(true, question, 20, 0, 9).points(), "+250 au plus");
         assertEquals(10, LiveRules.score(true, question, 20, 0, 9).streak());
+        assertEquals(2250, LiveRules.score(true, quiz().get(1), 20, 0, 9).points(), "question double : bonus non doublé");
+    }
+
+    @Test
+    void lePrixDUneErreurDependPeuDeSaPlace() {
+        // EVO-147 : 20 questions répondues tout de suite, une seule fausse ; son prix selon sa place dans le quiz.
+        Question question = quiz().get(0);
+        int full = total(question, 20, -1);
+        int cheapest = Integer.MAX_VALUE;
+        int dearest = 0;
+        for (int wrong = 0; wrong < 20; wrong++) {
+            int cost = full - total(question, 20, wrong);
+            cheapest = Math.min(cheapest, cost);
+            dearest = Math.max(dearest, cost);
+        }
+        assertEquals(1250, cheapest, "au début ou à la fin : la question et un bonus de série");
+        assertEquals(2000, dearest, "au milieu : la série coupée en deux (avant EVO-147 : de 1 500 à 3 000)");
+    }
+
+    private static int total(Question question, int count, int wrongIndex) {
+        int score = 0;
+        int streak = 0;
+        for (int index = 0; index < count; index++) {
+            LiveRules.Score result = LiveRules.score(index != wrongIndex, question, 20, 0, streak);
+            score += result.points();
+            streak = result.streak();
+        }
+        return score;
     }
 
     // ——— Réponses ———
@@ -288,6 +317,36 @@ class LiveRulesTest {
     }
 
     @Test
+    void aScoreEgalLePlusDeBonnesReponsesPasseDevant() {
+        UUID zoe = UUID.randomUUID();
+        List<Player> ranked = LiveRules.ranked(List.of(new Player(LEA, "Léa D.", T0, 1500, 1, 0, null, false),
+                new Player(NORA, "Nora L.", T0.plusSeconds(5), 1500, 2, 0, null, false),
+                new Player(TOM, "Tom G.", T0.plusSeconds(9), 1500, 2, 0, null, false),
+                new Player(zoe, "Zoé R.", T0, 1600, 1, 0, null, false)));
+        Map<UUID, Integer> ranks = new java.util.HashMap<>();
+        ranked.forEach(player -> ranks.put(player.id(), player.rank()));
+        assertEquals(1, ranks.get(zoe), "le score d’abord");
+        assertEquals(2, ranks.get(NORA), "à score égal, deux bonnes réponses devant une");
+        assertEquals(2, ranks.get(TOM), "ex aequo seulement à score et bonnes réponses égaux");
+        assertEquals(4, ranks.get(LEA));
+        assertTrue(LiveRules.tied(ranked.get(1), ranked.get(2)));
+        assertFalse(LiveRules.tied(ranked.get(0), ranked.get(1)));
+    }
+
+    @Test
+    void laMeilleureSerieSeCompteSurLesQuestionsJouees() {
+        Map<Integer, Map<UUID, Answer>> answers = new java.util.HashMap<>();
+        boolean[] right = {true, true, false, true, true, true, false};
+        for (int index = 0; index < right.length; index++) {
+            answers.put(index, Map.of(LEA, new Answer(LEA, "a", T0, 1000, right[index], right[index] ? 900 : 0)));
+        }
+        answers.put(7, Map.of());
+        assertEquals(3, LiveRules.bestStreak(LEA, 8, answers));
+        assertEquals(2, LiveRules.bestStreak(LEA, 3, answers), "questions révélées seulement");
+        assertEquals(0, LiveRules.bestStreak(NORA, 8, answers), "aucune réponse");
+    }
+
+    @Test
     void lesExAequoPartagentLeRangEtLesRetiresNOntPasDeRang() {
         List<Player> ranked = LiveRules.ranked(List.of(player(LEA, "Léa D.", 900, 0), player(NORA, "Nora L.", 900, 0),
                 player(TOM, "Tom G.", 400, 0), new Player(UUID.randomUUID(), "Zoé R.", T0, 2000, 0, 0, 1, true)));
@@ -340,8 +399,9 @@ class LiveRulesTest {
         assertEquals(1, reveal.path("reveal").path("distribution").path("a").asInt());
         assertEquals(0, reveal.path("reveal").path("distribution").path("b").asInt());
         assertEquals(1, reveal.path("reveal").path("answered").asInt());
-        assertEquals(List.of(950, 950, 1, 1), values(reveal.path("results").path(LEA.toString())), "[points, total, rang, juste]");
-        assertEquals(List.of(0, 0, 2, 0), values(reveal.path("results").path(NORA.toString())));
+        assertEquals(List.of(950, 950, 1, 1, 1), values(reveal.path("results").path(LEA.toString())),
+                "[points, total, rang, juste, série]");
+        assertEquals(List.of(0, 0, 2, 0, 0), values(reveal.path("results").path(NORA.toString())));
         assertEquals(0, reveal.path("top").size(), "pas de classement pendant la révélation");
 
         ObjectNode board = LiveRules.publicState(JSON, question, 5, LiveRules.LEADERBOARD, 0, T0, T0.plusSeconds(20), scored,

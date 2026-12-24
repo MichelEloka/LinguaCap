@@ -291,8 +291,12 @@ function replay({ actor, params }: Context) {
 
 function rankingOf(players: PlayerRec[], viewerId: string): Ranking {
   const list = players.filter((player) => !player.removed).map((player) => ({ ...player }))
-    .sort((a, b) => b.score - a.score || a.joinedAt.localeCompare(b.joinedAt));
-  list.forEach((player, index) => { player.rank = index > 0 && list[index - 1].score === player.score ? list[index - 1].rank : index + 1; });
+    .sort((a, b) => b.score - a.score || b.correct - a.correct || a.joinedAt.localeCompare(b.joinedAt));
+  // Comme le serveur (EVO-147) : à score égal, le plus de bonnes réponses devant ; ex aequo si les deux sont égaux.
+  list.forEach((player, index) => {
+    const before = list[index - 1];
+    player.rank = index > 0 && before.score === player.score && before.correct === player.correct ? before.rank : index + 1;
+  });
   const row = (player: PlayerRec) => ({ rank: player.rank ?? 0, name: player.name, score: player.score, correct: player.correct, me: player.id === viewerId });
   const me = list.find((player) => player.id === viewerId);
   return { players: list.length, top: list.slice(0, 10).map(row), me: me ? row(me) : null };

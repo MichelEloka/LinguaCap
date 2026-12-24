@@ -15,7 +15,7 @@ import {
   type LiveGenerateKind, type LiveQuestion, type LiveQuizDetail,
 } from '../../integration/live-quiz';
 import { HistoryDrawer, LaunchDialog } from './LiveQuizPage';
-import { Shape } from './live-ui';
+import { TileLetter } from './live-ui';
 import './live-quiz.css';
 
 interface Draft { title: string; levelCode: string; questionSeconds: number; share: boolean; source: 'teacher' | 'generated'; questions: (LiveQuestion & { key: string })[] }
@@ -182,9 +182,13 @@ export function QuizEditor({ token, canShare }: { token: string; canShare: boole
       )}
 
       {generating && (
-        <GenerateDialog token={token} levelCode={draft.levelCode} onClose={() => setGenerating(false)} onAdd={(questions) => {
+        <GenerateDialog token={token} levelCode={draft.levelCode} existing={draft.questions.map((question) => question.prompt)}
+          onClose={() => setGenerating(false)} onAdd={(proposed) => {
           setGenerating(false);
           const empty = draft.questions.length === 1 && !draft.questions[0].prompt.trim();
+          // EVO-147 : jamais deux fois le même énoncé dans un quiz.
+          const seen = new Set((empty ? [] : draft.questions).map((question) => promptKey(question.prompt)));
+          const questions = proposed.filter((question) => !seen.has(promptKey(question.prompt)) && seen.add(promptKey(question.prompt)));
           change({ questions: [...(empty ? [] : draft.questions), ...questions.map(keyed)].slice(0, 50),
             source: empty && !quiz ? 'generated' : draft.source, title: draft.title || `Quiz LinguaKlar · ${draft.levelCode}` });
           toast(`${plural(questions.length, 'question ajoutée', 'questions ajoutées')} : relisez-les avant d’enregistrer.`);
@@ -227,7 +231,7 @@ function QuestionCard({ question, number, count, readOnly, onChange, onMove, onR
         <div className="lq-edit-options" role="group" aria-label={`Réponses de la question ${number}`}>
           {question.options.map((option, index) => (
             <div key={option.id} className="lq-edit-option">
-              <Shape index={index} size={20} />
+              <TileLetter index={index} />
               {question.kind === 'true_false' ? <span className="lq-edit-fixed">{option.label}</span> : (
                 <input aria-label={`Réponse ${index + 1}`} maxLength={80} value={option.label}
                   onChange={(event) => onChange({ options: question.options.map((item) => (item.id === option.id ? { ...item, label: event.target.value } : item)) })} />
@@ -280,9 +284,17 @@ function QuestionCard({ question, number, count, readOnly, onChange, onMove, onR
 }
 
 /** « Générer avec LinguaKlar » : niveau, nombre et genres de questions, modules du cours ; brouillon à cocher. */
-function GenerateDialog({ token, levelCode, onClose, onAdd }: {
-  token: string; levelCode: string; onClose: () => void; onAdd: (questions: LiveQuestion[]) => void;
+/**
+ * Énoncé ramené à sa forme simple (minuscules, espaces, guillemets, apostrophes et ponctuation finale), comme le serveur
+ * (`LiveSafety.promptKey`) : deux énoncés de même forme sont la même question.
+ */
+const promptKey = (prompt: string) => prompt.normalize('NFC').replace(/’/g, "'").replace(/[«»“”„"‹›]/g, ' ')
+  .replace(/\s+/g, ' ').trim().replace(/[\s.!?…:;]+$/u, '').toLowerCase();
+
+function GenerateDialog({ token, levelCode, existing, onClose, onAdd }: {
+  token: string; levelCode: string; existing: string[]; onClose: () => void; onAdd: (questions: LiveQuestion[]) => void;
 }) {
+  const known = new Set(existing.filter((prompt) => prompt.trim()).map(promptKey));
   const id = useId();
   const [level, setLevel] = useState(levelCode);
   const [count, setCount] = useState(10);
@@ -300,7 +312,8 @@ function GenerateDialog({ token, levelCode, onClose, onAdd }: {
     try {
       const generated = await generateLiveQuiz(token, { levelCode: level, count, kinds, moduleIds: modules.length ? modules : undefined, seed });
       setResult(generated);
-      setKept(generated.questions.map(() => true));
+      // Question déjà dans le quiz : proposée décochée (jamais deux fois le même énoncé).
+      setKept(generated.questions.map((question) => !known.has(promptKey(question.prompt))));
     } catch (failure) {
       setProblem(errorText(failure));
     } finally {
@@ -356,7 +369,8 @@ function GenerateDialog({ token, levelCode, onClose, onAdd }: {
               <label className="lq-check">
                 <input type="checkbox" checked={kept[index] ?? false} onChange={(event) => setKept(kept.map((value, position) => (position === index ? event.target.checked : value)))} />
                 <span><strong>{question.prompt}</strong>
-                  <small className="muted">{question.options.map((option) => (question.correctIds.includes(option.id) ? `✓ ${option.label}` : option.label)).join(' · ')}</small></span>
+                  <small className="muted">{question.options.map((option) => (question.correctIds.includes(option.id) ? `✓ ${option.label}` : option.label)).join(' · ')}</small>
+                  {known.has(promptKey(question.prompt)) && <small className="lq-known">Déjà dans le quiz</small>}</span>
               </label>
             </li>
           ))}

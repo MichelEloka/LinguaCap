@@ -54827,7 +54827,7 @@
           "top",
           "results"
         ],
-        "description": "État public d’une partie (canal Realtime « live:<gameId> », événement « state », et vues de cette API) : jamais de corrigé avant la révélation. question : pendant la question et la révélation ; reveal : pendant la révélation ; top : 5 au classement, 3 au podium ; results : [points de la question, total, rang, juste (1/0)] par joueur, à partir de la révélation. Partie sans animateur (EVO-140/141) : auto, host « linguaklar », kind (level, match), replay, startsAt (compte à rebours de la salle), stepUntil (fin de la révélation ou du classement, 5 s chacun). live (EVO-154, parties sans animateur) : qui a répondu et en combien de temps, le plus rapide à la révélation, classement qui bouge (LiveStateLive).",
+        "description": "État public d’une partie (canal Realtime « live:<gameId> », événement « state », et vues de cette API) : jamais de corrigé avant la révélation. question : pendant la question et la révélation ; reveal : pendant la révélation ; top : 5 au classement, 3 au podium ; results : [points de la question, total, rang, juste (1/0), série de bonnes réponses en cours (EVO-147)] par joueur, à partir de la révélation ; rangs : score décroissant, puis bonnes réponses (EVO-147), ex aequo seulement si les deux sont égaux. Partie sans animateur (EVO-140/141) : auto, host « linguaklar », kind (level, match), replay, startsAt (compte à rebours de la salle), stepUntil (fin de la révélation ou du classement, 5 s chacun). live (EVO-154, parties sans animateur) : qui a répondu et en combien de temps, le plus rapide à la révélation, classement qui bouge (LiveStateLive).",
         "properties": {
           "seq": {
             "type": "integer"
@@ -55028,7 +55028,7 @@
                 "additionalProperties": {
                   "type": "array",
                   "minItems": 4,
-                  "maxItems": 4,
+                  "maxItems": 5,
                   "items": {
                     "type": "integer"
                   }
@@ -57187,7 +57187,7 @@
           "questions",
           "me"
         ],
-        "description": "Animateur, professeurs du périmètre, administration : tous les joueurs et la répartition des réponses ; joueur (partie terminée) : son résultat, le podium et le corrigé avec sa réponse.",
+        "description": "Animateur, professeurs du périmètre, administration : tous les joueurs, la répartition des réponses et la réponse de chaque joueur à chaque question (answers, EVO-147) ; joueur (partie terminée) : son résultat (meilleure série comprise, EVO-147), le podium et le corrigé avec sa réponse.",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Uuid"
@@ -57300,6 +57300,39 @@
                 },
                 "myCorrect": {
                   "type": "boolean"
+                },
+                "answers": {
+                  "type": "array",
+                  "description": "EVO-147, animateur et professeurs du périmètre : réponse de chaque joueur, la plus rapide d’abord.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "playerId",
+                      "optionId",
+                      "correct",
+                      "points",
+                      "ms"
+                    ],
+                    "properties": {
+                      "playerId": {
+                        "$ref": "#/components/schemas/Uuid"
+                      },
+                      "optionId": {
+                        "type": "string"
+                      },
+                      "correct": {
+                        "type": "boolean"
+                      },
+                      "points": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ms": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -57333,6 +57366,11 @@
                   },
                   "removed": {
                     "type": "boolean"
+                  },
+                  "bestStreak": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "EVO-147 : plus longue série de bonnes réponses du joueur."
                   }
                 }
               },

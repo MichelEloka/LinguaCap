@@ -4,7 +4,11 @@
  * (`LiveQuizBanner`) et carte « Rejoindre un quiz » de la page des jeux (`JoinQuizCard`, placée à l'intégration du lot B).
  *
  * EVO-140/141 : les quiz LinguaKlar du niveau (salle ouverte 15 minutes avant) et les parties rapides en cours s'y
- * ajoutent, sans code : un quiz du niveau se rejoint d'un geste, une partie rapide se reprend. Bandeau « Partie rapide »
+ * ajoutent, sans code : un quiz du niveau se rejoint d'un geste, une partie rapide se reprend.
+ *
+ * EVO-147 : code en six cases (le champ reste un seul champ : collage « 482 913 » ou « 482913 » accepté, clavier
+ * numérique sur téléphone), parties en cours avec leur genre (classe, école, LinguaKlar, partie rapide), et les autres
+ * façons de jouer en direct (quiz LinguaKlar, partie rapide). Bandeau « Partie rapide »
  * (`MatchInviteBanner`) : invitation d'un élève du niveau reçue dans l'application (avis `game_match_invite`), le temps
  * qu'elle reste utile (3 minutes) ; EVO-151/154 : défi en direct d'un camarade (avis `game_duel_invite`, 2 minutes).
  */
@@ -13,13 +17,13 @@ import { requestApi } from '../../integration/api';
 import type { NotificationItem, NotificationPage } from '../../integration/exchanges';
 import { useAttention } from '../exchanges/attention';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Radio, Swords, UsersRound, X, Zap } from 'lucide-react';
+import { ArrowRight, ChevronRight, Radio, School, Swords, UsersRound, X, Zap } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Card } from '../../design/kit';
 import { isMockMode } from '../../integration/api';
 import { useLive } from '../../integration/live';
 import { cleanCode, currentLiveGames, joinLiveGame, type LiveCurrentGame } from '../../integration/live-quiz';
-import { joinLinguaKlarQuiz, levelQuizPath, parisHour } from '../../integration/live-linguaklar';
+import { joinLinguaKlarQuiz, levelQuizPath, livePlayPath, parisHour } from '../../integration/live-linguaklar';
 import { LogoMark } from '../../components/Logo';
 import { errorText } from '../exchanges/common';
 import './live-quiz.css';
@@ -74,13 +78,22 @@ export function JoinPage({ token }: { token: string }) {
   }
 
   const games = current.data?.games ?? [];
+  const cells = Array.from({ length: 6 }, (_, index) => code[index] ?? '');
   return (
     <div className="lq-page lq-join-page">
       <PageHeading title="Rejoindre un quiz" description="Saisissez le code affiché par votre professeur." />
       <form className="lq-join-form panel" onSubmit={submit}>
         <label htmlFor={fieldId}>Code de la partie</label>
-        <input id={fieldId} className="lq-code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="123456"
-          value={code} onChange={(event) => setCode(cleanCode(event.target.value))} aria-describedby={problem ? `${fieldId}-error` : undefined} />
+        <div className={`lq-code-field${problem ? ' is-invalid' : ''}`}>
+          {cells.slice(0, 3).map((digit, index) => <span key={index} className={`lq-code-cell${index === code.length ? ' is-next' : ''}`} aria-hidden="true">{digit}</span>)}
+          <span className="lq-code-gap" aria-hidden="true" />
+          {cells.slice(3).map((digit, index) => <span key={index + 3} className={`lq-code-cell${index + 3 === code.length ? ' is-next' : ''}`} aria-hidden="true">{digit}</span>)}
+          <input id={fieldId} className="lq-code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={12} pattern="[0-9 ]*"
+            value={code} onChange={(event) => setCode(cleanCode(event.target.value))} aria-invalid={problem ? true : undefined}
+            aria-describedby={problem ? `${fieldId}-error` : `${fieldId}-hint`}
+            onPaste={(event) => { event.preventDefault(); setCode(cleanCode(event.clipboardData.getData('text'))); }} />
+        </div>
+        <p id={`${fieldId}-hint`} className="muted lq-hint">Six chiffres, affichés en grand par votre professeur (le collage est accepté).</p>
         {problem && <p id={`${fieldId}-error`} className="inline-message warning" role="alert">{problem}</p>}
         <button type="submit" className="btn btn-primary btn-lg" disabled={busy || code.length !== 6}>
           {busy ? 'Connexion…' : 'Rejoindre'}
@@ -92,7 +105,12 @@ export function JoinPage({ token }: { token: string }) {
           <ul className="lq-current">
             {games.map((game) => (
               <li key={game.id}>
-                <span><strong>{game.title}</strong><small className="muted">{kindText(game)}</small></span>
+                <span className="lq-current-icon" aria-hidden="true">
+                  {game.scopeKind === 'level' ? <LogoMark size={20} /> : game.scopeKind === 'match' ? <UsersRound size={18} />
+                    : game.scopeKind === 'school' ? <School size={18} /> : <Zap size={18} />}
+                </span>
+                <span><strong>{game.title}</strong><small className="muted">{kindText(game)}{game.status === 'lobby'
+                  ? (game.startsAt ? ` · début à ${parisHour(game.startsAt)}` : ' · salle d’attente') : ' · commencée'}</small></span>
                 {game.joined || (!game.code && game.scopeKind !== 'level')
                   ? <Link className="btn btn-outline btn-sm" to={`/espace/quiz/jouer/${game.id}`}>Reprendre</Link>
                   : <button type="button" className="btn btn-primary btn-sm" disabled={busy}
@@ -102,6 +120,21 @@ export function JoinPage({ token }: { token: string }) {
           </ul>
         </Card>
       )}
+      <section className="lq-also-section" aria-labelledby={`${fieldId}-also`}>
+        <h2 id={`${fieldId}-also`}>Jouer aussi en direct</h2>
+        <div className="lq-also">
+          <Link to={levelQuizPath()}>
+            <LogoMark size={28} />
+            <span><strong>Quiz LinguaKlar</strong><small>Avec tous les élèves de votre niveau, trois soirs par semaine ; rejouable 7 jours.</small></span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+          <Link to={livePlayPath()}>
+            <UsersRound size={26} aria-hidden="true" />
+            <span><strong>Partie rapide</strong><small>Contre un à trois élèves de votre niveau, un camarade ou en solo.</small></span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

@@ -44,7 +44,10 @@ export interface LiveQuizInput {
 export interface LiveScope { kind: LiveScopeKind; id: string; name: string; levelCode: string | null }
 export interface LiveGameScope { kind: LiveGameScopeKind; id: string; name: string; levelCode?: string | null }
 
-/** État public d'une partie : `results[playerId]` = [points de la question, total, rang, juste (1/0)]. */
+/**
+ * État public d'une partie : `results[playerId]` = [points de la question, total, rang, juste (1/0), série en cours] (la série
+ * depuis EVO-147 : absente d'un serveur plus ancien).
+ */
 export interface LiveState {
   seq: number; status: LiveStatus; index: number; count: number; title: string; openedAt: string | null; deadline: string | null;
   serverTime: string; seconds: number | null;
@@ -52,7 +55,7 @@ export interface LiveState {
   players: number;
   reveal: { correctIds: string[]; distribution: Record<string, number>; explanation: string; answered: number } | null;
   top: { playerId: string; name: string; score: number; rank: number }[];
-  results: Record<string, [number, number, number, number]> | null;
+  results: Record<string, [number, number, number, number, number?]> | null;
   /**
    * EVO-140/141 : partie sans animateur, affichée au nom de LinguaKlar ; startsAt : début prévu (compte à rebours de la
    * salle) ; stepUntil : fin de la révélation ou du classement (5 s) ; replay : rejeu solitaire d'un quiz LinguaKlar.
@@ -107,11 +110,16 @@ export interface LiveResultQuestion {
   index: number; prompt: string; kind: LiveQuestionKind; points: LivePoints; explanation: string; options: LiveOption[];
   correctIds: string[]; distribution?: Record<string, number>; answered?: number; correct?: number;
   myOptionId?: string | null; myPoints?: number; myCorrect?: boolean;
+  /** EVO-147, professeurs seulement : réponse de chaque joueur, la plus rapide d'abord. */
+  answers?: LiveResultAnswer[];
 }
+export interface LiveResultAnswer { playerId: string; optionId: string; correct: boolean; points: number; ms: number }
 export interface LiveResults {
   id: string; title: string; levelCode: string; status: LiveStatus; scope: LiveGameScope; questionCount: number; createdAt: string;
   finishedAt: string | null; viewer: 'host' | 'observer' | 'player'; podium: LivePlayerRow[]; players: LivePlayerRow[];
-  questions: LiveResultQuestion[]; me: { score: number; correct: number; rank: number | null; players: number; removed: boolean } | null;
+  questions: LiveResultQuestion[];
+  /** bestStreak : plus longue série de bonnes réponses (EVO-147). */
+  me: { score: number; correct: number; rank: number | null; players: number; removed: boolean; bestStreak?: number } | null;
 }
 
 export const liveLevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;

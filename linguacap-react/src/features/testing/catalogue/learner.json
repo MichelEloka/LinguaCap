@@ -5136,7 +5136,7 @@
         "Ouvrir la page « Rejoindre un quiz » (bandeau, QR code ou adresse).",
         "Saisir un code inconnu, puis le code affiché par le professeur."
       ],
-      "expected": "Un code inconnu (ou d’une autre classe) répond « Aucune partie en cours ne porte ce code. » ; le bon code ouvre la partie avec le nom « Prénom I. ». Sur le simulateur, le code 482913 ouvre une partie d’essai qui avance seule."
+      "expected": "Le code se saisit dans six cases (un code collé, même avec une espace, est accepté). Un code inconnu (ou d’une autre classe) répond « Aucune partie en cours ne porte ce code. » ; le bon code ouvre la partie avec le nom « Prénom I. ». Sous le code, « Jouer aussi en direct » mène au quiz LinguaKlar et aux parties rapides. Sur le simulateur, le code 482913 ouvre une partie d’essai qui avance seule."
     },
     {
       "id": "learner.quiz.bandeau",
@@ -5159,7 +5159,7 @@
         "Rejoindre une partie sur un téléphone.",
         "Répondre à chaque question en touchant une tuile (ou avec les touches 1 à 4 sur ordinateur)."
       ],
-      "expected": "Les grandes tuiles portent une forme et un texte ; « Réponse envoyée » ne dit pas si c’est juste ; à la révélation : « Juste ! » avec les points, « Faux » ou « Pas de réponse », la bonne réponse et le rang ; lisible en thème sombre, sans défilement horizontal."
+      "expected": "Les grandes tuiles portent une lettre (A à D) et un texte, aux couleurs de LinguaKlar, jamais vert ou rouge avant la réponse ; le temps se lit en secondes et en barre ; sur téléphone, la barre d’onglets du bas disparaît pendant la partie ; « Réponse envoyée » ne dit pas si c’est juste ; à la révélation : « Juste ! » avec les points, « Mauvaise réponse » ou « Pas de réponse », en mots et avec un signe, la bonne réponse, l’explication, le rang et la série en cours ; lisible en thème sombre, sans défilement horizontal."
     },
     {
       "id": "learner.quiz.fin",
@@ -5167,10 +5167,10 @@
       "title": "Fin de partie et réponses",
       "where": "/espace/quiz/jouer",
       "steps": [
-        "Aller jusqu’au bout de la partie.",
-        "Ouvrir « Revoir mes réponses »."
+        "Aller jusqu’au bout de la partie en manquant exprès une question.",
+        "Lire « Les questions de la partie »."
       ],
-      "expected": "Le rang final, le podium et la demande facultative « Ce jeu vous a-t-il plu ? » s’affichent ; chaque question montre la bonne réponse, la vôtre et les points gagnés."
+      "expected": "Le rang final, les points, les bonnes réponses, la meilleure série, le podium et la demande facultative « Ce jeu vous a-t-il plu ? » s’affichent ; les questions manquées viennent d’abord (« À revoir » : votre réponse barrée, la bonne réponse, l’explication), les justes ensuite avec les points gagnés."
     },
     {
       "id": "learner.quiz.linguaklar-direct",
@@ -5195,7 +5195,19 @@
         "Jouer jusqu’au bout, revenir sur la page et ouvrir « Classements ».",
         "Essayer de rejouer le même quiz une seconde fois."
       ],
-      "expected": "Le rejeu indique « Rejeu en solo : votre score rejoint le classement des rejeux. » ; votre score figure dans « Rejeux », jamais dans « Direct » ; un quiz joué en direct ou déjà rejoué ne se rejoue pas (message clair) ; au-delà de 7 jours, le quiz disparaît de la liste."
+      "expected": "Le rejeu indique « Rejeu en solo : votre score rejoint le classement des rejeux. » ; votre score figure dans « Rejeux », jamais dans « Direct » ; chaque classement donne le rang, le joueur, les bonnes réponses et les points, et « Votre rang : … sur … » au-dessus du tableau ; à score égal, le plus de bonnes réponses passe devant ; un quiz joué en direct ou déjà rejoué ne se rejoue pas (message clair) ; au-delà de 7 jours, le quiz disparaît de la liste."
+    },
+    {
+      "id": "learner.quiz.linguaklar-prochain",
+      "area": "quiz",
+      "title": "Voir le prochain quiz LinguaKlar et le temps qui reste",
+      "where": "/espace/jeux/quiz-linguaklar",
+      "steps": [
+        "En dehors du quart d’heure qui précède un quiz LinguaKlar, ouvrir Jeux › « Voir les quiz ».",
+        "Revenir sur la page quand la salle est ouverte (de 18 h 45 à 19 h, heure de Paris)."
+      ],
+      "expected": "« Maintenant » montre le prochain quiz (jour, heure, nombre de questions), le temps qui reste (« Dans 1 jour et 1 h », « Dans 12 min ») et l’heure d’ouverture de la salle ; salle ouverte, la carte dit « Début à 19 h » et le temps qui reste avant le début.",
+      "condition": "Élève qui a un parcours en cours (niveau connu)"
     },
     {
       "id": "learner.quiz.partie-rapide",
@@ -5207,7 +5219,7 @@
         "Sur le second, ouvrir l’invitation reçue (bandeau « Partie rapide : un élève vous attend » ou avis de la cloche) et cliquer « Rejoindre la partie ».",
         "Jouer jusqu’au bout."
       ],
-      "expected": "L’invitation annonce un « quiz de 5 questions » ; la salle affiche les joueurs présents et les places libres ; la partie commence seule une dizaine de secondes après l’arrivée du deuxième joueur (tout de suite à quatre) ; 5 questions de 15 secondes, sans professeur ; pendant chaque question, on voit qui a déjà répondu et en combien de temps.",
+      "expected": "L’invitation annonce un « quiz de 5 questions » ; la salle affiche les joueurs présents (« (vous) » mis en avant) et les places libres, et une barre du temps qui reste avant le départ ; la partie commence seule une dizaine de secondes après l’arrivée du deuxième joueur (tout de suite à quatre) ; 5 questions de 15 secondes, sans professeur ; pendant chaque question, on voit qui a déjà répondu et en combien de temps.",
       "condition": "Deux comptes élèves du même niveau"
     },
     {

@@ -10,6 +10,7 @@
  * - EVO-154/155 : longueur choisie par le lanceur (5, 10 ou 20 questions), défi en direct d'un camarade (salle privée à
  *   deux, 2 minutes pour accepter, niveau le plus bas des deux), quiz en solo ; état public enrichi (`LiveState.live`).
  */
+import { activeLocale } from '../i18n/locale';
 import { requestApi } from './api';
 import type { LiveQuestion, LivePlayerView } from './live-quiz';
 import type { LiveGame } from './live-race';
@@ -113,15 +114,17 @@ export function scheduleHour(schedule: LevelSchedule): string {
 export function parisWhen(iso: string): string {
   const date = new Date(iso);
   const day = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(date);
-  return `${day} à ${parisHour(iso)}`;
+  // Interface anglaise (EVO-147) : « Friday 25 December at 19:00 » (le jour est déjà mis en forme en anglais).
+  return activeLocale() === 'en' ? `${day} at ${parisHour(iso)}` : `${day} à ${parisHour(iso)}`;
 }
 
-/** Heure de Paris : « 19 h », « 18 h 05 ». */
+/** Heure de Paris : « 19 h », « 18 h 05 » ; « 19:00 », « 18:05 » dans l'interface anglaise. */
 export function parisHour(iso: string): string {
   const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date(iso));
   const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0');
   const minute = parts.find((part) => part.type === 'minute')?.value ?? '00';
+  if (activeLocale() === 'en') return `${String(hour).padStart(2, '0')}:${minute}`;
   return minute === '00' ? `${hour} h` : `${hour} h ${minute}`;
 }
 

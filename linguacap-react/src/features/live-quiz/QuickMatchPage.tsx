@@ -20,6 +20,9 @@
  * EVO-154 : tous les jeux d'Apprentissage se jouent aussi en direct (`?jeu=memory|articles|sentence|match|typing|
  * listening|speed`, quiz par défaut ; choix « Jeu » avant de lancer) : mêmes salles et mêmes invitations, puis la course
  * (`/espace/jeux/direct/<partie>`) ; le quiz part sur l'écran du joueur. Le mot mystère du jour ne se joue pas en direct.
+ *
+ * EVO-147 : la salle d'attente montre aussi le temps en barre (avant le départ, avant la partie enregistrée) et chaque
+ * place libre dit ce qu'elle attend.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -423,6 +426,12 @@ function DuelRoom({ match, offset, busy, onCancel, onRestart }: {
   );
 }
 
+/** Barre du temps d'attente (avant le départ ou avant la partie enregistrée) : le texte est déjà à l'écran. */
+function WaitBar({ left, total }: { left: number; total: number }) {
+  const ratio = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
+  return <span className="lq-countdown-track lq-match-bar" aria-hidden="true"><span style={{ transform: `scaleX(${ratio})` }} /></span>;
+}
+
 function Room({ match, offset, busy, onCancel, onGhost, onLaunch }: {
   match: LiveMatch; offset: number; busy: boolean; onCancel: () => void; onGhost: () => void; onLaunch: () => void;
 }) {
@@ -430,6 +439,9 @@ function Room({ match, offset, busy, onCancel, onGhost, onLaunch }: {
   useNow(waiting);
   const now = Date.now() + offset;
   const left = (at: string | null) => (at ? Date.parse(at) - now : 0);
+  // Départ annoncé : la barre part du premier temps lu (le serveur ne donne que l'heure du départ).
+  const startTotal = useRef<{ at: string; ms: number } | null>(null);
+  if (match.startsAt && startTotal.current?.at !== match.startsAt) startTotal.current = { at: match.startsAt, ms: Math.max(1000, left(match.startsAt)) };
   if (!waiting) {
     return (
       <Card className="lq-match-intro" icon={<Hourglass size={18} />} title={match.status === 'expired' ? 'Attente terminée' : 'Partie annulée'}>
@@ -454,10 +466,15 @@ function Room({ match, offset, busy, onCancel, onGhost, onLaunch }: {
           : match.stage === 'ghost' ? 'Personne n’est disponible pour l’instant' : 'Recherche d’adversaires…'}</h2>
         <p className="muted">{`Niveau ${match.levelCode} · ${roomLine(match.game, match.questionCount, match.questionSeconds)} · ${match.present} joueur${match.present > 1 ? 's' : ''} sur ${match.maxPlayers}`}</p>
       </header>
+      {match.stage === 'filling' && match.startsAt && <WaitBar left={left(match.startsAt)} total={startTotal.current?.ms ?? 1} />}
+      {match.stage !== 'filling' && match.stage !== 'ghost' && match.ghostAt && (
+        <WaitBar left={left(match.ghostAt)} total={Date.parse(match.ghostAt) - Date.parse(match.createdAt)} />
+      )}
       <ul className="lq-match-seats" aria-label="Joueurs de la salle">
         {seats.map((seat, index) => (
-          <li key={index} className={seat ? 'is-taken' : ''}>
-            {seat ? <><UserRound size={18} aria-hidden="true" /> {seat.name}{seat.me ? ' (vous)' : ''}</> : <span className="muted">Place libre</span>}
+          <li key={index} className={`${seat ? 'is-taken' : ''}${seat?.me ? ' is-me' : ''}`}>
+            {seat ? <><UserRound size={18} aria-hidden="true" /> {seat.name}{seat.me ? ' (vous)' : ''}</>
+              : <span className="muted">{match.stage === 'filling' ? 'Place libre jusqu’au départ' : 'Place libre'}</span>}
           </li>
         ))}
       </ul>

@@ -1,6 +1,6 @@
 /**
- * Quiz court d'un défi LinguaKlar (EVO-161) : une question à la fois, 20 secondes chacune, réponses en tuiles de couleur
- * et de forme (celles du quiz en direct, lisibles sans la couleur), corrigée tout de suite par le serveur (une seule
+ * Quiz court d'un défi LinguaKlar (EVO-161) : une question à la fois, 20 secondes chacune, réponses en tuiles à lettres
+ * A à D (celles du quiz en direct, EVO-147 : lisibles sans la couleur), corrigée tout de suite par le serveur (une seule
  * réponse ; temps écoulé : sans réponse) avec la bonne réponse et l'explication. Clavier : 1 à 4 pour répondre, Entrée
  * pour la question suivante. Partie reprise : elle repart de la première question sans réponse (`closed`).
  */
@@ -9,7 +9,7 @@ import { ArrowRight, Check, Clock, X } from 'lucide-react';
 import { useToast } from '../../design/kit';
 import { answerQuiz, type GameRound, type SentenceCheck } from '../../integration/games';
 import { errorText } from '../exchanges/common';
-import { Countdown, Shape, tileClass } from '../live-quiz/live-ui';
+import { Countdown, TileLetter, TileMark, tileClass } from '../live-quiz/live-ui';
 import { useTicker } from './GameShell';
 import '../live-quiz/live-quiz.css';
 import './daily.css';
@@ -104,15 +104,13 @@ export function QuizBoard({ token, round, onDone }: { token: string; round: Game
         {options.map((option, position) => {
           const good = correctIds.includes(option.id);
           const mine = reveal?.choice === option.id;
-          const state = reveal ? (good ? ' is-right' : ' is-wrong') : '';
+          const state = reveal ? (good ? 'right' : mine ? 'wrong' : 'faded') : undefined;
           return (
-            <button key={option.id} type="button" className={`${tileClass(position)}${state}`} disabled={phase !== 'asking'}
+            <button key={option.id} type="button" className={tileClass(position, state)} disabled={phase !== 'asking'}
               onClick={() => { void send(option.id); }} aria-keyshortcuts={String(position + 1)}
               aria-label={reveal ? `${option.label}${good ? ', bonne réponse' : ''}${mine ? ', votre réponse' : ''}` : undefined}>
-              <Shape index={position} /><span className="lq-tile-label">{option.label}</span>
-              {reveal && good && <span className="lq-tile-mark">Bonne réponse</span>}
-              {reveal && mine && !good && <span className="lq-tile-mark">Votre réponse</span>}
-              {!reveal && <span className="lq-key" aria-hidden="true">{position + 1}</span>}
+              <TileLetter index={position} /><span className="lq-tile-label">{option.label}</span>
+              {reveal && (good || mine) && <span aria-hidden="true"><TileMark state={state} mine={mine} /></span>}
             </button>
           );
         })}
