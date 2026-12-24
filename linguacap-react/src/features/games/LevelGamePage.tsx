@@ -74,7 +74,8 @@ function LevelRunner({ token, game }: { token: string; game: RoundGameId }) {
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }}
+    // EVO-147 : « Rejouer » relance aussitôt une manche du niveau (même taille de Paires cachées), comme partout.
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); void begin(); }}
       details={<RoundCorrections token={token} round={round} result={result} />} />;
   }
   if (phase === 'playing' && round) {

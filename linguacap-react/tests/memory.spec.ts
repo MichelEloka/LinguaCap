@@ -72,6 +72,9 @@ test('Paires cachées à 8 paires : grandes cartes, score ramené à six paires,
   }
   await expect(page.getByRole('button', { name: 'Rejouer' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Défier un camarade' })).toBeVisible();
+  // EVO-147 : « Rejouer » relance aussitôt une partie de la même taille (comme les jeux de cartes et le direct).
+  await page.getByRole('button', { name: 'Rejouer' }).click();
+  await expect(board(page).getByRole('button')).toHaveCount(16);
 
   // La taille choisie est gardée pour la partie suivante.
   await page.goto('/espace/jeux/paires?as=eleve-parcours');

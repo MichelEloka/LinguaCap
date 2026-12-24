@@ -120,7 +120,8 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={<RoundCorrections token={token} round={round} result={result} />} />;
+    // EVO-147 : « Rejouer » relance aussitôt une partie avec les mêmes réglages, comme les jeux de cartes et le direct.
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); void begin(); }} details={<RoundCorrections token={token} round={round} result={result} />} />;
   }
   if ((phase === 'playing' || phase === 'finishing') && round) {
     return (
