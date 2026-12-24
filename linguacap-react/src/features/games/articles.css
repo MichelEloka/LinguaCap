@@ -122,7 +122,9 @@
   .gm-art { gap: var(--s-2); }
   .gm-art-stats { gap: var(--s-1) var(--s-4); }
   .gm-art-stat strong { font-size: 1.3rem; }
-  .gm-art-streak { padding: .15rem .55rem; }
+  .gm-art-streak { position: relative; padding: .15rem .55rem; }
+  /* Série sur la ligne des compteurs : la flamme et le nombre ; « d'affilée » reste lu (lecteur d'écran, info-bulle). */
+  .gm-art-streak > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .gm-art-card { padding: var(--s-4) var(--s-3); }
   .gm-art-choices { gap: var(--s-2); }
   .gm-art-choice { min-height: 4.5rem; font-size: 1.45rem; }
