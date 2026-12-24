@@ -1,13 +1,16 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 import {
-  checkTyped, editDistance, gameCards, gameUnavailable, listeningChoices, nextPairsRound, speedPrompt, translationKey,
+  checkTyped, closeMeanings, editDistance, gameCards, gameUnavailable, listeningChoices, meaningWords, nextPairsRound, speedDecoys, speedPrompt,
+  translationKey,
 } from '../src/features/cards/card-games';
 import type { ReviewCard } from '../src/integration/cards';
 
 // Jeux de cartes (EVO-068) sur le simulateur (`npm run dev:mock`, port 5191) : règles (faces exercées, correction écrite,
-// manches de paires, propositions d'écoute) puis chaque jeu, seul avec les cartes du jour, depuis sa page dans « Jeux »
-// (EVO-154 : réponses enregistrées comme des révisions, bilan ; anciennes adresses de « Mes cartes » redirigées), et
-// 390 px sans débordement. Nora (élève en parcours) a dix cartes nouvelles du jour sur « a1-hallo » : la face « sens » de
+// manches de paires, propositions d'écoute, traductions fausses sûres de Contre-la-montre) puis chaque jeu, seul avec les
+// cartes du jour, depuis sa page dans « Jeux » (EVO-154 : réponses enregistrées comme des révisions, bilan ; anciennes
+// adresses de « Mes cartes » redirigées), et 390 px sans débordement. EVO-147 : Relier les mots et Contre-la-montre
+// refaits (traits et numéros des paires, clavier et annonces, verdict bref, deuxième chance, fin commune avec la liste des
+// mots). Nora (élève en parcours) a dix cartes nouvelles du jour sur « a1-hallo » : la face « sens » de
 // dix mots (Hallo!, Guten Morgen!, Tschüs!, heißen, kommen, der Name…).
 test.use({ baseURL: process.env.LINGUACAP_MOCK_URL ?? 'http://127.0.0.1:5191' });
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -79,6 +82,37 @@ test.describe('règles des jeux', () => {
     expect(speedPrompt(pool[0], pool, () => .9).truth).toBe(false);
     expect(speedPrompt(pool[0], [pool[0], pool[4]], () => .9)).toMatchObject({ translation: 'venir', truth: true });
   });
+
+  test('contre-la-montre : traductions fausses sûres (jamais un sens proche) et vraisemblables', () => {
+    // Sens proches : même traduction, mot porteur de sens en commun, même racine (français ou anglais).
+    expect(meaningWords('Salut ! (pour partir)')).toEqual(['salut', 'partir']);
+    expect(meaningWords('l’école')).toEqual(['école']);
+    expect(closeMeanings({ translation: 'Salut ! Bonjour !' }, { translation: 'Salut ! (pour partir)' })).toBe(true);
+    expect(closeMeanings({ translation: 'Salut ! Bonjour !' }, { translation: 'Bonjour ! (le matin)' })).toBe(true);
+    expect(closeMeanings({ translation: 'le soir' }, { translation: 'la soirée' })).toBe(true);
+    expect(closeMeanings({ translation: 'le soir', translationEn: 'evening' }, { translation: 'le dîner', translationEn: 'evening meal' })).toBe(true);
+    expect(closeMeanings({ translation: 'venir' }, { translation: 'habiter' })).toBe(false);
+    expect(closeMeanings({ translation: 'le nom' }, { translation: 'le pays' })).toBe(false);
+
+    const hund = card('Hund', 'le chien', { article: 'der', partOfSpeech: 'noun', translationEn: 'dog' });
+    const pool = [hund, card('Katze', 'le chat', { article: 'die', partOfSpeech: 'noun', translationEn: 'cat' }),
+      card('Tisch', 'la table', { article: 'der', partOfSpeech: 'noun', translationEn: 'table' }),
+      card('gehen', 'aller', { partOfSpeech: 'verb', translationEn: 'to go' }),
+      card('Hund', 'le cabot', { article: 'der', partOfSpeech: 'noun' }),
+      card('Hündchen', 'le petit chien', { article: 'das', partOfSpeech: 'noun' }),
+      card('Bank', 'la banque', { article: 'die', partOfSpeech: 'noun' })];
+    // Ni le même mot allemand (homographe), ni un sens proche ; d'abord même nature et même genre, puis même nature.
+    expect(speedDecoys(hund, pool).map((item) => item.word)).toEqual(['Tisch', 'Katze', 'Bank', 'gehen']);
+    // En anglais : seulement des traductions anglaises (une française trahirait la réponse).
+    expect(speedDecoys(hund, pool, true).map((item) => item.word)).toEqual(['Tisch', 'Katze', 'gehen']);
+    // Tirée parmi les trois plus vraisemblables, sans reprendre la carte montrée juste avant.
+    expect(speedPrompt(hund, pool, () => .99)).toMatchObject({ truth: false, cardId: pool[6].id });
+    expect(speedPrompt(hund, pool, () => .6, { previous: pool[2].id })).toMatchObject({ truth: false, cardId: pool[6].id });
+    const sequence = (...values: number[]) => { let at = 0; return () => values[at++ % values.length]; };
+    expect(speedPrompt(hund, pool, sequence(.9, .1), { previous: pool[2].id })).toMatchObject({ truth: false, cardId: pool[1].id });
+    // Aucune traduction fausse sûre : la paire est juste.
+    expect(speedPrompt(hund, [hund, pool[4], pool[5]], () => .99)).toMatchObject({ truth: true, cardId: hund.id });
+  });
 });
 
 interface MockCard { id: string; learnerId: string; facet: string; snapshot: { word: string; article: string | null; translation: string } }
@@ -138,7 +172,7 @@ test('les jeux de cartes passent dans « Jeux » : liens de « Mes cartes », an
   await expect(page.getByRole('link', { name: 'Partie rapide en direct' })).toHaveCount(0);
 });
 
-test('Relier les mots : une erreur fait revoir les deux mots, chaque paire trouvée est une révision', async ({ page }) => {
+test('Relier les mots : une erreur fait revoir le mot (« Difficile » pour la traduction confondue), chaque paire trouvée est une révision', async ({ page }) => {
   await openGame(page, 'Relier les mots');
   const translations = new Map((await noraCards(page)).map((item) => [item.snapshot.word, item.snapshot.translation]));
   await expect(page.getByRole('heading', { name: 'Relier les mots', level: 1 })).toBeVisible();
@@ -146,32 +180,52 @@ test('Relier les mots : une erreur fait revoir les deux mots, chaque paire trouv
   const french = page.getByRole('list', { name: 'Traductions' }).getByRole('button');
   await expect(german).toHaveCount(5);
 
-  // Mauvaise paire : les deux fiches tremblent, rien n'est enregistré.
+  await expect(page.locator('.cg-match')).toContainText('0 point');
+  // Mauvaise paire : les deux fiches marquées d'une croix et reliées d'un trait pointillé, rien n'est enregistré.
   const firstWord = ((await german.first().textContent())?.trim() ?? '').replace(/^(der|die|das) /, '');
   const shown = await french.allTextContents();
   const wrongTranslation = shown.map((text) => text.trim()).find((text) => text !== translations.get(firstWord)) as string;
   await german.first().click();
   await expect(german.first()).toHaveAttribute('aria-pressed', 'true');
   await french.filter({ hasText: wrongTranslation }).click();
-  await expect(page.locator('.rc-pair.is-wrong')).toHaveCount(2);
+  await expect(page.locator('.cg-match-card.is-wrong')).toHaveCount(2);
+  await expect(page.locator('.cg-match-link.is-wrong')).toHaveCount(1);
+  await expect(page.locator('.cg-verdict')).toContainText(`${firstWord} ≠ ${wrongTranslation}`);
+  await expect(page.locator('.cg-match')).toContainText('1 erreur');
   expect(await reviewedCount(page)).toBe(0);
-  await expect(page.locator('.rc-pair.is-wrong')).toHaveCount(0);
+  await expect(page.locator('.cg-match-card.is-wrong')).toHaveCount(0);
 
   // Deux manches de cinq paires.
   for (const round of [1, 2]) {
-    await expect(page.getByText(new RegExp(`Manche ${round} sur 2`))).toBeVisible();
+    await expect(page.locator('.cg-round')).toHaveText(`Manche ${round} sur 2`);
     for (let index = 0; index < 5; index++) {
       const word = ((await german.nth(index).textContent())?.trim() ?? '').replace(/^(der|die|das) /, '');
       await german.nth(index).click();
       await french.filter({ hasText: translations.get(word) as string }).click();
       await expect(german.nth(index)).toBeDisabled();
+      // Paire trouvée : un trait la relie, son numéro est des deux côtés.
+      await expect(page.locator('.cg-match-link.is-match')).toHaveCount(index + 1);
+      await expect(german.nth(index).locator('.cg-match-mark b')).toHaveText(String(index + 1));
     }
   }
-  await expect(page.getByRole('heading', { name: 'Séance terminée, bravo !' })).toBeVisible();
+  // Fin commune des jeux : score du serveur (10 par mot relié du premier coup), série, cartes révisées, mots de la partie.
+  await expect(page.getByRole('heading', { name: 'Relier les mots : partie terminée' })).toBeVisible();
+  await expect(page.locator('.gm-over-score')).toHaveText('90 / 100 points');
+  await expect(page.getByText('9 sur 10 réussis')).toBeVisible();
+  await expect(page.getByText('Meilleure série : 9 d’affilée')).toBeVisible();
+  await expect(page.getByText(/10 cartes révisées · 90\s%\sde réussite/)).toBeVisible();
+  const missed = page.getByRole('list', { name: 'À revoir' });
+  await expect(missed.getByRole('listitem')).toHaveCount(1);
+  await expect(missed).toContainText(firstWord);
+  await expect(missed).toContainText(`Relié d’abord à ${wrongTranslation}`);
+  await expect(page.getByRole('button', { name: 'Afficher les 9 mots justes' })).toBeVisible();
+  // (Partie jouée par le robot en quelques millisecondes : « trop rapide », pas de défi à proposer ; les classements restent.)
+  await expect(page.getByRole('link', { name: 'Classements' })).toHaveAttribute('href', '/espace/jeux/classements?jeu=match');
   await expect.poll(() => reviewedCount(page)).toBe(10);
-  // La première fiche touchée (erreur) et la traduction confondue sont notées « À revoir », les huit autres « Bien ».
+  // Le mot relié d'abord à une autre traduction : « À revoir » ; la traduction confondue : « Difficile » ; les huit autres : « Bien ».
   const grades = await noraGrades(page);
-  expect(grades.filter((grade) => grade === 'again')).toHaveLength(2);
+  expect(grades.filter((grade) => grade === 'again')).toHaveLength(1);
+  expect(grades.filter((grade) => grade === 'hard')).toHaveLength(1);
   expect(grades.filter((grade) => grade === 'good')).toHaveLength(8);
   await page.getByRole('button', { name: 'Revenir au jeu' }).click();
   await expect(page.getByRole('heading', { name: 'Relier les mots', level: 1 })).toBeVisible();
@@ -235,24 +289,113 @@ test('Écoute : choisir la traduction, la bonne réponse est montrée, chiffres 
   await expect.poll(() => reviewedCount(page)).toBe(2);
 });
 
-test('Contre-la-montre : soixante secondes, vrai ou faux au clavier, score final', async ({ page }) => {
+test('Contre-la-montre : la partie part tout de suite, vrai ou faux au clavier, dernières secondes, fin commune', async ({ page }) => {
   await page.clock.install();
   await openGame(page, 'Contre-la-montre');
-  await expect(page.getByRole('heading', { name: /60 secondes, 10 mots/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Partir' }).click();
-  await expect(page.getByRole('timer')).toHaveText(/60 s/);
+  // Pas d'écran « Partir » : la page du jeu sert de départ, le chrono tourne.
+  await expect(page.getByRole('timer')).toHaveText(/60\s*s/);
+  await expect(page.getByRole('button', { name: 'Partir' })).toHaveCount(0);
+  await expect(page.locator('.cg-verdict')).toHaveText('+10 par bonne réponse · −5 par erreur');
+  await page.clock.runFor(400);
   await page.keyboard.press('ArrowRight');
-  await page.clock.runFor(800);
+  await expect(page.locator('.cg-verdict-chip')).toBeVisible();
+  await page.clock.runFor(400);
   await page.getByRole('button', { name: 'Faux' }).click();
-  await page.clock.runFor(800);
-  await expect(page.locator('.rc-speed-score')).toContainText('/ 2');
-  await page.clock.runFor(61_000);
-  await expect(page.getByText(/sur 2 en 60 secondes/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Séance terminée, bravo !' })).toBeVisible();
+  await page.clock.runFor(400);
+  const answered = await page.locator('.cg-stats .cg-stat').nth(1).locator('strong').textContent()
+    .then(async (right) => Number(right) + Number(await page.locator('.cg-stats .cg-stat').nth(2).locator('strong').textContent()));
+  expect(answered).toBe(2);
+  // Dix dernières secondes : chrono et barre au rouge.
+  await page.clock.runFor(50_000);
+  await expect(page.locator('.cg-speed')).toHaveClass(/is-low/);
+  await expect(page.locator('.cg-speed-clock')).toHaveClass(/is-low/);
+  await page.clock.runFor(11_000);
+  await expect(page.getByRole('heading', { name: 'Contre-la-montre : partie terminée' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Les mots de la partie' })).toBeVisible();
   await expect.poll(() => reviewedCount(page)).toBe(2);
 });
 
-test('téléphone : page du jeu et paires sans débordement', async ({ page }) => {
+test('Contre-la-montre : une carte manquée revient trois cartes plus loin, deuxième chance à +5, liste de la fin', async ({ page }) => {
+  // Tirage figé : toutes les paires montrées sont justes (la part des paires justes est tirée au hasard).
+  await page.addInitScript(() => { Math.random = () => .1; });
+  await page.clock.install();
+  await openGame(page, 'Contre-la-montre');
+  const words = async () => ((await page.locator('.cg-speed-de strong').textContent()) ?? '').trim();
+  const first = await words();
+  await page.clock.runFor(400);
+  await page.getByRole('button', { name: 'Faux' }).click();
+  await expect(page.locator('.cg-verdict-chip.is-wrong')).toContainText(`C’était vrai : ${first}`);
+  await expect(page.locator('.cg-verdict-chip.is-wrong')).toContainText('−5');
+  for (let turn = 0; turn < 3; turn++) {
+    await page.clock.runFor(400);
+    expect(await words()).not.toBe(first);
+    await page.getByRole('button', { name: 'Vrai' }).click();
+  }
+  // Retour de la carte manquée : « Deuxième chance · +5 ».
+  await expect(page.locator('.cg-again')).toHaveText('Deuxième chance · +5');
+  expect(await words()).toBe(first);
+  await page.clock.runFor(400);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.cg-verdict-chip.is-right')).toContainText('retrouvé · +5');
+  await expect(page.locator('.cg-pill').first()).toContainText('4');
+  await expect(page.locator('.cg-stats')).toContainText('30');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+  // Score du serveur : −5 + 3 × 10 + 5 ; la carte reste à revoir, retrouvée ensuite.
+  await expect(page.locator('.gm-over-score')).toHaveText('30 / 100 points');
+  await expect(page.getByText('3 sur 4 réussis')).toBeVisible();
+  await expect(page.getByText('Meilleure série : 4 d’affilée')).toBeVisible();
+  const missed = page.getByRole('list', { name: 'À revoir' });
+  await expect(missed).toContainText(first);
+  await expect(missed).toContainText('Vous avez dit Faux à la bonne traduction');
+  await expect(missed).toContainText('Retrouvé ensuite : +5');
+  // Révisions : une par réponse (la carte revenue compte une deuxième fois, « Bien » cette fois).
+  await expect.poll(() => reviewedCount(page)).toBe(5);
+  const grades = await noraGrades(page);
+  expect(grades.filter((grade) => grade === 'again')).toHaveLength(1);
+  expect(grades.filter((grade) => grade === 'good')).toHaveLength(4);
+});
+
+test('Relier les mots au clavier : flèches, Entrée, Échap, annonces au lecteur d’écran', async ({ page }) => {
+  await openGame(page, 'Relier les mots');
+  const translations = new Map((await noraCards(page)).map((item) => [item.snapshot.word, item.snapshot.translation]));
+  const german = page.getByRole('list', { name: 'Mots allemands' }).getByRole('button');
+  const french = page.getByRole('list', { name: 'Traductions' }).getByRole('button');
+  const live = page.locator('.cg-match .sr-only[aria-live="polite"]');
+  const focusedText = () => page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
+  const focusedList = () => page.evaluate(() => document.activeElement?.closest('ul')?.getAttribute('aria-label') ?? null);
+  await german.first().focus();
+  // Échap annule un choix.
+  await page.keyboard.press('Enter');
+  await expect(german.first()).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(german.first()).toHaveAttribute('aria-pressed', 'false');
+  await expect(live).toHaveText('Choix annulé.');
+  await german.first().focus();
+  for (let pair = 0; pair < 5; pair++) {
+    const word = (await focusedText()).replace(/^(der|die|das)\s*/, '');
+    await page.keyboard.press('Enter');
+    await expect(live).toContainText('choisissez sa traduction');
+    await expect.poll(focusedList).toBe('Traductions');
+    // Le focus est passé dans la colonne des traductions : flèches jusqu'à la bonne.
+    const texts = (await french.allTextContents()).map((text) => text.trim());
+    const target = texts.findIndex((text) => text === translations.get(word));
+    for (let step = 0; step < 8 && (await focusedText()) !== texts[target]; step++) {
+      const at = texts.indexOf(await focusedText());
+      await page.keyboard.press(at < target ? 'ArrowDown' : 'ArrowUp');
+    }
+    expect(await focusedText()).toBe(texts[target]);
+    await page.keyboard.press('Enter');
+    await expect(live).toContainText(pair < 4 ? 'Bonne paire' : 'Manche 1 finie : 5 sur 5 du premier coup. Manche 2 sur 2.');
+    if (pair < 4) await expect.poll(focusedList).toBe('Mots allemands');
+  }
+  await expect(page.locator('.cg-round')).toHaveText('Manche 2 sur 2');
+  // Nouvelle manche : le focus revient sur le premier mot allemand.
+  await expect.poll(focusedList).toBe('Mots allemands');
+  await expect.poll(() => reviewedCount(page)).toBe(5);
+  expect((await noraGrades(page)).every((grade) => grade === 'good')).toBe(true);
+});
+
+test('téléphone : page du jeu, deux colonnes de paires et Vrai ou Faux sans débordement, barre du bas cachée', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   await page.goto('/espace/jeux/relier?as=eleve-parcours&reset=1');
@@ -261,4 +404,19 @@ test('téléphone : page du jeu et paires sans débordement', async ({ page }) =
   await page.getByRole('button', { name: 'Jouer seul' }).click();
   await expect(page.getByRole('list', { name: 'Mots allemands' }).getByRole('button')).toHaveCount(5);
   expect(await overflow()).toBeLessThanOrEqual(0);
+  // Les deux colonnes restent côte à côte.
+  const [left, right] = await Promise.all(['Mots allemands', 'Traductions'].map((name) => page.getByRole('list', { name }).boundingBox()));
+  expect((right?.x ?? 0)).toBeGreaterThan((left?.x ?? 0) + (left?.width ?? 0));
+  await expect(page.locator('.ws-tabbar')).toBeHidden();
+
+  await page.goto('/espace/jeux/contre-la-montre?as=eleve-parcours&reset=1');
+  await page.getByRole('button', { name: 'Jouer seul' }).click();
+  const yes = page.getByRole('button', { name: 'Vrai' });
+  await expect(yes).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await expect(page.locator('.ws-tabbar')).toBeHidden();
+  // Les deux boutons tiennent dans l'écran, sans défiler, à portée du pouce.
+  const box = await yes.boundingBox();
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(64);
 });
