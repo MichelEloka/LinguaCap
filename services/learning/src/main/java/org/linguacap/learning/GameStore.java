@@ -762,6 +762,31 @@ class GameStore {
         return dailyWord(connection, scopeKind, scopeId, day);
     }
 
+    /**
+     * EVO-147 : parties terminées du mot mystère de l'élève (12 derniers mois : les manches closes plus anciennes sont
+     * purgées), jour du mot, trouvé ou non, essais comptés ; pour ses statistiques et sa série.
+     */
+    static List<MysteryRules.PlayedDay> mysteryDays(Connection connection, UUID learnerId) throws SQLException {
+        List<MysteryRules.PlayedDay> days = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                select d.day, coalesce(r.score, 0) > 0 as solved,
+                       coalesce(jsonb_array_length(case when jsonb_typeof(r.answers -> 'guesses') = 'array'
+                           then r.answers -> 'guesses' else '[]'::jsonb end), 0) as tries
+                from learning.game_rounds r join learning.daily_words d on d.id = r.daily_word_id
+                where r.learner_id = ? and r.game = 'mystery' and r.status = 'finished'
+                order by d.day desc limit 400
+                """)) {
+            query.setObject(1, learnerId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    days.add(new MysteryRules.PlayedDay(rows.getObject("day", LocalDate.class), rows.getBoolean("solved"),
+                            rows.getInt("tries")));
+                }
+            }
+        }
+        return days;
+    }
+
     /** Élèves dont le jeu contient chaque entrée de lexique (réserve du mot d'une école). */
     static Map<String, Integer> lexiconCounts(Connection connection, Collection<UUID> learnerIds, String languageId)
             throws SQLException {

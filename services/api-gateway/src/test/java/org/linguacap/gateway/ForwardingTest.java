@@ -879,7 +879,7 @@ class ForwardingTest {
             assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")), Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
             assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
         });
-        for (String plain : new String[] {"/learning/games", "/learning/games/mystery/today", "/learning/challenges/recipients",
+        for (String plain : new String[] {"/learning/games", "/learning/challenges/recipients",
                 "/learning/challenges/" + RESOURCE_ID, "/games/scopes"}) {
             Stub.HEADERS.clear();
             authorized().when().get("/api/v1" + plain).then().statusCode(200);
@@ -899,13 +899,20 @@ class ForwardingTest {
         assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1/learning/games/listening/rounds").get("authorization"),
                 "sons de l'Écoute : jeton relayé");
         for (String written : new String[] {"/learning/games/memory/rounds", round + "/answers", round + "/finish",
-                round + "/abandon", "/learning/games/mystery/guesses", "/learning/challenges",
+                round + "/abandon", "/learning/games/mystery/hint", "/learning/challenges",
                 "/learning/challenges/" + RESOURCE_ID + "/decline", "/learning/challenges/" + RESOURCE_ID + "/cancel"}) {
             Stub.HEADERS.clear();
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + written).then().statusCode(200);
             assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
             if (!written.endsWith("/rounds")) assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
         }
+        // EVO-147 : le mot mystère (lecture, essai) part avec le jeton du joueur : son du cours du mot, demandé à Médias.
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/learning/games/mystery/today").then().statusCode(200);
+        assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1/learning/games/mystery/today").get("authorization"));
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/games/mystery/guesses").then().statusCode(200);
+        assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1/learning/games/mystery/guesses").get("authorization"));
         for (String unknown : new String[] {"/learning/games/mystery/rounds", "/learning/games/cards/rounds"}) {
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + unknown).then().statusCode(404);
         }

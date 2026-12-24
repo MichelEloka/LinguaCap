@@ -21,7 +21,8 @@ import java.util.Map;
  *   (learning/lexicon : mots, mots des cours, signalements à relire), réservé par Apprentissage au droit « Quiz
  *   LinguaKlar », sans jeton ; seule la liste des mots a des filtres (niveau, source, état, thème, texte, page).</li>
  * </ul>
- * Le jeton de l'utilisateur ne part que vers l'ouverture d'une manche (sons de l'Écoute, adresses de Médias).
+ * Le jeton de l'utilisateur ne part que vers l'ouverture d'une manche (sons de l'Écoute, adresses de Médias) et, depuis
+ * EVO-147, vers la lecture et les essais du mot mystère (son du mot à la fin) ; jamais vers l'indice (EVO-147).
  */
 final class GameRoutes {
     static final String LEARNING = "learning";
@@ -67,7 +68,7 @@ final class GameRoutes {
         if (method.equals("POST")) {
             if (path.matches("learning/games/" + ROUND_GAMES + "/rounds")
                     || path.matches("learning/games/rounds/" + UUID_PATH + "/(answers|finish|abandon)")
-                    || path.equals("learning/games/mystery/guesses") || path.equals("learning/challenges")
+                    || path.matches("learning/games/mystery/(guesses|hint)") || path.equals("learning/challenges")
                     || path.matches("learning/challenges/" + UUID_PATH + "/(decline|cancel)")
                     || path.equals(LIVE) || path.matches(LIVE_MATCH + "/(wait|join|leave|ghost|decline|progress)")
                     || path.matches(DAILY + "/" + UUID_PATH + "/play") || path.equals(DAILY + "/admin")
@@ -91,8 +92,13 @@ final class GameRoutes {
         return null;
     }
 
-    /** Jeton de l'utilisateur relayé : ouverture d'une manche seulement (chemin relayé, commençant par /v1/). */
+    /**
+     * Jeton de l'utilisateur relayé (chemin relayé, commençant par /v1/) : ouverture d'une manche ; EVO-147, lecture du mot
+     * mystère et essai (son du cours du mot de la fin, adresse demandée à Médias avec le jeton du joueur).
+     */
     static boolean needsUserToken(String method, String path) {
-        return method.equals("POST") && path.matches("/v1/learning/games/" + ROUND_GAMES + "/rounds");
+        return method.equals("POST") && path.matches("/v1/learning/games/" + ROUND_GAMES + "/rounds")
+                || method.equals("GET") && path.equals("/v1/learning/games/mystery/today")
+                || method.equals("POST") && path.equals("/v1/learning/games/mystery/guesses");
     }
 }
