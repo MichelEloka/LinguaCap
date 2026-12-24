@@ -7373,7 +7373,8 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.deepEqual([memorySummary.best?.score, memorySummary.weekBest?.score], [kimBest, kimBest], 'Record de Paires');
   assert.equal(after.games.find((game) => game.game === 'articles').best?.score, 45);
   const history = await api('/learning/games/history?game=memory', kim.token);
-  assert.equal(history.rounds.length, 2, 'Manches terminées (échue et abandonnée exclues)');
+  // EVO-147 : la manche à huit paires, jouée quand les mots vus le permettent, compte aussi.
+  assert.equal(history.rounds.length, memorySizes.includes(8) ? 3 : 2, 'Manches terminées (échue et abandonnée exclues)');
   assert.ok(history.rounds.some((round) => round.flags.includes('too_fast')));
   const bestsUrl = `${learningInternal}/v1/internal/learning/game-bests`;
   const bests = await json(bestsUrl, { method: 'POST', headers: internal(principal.id),
