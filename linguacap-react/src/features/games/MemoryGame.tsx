@@ -259,10 +259,9 @@ const SILENT_E = /^[^aeiouyäöüàâéèêëîïôûùœæ]+(e|es|ent)$/;
 /** Fins fréquentes du premier mot d'un mot composé allemand : la coupure y est préférée (Lebensmittel-geschäft). */
 const JOINTS = ['s', 'en', 'er', 'el', 'ung', 'heit', 'keit', 'schaft', 'chen', 'lich', 'ig'];
 /** Préfixes allemands, les plus longs d'abord : la coupure suit le préfixe (Vor-stellung, Aus-stellung, Ver-ab-redung). */
-const PREFIXES = ['zurück', 'unter', 'miss', 'über', 'nach', 'auf', 'aus', 'bei', 'ein', 'emp', 'ent', 'mit', 'ver', 'vor', 'weg', 'zer',
-  'ab', 'an', 'be', 'er', 'ge', 'um', 'un', 'zu'];
+const PREFIX = /^(zurück|unter|miss|über|nach|auf|aus|bei|ein|emp|ent|mit|ver|vor|weg|zer|ab|an|be|er|ge|um|un|zu)/;
 /** Préfixes souvent suivis d'une voyelle (Ver-ein, Er-in-ne-rung, Mit-ar-bei-ter, über-all). */
-const BEFORE_VOWEL = ['unter', 'über', 'auf', 'aus', 'mit', 'ver', 'vor', 'zer', 'er'];
+const BEFORE_VOWEL = /^(unter|über|auf|aus|mit|ver|vor|zer|er)$/;
 
 /**
  * Fins de préfixes en tête d'un mot allemand, enchaînés (Ver-an-staltung) : seulement devant une consonne qui peut
@@ -271,12 +270,12 @@ const BEFORE_VOWEL = ['unter', 'über', 'auf', 'aus', 'mit', 'ver', 'vor', 'zer'
 function prefixEnds(lower: string): number[] {
   const ends: number[] = [];
   for (let at = 0; ;) {
-    const prefix = PREFIXES.find((part) => lower.startsWith(part, at));
+    const prefix = PREFIX.exec(lower.slice(at))?.[1];
     if (!prefix) break;
     const end = at + prefix.length;
     const rest = lower.slice(end);
     const lead = /^[^aeiouyäöü]*/.exec(rest)?.[0] ?? '';
-    const starts = lead ? lead.length === 1 || lead === 'st' || lead === 'sp' || ONSETS.de.includes(lead) : BEFORE_VOWEL.includes(prefix) && rest.length >= 3;
+    const starts = lead ? lead.length === 1 || lead === 'st' || lead === 'sp' || ONSETS.de.includes(lead) : BEFORE_VOWEL.test(prefix) && rest.length >= 3;
     if (!starts || rest.length < 2 || !VOWEL.test(rest)) break;
     ends.push(end);
     at = end;
