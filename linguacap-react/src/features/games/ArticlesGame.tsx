@@ -24,7 +24,7 @@ import { Check, ChevronDown, Flame, Volume2, X } from 'lucide-react';
 import { activeLocale } from '../../i18n/locale';
 import { answerArticle, type GameAnswer, type GameDetail, type GameItem, type GameResult, type GameRound } from '../../integration/games';
 import { useTicker } from './GameShell';
-import { breaksOf, fontOf, useFontsReady, widthOf } from './MemoryGame';
+import { breaksOf, fontOf, useFontsReady, widthOf } from './text-fit';
 import { spokenWord, useWordSound, type SpokenItem } from './word-sound';
 import './articles.css';
 import './word-list.css';

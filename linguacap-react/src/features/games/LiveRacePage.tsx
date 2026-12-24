@@ -399,8 +399,8 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
       {race.over ? (
         <section className="gm-stage lr-final" aria-labelledby="lr-final-title">
           <h2 id="lr-final-title">{me ? (me.rank === 1 ? 'Vous gagnez la partie !' : `Vous terminez ${rankText(me.rank)}`) : 'Partie terminée'}</h2>
-          <Podium top={race.runners.slice(0, 3).map((runner) => ({ playerId: runner.id, name: runner.me ? `${runner.name} (vous)` : runner.name,
-            score: runner.score, rank: runner.rank }))} />
+          <Podium top={race.runners.slice(0, 3).map((runner) => ({ playerId: runner.id, name: runner.name, score: runner.score, rank: runner.rank }))}
+            meId={me?.id} />
           <div className="gm-actions"><RaceEndActions race={race} /></div>
         </section>
       ) : (
