@@ -20,7 +20,8 @@ import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
  * construit uniquement depuis le cours LinguaKlar (aucune source tierce).
  * <ul>
  *   <li>mots : chaque entrée du lexique des modules, dans l'ordre du cours, sans doublon (même article et même mot : la
- *   première entrée gagne) ; un nom garde son genre (der, die, das) et son pluriel ;</li>
+ *   première entrée gagne) ; un nom garde son genre (der, die, das) et son pluriel ; un mot garde la référence de son son
+ *   dans le cours (EVO-147 : Écoute, Écrire le mot et Paires cachées sur tout le niveau et au défi du jour) ;</li>
  *   <li>verbes : infinitif, réfléchi, particule séparable, auxiliaire du parfait (haben ou sein), participe passé,
  *   prétérit et formes du présent, lus dans la note de l'entrée (« séparable : an|kommen · Perfekt : ist angekommen »,
  *   « stritt, hat gestritten », « ich nehme, du nimmst, er nimmt ») — une note ambiguë ne donne rien plutôt qu'une forme
@@ -33,8 +34,8 @@ import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
  * Le format ({@link #FORMAT}) change dès que le contenu du réservoir change : un réservoir plus ancien est reconstruit.
  */
 final class GamePoolBuilder {
-    /** Format du réservoir ; à augmenter à chaque changement de ce qui est construit. */
-    static final int FORMAT = 1;
+    /** Format du réservoir ; à augmenter à chaque changement de ce qui est construit (2, EVO-147 : son des mots). */
+    static final int FORMAT = 2;
     static final int MAX_WORDS = 3000;
     static final int MAX_SENTENCES = 2000;
     static final int SENTENCE_MIN_WORDS = 4;
@@ -105,12 +106,27 @@ final class GamePoolBuilder {
     /**
      * Mot du réservoir. ref : « module/entrée » (la carte du lexique correspondante est « NIVEAU/module/entrée ») ;
      * article : der, die ou das (noms) ou null ; plural : forme complète du pluriel ou null ; verb : formes du verbe ou
-     * null ; governs : rections lues dans la note ([] sinon) ; order : rang dans le cours.
+     * null ; governs : rections lues dans la note ([] sinon) ; order : rang dans le cours ; audio (EVO-147) : son du mot
+     * dans le cours ou null.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Word(String ref, String moduleId, String entryId, String word, String article, String plural,
                        String partOfSpeech, String translation, String translationEn, String example, Verb verb,
-                       List<Government> governs, int order) {}
+                       List<Government> governs, int order, Audio audio) {
+        /** Mot sans son. */
+        public Word(String ref, String moduleId, String entryId, String word, String article, String plural,
+                    String partOfSpeech, String translation, String translationEn, String example, Verb verb,
+                    List<Government> governs, int order) {
+            this(ref, moduleId, entryId, word, article, plural, partOfSpeech, translation, translationEn, example, verb, governs,
+                    order, null);
+        }
+    }
+
+    /**
+     * Son d'un mot (EVO-147) : fichier de Médias (assetId, version) et passage en secondes, comme l'entrée du lexique ;
+     * Apprentissage en demande l'adresse temporaire au moment de la partie.
+     */
+    public record Audio(String assetId, int assetVersion, double start, double end) {}
 
     /**
      * Verbe : infinitive (sans « sich » ni préposition), reflexive, separable (true, false ou null si la note ne dit
@@ -214,7 +230,13 @@ final class GamePoolBuilder {
         String example = clean(entry.example());
         return new Word(moduleId + "/" + entry.id(), moduleId, entry.id(), word, article, plural,
                 partOfSpeech.isEmpty() ? null : partOfSpeech, translation, translationEn.isEmpty() ? null : translationEn,
-                example.isEmpty() ? null : example, verb, governs, order);
+                example.isEmpty() ? null : example, verb, governs, order, audio(entry.audio()));
+    }
+
+    /** Son de l'entrée (EVO-147), comme les cartes du lexique : fichier nommé et passage non vide ; null sinon. */
+    static Audio audio(VersionDocument.VocabularyAudio audio) {
+        if (audio == null || audio.assetId() == null || audio.assetId().isBlank() || !(audio.end() > audio.start())) return null;
+        return new Audio(audio.assetId().strip(), audio.assetVersion(), audio.start(), audio.end());
     }
 
     /** Formes d'un verbe lues dans sa note (et dans l'entrée : « sich », préposition finale). */

@@ -391,7 +391,7 @@ final class GameRules {
         /**
          * Carte d'Écrire le mot ou d'Écoute (EVO-147) : bonne réponse (expected : le mot avec son article ; Écoute : la
          * traduction), réponse donnée quand elle n'était pas exacte (given : mot écrit, traduction choisie ; juste avec
-         * given = presque), points de la carte (retour compris), pluriel du cours, carte manquée revenue et retrouvée ou non
+         * given = presque), points de la carte (retour compris ; null : pas jouée), pluriel du cours, carte manquée revenue et retrouvée ou non
          * (recovered, null si elle n'est pas revenue) et indice pris (hint : vrai seulement s'il l'a été).
          */
         static Detail turn(String itemId, boolean correct, String expected, String given, Integer points, String plural,
@@ -1558,7 +1558,8 @@ final class GameRules {
         for (Item item : items) {
             CardTurn turn = first.get(item.id());
             if (turn == null) {
-                details.add(Detail.turn(item.id(), false, expected(game, item), null, 0, item.plural(), null, false));
+                // Carte pas jouée (partie arrêtée avant) : fausse, sans points (null : la liste de la fin ne la montre pas).
+                details.add(Detail.turn(item.id(), false, expected(game, item), null, null, item.plural(), null, false));
                 continue;
             }
             if (turn.correct()) correct++;

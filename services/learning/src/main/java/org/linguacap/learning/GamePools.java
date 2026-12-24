@@ -56,11 +56,31 @@ public class GamePools {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record ModuleRef(String id, String title, int position) {}
 
-    /** Mot (voir le Catalogue, GamePoolBuilder.Word) : ref « module/entrée ». */
+    /**
+     * Mot (voir le Catalogue, GamePoolBuilder.Word) : ref « module/entrée » ; audio (EVO-147) : son du mot dans le cours,
+     * absent d'un réservoir du format 1.
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Word(String ref, String moduleId, String entryId, String word, String article, String plural,
                        String partOfSpeech, String translation, String translationEn, String example, Verb verb,
-                       List<Government> governs, int order) {}
+                       List<Government> governs, int order, Audio audio) {
+        /** Mot sans son. */
+        public Word(String ref, String moduleId, String entryId, String word, String article, String plural,
+                    String partOfSpeech, String translation, String translationEn, String example, Verb verb,
+                    List<Government> governs, int order) {
+            this(ref, moduleId, entryId, word, article, plural, partOfSpeech, translation, translationEn, example, verb, governs,
+                    order, null);
+        }
+    }
+
+    /** Son d'un mot (EVO-147) : fichier de Médias et passage en secondes. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Audio(String assetId, int assetVersion, double start, double end) {
+        /** Référence du son comme celle d'une carte du lexique ; null si le fichier ou le passage manque. */
+        CardRules.AudioRef ref() {
+            return assetId == null || assetId.isBlank() || !(end > start) ? null : new CardRules.AudioRef(assetId, assetVersion, start, end);
+        }
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Verb(String infinitive, boolean reflexive, Boolean separable, String prefix, String auxiliary,
@@ -165,7 +185,7 @@ public class GamePools {
 
     /**
      * Mots du réservoir vus comme les contenus du jeu de cartes (même clé « lexicon|NIVEAU/module/entrée » que les cartes
-     * du lexique : la règle des révisions des parties en direct s'applique telle quelle).
+     * du lexique : la règle des révisions des parties en direct s'applique telle quelle), son du cours compris (EVO-147).
      */
     static List<Content> contents(Pool pool) {
         if (pool == null) return List.of();
@@ -175,8 +195,8 @@ public class GamePools {
             if (word.word() == null || word.translation() == null || word.moduleId() == null || word.entryId() == null) continue;
             contents.add(new Content(CardRules.LEXICON, CardRules.modulePrefix(pool.levelCode(), word.moduleId()) + word.entryId(),
                     pool.levelCode(), word.moduleId(), pool.moduleTitle(word.moduleId()), word.entryId(), null, word.word(),
-                    word.article(), word.plural(), word.partOfSpeech(), word.translation(), word.example(), null,
-                    base + word.order(), word.translationEn()));
+                    word.article(), word.plural(), word.partOfSpeech(), word.translation(), word.example(),
+                    word.audio() == null ? null : word.audio().ref(), base + word.order(), word.translationEn()));
         }
         return contents;
     }

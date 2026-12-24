@@ -122,7 +122,7 @@ class GameRulesTest {
         assertEquals(0, hinted.score());
         assertEquals(1, hinted.correct());
         assertNull(hinted.details().get(2).recovered());
-        assertEquals(0, hinted.details().get(3).points(), "carte sans réponse : 0 point, faux");
+        assertNull(hinted.details().get(3).points(), "carte pas jouée : fausse, sans points");
         assertFalse(hinted.details().get(3).correct());
         // Retour manqué : 0 point ; indice au retour : 0 au moins.
         Outcome missed = GameRules.score(GameRules.TYPING, items, List.of(answer("g", TextNode.valueOf(""), 1000),
@@ -159,6 +159,7 @@ class GameRulesTest {
         assertTrue(GameContent.typable("Wie geht’s?"));
         assertTrue(GameContent.typable("Tschüss / Tschüs"));
         assertTrue(GameContent.typable("Guten Morgen / Guten Tag"));
+        assertTrue(GameContent.typable("Wie spät ist es?"), "quatre mots");
         assertFalse(GameContent.typable("Entschuldigung, wo ist der Bahnhof?"), "phrase entière");
         assertFalse(GameContent.typable("Ich heiße …"), "phrase à compléter");
         assertFalse(GameContent.typable("Ich heiße ..."));

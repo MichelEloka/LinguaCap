@@ -18,6 +18,7 @@ import org.linguacap.catalogue.GamePoolBuilder.SourceModule;
 import org.linguacap.catalogue.GamePoolBuilder.SourceOrder;
 import org.linguacap.catalogue.GamePoolBuilder.Verb;
 import org.linguacap.catalogue.GamePoolBuilder.Word;
+import org.linguacap.catalogue.VersionDocument.VocabularyAudio;
 import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
 
 /** Réservoir des jeux (EVO-157) : mots, genres, pluriels, verbes, rections et phrases tirés d'un cours. */
@@ -204,6 +205,27 @@ class GamePoolBuilderTest {
         assertEquals("dative", governs.get(0).path("case").asText());
         assertEquals("wo", governs.get(0).path("question").asText());
         assertFalse(tree.path("words").get(0).has("article"), "les champs vides ne sont pas servis");
+        assertFalse(tree.path("words").get(0).has("audio"), "mot sans son");
+        assertEquals(pool, json.treeToValue(tree, Pool.class));
+    }
+
+    @Test
+    void unMotGardeLeSonDuCours() throws Exception {
+        // EVO-147 : Écoute, Écrire le mot et Paires cachées sur tout le niveau font entendre le son du cours.
+        VocabularyAudio sound = new VocabularyAudio(" lexique-m1 ", 3, 1.5, 2.25);
+        Word haus = GamePoolBuilder.word("m1", new VocabularyEntry("haus", "Haus", "das", "Häuser", "noun", "la maison", null, null,
+                sound, null), 0);
+        assertEquals(new GamePoolBuilder.Audio("lexique-m1", 3, 1.5, 2.25), haus.audio());
+        assertNull(GamePoolBuilder.audio(new VocabularyAudio("lexique-m1", 3, 2, 2)), "passage vide");
+        assertNull(GamePoolBuilder.audio(new VocabularyAudio(" ", 3, 1, 2)), "sans fichier");
+        assertNull(GamePoolBuilder.audio(null));
+        ObjectMapper json = new ObjectMapper();
+        Pool pool = GamePoolBuilder.build(VERSION, "de", "A1", "2026-12-24T10:00:00Z", List.of(new SourceModule("m1", "Wohnen", 1,
+                List.of(new VocabularyEntry("haus", "Haus", "das", "Häuser", "noun", "la maison", null, null, sound, null)))), List.of());
+        JsonNode tree = json.valueToTree(pool);
+        assertEquals(2, tree.path("format").asInt());
+        assertEquals("lexique-m1", tree.path("words").get(0).path("audio").path("assetId").asText());
+        assertEquals(1.5, tree.path("words").get(0).path("audio").path("start").asDouble());
         assertEquals(pool, json.treeToValue(tree, Pool.class));
     }
 }

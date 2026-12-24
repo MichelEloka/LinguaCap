@@ -39,17 +39,17 @@ final class GameContent {
     static final int MEMORY_TRANSLATION_EN = 40;
 
     /**
-     * EVO-147, Écrire le mot : un mot ou une locution courte s'écrit (32 caractères, trois mots au plus par forme) ; une
+     * EVO-147, Écrire le mot : un mot ou une locution courte s'écrit (32 caractères, quatre mots au plus par forme, « Wie spät ist es? ») ; une
      * phrase à compléter (« … ») ou une phrase entière se traduit de plusieurs façons et n'est pas proposée.
      */
     static final int TYPING_LENGTH = 32;
-    static final int TYPING_WORDS = 3;
+    static final int TYPING_WORDS = 4;
 
     private GameContent() {}
 
     /**
      * Mot qui se prête à Écrire le mot (EVO-147) : 32 caractères au plus, sans « … », chaque forme (« Tschüss / Tschüs »)
-     * de trois mots au plus et toutes du même nombre de mots (« gut / schlecht abschneiden » se lirait mal).
+     * de quatre mots au plus et toutes du même nombre de mots (« gut / schlecht abschneiden » se lirait mal).
      */
     static boolean typable(String word) {
         if (word == null) return false;
