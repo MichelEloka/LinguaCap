@@ -336,8 +336,10 @@ function runnerText(runner: LiveRaceRunner, game: RoundGameId): string {
   if (runner.state === 'left') return 'a quitté la partie';
   if (runner.state === 'timeout') return 'temps écoulé';
   if (runner.state === 'finished') {
-    const time = runner.durationMs !== null ? ` en ${durationText(runner.durationMs)}` : '';
-    return runner.me ? `terminé${time}` : `a terminé${time}`;
+    // Le temps fait partie du texte (« terminé en 13 s ») pour que la traduction le garde à sa place.
+    if (runner.durationMs === null) return runner.me ? 'terminé' : 'a terminé';
+    const time = durationText(runner.durationMs);
+    return runner.me ? `terminé en ${time}` : `a terminé en ${time}`;
   }
   const done = runner.answered;
   if (runner.total === null) return `${done} réponse${done > 1 ? 's' : ''}`;
