@@ -21,7 +21,7 @@ import {
 } from '../../integration/games';
 import { ArticlesBoard } from './ArticlesGame';
 import { CardGamePage, type CardRoundGame } from './CardGamePage';
-import { OtherModes } from './GameModes';
+import { ChallengeNote, OtherModes } from './GameModes';
 import { GameOver } from './GameOver';
 import { GameShell, useRoundClock } from './GameShell';
 import { CategoriesBoard, TableBoard } from './GridBoards';
@@ -151,7 +151,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
         {game === 'memory' && <p className="gm-hint">Le score est ramené à six paires : 8 ou 10 paires comptent pour les mêmes records et classements.</p>}
         {intro[game].note && <p className="gm-hint">{intro[game].note}</p>}
         {intro[game].keys && <p className="gm-hint gm-keys">{intro[game].keys}</p>}
-        {challengeId && <p className="gm-hint">Vous relevez un défi : votre meilleur score compte.</p>}
+        {challengeId && <ChallengeNote token={token} challengeId={challengeId} />}
         {failure && <div role="alert"><Callout tone="warning" title="Partie impossible pour le moment"><p>{failure}</p>
           {failure.startsWith('Terminez') && <Link className="btn btn-soft btn-sm" to="/espace/bibliotheque">Ouvrir la bibliothèque</Link>}</Callout></div>}
         <button type="button" className="btn btn-primary btn-lg" onClick={() => void begin()} disabled={phase === 'loading'}>

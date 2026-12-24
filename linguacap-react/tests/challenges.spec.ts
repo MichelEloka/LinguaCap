@@ -38,7 +38,8 @@ test('défi reçu : relevé depuis « Défis », battu, puis défi lancé à un 
   await expect(received).toContainText('À relever');
   await received.getByRole('link', { name: 'Relever le défi' }).click();
   await expect(page).toHaveURL(/\/espace\/jeux\/paires\?defi=/);
-  await expect(page.getByText('Vous relevez un défi : votre meilleur score compte.')).toBeVisible();
+  // EVO-147 : le départ dit qui a lancé le défi et le score à battre.
+  await expect(page.getByText('Défi de Chloé M. : battez 420 points ; votre meilleur score compte.')).toBeVisible();
   await playPerfectMemory(page);
   await expect(page.getByText('Défi battu, bravo !')).toBeVisible();
 

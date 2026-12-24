@@ -5556,7 +5556,7 @@
         "Cliquer « Relever le défi » et jouer.",
         "Revenir sur « Défis » et ouvrir « Détails »."
       ],
-      "expected": "À la fin de la partie, « Défi battu, bravo ! » si le score dépasse celui à battre ; le détail liste les participants en « Prénom I. »."
+      "expected": "Avant de commencer, l’écran du jeu dit qui a lancé le défi et le score à battre (« Défi de Chloé M. : battez 420 points ; votre meilleur score compte. »). À la fin de la partie, « Défi battu, bravo ! » si le score dépasse celui à battre ; le détail liste les participants en « Prénom I. »."
     },
     {
       "id": "learner.jeux.defi-lancer",

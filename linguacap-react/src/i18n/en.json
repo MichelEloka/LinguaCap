@@ -16142,5 +16142,7 @@
  "Paire non trouvée": "Pair not found",
  "Touchez un mot pour le placer ou le retirer, ou faites-le glisser.": "Tap a word to place or remove it, or drag it.",
  "Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer, flèches gauche et droite pour le déplacer dans votre phrase.": "Keyboard: Tab to choose a word, Enter to place or remove it, left and right arrows to move it in your sentence.",
- "Clavier : Entrée pour la colonne suivante.": "Keyboard: Enter for the next column."
+ "Clavier : Entrée pour la colonne suivante.": "Keyboard: Enter for the next column.",
+ "Défi de {0} : battez {1} ; votre meilleur score compte.": "Challenge from {0}: beat {1}; your best score counts.",
+ "Défi de {0} : faites de votre mieux ; votre meilleur score compte.": "Challenge from {0}: do your best; your best score counts."
 }

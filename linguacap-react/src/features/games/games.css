@@ -212,6 +212,10 @@
 .gm-modes-title { margin: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
 .gm-modes-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
 .gm-modes .gm-hint { max-width: 34rem; }
+/* Départ d'un défi en différé : qui l'a lancé et le score à battre (EVO-147). */
+.gm-ready .gm-challenge-note, .gm-challenge-note { display: inline-flex; align-items: center; gap: .45rem; max-width: 36rem; margin: 0; padding: .45rem .8rem;
+  border-radius: var(--r-md); color: var(--brand-700); background: var(--brand-50); font-size: var(--text-sm); font-weight: 600; text-align: left; }
+.gm-challenge-note svg { flex: none; }
 
 /* Course d'une partie en direct (EVO-154) : plateau du jeu à gauche, course en direct à droite */
 .gm-shell.lr-race { width: min(100%, 72rem); }
@@ -285,7 +289,7 @@
 @media (max-width: 480px) {
   .gm-ready { gap: var(--s-2); padding-block: var(--s-3); }
   .gm-ready > .gm-card-icon { display: none; }
-  .gm-ready > p:not(.gm-hint, .gm-muted) { font-size: var(--text-md); line-height: 1.45; }
+  .gm-ready > p:not(.gm-hint, .gm-muted, .gm-challenge-note) { font-size: var(--text-md); line-height: 1.45; }
   .gm-ready .gm-hint { line-height: 1.4; }
   .gm-ready > .btn-lg, .gm-ready > .gm-actions { margin-top: var(--s-1); }
   .gm-modes { gap: var(--s-2); margin-top: var(--s-1); padding-top: var(--s-3); }
