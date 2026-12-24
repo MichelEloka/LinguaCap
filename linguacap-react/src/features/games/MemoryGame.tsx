@@ -202,27 +202,40 @@ function useFontsReady(): number {
     const fonts = typeof document === 'undefined' ? undefined : document.fonts;
     if (!fonts) return undefined;
     let alive = true;
-    const loaded = () => { if (alive) { measured.clear(); setVersion((value) => value + 1); } };
+    const loaded = () => { if (alive) { measured.clear(); pen = undefined; setVersion((value) => value + 1); } };
     fonts.ready.then(loaded, () => undefined);
     fonts.addEventListener?.('loadingdone', loaded);
+    // Les deux polices des cartes, demandées tout de suite : mesurées avec elles, jamais avec une police de secours.
+    for (const german of [true, false]) {
+      const [weight, family] = fontOf(german).split('|');
+      fonts.load?.(`${weight} 100px ${family}`).then(loaded, () => undefined);
+    }
     return () => { alive = false; fonts.removeEventListener?.('loadingdone', loaded); };
   }, []);
   return version;
 }
 
 let pen: CanvasRenderingContext2D | null | undefined;
+let penFont = '';
 const measured = new Map<string, number>();
-/** Largeur d'un texte pour une police de 1 px (mesurée une fois, avec la police réelle de la carte). */
-function widthOf(text: string, font: string): number {
-  const key = `${font}|${text}`;
+/**
+ * Largeur d'un texte en em, mesurée à la taille où il s'écrit, avec la police réelle de la carte (une fois par taille).
+ * La police des mots allemands suit la taille optique : en petit, ses lettres s'élargissent (« betreuung » prend 16 % de
+ * plus en 14 px qu'en 100 px) ; une mesure faite en grand puis réduite laisserait le mot déborder de la carte.
+ */
+function widthOf(text: string, font: string, size: number): number {
+  const key = `${font}|${size}|${text}`;
   const known = measured.get(key);
   if (known !== undefined) return known;
-  if (pen === undefined) pen = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (pen === undefined) { pen = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d'); penFont = ''; }
   let value = text.length * .6;
   if (pen) {
-    pen.font = `${font.split('|')[0]} 100px ${font.split('|')[1]}`;
-    value = pen.measureText(text).width / 100;
+    const [weight, family] = font.split('|');
+    const wanted = `${weight} ${size}px ${family}`;
+    if (penFont !== wanted) { pen.font = wanted; penFont = wanted; }
+    value = pen.measureText(text).width / size;
   }
+  if (measured.size > 50_000) measured.clear();
   measured.set(key, value);
   return value;
 }
@@ -275,18 +288,29 @@ function breaksOf(word: string, lang: FaceLang): number[] {
   return breaks;
 }
 
-/** Morceau d'un mot : sa largeur (police de 1 px) et la coupure qui le suit (trait d'union ajouté, déjà écrit, aucune). */
+/** Morceau d'un mot : sa largeur (em) et la coupure qui le suit (trait d'union ajouté, déjà écrit, aucune). */
 interface Piece { text: string; width: number; after: 'soft' | 'hard' | null }
-/** Mot du texte : largeur, coupures possibles (après un trait d'union écrit, entre syllabes), morceaux déjà choisis. */
-interface Token { text: string; width: number; lang: FaceLang; font: string; cuts: { at: number; soft: boolean }[]; hard: Piece[]; split: Map<string, Piece[] | null> }
+/** Mot du texte : coupures possibles (après un trait d'union écrit, entre syllabes), morceaux déjà choisis par taille. */
+interface Token { text: string; lang: FaceLang; font: string; cuts: { at: number; soft: boolean }[]; split: Map<string, Piece[] | null> }
 
-function piecesAt(token: Token, ends: { at: number; soft: boolean }[]): Piece[] {
+/** Largeur d'un mot (em) à cette taille. */
+const wide = (token: Token, size: number) => widthOf(token.text, token.font, size);
+
+function piecesAt(token: Token, ends: { at: number; soft: boolean }[], size: number): Piece[] {
   let from = 0;
   return [...ends, { at: token.text.length, soft: false }].map((end, index, all) => {
     const text = token.text.slice(from, end.at);
     from = end.at;
-    return { text, width: widthOf(text, token.font), after: index === all.length - 1 ? null : end.soft ? 'soft' : 'hard' };
+    return { text, width: widthOf(text, token.font, size), after: index === all.length - 1 ? null : end.soft ? 'soft' : 'hard' };
   });
+}
+
+/** Morceaux d'un mot coupé seulement après ses traits d'union écrits, à cette taille. */
+function hardPieces(token: Token, size: number): Piece[] {
+  const key = `h${size}`;
+  let pieces = token.split.get(key);
+  if (!pieces) { pieces = piecesAt(token, token.cuts.filter((cut) => !cut.soft), size); token.split.set(key, pieces); }
+  return pieces;
 }
 
 function tokenOf(word: string, lang: FaceLang, font: string): Token {
@@ -297,24 +321,23 @@ function tokenOf(word: string, lang: FaceLang, font: string): Token {
     offset += chunk.length;
     if (offset < word.length) cuts.push({ at: offset, soft: false });
   }
-  const token: Token = { text: word, width: widthOf(word, font), lang, font, cuts, hard: [], split: new Map() };
-  token.hard = piecesAt(token, cuts.filter((cut) => !cut.soft));
-  return token;
+  return { text: word, lang, font, cuts, split: new Map() };
 }
 
 /**
  * Coupures d'un mot trop long pour la ligne (largeur en em) : le moins de lignes possible, puis des lignes de longueurs
  * proches, de préférence à la jointure d'un mot composé allemand (seulement là si joints) ; null si rien ne tient.
  */
-function piecesFor(token: Token, room: number, hyphen: number, joints = false): Piece[] | null {
-  const key = `${room.toFixed(3)}${joints ? 'j' : ''}`;
+function piecesFor(token: Token, size: number, room: number, joints = false): Piece[] | null {
+  const key = `${size}|${room.toFixed(3)}${joints ? 'j' : ''}`;
   if (token.split.has(key)) return token.split.get(key) ?? null;
+  const hyphen = widthOf('-', token.font, size);
   const points = [{ at: 0, soft: false }, ...token.cuts, { at: token.text.length, soft: false }];
   const best: ({ cost: number; from: number } | null)[] = points.map((_, index) => (index ? null : { cost: 0, from: -1 }));
   for (let end = 1; end < points.length; end++) {
     const last = end === points.length - 1;
     for (let start = end - 1; start >= 0; start--) {
-      const width = widthOf(token.text.slice(points[start].at, points[end].at), token.font) + (!last && points[end].soft ? hyphen : 0);
+      const width = widthOf(token.text.slice(points[start].at, points[end].at), token.font, size) + (!last && points[end].soft ? hyphen : 0);
       if (width > room) break;
       const before = best[start];
       if (!before) continue;
@@ -332,7 +355,7 @@ function piecesFor(token: Token, room: number, hyphen: number, joints = false): 
     const chosen: { at: number; soft: boolean }[] = [];
     for (let index = (best[points.length - 1] as { from: number }).from; index > 0; index = (best[index] as { from: number }).from) chosen.unshift(points[index]);
     const ends = token.cuts.filter((cut) => !cut.soft || chosen.includes(cut));
-    pieces = piecesAt(token, ends);
+    pieces = piecesAt(token, ends, size);
   }
   token.split.set(key, pieces);
   return pieces;
@@ -343,14 +366,18 @@ function piecesFor(token: Token, room: number, hyphen: number, joints = false): 
  * endroit possible qui tient) ; null si un morceau dépasse la largeur. Coupures en syllabes (soft) seulement dans un mot
  * trop long pour tenir seul sur une ligne.
  */
-function lineCount(tokens: Token[], size: number, width: number, soft: 'no' | 'joints' | 'any', space: number, hyphen: number): number | null {
+function lineCount(tokens: Token[], size: number, width: number, soft: 'no' | 'joints' | 'any'): number | null {
   const room = width / size;
+  const font = tokens[0]?.font ?? '';
+  const space = widthOf(' ', font, size);
+  const hyphen = widthOf('-', font, size);
   let lines = 1;
   let used = 0;
   for (const token of tokens) {
     const lead = used ? space : 0;
-    if (used + lead + token.width <= room) { used += lead + token.width; continue; }
-    const pieces = soft !== 'no' && token.width > room ? piecesFor(token, room, hyphen, soft === 'joints') : token.hard;
+    const span = wide(token, size);
+    if (used + lead + span <= room) { used += lead + span; continue; }
+    const pieces = soft !== 'no' && span > room ? piecesFor(token, size, room, soft === 'joints') : hardPieces(token, size);
     if (!pieces) return null;
     let start = 0;
     let at = used ? used + space : 0;
@@ -381,7 +408,7 @@ interface Fit { size: number; text: string; fits: boolean }
 /**
  * Taille du texte d'une carte (en px) et texte à écrire : la plus grande taille, jusqu'à 36 px (ou au plafond donné),
  * où chaque mot tient sur sa ligne et tout le texte dans la carte, d'après la largeur réelle des mots dans la police de
- * la carte. Un mot qui ne s'écrirait d'un bloc qu'en dessous de 15 px se coupe en syllabes (trait d'union) si la carte
+ * la carte, à chaque taille essayée. Un mot qui ne s'écrirait d'un bloc qu'en dessous de 15 px se coupe en syllabes (trait d'union) si la carte
  * y gagne nettement, à la jointure d'un mot composé allemand si possible (Hausaufgaben-betreuung plutôt que
  * Hausaufga-benbetreuung, quitte à écrire un peu plus petit). fits : faux si le texte ne tient pas même en 12 px (le
  * navigateur coupe alors le mot).
@@ -392,22 +419,29 @@ function fitFace(text: string, lang: FaceLang, article: boolean, box: Box, ceili
   const width = Math.max(8, box.width * .97 - 1);
   const height = Math.max(8, box.height * .98);
   const largest = Math.max(SMALLEST, Math.min(36, ceiling, box.height * .4));
-  const space = widthOf(' ', font);
-  const hyphen = widthOf('-', font);
   // Seules les espaces ordinaires séparent les mots : l'espace fine insécable de « Enchanté ! » lie le signe au mot.
   const tokens = text.split(/[ \t\n]+/).filter(Boolean).map((word) => tokenOf(word, lang, font));
   const articleHeight = (size: number) => (article ? Math.max(11, size * .45) * 1.55 + size * .3 : 0);
   type Soft = 'no' | 'joints' | 'any';
   const fitsAt = (size: number, soft: Soft) => {
-    const lines = lineCount(tokens, size, width, soft, space, hyphen);
+    const lines = lineCount(tokens, size, width, soft);
     return lines !== null && lines * size * 1.15 + articleHeight(size) <= height;
   };
+  // Tailles essayées de demi-pixel en demi-pixel ; un texte qui tient à une taille tient aux plus petites : recherche
+  // par dichotomie (chaque taille demande ses propres mesures).
+  const steps = Math.floor((largest - SMALLEST) / .5);
   const best = (soft: Soft) => {
-    for (let size = largest; size >= SMALLEST; size -= .5) if (fitsAt(size, soft)) return size;
-    return null;
+    if (!fitsAt(largest - steps * .5, soft)) return null;
+    let low = 0;
+    let high = steps;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (fitsAt(largest - middle * .5, soft)) high = middle; else low = middle + 1;
+    }
+    return largest - low * .5;
   };
   const written = (size: number, soft: Soft) => tokens.map((token) => {
-    const pieces = token.width * size > width ? piecesFor(token, width / size, hyphen, soft === 'joints') : null;
+    const pieces = wide(token, size) * size > width ? piecesFor(token, size, width / size, soft === 'joints') : null;
     return pieces ? pieces.map((piece) => piece.text + (piece.after === 'soft' ? SHY : '')).join('') : token.text;
   }).join(' ');
   const plain = best('no');

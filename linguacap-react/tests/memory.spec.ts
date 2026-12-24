@@ -164,14 +164,16 @@ for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]
     await longRound(page);
     await page.getByRole('button', { name: 'Commencer' }).click();
     await expect(board(page).getByRole('button')).toHaveCount(20);
-    await page.waitForTimeout(600);
-    const faces = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.gm-mem-front')].map((face) => {
+    const measure = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.gm-mem-front')].map((face) => {
       const word = face.querySelector<HTMLElement>('.gm-mem-word') as HTMLElement;
       return { text: word.textContent ?? '', size: parseFloat(getComputedStyle(face).fontSize),
         over: face.scrollHeight > face.clientHeight + 1 || word.scrollWidth > word.clientWidth + 1 };
     }));
+    // Les tailles se calculent une fois le plateau posé et les polices chargées (un instant sur une machine chargée).
+    await expect.poll(async () => (await measure()).filter((face) => face.over).map((face) => face.text),
+      { message: 'textes qui débordent de leur carte', timeout: 10_000 }).toEqual([]);
+    const faces = await measure();
     expect(faces).toHaveLength(20);
-    expect(faces.filter((face) => face.over).map((face) => face.text), 'textes qui débordent de leur carte').toEqual([]);
     expect(Math.min(...faces.map((face) => face.size))).toBeGreaterThanOrEqual(12);
     // Le plateau tient dans l'écran, sans défilement ni débordement.
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
