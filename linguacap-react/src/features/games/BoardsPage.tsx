@@ -58,7 +58,7 @@ export function BoardsPage({ token, teacher = false }: { token: string; teacher?
     <div className="gm-page lc-enter">
       <PageHeading eyebrow="Jeux" title="Classements"
         description={teacher ? 'Les meilleurs scores des élèves de votre école et de vos classes, jeu par jeu.' : 'Les meilleurs scores de votre école et de vos classes, jeu par jeu. Le classement de la semaine repart à zéro le lundi.'}
-        action={teacher ? undefined : <Link className="btn btn-outline" to="/espace/jeux">Tous les jeux</Link>} />
+        action={teacher ? undefined : <Link className="btn btn-outline gm-all" to="/espace/jeux">Tous les jeux</Link>} />
       {scopesLive.loading ? <SkeletonCard lines={4} label="Chargement des classements…" /> : !scope ? (
         <EmptyState icon={<Medal size={26} />} title="Pas encore de classement"
           description="Rejoignez une école ou une classe pour vous mesurer à vos camarades (les écoles peuvent aussi désactiver le classement)." />
