@@ -15,6 +15,8 @@ import {
   fetchBoard, fetchScopes, gameIds, gameLabels, periodLabels, scoreText, type GameBoard, type GameId, type GamePeriod, type GameScope,
 } from '../../integration/games';
 import { ClassmateName } from '../classmate/ClassmateLink';
+// Rangs (sc-ranks) : styles des classements de l'école, chargés ici aussi quand la page s'ouvre en premier.
+import '../school/school.css';
 import './games.css';
 
 export function BoardsPage({ token, teacher = false }: { token: string; teacher?: boolean }) {

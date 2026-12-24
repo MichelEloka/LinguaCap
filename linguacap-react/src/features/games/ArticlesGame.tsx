@@ -301,7 +301,8 @@ export function ArticlesBoard({ token, round, startedAt, onDone, onAnswers }: {
       <div className="gm-art-bar">
         {checked ? (
           <p className="gm-art-stats">
-            <span className="gm-art-stat is-points"><strong>{counts.points}</strong><span>point{counts.points > 1 ? 's' : ''}</span></span>
+            {/* « point(s) » s'écrit de même en anglais ; seul, le mot prendrait le sens de « point d'une liste ». */}
+            <span className="gm-art-stat is-points"><strong>{counts.points}</strong><span translate="no">point{counts.points > 1 ? 's' : ''}</span></span>
             <span className="gm-art-stat is-right"><strong>{counts.right}</strong><span>juste{counts.right > 1 ? 's' : ''}</span></span>
             <span className="gm-art-stat is-wrong"><strong>{counts.wrong}</strong><span>erreur{counts.wrong > 1 ? 's' : ''}</span></span>
           </p>
