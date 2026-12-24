@@ -75,8 +75,9 @@ final class GameContent {
                     || content.translation().isBlank()) {
                 throw HttpError.conflict("Une des cartes choisies n’est plus dans le cours : rechargez vos cartes.");
             }
+            // EVO-147 : pluriel et son du cours gardés pour la liste des mots de la fin.
             items.add(Item.card(card.id().toString(), content.word(), content.article(), content.translation(),
-                    content.translationEn(), content.partOfSpeech(), card.facet()));
+                    content.translationEn(), content.partOfSpeech(), card.facet(), content.plural(), content.audio()));
         }
         if (items.size() < GameRules.CARD_MIN) throw HttpError.badRequest("Choisissez de 2 à 50 cartes pour ce jeu (cardIds).");
         return List.copyOf(items);

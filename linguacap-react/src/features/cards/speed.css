@@ -1,0 +1,70 @@
+/* Contre-la-montre (EVO-147) : plateau de réflexe qui tient dans l'écran, sans défiler. Compteurs et série en haut (le
+   chrono aussi, seul avec les cartes du jour : ailleurs, c'est celui du cadre), la paire en grand au milieu (la carte
+   prend la place qui reste), le verdict du coup précédent sur une ligne fixe, puis Faux et Vrai, grands et fixes, à
+   portée du pouce. Dix dernières secondes : chrono et barre au rouge. */
+
+.cg-speed { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: var(--s-3); min-width: 0;
+  height: clamp(24rem, calc(100dvh - 19.5rem), 36rem); }
+.cg-speed:has(> .cg-track) { grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; }
+.cg-speed-meters { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.cg-speed-clock { min-width: 4.5rem; justify-content: center; }
+
+/* Barre du temps (seul) : celle du cadre ailleurs, au rouge de même dans les dix dernières secondes. */
+.cg-track { height: 4px; border-radius: var(--r-full); background: var(--sunken); overflow: hidden; }
+.cg-track span { display: block; height: 100%; border-radius: inherit; background: var(--warning); transition: width 100ms linear; }
+.cg-speed.is-low .cg-track span, .gm-shell:has(.cg-speed.is-low) .gm-track span { background: var(--danger); }
+
+/* La paire : mot allemand (article en couleur), « = », traduction ; la taille suit la carte, les longs mots passent à la ligne. */
+.cg-speed-card { position: relative; display: grid; align-content: center; justify-items: center; gap: .35rem; min-width: 0; min-height: 0; padding: var(--s-5);
+  border-radius: var(--r-lg); background: var(--surface-2); text-align: center; overflow: hidden; }
+.cg-speed-card.is-again { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 45%, transparent); }
+.cg-again { padding: .15rem .65rem; border-radius: var(--r-full); color: var(--warning-700); background: var(--warning-50); font-size: var(--text-xs);
+  font-weight: 600; white-space: nowrap; }
+.cg-speed-de { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .55rem; max-width: 100%; margin: 0; }
+.cg-speed-de strong { color: var(--ink); font-family: var(--font-display); font-size: clamp(2.1rem, 5.5vw, 3.4rem); font-weight: 600; line-height: 1.1;
+  overflow-wrap: anywhere; }
+.cg-speed-de .rc-article { align-self: center; font-size: clamp(1rem, 2.2vw, 1.3rem); }
+.cg-speed-equals { color: var(--subtle); font-size: 1.4rem; line-height: 1; }
+.cg-speed-fr { max-width: 36rem; margin: 0; color: var(--ink-2); font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.cg-speed-over { color: var(--muted); font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 600; }
+
+/* Faux, Vrai : grands, toujours à la même place ; le bouton choisi s'enfonce un instant (souris, toucher, clavier). */
+.cg-speed-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.cg-speed-choice { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-width: 0; min-height: 4.75rem;
+  padding: 0 .75rem; border: 1.5px solid; border-radius: var(--r-lg); background: var(--surface); font: inherit; font-size: 1.4rem; font-weight: 700;
+  line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease, background-color var(--t-fast) ease; }
+.cg-speed-choice svg { flex: none; }
+.cg-speed-choice.is-no { border-color: var(--danger); color: var(--danger-700); }
+.cg-speed-choice.is-yes { border-color: var(--brand); color: var(--brand-700); }
+.cg-speed-choice.is-no:hover:not(:disabled) { background: var(--danger-50); }
+.cg-speed-choice.is-yes:hover:not(:disabled) { background: var(--brand-50); }
+.cg-speed-choice:active:not(:disabled), .cg-speed-choice.is-pressed { transform: scale(.97); }
+.cg-speed-choice.is-no:active:not(:disabled), .cg-speed-choice.is-no.is-pressed { background: var(--danger-50); }
+.cg-speed-choice.is-yes:active:not(:disabled), .cg-speed-choice.is-yes.is-pressed { background: var(--brand-50); }
+.cg-speed-choice:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.cg-speed-choice:disabled { cursor: default; opacity: .5; }
+.cg-speed-choice kbd { position: absolute; top: .45rem; right: .55rem; padding: 0 .35rem; border: 1px solid var(--line); border-radius: var(--r-sm);
+  color: var(--muted); background: var(--surface-2); font-family: var(--font-body); font-size: .72rem; font-weight: 600; line-height: 1.5; }
+
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .cg-speed { height: clamp(22rem, calc(100dvh - 17rem), 36rem); }
+}
+/* Partie en direct : sous 900 px, le classement passe au-dessus du plateau ; le plateau se réduit d'autant. */
+@media (max-width: 900px) {
+  .lr-layout.is-playing .cg-speed { height: clamp(20rem, calc(100dvh - 24rem - var(--lr-runners, 2) * 3rem), 34rem); }
+}
+@media (max-width: 480px) {
+  .cg-speed { gap: var(--s-2); }
+  .cg-pill { padding: .15rem .55rem; }
+  /* Série : la flamme et le nombre ; « d'affilée » reste lu (lecteur d'écran, info-bulle). */
+  .cg-pill-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cg-speed-card { padding: var(--s-4) var(--s-3); }
+  .cg-speed-choices { gap: var(--s-2); }
+  .cg-speed-choice { min-height: 4.5rem; font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-speed-choice, .cg-track span { transition: none; }
+  .cg-speed-choice:active:not(:disabled), .cg-speed-choice.is-pressed { transform: none; }
+  .gm-shell:has(.cg-speed) .gm-track span { transition: none; }
+}

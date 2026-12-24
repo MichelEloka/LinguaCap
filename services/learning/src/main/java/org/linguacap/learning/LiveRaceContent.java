@@ -117,7 +117,7 @@ final class LiveRaceContent {
             if (!translations.add(GameRules.translationKey(content.translation()))) continue;
             String id = "c" + (items.size() + 1);
             items.add(Item.card(id, content.word(), content.article(), content.translation(), content.translationEn(),
-                    content.partOfSpeech(), facet));
+                    content.partOfSpeech(), facet, content.plural(), content.audio()));
             sources.put(id, content.key());
         }
         if (items.size() < min) {

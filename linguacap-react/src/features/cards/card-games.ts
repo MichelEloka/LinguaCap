@@ -95,22 +95,27 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 }
 
 /**
- * Manche de paires : jusqu'à `size` cartes de la file, sans deux mots ni deux traductions identiques (sinon l'association
- * serait ambiguë) ; les cartes écartées restent pour la manche suivante.
+ * Manche de paires : jusqu'à `size` cartes de la file, jamais deux mots ni deux traductions identiques (l'association
+ * serait ambiguë) et, autant que possible (EVO-147), sans deux traductions proches (« Salut ! Bonjour ! » et « Salut !
+ * (pour partir) » : `closeMeanings`), qui vont alors dans des manches différentes ; une manche incomplète reprend
+ * ensuite les cartes proches écartées. Les cartes écartées restent pour la manche suivante.
  */
 export function nextPairsRound(queue: readonly ReviewCard[], size = PAIRS_PER_ROUND): { round: ReviewCard[]; rest: ReviewCard[] } {
   const round: ReviewCard[] = [];
-  const rest: ReviewCard[] = [];
-  const words = new Set<string>();
-  const translations = new Set<string>();
+  const fits = (card: ReviewCard, apart: boolean) => round.every((other) => wordKey(other) !== wordKey(card)
+    && translationKey(other) !== translationKey(card) && !(apart && closeMeanings(card, other)));
+  let rest: ReviewCard[] = [];
   for (const card of queue) {
-    if (round.length < size && !words.has(wordKey(card)) && !translations.has(translationKey(card))) {
-      round.push(card);
-      words.add(wordKey(card));
-      translations.add(translationKey(card));
-    } else {
-      rest.push(card);
+    if (round.length < size && fits(card, true)) round.push(card);
+    else rest.push(card);
+  }
+  if (round.length < size) {
+    const left: ReviewCard[] = [];
+    for (const card of rest) {
+      if (round.length < size && fits(card, false)) round.push(card);
+      else left.push(card);
     }
+    rest = left;
   }
   return { round, rest };
 }
@@ -130,14 +135,83 @@ export function listeningChoices(card: ReviewCard, pool: readonly ReviewCard[], 
   return shuffle([card.translation, ...ranked.slice(0, count - 1).map((item) => item.translation)], random);
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Contre-la-montre (EVO-147) : traductions fausses sûres et vraisemblables
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Petits mots qui ne portent pas le sens d'une traduction (articles, pronoms, prépositions courantes). */
+const LIGHT_WORDS = new Set(['le', 'la', 'les', 'un', 'une', 'des', 'du', 'de', 'au', 'aux', 'en', 'et', 'ou', 'se', 'pour', 'par', 'sur',
+  'the', 'a', 'an', 'to', 'of', 'and', 'or', 'for', 'on', 'in']);
+
+/** Mots porteurs de sens d'une traduction : minuscules, sans ponctuation ni élision (« l'école » → « école »). */
+export function meaningWords(text: string | null | undefined): string[] {
+  return (text ?? '').normalize('NFC').toLocaleLowerCase('fr')
+    .replace(/(^|[^\p{L}])(?:l|d|s|j|m|t|n|qu)['’]/gu, '$1 ')
+    .split(/[^\p{L}\p{N}-]+/u)
+    .map((word) => word.replace(/^-+|-+$/g, ''))
+    .filter((word) => word.length >= 2 && !LIGHT_WORDS.has(word));
+}
+
+/** Deux mots de même racine apparente : égaux, ou l'un commence l'autre dès quatre lettres (« soir », « soirée »). */
+const sameRoot = (a: string, b: string) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
 /**
- * Paire du contre-la-montre : la vraie traduction une fois sur deux, sinon celle d'un autre mot de sens différent ;
- * `cardId` : carte dont la traduction est montrée (le serveur recalcule la bonne réponse à partir d'elle).
+ * Deux traductions trop proches pour qu'une serve de traduction fausse à l'autre : même traduction, ou un mot porteur de
+ * sens en commun (« Salut ! Bonjour ! » et « Salut ! (pour partir) »), en français comme en anglais.
  */
-export function speedPrompt(card: ReviewCard, pool: readonly ReviewCard[], random: () => number = Math.random): { translation: string; truth: boolean; cardId: string } {
-  const decoys = pool.filter((item) => translationKey(item) !== translationKey(card));
-  if (!decoys.length || random() < .5) return { translation: card.translation, truth: true, cardId: card.id };
-  const decoy = decoys[Math.floor(random() * decoys.length)];
+export function closeMeanings(card: Pick<ReviewCard, 'translation' | 'translationEn'>, other: Pick<ReviewCard, 'translation' | 'translationEn'>): boolean {
+  const pairs: [string | null | undefined, string | null | undefined][] = [[card.translation, other.translation], [card.translationEn, other.translationEn]];
+  return pairs.some(([a, b]) => {
+    if (!a?.trim() || !b?.trim()) return false;
+    if (translationKey({ translation: a }) === translationKey({ translation: b })) return true;
+    const words = meaningWords(b);
+    return meaningWords(a).some((word) => words.some((other) => sameRoot(word, other)));
+  });
+}
+
+const bareWord = (card: Pick<ReviewCard, 'word'>) => card.word.normalize('NFC').trim().toLocaleLowerCase('de');
+const kindOf = (card: Pick<ReviewCard, 'partOfSpeech' | 'article'>) => card.partOfSpeech ?? (card.article ? 'noun' : null);
+
+/**
+ * Traductions fausses possibles d'une carte, de la plus vraisemblable à la moins : jamais une traduction proche (même sens,
+ * mot en commun), ni celle du même mot allemand (homographe : « die Bank ») ; d'abord les mots de même nature (nom, verbe…),
+ * puis, à nature égale, de même genre et du même module. En anglais, seulement des traductions dans la même langue que la
+ * vraie (sinon la langue trahirait la réponse).
+ */
+export function speedDecoys(card: ReviewCard, pool: readonly ReviewCard[], english = false): ReviewCard[] {
+  const word = bareWord(card);
+  const kind = kindOf(card);
+  const seen = new Set<string>();
+  const safe = pool.filter((item) => {
+    const key = translationKey(item);
+    if (item.id === card.id || seen.has(key) || bareWord(item) === word || closeMeanings(card, item)) return false;
+    if (english && Boolean(item.translationEn?.trim()) !== Boolean(card.translationEn?.trim())) return false;
+    seen.add(key);
+    return true;
+  });
+  const score = (item: ReviewCard) => {
+    const sameKind = Boolean(kind) && kindOf(item) === kind;
+    return (sameKind ? 4 : 0) + (sameKind && card.article && item.article === card.article ? 2 : 0)
+      + (card.source?.moduleId && item.source?.moduleId === card.source.moduleId ? 1 : 0);
+  };
+  return [...safe].sort((a, b) => score(b) - score(a));
+}
+
+/** Contre-la-montre : part des paires justes (la moitié). */
+export const SPEED_TRUTH = .5;
+
+/**
+ * Paire du contre-la-montre : la vraie traduction une fois sur deux, sinon une traduction fausse sûre et vraisemblable
+ * (speedDecoys : tirée parmi les trois plus vraisemblables, sans reprendre la carte montrée juste avant) ; `cardId` :
+ * carte dont la traduction est montrée (le serveur recalcule la bonne réponse à partir d'elle : une carte de la manche).
+ */
+export function speedPrompt(card: ReviewCard, pool: readonly ReviewCard[], random: () => number = Math.random,
+  options: { previous?: string | null; english?: boolean } = {}): { translation: string; truth: boolean; cardId: string } {
+  const decoys = speedDecoys(card, pool, options.english);
+  if (!decoys.length || random() < SPEED_TRUTH) return { translation: card.translation, truth: true, cardId: card.id };
+  const fresh = decoys.filter((item) => item.id !== options.previous);
+  const top = (fresh.length ? fresh : decoys).slice(0, 3);
+  const decoy = top[Math.min(top.length - 1, Math.floor(random() * top.length))];
   return { translation: decoy.translation, truth: false, cardId: decoy.id };
 }
 

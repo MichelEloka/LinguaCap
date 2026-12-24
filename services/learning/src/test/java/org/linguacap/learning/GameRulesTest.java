@@ -105,6 +105,103 @@ class GameRulesTest {
     }
 
     @Test
+    void relierLesMotsCorrigeChaqueMotAvecLaTraductionRelieeEtLaMeilleureSerie() {
+        List<Item> items = List.of(
+                Item.card("h", "Hund", "der", "le chien", "dog", "noun", "meaning", "Hunde", null),
+                Item.card("k", "Katze", "die", "le chat", "cat", "noun", "meaning", "Katzen", null),
+                Item.card("g", "gehen", null, "aller", "to go", "verb", "meaning", null, null),
+                Item.card("l", "laufen", null, "courir", "to run", "verb", "meaning", null, null),
+                Item.card("m", "Mama", "die", "maman", "mum", "noun", "meaning", "Mamas", null));
+        Outcome outcome = GameRules.score(GameRules.MATCH, items, List.of(answer("h", TextNode.valueOf("h"), 1000),
+                answer("k", TextNode.valueOf("k"), 2000), answer("g", TextNode.valueOf("l"), 3000),
+                answer("l", TextNode.valueOf("l"), 4000), answer("m", TextNode.valueOf("inconnue"), 5000)), 6000L, 6000);
+        assertEquals(30, outcome.score(), "10 par mot relié du premier coup, rien de retiré pour une erreur");
+        assertEquals(50, outcome.maxScore());
+        assertEquals(3, outcome.correct());
+        assertEquals(5, outcome.total());
+        assertEquals(2, outcome.bestStreak(), "Hund puis Katze, d'affilée");
+        GameRules.Detail gehen = outcome.details().get(2);
+        assertFalse(gehen.correct());
+        assertEquals("aller", gehen.expected());
+        assertEquals("courir", gehen.given(), "traduction reliée par erreur");
+        assertNull(gehen.recovered(), "pas de retour à Relier les mots");
+        assertEquals("Hunde", outcome.details().get(0).plural(), "pluriel du cours, juste ou non");
+        assertNull(outcome.details().get(0).expected());
+        assertNull(outcome.details().get(4).given(), "carte reliée inconnue : rien à montrer");
+        assertEquals("Mamas", outcome.details().get(4).plural());
+    }
+
+    @Test
+    void relierLesMotsEtContreLaMontreNeComptentJamaisFauxUnSensJuste() {
+        List<Item> items = List.of(Item.card("a", "Abend", "der", "le soir", "evening", "noun", "meaning", "Abende", null),
+                Item.card("b", "Abend", "der", "le soir", "evening", "noun", "recall", "Abende", null),
+                Item.card("c", "Morgen", "der", "le matin", "morning", "noun", "meaning", null, null),
+                Item.card("d", "Abendessen", "das", "le dîner", "evening", null, "meaning", null, null));
+        Outcome match = GameRules.score(GameRules.MATCH, items, List.of(answer("a", TextNode.valueOf("b"), 1000),
+                answer("c", TextNode.valueOf("a"), 2000)), 3000L, 3000);
+        assertEquals(10, match.score(), "même traduction : l'une ou l'autre carte est juste");
+        assertTrue(match.details().get(0).correct());
+        Outcome speed = GameRules.score(GameRules.SPEED, items, List.of(new Answer("a", BooleanNode.TRUE, "b", 1000L),
+                new Answer("c", BooleanNode.FALSE, "a", 2000L), new Answer("b", BooleanNode.TRUE, "d", 3000L),
+                new Answer("d", BooleanNode.FALSE, "c", 4000L)), 5000L, 5000);
+        assertEquals(40, speed.score(), "« vrai » d'une traduction de même sens (française ou anglaise) : juste");
+        assertEquals(4, speed.correct());
+    }
+
+    @Test
+    void contreLaMontreRendLesCinqPointsDUneCarteManqueeRetrouveeASonRetour() {
+        List<Item> items = List.of(Item.card("c0", "Hund", "der", "le chien", null, "noun", "meaning", "Hunde", null),
+                Item.card("c1", "Katze", "die", "le chat", null, "noun", "meaning", "Katzen", null),
+                Item.card("c2", "gehen", null, "aller", null, "verb", "meaning", null, null),
+                Item.card("c3", "laufen", null, "courir", null, "verb", "meaning", null, null));
+        List<Answer> answers = List.of(
+                new Answer("c0", BooleanNode.TRUE, "c1", 1000L),   // faux : −5
+                new Answer("c1", BooleanNode.TRUE, "c1", 2000L),   // juste : +10
+                new Answer("c2", BooleanNode.FALSE, "c2", 3000L),  // faux : −5
+                new Answer("c2", BooleanNode.TRUE, "c2", 3600L),   // retour immédiat : ignoré
+                new Answer("c0", BooleanNode.TRUE, "c0", 4500L),   // retour retrouvé : +5
+                new Answer("c0", BooleanNode.TRUE, "c0", 5500L),   // troisième réponse : ignorée
+                new Answer("c1", BooleanNode.FALSE, "c1", 6500L),  // carte juste répondue de nouveau : ignorée
+                new Answer("c3", BooleanNode.TRUE, "c3", 7500L),   // juste : +10
+                new Answer("c2", BooleanNode.TRUE, "c0", 8500L));  // retour manqué : 0
+        Outcome outcome = GameRules.score(GameRules.SPEED, items, answers, 9000L, 9000);
+        assertEquals(15, outcome.score(), "−5 +10 −5 +5 +10 +0");
+        assertEquals(40, outcome.maxScore(), "10 par carte au plus, comme avant");
+        assertEquals(2, outcome.correct(), "justes du premier coup");
+        assertEquals(4, outcome.total(), "cartes répondues");
+        assertEquals(2, outcome.bestStreak(), "retour retrouvé compris : Hund retrouvé puis laufen");
+        GameRules.Detail hund = outcome.details().get(0);
+        assertFalse(hund.correct());
+        assertEquals("le chien", hund.expected());
+        assertEquals("le chat", hund.given(), "traduction montrée à la réponse fausse");
+        assertEquals(Boolean.TRUE, hund.recovered());
+        assertEquals("Hunde", hund.plural());
+        GameRules.Detail gehen = outcome.details().get(2);
+        assertEquals("aller", gehen.given(), "« faux » dit de la bonne traduction");
+        assertEquals(Boolean.FALSE, gehen.recovered());
+        assertNull(outcome.details().get(1).recovered(), "carte juste : pas de retour");
+        assertNull(outcome.details().get(1).given());
+    }
+
+    @Test
+    void contreLaMontreSertLaNatureDuMotSansLeResteDeLaCarte() {
+        Item card = Item.card("c0", "Hund", "der", "le chien", "dog", "noun", "meaning", "Hunde",
+                new CardRules.AudioRef("a1-lexique", 1, 0.5, 1.2));
+        GameRules.ItemView speed = GameRules.view(GameRules.SPEED, card);
+        assertEquals("noun", speed.kind(), "nature du mot : traductions fausses vraisemblables");
+        assertEquals("der", speed.article());
+        assertNull(speed.plural());
+        assertNull(speed.audio());
+        GameRules.ItemView match = GameRules.view(GameRules.MATCH, card);
+        assertNull(match.kind(), "Relier les mots garde sa forme");
+        assertNull(match.plural());
+        JsonNode json = JSON.valueToTree(card);
+        assertEquals("Hunde", json.path("plural").asText(), "pluriel et son gardés avec la manche pour la fin");
+        assertTrue(json.has("audio"));
+        assertFalse(JSON.valueToTree(Item.card("c1", "gehen", null, "aller", null, "verb", "meaning")).has("plural"));
+    }
+
+    @Test
     void lesReponsesTardivesLesDoublonsEtLeTempsDeclareSontBornes() {
         List<Item> items = cards(3);
         List<Answer> answers = List.of(new Answer("c0", BooleanNode.TRUE, "c0", 1000L),

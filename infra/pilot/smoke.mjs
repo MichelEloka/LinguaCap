@@ -7434,6 +7434,73 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.deepEqual([hintedRight.correct, hintedRight.points], [true, 15], 'Indice : 15 au premier essai');
   assert.equal(await post(`/learning/games/rounds/${hintRound.id}/abandon`, kim.token, {}, 204), null);
 
+  // EVO-147 : Relier les mots et Contre-la-montre, sur un élève à part, sans école (ni classement, ni défi : les
+  // décomptes de Kim et de l'école plus bas ne changent pas). Quatre cartes de traductions différentes, tirées d'une
+  // manche d'essai abandonnée ; correction mot par mot (traduction reliée ou montrée, pluriel), meilleure série, carte
+  // manquée retrouvée à son retour (+5) ; champs vérifiés un à un (la réponse peut en gagner).
+  const linker = await v4Learner('jeux-relier');
+  localSql(local.container, `insert into learning.review_cards (learner_id, language_id, source_kind, source_ref, facet)
+    values ${refs.map((ref) => `('${linker.id}', 'de', 'lexicon', '${ref}', 'meaning')`).join(', ')}
+    on conflict do nothing;`);
+  const linkerCards = localQuery(local.container, `select string_agg(id::text, ',' order by source_ref) from (select id, source_ref
+    from learning.review_cards where learner_id = '${linker.id}' order by source_ref limit 20) cards;`).split(',');
+  const trial = await start(linker, 'match', { cardIds: linkerCards });
+  const meaningKey = (text) => (text ?? '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+  const distinct = [];
+  for (const item of trial.items) {
+    const clash = distinct.some((kept) => meaningKey(kept.translation) === meaningKey(item.translation)
+      || (item.translationEn && meaningKey(kept.translationEn) === meaningKey(item.translationEn)));
+    if (!clash && distinct.length < 4) distinct.push(item);
+  }
+  assert.equal(distinct.length, 4, 'Quatre cartes de traductions différentes');
+  assert.equal(await post(`/learning/games/rounds/${trial.id}/abandon`, linker.token, {}, 204), null);
+  const [cardA, cardB, cardC, cardD] = distinct.map((item) => item.id);
+  const linkStart = Date.now();
+  const link = await start(linker, 'match', { cardIds: [cardA, cardB, cardC, cardD] });
+  assert.ok(link.items.every((item) => item.plural === undefined && item.audio === undefined), 'Relier : ni pluriel ni son pendant la partie');
+  const linkKey = new Map(keyOf(link.id).map((item) => [item.id, item]));
+  await wait(300);
+  const linkResult = await finish(linker, link, [
+    { itemId: cardA, answer: cardB, atMs: 600 }, { itemId: cardA, answer: cardA, atMs: 1_200 },
+    { itemId: cardB, answer: cardB, atMs: 1_800 }, { itemId: cardC, answer: cardC, atMs: 2_400 },
+    { itemId: cardD, answer: cardD, atMs: 3_000 },
+  ], linkStart);
+  assert.deepEqual([linkResult.score, linkResult.maxScore, linkResult.correct, linkResult.total, linkResult.bestStreak, linkResult.flags],
+    [30, 40, 3, 4, 3, []], 'Relier : 10 par carte reliée du premier coup, meilleure série');
+  const linkSlip = linkResult.details.find((detail) => detail.itemId === cardA);
+  assert.deepEqual([linkSlip.correct, linkSlip.expected, linkSlip.given, linkSlip.plural ?? null],
+    [false, linkKey.get(cardA).translation, linkKey.get(cardB).translation, linkKey.get(cardA).plural ?? null],
+    'Relier : la traduction reliée d’abord par erreur, la bonne et le pluriel');
+  assert.ok(linkResult.details.filter((detail) => detail.itemId !== cardA)
+    .every((detail) => detail.correct && detail.expected === null && detail.given === undefined), 'Relier : cartes justes sans erreur');
+
+  const speedStart = Date.now();
+  const speedRound = await start(linker, 'speed', { cardIds: [cardA, cardB, cardC, cardD] });
+  const speedKey = new Map(keyOf(speedRound.id).map((item) => [item.id, item]));
+  assert.deepEqual(speedRound.items.map((item) => item.kind ?? null), speedRound.items.map((item) => speedKey.get(item.id).partOfSpeech ?? null),
+    'Contre-la-montre : nature du mot servie');
+  assert.ok(speedRound.items.every((item) => item.plural === undefined && item.audio === undefined), 'Contre-la-montre : ni pluriel ni son');
+  await wait(300);
+  // A faux (−5), B juste (+10), A retrouvée après une autre réponse (+5), C juste (+10), D faux (−5), D revenue trop tôt
+  // et C rejouée (ignorées) : 15 points sur 40.
+  const speedResult = await finish(linker, speedRound, [
+    { itemId: cardA, answer: true, shownCardId: cardB, atMs: 600 },
+    { itemId: cardB, answer: true, shownCardId: cardB, atMs: 1_200 },
+    { itemId: cardA, answer: true, shownCardId: cardA, atMs: 1_800 },
+    { itemId: cardC, answer: false, shownCardId: cardD, atMs: 2_400 },
+    { itemId: cardD, answer: false, shownCardId: cardD, atMs: 3_000 },
+    { itemId: cardD, answer: true, shownCardId: cardD, atMs: 3_600 },
+    { itemId: cardC, answer: true, shownCardId: cardA, atMs: 4_200 },
+  ], speedStart);
+  assert.deepEqual([speedResult.score, speedResult.maxScore, speedResult.correct, speedResult.total, speedResult.bestStreak, speedResult.flags],
+    [15, 40, 2, 4, 3, []], 'Contre-la-montre : +10, −5, carte retrouvée +5, retours trop tôt ignorés');
+  const speedOf = (id) => speedResult.details.find((detail) => detail.itemId === id);
+  assert.deepEqual([speedOf(cardA).correct, speedOf(cardA).expected, speedOf(cardA).given, speedOf(cardA).recovered],
+    [false, speedKey.get(cardA).translation, speedKey.get(cardB).translation, true], 'Contre-la-montre : carte retrouvée à son retour');
+  assert.deepEqual([speedOf(cardD).correct, speedOf(cardD).given, speedOf(cardD).recovered ?? null],
+    [false, speedKey.get(cardD).translation, null], 'Contre-la-montre : « Faux » dit à la bonne traduction, sans retour compté');
+  assert.ok([cardB, cardC].every((id) => speedOf(id).correct && speedOf(id).expected === null), 'Contre-la-montre : justes du premier coup');
+
   // 2. Records : accueil, historique, route interne de Suivi.
   const after = await api('/learning/games', kim.token);
   const memorySummary = after.games.find((game) => game.game === 'memory');
@@ -7666,7 +7733,7 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   assert.deepEqual(reminders.cardsReminder, { enabled: true, hour: 8 });
   const defaults = await json(`${learningInternal}/v1/internal/learning/reminders`, { headers: internal(zoe.id) });
   assert.deepEqual(defaults.cardsReminder, { enabled: true, hour: 18 }, 'Rappel par défaut : 18 h');
-  console.log('Recette des jeux, défis et cartes FSRS réussie · Paires, Der/die/das, Phrase en désordre (scores recalculés, '
+  console.log('Recette des jeux, défis et cartes FSRS réussie · Paires, Der/die/das, Phrase en désordre, Relier les mots et Contre-la-montre (scores recalculés, carte retrouvée, '
     + 'score envoyé refusé, trop rapide hors record, manche échue), records, classement de l’école (retrait), défi de '
     + 'l’école battu et clos par la route interne, avis, défi entre camarades battu, classement et défi d’une classe, mot du '
     + 'jour de l’école (mot inconnu ou déjà proposé sans essai coûté, indice, statistiques, mot refusé signalé), '
