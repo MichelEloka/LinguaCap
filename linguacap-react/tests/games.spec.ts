@@ -220,10 +220,12 @@ test('Phrase en désordre : vérification par phrase, deux essais, solution mont
     const tokens = item.tokens ?? [];
     const words = (item.sentence ?? '').split(' ');
     if (position === 0) {
-      // Deux essais faux : la solution s'affiche, puis « Phrase suivante ».
+      // Deux essais faux : la solution s'affiche, puis « Phrase suivante ». L'ordre inverse des mots servis peut être la
+      // bonne phrase (mots servis exactement à l'envers) : il est alors décalé d'un mot, pour rester faux.
+      const reversed = [...tokens].reverse();
+      const wrong = reversed.map((token) => token.text).join(' ') === item.sentence ? [...reversed.slice(1), reversed[0]] : reversed;
       for (let attempt = 0; attempt < 2; attempt++) {
-        for (const token of [...tokens].reverse()) await page.getByRole('list', { name: 'Mots à placer' }).getByRole('button', { name: `Placer ${token.text}` }).first().click();
-        if ([...tokens].reverse().map((token) => token.text).join(' ') === item.sentence) break;
+        for (const token of wrong) await page.getByRole('list', { name: 'Mots à placer' }).getByRole('button', { name: `Placer ${token.text}` }).first().click();
         await page.getByRole('button', { name: 'Vérifier' }).click();
         await pause(page);
         if (attempt === 0) {

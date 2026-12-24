@@ -24,14 +24,17 @@ export function markFreshSignIn() {
   noteActivity(true);
 }
 
-function takeFreshSignIn(): boolean {
+/** Connexion qui vient d'aboutir : lue sans être retirée (retirée par `forgetFreshSignIn` une fois la décision prise). */
+function freshSignIn(): boolean {
   try {
-    const fresh = window.sessionStorage.getItem(freshSignInKey) === '1';
-    window.sessionStorage.removeItem(freshSignInKey);
-    return fresh;
+    return window.sessionStorage.getItem(freshSignInKey) === '1';
   } catch {
     return false;
   }
+}
+
+function forgetFreshSignIn() {
+  try { window.sessionStorage.removeItem(freshSignInKey); } catch { /* rien à retirer */ }
 }
 
 function laterUntil(userId: string): number {
@@ -203,7 +206,9 @@ export function DeviceSetupGate({ token, profile, paused }: { token: string; pro
     const timer = window.setTimeout(() => {
       void (async () => {
         const permission = notificationPermission();
-        const fresh = takeFreshSignIn();
+        // Lue sans être retirée : si l'accueil se met en pause pendant les vérifications (conditions, accueil plein
+        // écran), la proposition revient ensuite au lieu d'être perdue pour cette connexion.
+        const fresh = freshSignIn();
         let wanted = false;
         if (fresh) {
           const microphone = usesMicrophone(profile.role) ? await microphoneState() : 'granted';
@@ -212,7 +217,9 @@ export function DeviceSetupGate({ token, profile, paused }: { token: string; pro
         } else {
           wanted = !isMockMode && permission === 'default' && laterUntil(profile.id) < Date.now();
         }
-        if (active && wanted) setOpen(true);
+        if (!active) return;
+        if (fresh) forgetFreshSignIn();
+        if (wanted) setOpen(true);
       })();
     }, 1200);
     return () => { active = false; window.clearTimeout(timer); };

@@ -63,8 +63,11 @@ test('élève : trois onglets et leurs non-lus, fil de l’école lu à l’ouve
     await expect(row).not.toHaveAccessibleName(/non lu/);
   }
   await expect(people(page).getByRole('button', { name: /non lu/ })).toHaveCount(0);
-  await page.goto('/espace/messages');
-  await expect(tab(page, 'Groupes')).toHaveAttribute('aria-selected', 'true');
+  // La lecture de la dernière conversation s'enregistre un instant après le clic : on rouvre la page jusqu'à la voir.
+  await expect(async () => {
+    await page.goto('/espace/messages');
+    await expect(tab(page, 'Groupes')).toHaveAttribute('aria-selected', 'true', { timeout: 4_000 });
+  }).toPass({ timeout: 25_000 });
   await expect(page).toHaveURL(/onglet=groupes/);
   await expect(page.getByRole('region', { name: 'Groupe Groupe du jeudi' })).toBeVisible();
 });
