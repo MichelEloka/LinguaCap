@@ -15807,5 +15807,7 @@
  "pairs ne sert qu’à Paires cachées.": "pairs only applies to Hidden pairs.",
  "Paires cachées : 6, 8 ou 10 paires.": "Hidden pairs: 6, 8 or 10 pairs.",
  "Pas encore assez de mots différents pour {0} paires : choisissez moins de paires.": "Not enough different words yet for {0} pairs: choose fewer pairs.",
- "Pas encore assez de mots différents pour": "Not enough different words yet for"
+ "Pas encore assez de mots différents pour": "Not enough different words yet for",
+ "coup": "move",
+ "coups": "moves"
 }

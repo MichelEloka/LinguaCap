@@ -156,6 +156,8 @@ function useWordSound(tiles: readonly GameItem[]) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const english = () => activeLocale() === 'en';
+/** Mot d'un compteur accordé au nombre, écrit à part du nombre (« coup », « coups »). */
+const pluralize = (count: number, one: string, many: string) => (count > 1 ? many : one);
 /** Texte d'une carte : mot allemand, ou traduction (en anglais si l'interface l'est et que le cours la donne). */
 function faceText(tile: GameItem): string {
   if (tile.lang !== 'de' && english() && tile.translationEn?.trim()) return tile.translationEn.trim();
@@ -577,8 +579,8 @@ export function MemoryBoard({ round, startedAt, onDone, onAnswers }: {
       <div className="gm-mem-bar">
         <p className="gm-mem-stats">
           <span className="gm-mem-stat"><strong>{play.found.length}</strong><span>{`sur ${pairs} paires`}</span></span>
-          <span className="gm-mem-stat"><strong>{play.moves}</strong><span>{play.moves > 1 ? 'coups' : 'coup'}</span></span>
-          {play.hints > 0 && <span className="gm-mem-stat is-hints"><strong>{play.hints}</strong><span>{play.hints > 1 ? 'coups de pouce' : 'coup de pouce'}</span></span>}
+          <span className="gm-mem-stat"><strong>{play.moves}</strong><span>{pluralize(play.moves, 'coup', 'coups')}</span></span>
+          {play.hints > 0 && <span className="gm-mem-stat is-hints"><strong>{play.hints}</strong><span>{pluralize(play.hints, 'coup de pouce', 'coups de pouce')}</span></span>}
         </p>
         <span className="gm-mem-pips" aria-hidden="true">
           {Array.from({ length: pairs }, (_, index) => <span key={index} className={index < play.found.length ? 'is-on' : undefined} />)}
