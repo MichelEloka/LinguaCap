@@ -16139,5 +16139,8 @@
  "Mauvaise réponse : voici la bonne phrase.": "Wrong answer: here is the right sentence.",
  "Mauvaise réponse, c’est": "Wrong answer, it’s",
  "Mauvaise réponse. La bonne réponse : {0}.": "Wrong answer. The correct answer: {0}.",
- "Paire non trouvée": "Pair not found"
+ "Paire non trouvée": "Pair not found",
+ "Touchez un mot pour le placer ou le retirer, ou faites-le glisser.": "Tap a word to place or remove it, or drag it.",
+ "Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer, flèches gauche et droite pour le déplacer dans votre phrase.": "Keyboard: Tab to choose a word, Enter to place or remove it, left and right arrows to move it in your sentence.",
+ "Clavier : Entrée pour la colonne suivante.": "Keyboard: Enter for the next column."
 }

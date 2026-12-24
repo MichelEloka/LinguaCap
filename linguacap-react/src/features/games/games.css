@@ -186,6 +186,10 @@
   .gm-sort-reveal { padding: var(--s-4) var(--s-3); }
   .gm-sort-reveal .btn { width: 100%; justify-content: center; }
 }
+/* EVO-147 : aide au clavier physique (départ des jeux, touches des cases) masquée sur un écran tactile. */
+@media (hover: none) and (pointer: coarse) {
+  .gm-keys, .gm-sort-bin kbd { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .gm-sort-reveal { animation: none; }
   .gm-sort-bin { transition: none; }
