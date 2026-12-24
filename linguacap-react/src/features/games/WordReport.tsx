@@ -1,8 +1,8 @@
 /**
  * « Ce mot existe » (EVO-160) : dans la correction de fin de partie, un mot écrit et refusé parce qu'il n'est pas (encore)
- * dans le lexique LinguaKlar du niveau (jeux de lettres, Stadt, Land, Fluss) peut se signaler, avec une courte phrase de
- * sens facultative. L'équipe LinguaKlar le relit ; accepté, il compte pour tout le monde dès la partie suivante (jamais
- * pour les scores déjà enregistrés), et l'élève reçoit un avis de la décision.
+ * dans le lexique LinguaKlar du niveau (jeux de lettres, Stadt, Land, Fluss ; mot mystère du jour, EVO-147) peut se
+ * signaler, avec une courte phrase de sens facultative. L'équipe LinguaKlar le relit ; accepté, il compte pour tout le
+ * monde dès la partie suivante (jamais pour les scores déjà enregistrés), et l'élève reçoit un avis de la décision.
  *
  * Le serveur vérifie tout : mot vraiment écrit et refusé dans cette partie terminée de l'élève (7 jours au plus), pas déjà
  * signalé, 10 signalements par jour au plus. `WordReports` lit une fois les mots déjà signalés de la partie et les

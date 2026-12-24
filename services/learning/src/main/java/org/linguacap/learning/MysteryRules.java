@@ -124,8 +124,8 @@ final class MysteryRules {
     static String bare(String word) {
         if (word == null) return null;
         String value = Normalizer.normalize(word, Normalizer.Form.NFC).strip();
-        for (String article : List.of("der ", "die ", "das ", "Der ", "Die ", "Das ")) {
-            if (value.startsWith(article)) value = value.substring(article.length()).strip();
+        for (String article : List.of("der ", "die ", "das ")) {
+            if (value.regionMatches(true, 0, article, 0, article.length())) value = value.substring(article.length()).strip();
         }
         return value.isEmpty() ? null : value;
     }

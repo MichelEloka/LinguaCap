@@ -7,7 +7,7 @@
  *   (Phrase en désordre, quiz d'un défi, jeux de classement d'EVO-158, tableaux des jeux de grille d'EVO-159), …/finish,
  *   …/abandon, GET /learning/games/history,
  *   GET /learning/games/mystery/today,
- *   POST /learning/games/mystery/guesses, défis /learning/challenges… ;
+ *   POST /learning/games/mystery/guesses, POST /learning/games/mystery/hint (EVO-147), défis /learning/challenges… ;
  * - Suivi : GET /schools/{id}/leaderboards, GET /classes/{id}/leaderboards, GET /games/scopes.
  * Ce module ne contient que des types, des libellés et de petites aides d'appel.
  */
@@ -52,7 +52,11 @@ export type MemorySize = 6 | 8 | 10;
 export const memorySizes: MemorySize[] = [6, 8, 10];
 export interface GamesOverview {
   games: GameSummary[];
-  mystery: { available: boolean; done: boolean; solved: boolean; tries: number };
+  /**
+   * EVO-147 : scope (mot de l'école ou de l'élève), length (lettres du mot du jour, connue dès qu'il est tiré), streak
+   * (jours joués d'affilée).
+   */
+  mystery: { available: boolean; done: boolean; solved: boolean; tries: number; scope?: 'school' | 'learner'; length?: number; streak?: number };
   challenges: { received: number; sent: number };
   /** EVO-157 : niveau en cours et jeux jouables sur tout le niveau (réservoir de son cours publié) ; null sans niveau. */
   level?: { levelCode: string; games: RoundGameId[]; memoryPairs?: MemorySize[] } | null;
@@ -187,9 +191,29 @@ export interface PlayedRound {
 
 export type LetterStatus = 'correct' | 'present' | 'absent';
 export interface MysteryGuess { word: string; letters: { letter: string; status: LetterStatus }[] }
+/** EVO-147 : essai refusé sans coûter d'essai : mot absent du lexique LinguaKlar (`unknown`) ou déjà proposé (`repeated`). */
+export interface MysteryRejected { word: string; reason: 'unknown' | 'repeated' }
+/** EVO-147 : fiche du mot du jour à la fin (le nom avec sa majuscule, son article, son pluriel, l'exemple et le son du cours). */
+export interface MysteryEntry {
+  word: string; article: 'der' | 'die' | 'das' | null; plural: string | null; partOfSpeech: string | null; translation: string | null;
+  translationEn: string | null; example: string | null; audio: LexiconAudio | null;
+}
+/** EVO-147 : parties terminées, mots trouvés, série de jours joués, meilleure série, mots trouvés en 1 … 6 essais. */
+export interface MysteryStats { played: number; solved: number; streak: number; best: number; distribution: number[] }
 export interface MysteryState {
   day: string; scope: 'school' | 'learner'; length: number; maxTries: number; guesses: MysteryGuess[]; solved: boolean; finished: boolean;
   solution: string | null; article: 'der' | 'die' | 'das' | null; translation: string | null; score: number | null; roundId: string;
+  /** EVO-147 : fiche du mot (fin de partie seulement). */
+  entry?: MysteryEntry;
+  /** EVO-147 : indice pris (la traduction du mot, possible après `hintAfter` essais, −`hintCost` points si le mot est trouvé). */
+  hintUsed?: boolean; hint?: { translation: string; translationEn?: string }; hintAfter?: number; hintCost?: number;
+  /** EVO-147 : mots refusés de la partie (absents du lexique), signalables « ce mot existe » à la fin. */
+  refused?: string[];
+  /** EVO-147 : essai que la réponse vient de refuser (aucun essai coûté). */
+  rejected?: MysteryRejected;
+  stats?: MysteryStats;
+  /** EVO-147 : arrivée du mot suivant (minuit à Paris). */
+  nextAt?: string;
 }
 
 export type ChallengeScopeKind = 'learner' | 'class' | 'school';
@@ -326,6 +350,9 @@ export const levelGameHref = (game: RoundGameId) => `${gamesHref}/niveau/${gameS
 export const fetchMystery = (token: string) => requestApi<MysteryState>('/learning/games/mystery/today', token);
 export const guessMystery = (token: string, guess: string) =>
   requestApi<MysteryState>('/learning/games/mystery/guesses', token, { method: 'POST', body: { guess } });
+/** EVO-147 : indice du mot du jour (sa traduction) après trois essais ; −50 points si le mot est trouvé. 409 avant, ou jour joué. */
+export const hintMystery = (token: string) =>
+  requestApi<MysteryState>('/learning/games/mystery/hint', token, { method: 'POST', body: {} });
 export const fetchHistory = (token: string, game?: GameId) =>
   requestApi<{ rounds: PlayedRound[] }>(`/learning/games/history${game ? `?game=${game}&limit=10` : ''}`, token);
 export const fetchChallenges = (token: string, box: 'received' | 'sent', status: 'open' | 'closed') =>
