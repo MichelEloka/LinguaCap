@@ -27,6 +27,7 @@ import { useTicker } from './GameShell';
 import { breaksOf, fontOf, useFontsReady, widthOf } from './MemoryGame';
 import { spokenWord, useWordSound, type SpokenItem } from './word-sound';
 import './articles.css';
+import './word-list.css';
 
 type Article = 'der' | 'die' | 'das';
 const ARTICLES: readonly Article[] = ['der', 'die', 'das'];

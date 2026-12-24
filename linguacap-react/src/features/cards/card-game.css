@@ -40,7 +40,6 @@
 /* Liste des mots de la fin, Écrire le mot (EVO-147) : mot écrit presque juste (droit, souligné en pointillé), écart expliqué. */
 .cg-slip-typed { color: var(--ink-2); font-weight: 600; text-decoration: underline dotted; text-underline-offset: .2em; }
 .cg-slip-note { display: block; margin-top: .1rem; color: var(--muted); }
-.gm-art-group li.is-close .gm-art-word-state { color: var(--warning-700); }
 /* Fin commune d'une partie seule (score, cartes révisées, mots) : la colonne de la séance. */
 .rc-game-end.is-common { width: min(100%, 640px); margin-inline: auto; }
 .rc-game-end.is-common .rc-recap.is-compact { border-radius: var(--r-md); }

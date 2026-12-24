@@ -14,7 +14,7 @@
  * allemande du navigateur s'il en a une), réglage gardé sur l'appareil.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import { Check, Lightbulb, Volume2, VolumeX } from 'lucide-react';
+import { Check, Lightbulb, Volume2, VolumeX, X } from 'lucide-react';
 import { LogoMark } from '../../components/Logo';
 import { RadioCards } from '../../design/kit-form';
 import { activeLocale } from '../../i18n/locale';
@@ -24,6 +24,7 @@ import {
 import { useLive } from '../../integration/live';
 import { spokenWord, useWordSound } from './word-sound';
 import './memory.css';
+import './word-list.css';
 
 /** Coup de pouce : offert après trois coups manqués d'affilée, 20 points (GameRules.MEMORY_HINT_AFTER, MEMORY_HINT_COST). */
 export const HINT_AFTER = 3;
@@ -661,7 +662,8 @@ export function MemoryBoard({ round, startedAt, onDone, onAnswers }: {
 
 /**
  * Paires de la partie, à la fin (partie seule, tout le niveau, défi du jour, direct) : article et mot allemand, pluriel
- * du cours, traduction, son (bouton « Écouter ») et paire trouvée ou non.
+ * du cours, traduction, son (bouton « Écouter » quand ce mot-là peut se dire) et paire trouvée ou non. EVO-147 : la même
+ * fiche que les autres listes de fin (word-list.css).
  */
 export function MemoryPairs({ round, result }: { round: GameRound | null; result: GameResult }) {
   const tiles = useMemo(() => round?.items ?? [], [round]);
@@ -682,29 +684,33 @@ export function MemoryPairs({ round, result }: { round: GameRound | null; result
   }, [result.details, tiles]);
   if (!rows.length) return null;
   return (
-    <section className="gm-mem-pairs" aria-labelledby={titleId}>
+    <section className={`gm-art-words gm-mem-pairs${voice.available ? ' has-sound' : ''}`} aria-labelledby={titleId}>
       <h3 id={titleId}>Les paires de la partie</h3>
-      <ul>
-        {rows.map(({ pair, german, meaning, found }) => (
-          <li key={pair} className={found ? undefined : 'is-missed'}>
-            {voice.available && (
-              <button type="button" className="icon-button gm-mem-listen" onClick={() => voice.say(german)} aria-label={`Écouter : ${spokenWord(german)}`}
-                aria-pressed={voice.playing === `memory:${german.id}` || undefined}>
-                <Volume2 size={17} aria-hidden="true" />
-              </button>
-            )}
-            <span className="gm-mem-pair-de" lang="de" translate="no">
-              {german.article && <span className={`gm-mem-article is-${german.article}`}>{german.article}</span>}
-              <strong>{german.word}</strong>
-              {german.plural && <small><span className="sr-only">pluriel : </span><span aria-hidden="true">pl. </span>die {german.plural}</small>}
-            </span>
-            <span className="gm-mem-pair-meaning" lang={faceLang(meaning)} translate="no">{tight(faceText(meaning))}</span>
-            <span className="gm-mem-pair-state">
-              {found ? <><Check size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Paire trouvée</span></> : 'Non trouvée'}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className="gm-art-group">
+        <ul>
+          {rows.map(({ pair, german, meaning, found }) => (
+            <li key={pair} className={found ? undefined : 'is-missed'}>
+              {/* Colonne du son gardée pour l'alignement ; bouton seulement si ce mot-là peut se dire (son du cours ou voix). */}
+              {voice.available && (voice.canSay(german) ? (
+                <button type="button" className="icon-button gm-art-listen" onClick={() => voice.say(german)} aria-label={`Écouter : ${spokenWord(german)}`}
+                  aria-pressed={voice.playing === `memory:${german.id}` || undefined}>
+                  <Volume2 size={17} aria-hidden="true" />
+                </button>
+              ) : <span className="gm-art-listen" aria-hidden="true" />)}
+              <span className="gm-art-word-de" lang="de" translate="no">
+                {german.article && <span className={`gm-art-article is-${german.article}`}>{german.article}</span>}
+                <strong>{german.word}</strong>
+                {german.plural && <small><span className="sr-only">pluriel : </span><span aria-hidden="true">pl. </span>die {german.plural}</small>}
+              </span>
+              <span className="gm-art-word-meaning" lang={faceLang(meaning)} translate="no">{tight(faceText(meaning))}</span>
+              <span className="gm-art-word-state">
+                {found ? <><Check size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Paire trouvée</span></>
+                  : <><X size={16} strokeWidth={2.25} aria-hidden="true" /><span className="sr-only">Paire non trouvée</span></>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
