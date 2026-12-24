@@ -39,7 +39,8 @@ import { cardGameBoards } from '../cards/CardGames';
 import { errorText, newClientId } from '../exchanges/common';
 import { useFocusMode } from '../exchanges/focus';
 import { Podium, rankText } from '../live-quiz/live-ui';
-import { ArticlesBoard, SentenceBoard } from './GamePlayPage';
+import { ArticlesBoard, ArticleWords } from './ArticlesGame';
+import { SentenceBoard } from './GamePlayPage';
 import { MemoryBoard, MemoryPairs } from './MemoryGame';
 import { useTicker } from './GameShell';
 import { CategoriesBoard, GridCorrections, LiveGridBoard, TableBoard } from './GridBoards';
@@ -280,7 +281,7 @@ export function RaceBoardFor({ token, game, round, startedAt, deadline, live = f
   const doneWithout = useCallback(() => onDone([]), [onDone]);
   const doneWithAnswers = useCallback(() => onDone(), [onDone]);
   if (game === 'memory') return <MemoryBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} />;
-  if (game === 'articles') return <ArticlesBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} />;
+  if (game === 'articles') return <ArticlesBoard token={token} round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} />;
   if (game === 'sentence') return <SentenceBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
   if (isSortGame(game)) return <SortBoard token={token} round={round} onDone={doneWithout} onChecked={onChecked} />;
   if (game === 'categories') return <CategoriesBoard round={round} startedAt={startedAt} onDone={onDone} onAnswers={onAnswers} classic={live} />;
@@ -403,6 +404,7 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
           {isGridGame(race.game) && <div className="gm-stage"><GridCorrections token={token} round={round} result={result} /></div>}
           {isLetterGame(race.game) && <div className="gm-stage"><LetterCorrections token={token} round={round} result={result} /></div>}
           {race.game === 'memory' && <div className="gm-stage"><MemoryPairs round={round} result={result} /></div>}
+          {race.game === 'articles' && <div className="gm-stage"><ArticleWords round={round} result={result} /></div>}
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>

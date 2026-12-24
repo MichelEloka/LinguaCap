@@ -11,7 +11,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { GameEndPrompt } from '../feedback/prompts';
 import { Link } from 'react-router-dom';
-import { Medal, RotateCcw, Swords, Trophy } from 'lucide-react';
+import { Flame, Medal, RotateCcw, Swords, Trophy } from 'lucide-react';
 import {
   fetchBoard, fetchScopes, gameLabels, scoreText, type GameBoardRow, type GameId, type GameResult, type GameScope, type PlayedGameId,
   type RoundGameId,
@@ -37,6 +37,11 @@ export function countText(result: GameResult): string {
     return hints ? `${pairs}, ${hints} coup${hints > 1 ? 's' : ''} de pouce` : pairs;
   }
   return `${result.correct} sur ${result.total} réussi${result.correct > 1 ? 's' : ''}`;
+}
+
+/** Der, die, das chrono (EVO-147) : meilleure série de bonnes réponses de la partie, à partir de deux ; null sinon. */
+export function streakText(result: GameResult): string | null {
+  return typeof result.bestStreak === 'number' && result.bestStreak >= 2 ? `Meilleure série : ${result.bestStreak} d’affilée` : null;
 }
 
 /** Rang de l'élève dans son premier classement (cette semaine), ou null (quiz d'un défi : pas de classement d'école). */
@@ -74,6 +79,7 @@ export function GameOver({ token, result, onReplay, replayLabel = 'Rejouer', can
         {result.weekBest !== null && <li>Meilleur de la semaine : {scoreText(result.weekBest)}</li>}
         {rank && <li><Medal size={15} aria-hidden="true" /> {rank.row.rank}{rank.row.rank === 1 ? 'er' : 'e'} · {rank.scope.name}</li>}
         <li>{countText(result)}</li>
+        {streakText(result) && <li><Flame size={15} aria-hidden="true" /> {streakText(result)}</li>}
         {tooFast && <li className="is-warning">Partie trop rapide : elle ne compte ni pour les classements ni pour les défis.</li>}
         {result.flags.includes('late') && <li className="is-warning">Les réponses données après le temps imparti ne comptent pas.</li>}
       </ul>

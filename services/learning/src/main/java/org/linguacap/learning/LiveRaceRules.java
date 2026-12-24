@@ -9,6 +9,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -331,6 +332,8 @@ final class LiveRaceRules {
         if (GameRules.CATEGORIES.equals(game)) return StadtLandFluss.progress(items, answers(answers));
         // EVO-160 : jeux de lettres, coups vérifiés au fil du jeu.
         if (LetterGames.is(game)) return LetterGames.progress(game, items, answers);
+        // EVO-147 : Der, die, das chrono, articles vérifiés au fil du jeu (tableau de réponses d'une manche d'avant).
+        if (GameRules.ARTICLES.equals(game)) return articles(items, answers);
         List<Answer> list = answers(answers);
         if (list.isEmpty()) return Progress.NONE;
         Set<String> flags = new LinkedHashSet<>();
@@ -353,6 +356,36 @@ final class LiveRaceRules {
             streak = last ? streak + 1 : 0;
         }
         return new Progress(kept.size(), outcome.correct(), outcome.score(), streak, last);
+    }
+
+    /**
+     * Avancement de Der, die, das chrono (EVO-147) : noms répondus, justes du premier coup, points comme à la fin (un nom
+     * manqué retrouvé à son retour rend ses 5 points), série en cours (retours compris) et dernière réponse.
+     */
+    private static Progress articles(List<Item> items, JsonNode answers) {
+        boolean list = answers != null && answers.isArray();
+        List<GameRules.ArticleTurn> turns = GameRules.articleTurns(items, list ? null : answers,
+                list ? answers(answers) : List.of(), new HashSet<>());
+        int answered = 0;
+        int correct = 0;
+        int score = 0;
+        int streak = 0;
+        Boolean last = null;
+        for (GameRules.ArticleTurn turn : turns) {
+            if (!turn.back()) {
+                answered++;
+                if (turn.correct()) correct++;
+            }
+            score += GameRules.articlePoints(turn);
+            streak = turn.correct() ? streak + 1 : 0;
+            last = turn.correct();
+        }
+        return new Progress(answered, correct, Math.max(0, score), streak, last);
+    }
+
+    /** Essais vérifiés au fil du jeu (sinon tableau de réponses : jeux non vérifiés, Der, die, das chrono d'avant EVO-147). */
+    private static boolean attempts(String game, JsonNode answers) {
+        return GameRules.checked(game) && !(answers != null && answers.isArray());
     }
 
     private static Progress sentence(List<Item> items, JsonNode answers) {
@@ -447,7 +480,7 @@ final class LiveRaceRules {
     static List<Step> timeline(String game, List<Item> items, JsonNode answers, int finalScore, int finalCorrect,
                                long durationMs) {
         List<Long> instants = new ArrayList<>();
-        if (GameRules.checked(game)) {
+        if (attempts(game, answers)) {
             JsonNode attempts = answers == null ? null : answers.path("attempts");
             if (attempts != null && attempts.isObject()) {
                 attempts.forEach(list -> list.forEach(attempt -> instants.add(Math.max(0, attempt.path("atMs").asLong(0)))));
@@ -479,7 +512,7 @@ final class LiveRaceRules {
      * classement).
      */
     private static JsonNode until(String game, JsonNode answers, long at) {
-        if (GameRules.checked(game)) {
+        if (attempts(game, answers)) {
             ObjectNode cut = GameStore.JSON.createObjectNode();
             ObjectNode attempts = cut.putObject("attempts");
             JsonNode source = answers == null ? null : answers.path("attempts");

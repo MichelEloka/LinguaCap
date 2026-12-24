@@ -87,26 +87,118 @@ test('Paires cachées : journal des retournements rejoué, record, défi possibl
   await expect(page.getByText(/1er · École des Tilleuls/)).toBeVisible();
 });
 
-test('Der, die, das chrono : réponses au clavier, corrections à la fin, score recalculé', async ({ page }) => {
+test('Der, die, das chrono : verdict à chaque réponse, nom manqué qui revient, noms de la partie à la fin', async ({ page }) => {
+  await page.goto('/espace/jeux/der-die-das?as=eleve-suivi&reset=1');
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  const choices = page.getByRole('group', { name: 'Article' });
+  await expect(choices).toBeVisible();
+  const round = await lastRound(page, 'articles');
+  expect(round.items.length).toBeGreaterThanOrEqual(10);
+  expect(round.items.every((item) => ['der', 'die', 'das'].includes(item.answer as string))).toBe(true);
+  // EVO-147 : noms sûrs, jamais un nom employé seulement au pluriel (« die Leute » du lexique A1).
+  expect(round.items.some((item) => ['Leute', 'Eltern', 'Geschwister', 'Ferien'].includes(item.word as string))).toBe(false);
+  // L'article n'est jamais montré au joueur avant sa réponse.
+  const word = page.locator('.gm-art-word');
+  await expect(word).not.toContainText(/\b(der|die|das)\b/);
+  const over = page.getByRole('heading', { name: 'Der, die, das chrono : partie terminée' });
+  const live = page.locator('.gm-art [aria-live="polite"]');
+  const verdict = page.locator('.gm-art-verdict-chip');
+  // Chiffres, flèches et clics : chacun prend la commande qu'il préfère.
+  const keys: Record<string, string[]> = { der: ['1', 'ArrowLeft'], die: ['2', 'ArrowDown'], das: ['3', 'ArrowRight'] };
+  let expected = 0;
+  let missed: MockItem | null = null;
+  let recovered = false;
+  // Première réponse 250 ms au moins après le départ (sinon « Partie trop rapide », hors record).
+  await pause(page);
+  for (let turn = 0; turn <= round.items.length; turn++) {
+    if (await over.isVisible()) break;
+    const shown = ((await word.textContent()) ?? '').replace(/\u00AD/g, '').trim();
+    const item = round.items.find((candidate) => candidate.word === shown) as MockItem;
+    expect(item, `nom affiché « ${shown} »`).toBeTruthy();
+    const answer = item.answer as string;
+    if (turn === 0) {
+      // Une erreur d'abord : verdict tout de suite (−5) et annonce « Faux, c'est die Lampe ».
+      missed = item;
+      expected -= 5;
+      await page.keyboard.press(answer === 'der' ? '2' : '1');
+      await expect(verdict).toHaveClass(/is-wrong/);
+      await expect(verdict).toContainText('−5');
+      await expect(verdict).toContainText(`${answer} ${shown}`);
+      await expect(live).toContainText(`Faux, c’est ${answer} ${shown}`);
+      await expect(page.locator('.gm-art-stat.is-wrong')).toContainText('1');
+    } else if (item.id === missed?.id) {
+      // Le nom manqué revient quelques noms plus loin : le retrouver rend 5 points (l'erreur est effacée).
+      await expect(page.locator('.gm-art-again')).toHaveText('Deuxième chance · +5');
+      await expect(live).toContainText('Deuxième chance');
+      expected += 5;
+      recovered = true;
+      await choices.getByRole('button', { name: answer, exact: true }).click();
+      await expect(verdict).toContainText('retrouvé · +5');
+    } else {
+      expected += 10;
+      await page.keyboard.press(keys[answer][turn % 2]);
+      await expect(verdict).toHaveClass(/is-right/);
+      await expect(live).toContainText('Juste.');
+    }
+    await pause(page);
+  }
+  expect(recovered, 'le nom manqué est revenu').toBe(true);
+  await expect(over).toBeVisible();
+  await expect(page.locator('.gm-over-score')).toContainText(String(Math.max(0, expected)));
+  const right = round.items.length - 1;
+  // Toutes les autres réponses justes à la suite : la meilleure série les compte toutes, nom retrouvé compris.
+  await expect(page.getByText(`Meilleure série : ${right + 1} d’affilée`)).toBeVisible();
+  const best = (await games(page)).bests.find((item) => item.game === 'articles' && item.learnerId === '00000000-0000-4000-8000-000000000102');
+  expect(best?.score).toBe(expected);
+  // Fin : erreurs d'abord, avec la réponse donnée et le retour ; les noms justes repliés derrière un bouton.
+  const words = page.getByRole('region', { name: 'Les noms de la partie' });
+  const again = words.getByRole('list', { name: 'À revoir' });
+  await expect(again.getByRole('listitem')).toHaveCount(1);
+  await expect(again).toContainText(`${missed?.answer}${missed?.word}`);
+  await expect(again).toContainText('Votre réponse :');
+  await expect(again).toContainText('Retrouvé ensuite : +5');
+  const fold = words.getByRole('button', { name: `Afficher les ${right} noms justes` });
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await expect(words.getByRole('list', { name: 'Justes du premier coup' })).toBeHidden();
+  await fold.click();
+  await expect(words.getByRole('button', { name: 'Masquer les noms justes' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(words.getByRole('list', { name: 'Justes du premier coup' }).getByRole('listitem')).toHaveCount(right);
+  await noOverflow(page);
+});
+
+test('Der, die, das chrono : article vérifié par le simulateur comme par le service (refus, nom déjà répondu, temps écoulé)', async ({ page }) => {
   await page.goto('/espace/jeux/der-die-das?as=eleve-suivi&reset=1');
   await page.getByRole('button', { name: 'Commencer' }).click();
   await expect(page.getByRole('group', { name: 'Article' })).toBeVisible();
   const round = await lastRound(page, 'articles');
-  expect(round.items.length).toBeGreaterThanOrEqual(10);
-  expect(round.items.every((item) => item.answer)).toBe(true);
-  // L'article n'est jamais montré au joueur.
-  await expect(page.locator('.gm-noun')).not.toContainText(/\b(der|die|das)\b/);
-  let expected = 0;
-  for (const [position, item] of round.items.entries()) {
-    const right = position % 4 !== 3;
-    const key = right ? String(['der', 'die', 'das'].indexOf(item.answer as string) + 1) : (item.answer === 'der' ? '2' : '1');
-    expected += right ? 10 : -5;
-    await page.keyboard.press(key);
-    await pause(page);
-  }
-  await expect(page.getByRole('heading', { name: 'Der, die, das chrono : partie terminée' })).toBeVisible();
-  await expect(page.locator('.gm-over-score')).toContainText(String(Math.max(0, expected)));
-  await expect(page.getByRole('list', { name: 'Corrections' })).toBeVisible();
+  // Les deux derniers noms : la partie affichée n'y répond pas pendant l'essai.
+  const [first, second] = round.items.slice(-2);
+  const post = (body: Record<string, unknown>) => page.evaluate(`(async () => {
+    const { mockRequest } = await import('/src/integration/mock-api.ts');
+    try {
+      return { status: 200, body: await mockRequest('/learning/games/rounds/${round.id}/answers', 'mock-eleve-suivi', { method: 'POST', body: ${JSON.stringify(body)} }) };
+    } catch (error) {
+      return { status: error.status, message: error.message };
+    }
+  })()`) as Promise<{ status: number; body?: Record<string, unknown>; message?: string }>;
+  expect(await post({ itemId: first.id, choice: 'den', atMs: 1000 })).toMatchObject({ status: 400, message: 'Choisissez l’article : der, die ou das.' });
+  expect(await post({ itemId: 'inconnu', choice: 'der', atMs: 1000 })).toMatchObject({ status: 404, message: 'Nom introuvable.' });
+  expect(await post({ itemId: first.id, choice: first.answer, atMs: 1000 }))
+    .toMatchObject({ status: 200, body: { correct: true, solution: `${first.answer} ${first.word}`, correctIds: [first.answer] } });
+  expect(await post({ itemId: first.id, choice: first.answer, atMs: 1500 })).toMatchObject({ status: 409, message: 'Ce nom a déjà sa réponse.' });
+  // Erreur : le nom pourra revenir (attemptsLeft 1), la bonne réponse est donnée.
+  expect(await post({ itemId: second.id, choice: second.answer === 'der' ? 'die' : 'der', atMs: 2000 }))
+    .toMatchObject({ status: 200, body: { correct: false, attemptsLeft: 1, solution: `${second.answer} ${second.word}` } });
+  // Le nom manqué ne revient qu'après deux autres réponses.
+  expect(await post({ itemId: second.id, choice: second.answer, atMs: 2500 })).toMatchObject({ status: 409, message: 'Ce nom a déjà sa réponse.' });
+  // Partie commencée il y a 70 secondes : la réponse arrive après les 60 secondes et ne compte pas.
+  await page.evaluate((id) => {
+    const rounds = (window as unknown as { linguacapMock: { state: () => { extensions: { games: { rounds: { id: string; startedAt: string }[] } } } } })
+      .linguacapMock.state().extensions.games.rounds;
+    const open = rounds.find((item) => item.id === id) as { startedAt: string };
+    open.startedAt = new Date(Date.now() - 70_000).toISOString();
+  }, round.id);
+  expect(await post({ itemId: round.items[0].id, choice: 'der' })).toMatchObject({ status: 409, message: 'Le temps est écoulé : cette réponse ne compte pas.' });
 });
 
 test('Phrase en désordre : vérification par phrase, deux essais, solution montrée', async ({ page }) => {

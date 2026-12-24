@@ -97,6 +97,51 @@ test('partie rapide de Paires cachées : même tirage, course en direct, podium,
   await expect(page.getByRole('list', { name: 'Cartes de Paires cachées' }).getByRole('button')).toHaveCount(12, { timeout: 20_000 });
 });
 
+test('partie rapide de Der, die, das chrono : verdict à chaque réponse, avance en direct, noms de la partie à la fin', async ({ page }) => {
+  await flags(page, { 'linguacap-live-speed': '10' });
+  await page.goto('/espace/jeux/partie-rapide?jeu=articles&as=eleve-parcours&reset=1');
+  await expect(page.getByRole('heading', { name: 'Partie rapide', level: 1 })).toBeVisible();
+  // Nora n'a vu que quatre noms : douze noms notés dans son carnet (dix au moins pour jouer), sans recharger la page.
+  await page.evaluate((learnerId) => {
+    const state = (window as unknown as { linguacapMock: { state: () => { words: Record<string, unknown>[] } } }).linguacapMock.state();
+    const now = new Date().toISOString();
+    [['der Tisch', 'la table'], ['die Lampe', 'la lampe'], ['das Fenster', 'la fenêtre'], ['der Stuhl', 'la chaise'], ['die Tür', 'la porte'],
+      ['das Buch', 'le livre'], ['die Zeitung', 'le journal'], ['das Mädchen', 'la fille'], ['der Bahnhof', 'la gare'],
+      ['die Wohnung', 'l’appartement'], ['das Zimmer', 'la pièce'], ['der Schlüssel', 'la clé']].forEach(([word, note], index) => state.words.push({
+      id: `c2000000-0000-4000-8000-${String(index).padStart(12, '0')}`, learnerId, languageId: 'de', word, note, sourceKind: 'manual', sourceId: null,
+      createdAt: now, updatedAt: now,
+    }));
+  }, NORA);
+  await page.getByRole('button', { name: 'Lancer une partie rapide' }).click();
+  await expect(page).toHaveURL(RACE_URL, { timeout: 30_000 });
+  const choices = page.getByRole('group', { name: 'Article' });
+  await expect(choices).toBeVisible({ timeout: 20_000 });
+  const round = await liveRound(page, 'articles');
+  await pause(page);
+  const items = round.items as (MockItem & { answer?: string })[];
+  const word = page.locator('.gm-art-word');
+  const over = page.getByRole('region', { name: 'Les noms de la partie' });
+  const mine = page.getByRole('complementary', { name: 'Course en direct' }).getByRole('listitem').filter({ hasText: 'Nora L. (vous)' });
+  for (let turn = 0; turn < items.length; turn++) {
+    if (await over.isVisible()) break;
+    const shown = ((await word.textContent()) ?? '').replace(/\u00AD/g, '').trim();
+    const item = items.find((candidate) => candidate.word === shown);
+    expect(item, `nom affiché « ${shown} »`).toBeTruthy();
+    await choices.getByRole('button', { name: item?.answer as string, exact: true }).click();
+    await expect(page.locator('.gm-art-verdict-chip')).toContainText('+10');
+    // EVO-147 : l'avance en direct suit les réponses vérifiées par le service, sans attendre la fin.
+    if (turn === 0) {
+      await expect(mine).toContainText('1 réponse');
+      await expect(mine.locator('.lq-board-score')).toHaveText(/(^|\D)10$/);
+    }
+    await pause(page);
+  }
+  // Fin : tous les noms justes du premier coup, avec article et traduction.
+  await expect(over.getByRole('list', { name: /^Justes? du premier coup$/ }).getByRole('listitem')).toHaveCount(items.length, { timeout: 15_000 });
+  await expect(page.getByText(`Meilleure série : ${items.length} d’affilée`)).toBeVisible();
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+});
+
 test('défi en direct sur Relier les mots depuis la page du jeu : seules les cartes dues de Nora sont révisées', async ({ page }) => {
   await flags(page, { 'linguacap-live-speed': '10' });
   // Les cartes de Nora (créées à la lecture de « Mes cartes ») passent « à revoir » et dues : la partie les révise.

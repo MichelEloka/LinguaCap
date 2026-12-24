@@ -18,12 +18,11 @@ import { Check, Lightbulb, Volume2, VolumeX } from 'lucide-react';
 import { LogoMark } from '../../components/Logo';
 import { RadioCards } from '../../design/kit-form';
 import { activeLocale } from '../../i18n/locale';
-import type { CardAudio } from '../../integration/cards';
 import {
   fetchGames, memorySizes, type GameAnswer, type GameItem, type GameResult, type GameRound, type GamesOverview, type MemorySize,
 } from '../../integration/games';
 import { useLive } from '../../integration/live';
-import { useSegmentAudio } from '../cards/card-media';
+import { spokenWord, useWordSound } from './word-sound';
 import './memory.css';
 
 /** Coup de pouce : offert après trois coups manqués d'affilée, 20 points (GameRules.MEMORY_HINT_AFTER, MEMORY_HINT_COST). */
@@ -97,59 +96,7 @@ const SOUND_KEY = 'linguacap.games.memory-sound';
 function readSound(): boolean {
   try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; }
 }
-const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
-const germanVoice = () => (canSpeak() ? window.speechSynthesis.getVoices().find((voice) => voice.lang?.toLowerCase().startsWith('de')) ?? null : null);
-
-/** Mot dit à voix haute : l'article avec le nom. */
-const spokenWord = (tile: GameItem) => `${tile.article ? `${tile.article} ` : ''}${tile.word ?? ''}`.trim();
-
-function speak(text: string) {
-  const voice = germanVoice();
-  if (!voice || !text) return;
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = voice.lang || 'de-DE';
-  utterance.voice = voice;
-  utterance.rate = .9;
-  synth.speak(utterance);
-}
-
-/** Voix allemande du navigateur (les voix se chargent parfois après la page). */
-function useGermanVoice(): boolean {
-  const [ready, setReady] = useState(() => Boolean(germanVoice()));
-  useEffect(() => {
-    if (!canSpeak()) return undefined;
-    const synth = window.speechSynthesis;
-    const update = () => setReady(Boolean(germanVoice()));
-    synth.addEventListener?.('voiceschanged', update);
-    update();
-    return () => synth.removeEventListener?.('voiceschanged', update);
-  }, []);
-  return ready;
-}
-
-/**
- * Prononciation d'une carte allemande : segment du son du cours, sinon voix allemande du navigateur (jamais une voix
- * d'une autre langue). `available` : au moins une carte peut se dire.
- */
-function useWordSound(tiles: readonly GameItem[]) {
-  const voice = useGermanVoice();
-  const fallback = useRef<GameItem | null>(null);
-  const segment = useSegmentAudio(useCallback(() => {
-    if (fallback.current) speak(spokenWord(fallback.current));
-  }, []));
-  const { play, stop: stopSegment } = segment;
-  const say = useCallback((tile: GameItem) => {
-    fallback.current = tile;
-    if (tile.audio?.url) play(`memory:${tile.id}`, tile.audio as CardAudio, false);
-    else speak(spokenWord(tile));
-  }, [play]);
-  const stop = useCallback(() => { stopSegment(); if (canSpeak()) window.speechSynthesis.cancel(); }, [stopSegment]);
-  useEffect(() => stop, [stop]);
-  const available = voice || tiles.some((tile) => tile.lang === 'de' && Boolean(tile.audio?.url));
-  return { say, stop, available, playing: segment.playing };
-}
+// Prononciation (son du cours, sinon voix allemande du navigateur) : word-sound.ts, commun avec Der, die, das chrono.
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Texte des cartes
@@ -196,7 +143,7 @@ function useCardBox(board: RefObject<HTMLUListElement | null>, count: number): B
 }
 
 /** Polices chargées : les largeurs mesurées avant leur arrivée sont refaites. */
-function useFontsReady(): number {
+export function useFontsReady(): number {
   const [version, setVersion] = useState(0);
   useEffect(() => {
     const fonts = typeof document === 'undefined' ? undefined : document.fonts;
@@ -223,7 +170,7 @@ const measured = new Map<string, number>();
  * La police des mots allemands suit la taille optique : en petit, ses lettres s'élargissent (« betreuung » prend 16 % de
  * plus en 14 px qu'en 100 px) ; une mesure faite en grand puis réduite laisserait le mot déborder de la carte.
  */
-function widthOf(text: string, font: string, size: number): number {
+export function widthOf(text: string, font: string, size: number): number {
   const key = `${font}|${size}|${text}`;
   const known = measured.get(key);
   if (known !== undefined) return known;
@@ -239,12 +186,12 @@ function widthOf(text: string, font: string, size: number): number {
   measured.set(key, value);
   return value;
 }
-const fontOf = (german: boolean) => {
+export const fontOf = (german: boolean) => {
   const family = typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(german ? '--font-display' : '--font-body').trim();
   return `${german ? 600 : 500}|${family || 'serif'}`;
 };
 
-type FaceLang = 'de' | 'fr' | 'en';
+export type FaceLang = 'de' | 'fr' | 'en';
 const VOWEL = /[aeiouyäöüàâéèêëîïôûùœæ]/;
 /**
  * Débuts de syllabe que la coupure ne sépare pas, les plus longs d'abord : sch, ch, ck, ph, th, qu et consonne + l ou r
@@ -289,7 +236,7 @@ function prefixEnds(lower: string): number[] {
  * devant un e muet final en français. En allemand, après un préfixe (Vor-stel-lungs) et après le s de liaison d'un mot
  * composé (Arbeits-platz). Aucune en anglais : le navigateur coupe le mot s'il le faut.
  */
-function breaksOf(word: string, lang: FaceLang): number[] {
+export function breaksOf(word: string, lang: FaceLang): number[] {
   if (lang === 'en') return [];
   const lower = word.toLocaleLowerCase(lang);
   const nuclei: [number, number][] = [];
@@ -541,7 +488,7 @@ export function MemoryBoard({ round, startedAt, onDone, onAnswers }: {
   const [message, setMessage] = useState('');
   const [focus, setFocus] = useState(0);
   const [sound, setSound] = useState(readSound);
-  const voice = useWordSound(tiles);
+  const voice = useWordSound(useMemo(() => tiles.filter((tile) => tile.lang === 'de'), [tiles]), 'memory');
   const board = useRef<HTMLUListElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const box = useCardBox(board, tiles.length);
@@ -718,7 +665,7 @@ export function MemoryBoard({ round, startedAt, onDone, onAnswers }: {
  */
 export function MemoryPairs({ round, result }: { round: GameRound | null; result: GameResult }) {
   const tiles = useMemo(() => round?.items ?? [], [round]);
-  const voice = useWordSound(tiles);
+  const voice = useWordSound(useMemo(() => tiles.filter((tile) => tile.lang === 'de'), [tiles]), 'memory');
   const titleId = useId();
   const rows = useMemo(() => {
     const found = new Set(result.details.filter((detail) => detail.correct).map((detail) => detail.itemId));

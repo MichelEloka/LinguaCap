@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -88,7 +89,7 @@ public class GameResource {
         // EVO-147 : tailles de Paires cachées possibles (6, 8, 10 paires) ; le jeu s'ouvre à six paires.
         List<Integer> memorySizes = GameContent.memorySizes(contents);
         boolean memory = !memorySizes.isEmpty();
-        boolean articles = GameContent.articleItems(contents, new Random(0)) != null;
+        boolean articles = GameContent.articlesAvailable(contents);
         boolean sentences = GameContent.sentenceItems(contents, new Random(0)) != null;
         SortSource sorting = sortSource(learnerId, languageId, contents);
         Circles.School school = Circles.fromProfile(learnerId, me).school();
@@ -279,6 +280,7 @@ public class GameResource {
             if (GameRules.choices(round.game())) return new Object[] {quizAnswer(connection, round, request, now)};
             if (GridGames.table(round.game())) return new Object[] {tableAnswer(connection, round, request, now)};
             if (LetterGames.is(round.game())) return new Object[] {letterAnswer(connection, round, request, now)};
+            if (GameRules.ARTICLES.equals(round.game())) return new Object[] {articleAnswer(connection, round, request, now)};
             if (!GameRules.SENTENCE.equals(round.game())) throw HttpError.conflict("Cette manche ne se vérifie pas phrase par phrase.");
             if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
             if (now.isAfter(round.expiresAt().toInstant())) {
@@ -344,6 +346,43 @@ public class GameResource {
             return new SentenceCheck(correct, 0, item.sentence(), item.correctIds(), item.explanation(), item.example());
         }
         return new SentenceCheck(correct, 0, null, item.correctIds(), item.explanation());
+    }
+
+    /**
+     * Der, die, das chrono (EVO-147) : l'article choisi pour un nom (choice : der, die ou das ; 400 sinon), corrigé tout
+     * de suite, sans attendre la fin : juste ou non, le nom avec son article (solution : « die Lampe ») et l'article
+     * (correctIds). atMs : instant de la réponse sur l'appareil, ramené à l'horloge du serveur (2 s d'avance au plus).
+     * Un nom manqué peut revenir une fois, après au moins deux autres réponses (attemptsLeft : 1 après une erreur qui
+     * peut revenir) ; 409 pour un nom déjà répondu, un retour trop tôt ou une réponse d'après 60,5 s (elle ne compte pas) ;
+     * null si la manche est échue.
+     */
+    private static SentenceCheck articleAnswer(Connection connection, RoundRow round, SentenceAnswer request, Instant now)
+            throws SQLException {
+        if (!round.open()) throw HttpError.conflict("Cette manche est terminée.");
+        if (now.isAfter(round.expiresAt().toInstant())) {
+            GameStore.setStatus(connection, round.id(), "void", now);
+            DailyStore.voidPlay(connection, round.id(), now);
+            return null;
+        }
+        Item item = round.items().stream().filter(candidate -> candidate.id().equals(request.itemId())).findFirst()
+                .orElseThrow(() -> HttpError.notFound("Nom introuvable."));
+        String choice = request.choice() == null ? null : request.choice().strip().toLowerCase(Locale.ROOT);
+        if (!GameRules.isArticle(choice)) throw HttpError.badRequest("Choisissez l’article : der, die ou das.");
+        long at = GameRules.articleAt(request.atMs(), Duration.between(round.startedAt().toInstant(), now).toMillis());
+        if (at > GameRules.TIMED_CUTOFF_MS) throw HttpError.conflict("Le temps est écoulé : cette réponse ne compte pas.");
+        ObjectNode answers = round.answers() != null && round.answers().isObject() ? (ObjectNode) round.answers().deepCopy()
+                : GameStore.JSON.createObjectNode();
+        ObjectNode attempts = answers.has("attempts") && answers.get("attempts").isObject()
+                ? (ObjectNode) answers.get("attempts") : answers.putObject("attempts");
+        int attempt = GameRules.articleTry(item.id(), attempts);
+        if (attempt < 0) throw HttpError.conflict("Ce nom a déjà sa réponse.");
+        boolean correct = choice.equals(item.article());
+        ArrayNode list = attempts.has(item.id()) && attempts.get(item.id()).isArray()
+                ? (ArrayNode) attempts.get(item.id()) : attempts.putArray(item.id());
+        list.addObject().put("choice", choice).put("correct", correct).put("atMs", at);
+        GameStore.saveAnswers(connection, round.id(), answers);
+        int left = !correct && attempt == 0 ? 1 : 0;
+        return new SentenceCheck(correct, left, item.article() + " " + item.word(), List.of(item.article()), null);
     }
 
     /**
@@ -436,8 +475,10 @@ public class GameResource {
         if (request.clientId() != null) required(request.clientId(), "clientId invalide.");
         String name = Circles.shortName(learner(learnerId).path("displayName").asText(""));
         Instant now = Instant.now();
+        RoundRow[] played = new RoundRow[1];
         GameResult[] result = store.transaction("finish round", connection -> {
             RoundRow round = mine(connection, roundId, learnerId);
+            played[0] = round;
             if (round.finished()) return new GameResult[] {stored(round)};
             if (!round.open()) throw HttpError.conflict("Cette manche a été abandonnée.");
             if (GameRules.MYSTERY.equals(round.game())) throw HttpError.conflict("Le mot mystère se termine tout seul.");
@@ -461,8 +502,14 @@ public class GameResource {
                     // EVO-160 : jeux de lettres, coups gardés au fil du jeu et rejugés.
                     : LetterGames.is(round.game())
                     ? LetterGames.outcome(round.game(), round.items(), round.answers(), request.durationMs(), elapsed)
+                    // EVO-147 : Der, die, das chrono, articles vérifiés au fil du jeu, complétés par les réponses envoyées.
+                    : GameRules.ARTICLES.equals(round.game())
+                    ? GameRules.articlesOutcome(round.items(), round.answers(), request.answers(), request.durationMs(), elapsed)
                     : GameRules.score(round.game(), round.items(), request.answers(), request.durationMs(), elapsed);
-            JsonNode answers = checked ? round.answers()
+            JsonNode answers = GameRules.ARTICLES.equals(round.game())
+                    ? GameRules.articleAnswers(GameRules.articleTurns(round.items(), round.answers(), request.answers(),
+                            new HashSet<>()))
+                    : checked ? round.answers()
                     : GameStore.JSON.valueToTree(request.answers() == null ? List.of() : request.answers());
             GameResult done = complete(connection, round, outcome, answers, name, now);
             // EVO-154 : manche d'un jeu de cartes jouée en direct (tirage commun) : révisions des cartes dues du joueur.
@@ -472,7 +519,32 @@ public class GameResource {
             return new GameResult[] {done};
         });
         if (result[0] == null) throw HttpError.conflict(EXPIRED);
-        return result[0];
+        return GameRules.ARTICLES.equals(result[0].game()) ? withNounSounds(result[0], played[0]) : result[0];
+    }
+
+    /**
+     * EVO-147 : son du cours de chaque nom de Der, die, das chrono, ajouté à sa correction (adresse temporaire reçue de
+     * Médias, jamais gardée avec le résultat) ; la correction reste sans son si Médias ne répond pas.
+     */
+    private GameResult withNounSounds(GameResult result, RoundRow round) {
+        if (round == null || result.details() == null) return result;
+        Map<String, CardRules.AudioRef> byItem = new LinkedHashMap<>();
+        Map<String, Map<String, Object>> wanted = new LinkedHashMap<>();
+        for (Item item : round.items()) {
+            if (item.audio() == null) continue;
+            byItem.put(item.id(), item.audio());
+            wanted.put(item.audio().key(), Map.of("assetId", item.audio().assetId(), "version", item.audio().assetVersion()));
+        }
+        if (wanted.isEmpty()) return result;
+        Map<String, JsonNode> files = lexicons.files(round.learnerId(), wanted);
+        List<GameRules.Detail> details = new ArrayList<>();
+        for (GameRules.Detail detail : result.details()) {
+            CardRules.AudioRef audio = byItem.get(detail.itemId());
+            JsonNode file = audio == null ? null : files.get(audio.key());
+            String url = file == null ? null : file.path("url").asText(null);
+            details.add(url == null ? detail : detail.withAudio(new LexiconContent.LexiconAudio(url, audio.start(), audio.end())));
+        }
+        return result.withDetails(List.copyOf(details));
     }
 
     /** Abandon d'une manche ouverte (sans effet sur une manche close). */
@@ -725,7 +797,7 @@ public class GameResource {
         GameResult result = new GameResult(round.id(), round.game(), outcome.score(), outcome.maxScore(), outcome.correct(),
                 outcome.total(), outcome.durationMs(), outcome.flags(), personalBest,
                 previous == null ? null : previous.score(), weekBest, outcome.details(), challenge, outcome.moves(),
-                outcome.hints());
+                outcome.hints(), outcome.bestStreak());
         GameStore.finish(connection, round.id(), outcome, answers, GameStore.JSON.valueToTree(result), now);
         return result;
     }
@@ -1002,19 +1074,25 @@ public class GameResource {
 
     /**
      * Phrase (itemId, order), question du quiz d'un défi (itemId, choice : null quand le temps est écoulé) ou tableau d'un
-     * jeu de grille (EVO-159 : itemId, cells — identifiant de case → texte écrit).
+     * jeu de grille (EVO-159 : itemId, cells — identifiant de case → texte écrit). EVO-147, Der, die, das chrono : itemId,
+     * choice (der, die ou das) et atMs (instant de la réponse depuis le début de la manche, sur l'appareil ; facultatif).
      */
-    public record SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells, String word) {
+    public record SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells, String word,
+                                 Long atMs) {
         public SentenceAnswer(String itemId, List<String> order) {
-            this(itemId, order, null, null, null);
+            this(itemId, order, null, null, null, null);
         }
 
         public SentenceAnswer(String itemId, List<String> order, String choice) {
-            this(itemId, order, choice, null, null);
+            this(itemId, order, choice, null, null, null);
         }
 
         public SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells) {
-            this(itemId, order, choice, cells, null);
+            this(itemId, order, choice, cells, null, null);
+        }
+
+        public SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells, String word) {
+            this(itemId, order, choice, cells, word, null);
         }
     }
 
@@ -1059,18 +1137,33 @@ public class GameResource {
     /**
      * Résultat recalculé : personalBest (nouveau record depuis toujours), previousBest (record d'avant), weekBest
      * (record de la semaine après la manche), flags (too_fast, late, clock), correction par élément ; moves et hints
-     * (EVO-147, Paires cachées seulement) : coups joués et coups de pouce pris.
+     * (EVO-147, Paires cachées seulement) : coups joués et coups de pouce pris ; bestStreak (EVO-147, Der, die, das chrono
+     * seulement) : plus longue série de bonnes réponses.
      */
     public record GameResult(UUID roundId, String game, int score, int maxScore, int correct, int total, long durationMs,
                              List<String> flags, boolean personalBest, Integer previousBest, Integer weekBest,
                              List<GameRules.Detail> details, ChallengeOutcome challenge,
                              @JsonInclude(JsonInclude.Include.NON_NULL) Integer moves,
-                             @JsonInclude(JsonInclude.Include.NON_NULL) Integer hints) {
+                             @JsonInclude(JsonInclude.Include.NON_NULL) Integer hints,
+                             @JsonInclude(JsonInclude.Include.NON_NULL) Integer bestStreak) {
         public GameResult(UUID roundId, String game, int score, int maxScore, int correct, int total, long durationMs,
                           List<String> flags, boolean personalBest, Integer previousBest, Integer weekBest,
                           List<GameRules.Detail> details, ChallengeOutcome challenge) {
             this(roundId, game, score, maxScore, correct, total, durationMs, flags, personalBest, previousBest, weekBest,
-                    details, challenge, null, null);
+                    details, challenge, null, null, null);
+        }
+
+        public GameResult(UUID roundId, String game, int score, int maxScore, int correct, int total, long durationMs,
+                          List<String> flags, boolean personalBest, Integer previousBest, Integer weekBest,
+                          List<GameRules.Detail> details, ChallengeOutcome challenge, Integer moves, Integer hints) {
+            this(roundId, game, score, maxScore, correct, total, durationMs, flags, personalBest, previousBest, weekBest,
+                    details, challenge, moves, hints, null);
+        }
+
+        /** Même résultat avec d'autres corrections (EVO-147 : son des noms de Der, die, das chrono). */
+        GameResult withDetails(List<GameRules.Detail> value) {
+            return new GameResult(roundId, game, score, maxScore, correct, total, durationMs, flags, personalBest,
+                    previousBest, weekBest, value, challenge, moves, hints, bestStreak);
         }
     }
 

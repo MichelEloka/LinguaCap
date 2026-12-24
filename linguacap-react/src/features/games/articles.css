@@ -1,0 +1,144 @@
+/* Der, die, das chrono (EVO-147) : plateau de réflexe qui tient dans l'écran, sans défiler. Compteurs en haut, le nom en
+   grand au milieu (la carte prend la place qui reste : rien ne bouge quand un nom est long), le verdict du nom
+   précédent sur une ligne de hauteur fixe, puis les trois boutons der, die, das, toujours à la même place, à portée du
+   pouce. Liste des noms de la fin. Thème sombre par les jetons ; aucun mouvement quand l'appareil demande de les réduire. */
+
+.gm-art { grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: var(--s-3); height: clamp(24rem, calc(100dvh - 19.5rem), 37rem); }
+
+/* Compteurs : points, justes, erreurs ; série en cours à droite. */
+.gm-art-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); min-width: 0; min-height: 2.25rem; }
+.gm-art-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-5); margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.gm-art-stat { display: inline-flex; align-items: baseline; gap: .4rem; white-space: nowrap; }
+.gm-art-stat strong { color: var(--ink); font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; }
+.gm-art-streak { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .7rem; border: 1px solid var(--line); border-radius: var(--r-full);
+  color: var(--muted); font-size: var(--text-sm); white-space: nowrap; transition: background-color var(--t-base) ease, border-color var(--t-base) ease; }
+.gm-art-streak svg { flex: none; }
+.gm-art-streak strong { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gm-art-streak.is-hot { border-color: transparent; color: var(--warning-700); background: var(--warning-50); }
+.gm-art-streak.is-hot svg { color: var(--warning); }
+.gm-art-streak.is-hot strong { color: var(--warning-700); }
+
+/* Carte du nom : la taille du nom est celle de la carte, réduite (puis coupée entre deux syllabes) pour un nom long. */
+.gm-art-card { display: grid; align-content: center; justify-items: center; gap: .55rem; min-width: 0; min-height: 0; padding: var(--s-5);
+  border-radius: var(--r-lg); background: var(--surface-2); text-align: center; overflow: hidden; font-size: clamp(2.5rem, 7vw, 4.25rem); }
+.gm-art-card.is-again { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 45%, transparent); }
+.gm-art-word { max-width: 100%; color: var(--ink); font-family: var(--font-display); font-size: 1em; font-weight: 600; line-height: 1.08;
+  overflow-wrap: anywhere; -webkit-hyphens: manual; hyphens: manual; }
+.gm-art-word.is-over { color: var(--muted); font-size: .55em; }
+.gm-art-meaning { max-width: 36rem; color: var(--muted); font-size: var(--text-md); line-height: 1.4; overflow-wrap: anywhere; }
+.gm-art-again { padding: .15rem .65rem; border-radius: var(--r-full); color: var(--warning-700); background: var(--warning-50); font-size: var(--text-xs);
+  font-weight: 600; white-space: nowrap; }
+
+/* Verdict du nom précédent : bref, sur une ligne qui garde sa hauteur. */
+.gm-art-verdict { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 2.25rem; margin: 0; }
+.gm-art-verdict-chip { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; padding: .3rem .85rem; border-radius: var(--r-full); color: var(--ink);
+  font-size: var(--text-md); animation: gm-art-in var(--t-base) var(--ease) both; }
+.gm-art-verdict-chip > svg { flex: none; }
+.gm-art-verdict-chip.is-right { background: var(--success-50); }
+.gm-art-verdict-chip.is-right > svg { color: var(--success); }
+.gm-art-verdict-chip.is-wrong { background: var(--danger-50); }
+.gm-art-verdict-chip.is-wrong > svg { color: var(--danger); }
+.gm-art-verdict-chip [lang='de'] { min-width: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+.gm-art-verdict-chip b { font-family: var(--font-body); font-size: var(--text-md); font-weight: 700; }
+.gm-art-verdict-chip b.is-der { color: var(--der); }
+.gm-art-verdict-chip b.is-die { color: var(--die); }
+.gm-art-verdict-chip b.is-das { color: var(--das); }
+.gm-art-points { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gm-art-rule { color: var(--muted); font-size: var(--text-sm); text-align: center; }
+@keyframes gm-art-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Boutons : grands, aux couleurs des articles, fixes ; le bouton choisi s'enfonce un instant (souris, toucher, clavier). */
+.gm-art-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.gm-art-choice { position: relative; display: grid; place-items: center; min-width: 0; min-height: 4.75rem; padding: 0 .5rem; border: 0;
+  border-radius: var(--r-lg); color: var(--on-ink); font: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease, filter var(--t-fast) ease; }
+.gm-art-choice.is-der { background: var(--der); }
+.gm-art-choice.is-die { background: var(--die); }
+.gm-art-choice.is-das { background: var(--das); }
+.gm-art-choice:hover:not(:disabled) { filter: brightness(1.07); }
+.gm-art-choice:active:not(:disabled), .gm-art-choice.is-pressed { transform: scale(.97);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--on-ink) 45%, transparent); }
+.gm-art-choice:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.gm-art-choice:disabled { cursor: default; opacity: .5; }
+.gm-art-choice kbd { position: absolute; top: .45rem; right: .55rem; padding: 0 .35rem; border-radius: var(--r-sm); color: var(--on-ink);
+  background: color-mix(in srgb, var(--on-ink) 22%, transparent); font-family: var(--font-body); font-size: .72rem; font-weight: 600; line-height: 1.5; }
+
+/* Dix dernières secondes : la barre du temps passe au rouge (le chrono du cadre aussi). */
+.gm-shell:has(.gm-art.is-low) .gm-track span { background: var(--danger); }
+
+/* Noms de la partie (fin) */
+.gm-art-words { display: grid; gap: var(--s-3); width: min(100%, 44rem); min-width: 0; text-align: left; }
+.gm-art-words h3 { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.gm-art-group { display: grid; gap: var(--s-2); min-width: 0; }
+.gm-art-group h4 { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; }
+.gm-art-group-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 2rem; }
+.gm-art-fold svg { transition: transform var(--t-fast) var(--ease); }
+.gm-art-fold[aria-expanded='true'] svg { transform: rotate(180deg); }
+.gm-art-group-count { min-width: 1.5rem; padding: 0 .45rem; border-radius: var(--r-full); color: var(--muted); background: var(--surface-2);
+  font-size: var(--text-xs); font-variant-numeric: tabular-nums; text-align: center; }
+.gm-art-group.is-missed .gm-art-group-count { color: var(--danger); background: var(--danger-50); }
+.gm-art-group ul { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.gm-art-group li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 1.25rem; grid-template-areas: 'de meaning state';
+  align-items: center; gap: .25rem var(--s-3); min-height: 3.25rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.gm-art-group li.has-more { grid-template-areas: 'de meaning state' 'more more more'; }
+/* Colonne du son seulement quand un mot peut se dire (son du cours ou voix allemande) : colonnes alignées d'une ligne à l'autre. */
+.gm-art-words.has-sound .gm-art-group li { grid-template-columns: 2.25rem minmax(0, 1.25fr) minmax(0, 1fr) 1.25rem; grid-template-areas: 'listen de meaning state'; }
+.gm-art-words.has-sound .gm-art-group li.has-more { grid-template-areas: 'listen de meaning state' '. more more more'; }
+.gm-art-listen { grid-area: listen; }
+.gm-art-listen[aria-pressed='true'] { color: var(--brand-700); }
+.gm-art-word-de { grid-area: de; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem; min-width: 0; }
+.gm-art-article { padding: .05rem .5rem; border-radius: var(--r-sm); font-size: var(--text-xs); font-weight: 600; line-height: 1.5; }
+.gm-art-article.is-der { color: var(--der); background: var(--der-50); }
+.gm-art-article.is-die { color: var(--die); background: var(--die-50); }
+.gm-art-article.is-das { color: var(--das); background: var(--das-50); }
+.gm-art-word-de strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+.gm-art-word-de small { flex-basis: 100%; color: var(--muted); font-size: var(--text-sm); }
+.gm-art-word-meaning { grid-area: meaning; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.gm-art-word-state { grid-area: state; display: inline-flex; align-items: center; justify-content: flex-end; color: var(--brand); }
+.gm-art-group li.is-missed .gm-art-word-state { color: var(--danger); }
+.gm-art-answer { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem var(--s-3); }
+.gm-art-given { color: var(--muted); font-size: var(--text-sm); }
+.gm-art-given s { color: var(--danger); font-weight: 600; text-decoration-thickness: 1.5px; }
+.gm-art-word-more { grid-area: more; display: grid; gap: .3rem; min-width: 0; padding-bottom: .15rem; }
+.gm-art-word-rule { display: grid; gap: .1rem; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; }
+.gm-art-word-rule span + span { color: var(--muted); }
+.gm-art-back { display: inline-flex; align-items: center; gap: .3rem; width: fit-content; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+.gm-art-back.is-right { color: var(--success); }
+
+/* Téléphones et tablettes tactiles : place prise par la barre du bas ; pas de touches à afficher. */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .gm-art { height: clamp(22rem, calc(100dvh - 21rem), 37rem); }
+}
+@media (hover: none) and (pointer: coarse) {
+  .gm-art-keys, .gm-art-choice kbd { display: none; }
+}
+/* Partie en direct : sous 900 px, le classement passe au-dessus du plateau ; le plateau se réduit d'autant. */
+@media (max-width: 900px) {
+  .lr-layout.is-playing .gm-art { height: clamp(20rem, calc(100dvh - 24rem - var(--lr-runners, 2) * 3rem), 34rem); }
+}
+@media (max-width: 480px) {
+  .gm-art { gap: var(--s-2); }
+  .gm-art-stats { gap: var(--s-1) var(--s-4); }
+  .gm-art-stat strong { font-size: 1.3rem; }
+  .gm-art-streak { position: relative; padding: .15rem .55rem; }
+  /* Série sur la ligne des compteurs : la flamme et le nombre ; « d'affilée » reste lu (lecteur d'écran, info-bulle). */
+  .gm-art-streak > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .gm-art-card { padding: var(--s-4) var(--s-3); }
+  .gm-art-choices { gap: var(--s-2); }
+  .gm-art-choice { min-height: 4.5rem; font-size: 1.45rem; }
+  .gm-art-group li { grid-template-columns: minmax(0, 1fr) 1.25rem; grid-template-areas: 'de state' 'meaning meaning'; }
+  .gm-art-group li.has-more { grid-template-areas: 'de state' 'meaning meaning' 'more more'; }
+  .gm-art-group li { row-gap: .1rem; }
+  .gm-art-words.has-sound .gm-art-group li { grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; grid-template-areas: 'listen de state' 'listen meaning meaning'; }
+  .gm-art-words.has-sound .gm-art-group li.has-more { grid-template-areas: 'listen de state' 'listen meaning meaning' '. more more'; }
+  .gm-art-words.has-sound .gm-art-group li.has-more .gm-art-word-more { padding-top: .2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-art-verdict-chip { animation: none; }
+  .gm-art-choice, .gm-art-streak, .gm-art-fold svg { transition: none; }
+  .gm-art-choice:active:not(:disabled), .gm-art-choice.is-pressed { transform: none; }
+  .gm-shell:has(.gm-art) .gm-track span { transition: none; }
+}

@@ -117,6 +117,12 @@ final class SortGames {
     /** Tirage sur des contenus sans réservoir (lexique des modules) : genre et pluriel seulement. */
     static List<Item> draw(String game, Collection<Content> contents, int wanted, int min, Random random) {
         if (!GENDERS.equals(game) && !PLURALS.equals(game)) return null;
+        List<GamePools.Word> words = words(contents);
+        return pick(game, candidates(game, words, List.of(), Lexicon.of(words)), wanted, min, random);
+    }
+
+    /** Mots des règles tirés de contenus (lexique des modules) ; aussi pour la règle de genre de Der, die, das chrono. */
+    static List<GamePools.Word> words(Collection<Content> contents) {
         List<GamePools.Word> words = new ArrayList<>();
         for (Content content : contents) {
             if (content.word() == null || content.translation() == null) continue;
@@ -125,7 +131,7 @@ final class SortGames {
                     content.translationEn(), content.example(), null, List.of(), (int) Math.min(Integer.MAX_VALUE,
                     Math.max(0, content.order()))));
         }
-        return pick(game, candidates(game, words, List.of(), Lexicon.of(words)), wanted, min, random);
+        return words;
     }
 
     /** Tous les éléments que les règles savent expliquer. */

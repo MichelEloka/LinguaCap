@@ -43,6 +43,9 @@ import {
   type LetterForm,
 } from './mock-lexicon';
 import { sortBank } from './mock-sort-bank';
+import {
+  articleAttempts, articleNouns, articlePoints, articleProgress, articleTry, articleTurns, genderLexicon, genderRule, type ArticleAttempt,
+} from './mock-articles';
 import { pilotDayOf } from './pilot-day';
 import type { Lexicon } from './v4';
 
@@ -73,7 +76,11 @@ interface ItemRec extends Omit<GameItem, 'pair' | 'grid'> {
   letterWords?: LetterWord[];
 }
 /** Essai vérifié au fil du jeu ; jeux de lettres (EVO-160) : mot écrit, statut et points gardés. */
-interface AttemptRec { correct: boolean; atMs: number; cells?: Record<string, string>; right?: number; word?: string | null; status?: string; points?: number }
+interface AttemptRec {
+  correct: boolean; atMs: number; cells?: Record<string, string>; right?: number; word?: string | null; status?: string; points?: number;
+  /** EVO-147, Der, die, das chrono : article donné. */
+  choice?: string | null;
+}
 interface RoundRec {
   id: string; learnerId: string; game: PlayedGameId; items: ItemRec[]; status: GameRound['status']; startedAt: string; expiresAt: string;
   finishedAt: string | null; result: GameResult | null; challengeId: string | null; clientId: string;
@@ -235,13 +242,23 @@ function memoryItems(entries: Entry[], next: () => number, pairs = 6): ItemRec[]
   ]);
   return shuffle(tiles, next).map((tile, index) => ({ ...tile, id: `t${index + 1}` }));
 }
+/**
+ * Der, die, das chrono (GameContent.articleItems) : noms sûrs seulement (mock-articles.ts) ; chaque nom garde son
+ * pluriel, son son du cours et la règle sûre de son genre (EVO-147), servis à la fin seulement.
+ */
 function articleItems(entries: Entry[], next: () => number, max = 40): ItemRec[] | null {
-  const nouns = readable(entries).filter((entry) => entry.article);
+  const nouns = articleNouns(readable(entries));
   if (nouns.length < 10) return null;
-  return shuffle(nouns, next).slice(0, max).map((entry, index) => ({
-    id: `n${index + 1}`, word: entry.word, article: null, translation: entry.translation, translationEn: entry.translationEn, lang: null, tokens: null,
-    answer: entry.article ?? undefined,
-  }));
+  const lexicon = genderLexicon(entries);
+  return shuffle(nouns, next).slice(0, max).map((entry, index) => {
+    const noun = entry.word.normalize('NFC').trim();
+    const article = entry.article as 'der' | 'die' | 'das';
+    return {
+      id: `n${index + 1}`, word: noun, article: null, translation: entry.translation, translationEn: entry.translationEn, lang: null, tokens: null,
+      answer: article, plural: /\p{L}/u.test(entry.plural ?? '') ? (entry.plural as string).normalize('NFC').trim() : null,
+      explanation: genderRule(noun, article, lexicon), audio: entry.audio?.url ? entry.audio : null,
+    };
+  });
 }
 function sentenceItems(entries: Entry[], next: () => number, max = 5): ItemRec[] | null {
   const seen = new Set<string>();
@@ -985,7 +1002,7 @@ const roundRules = (game: PlayedGameId, items: ItemRec[]) => (isLetterGame(game)
 function closedOf(round: RoundRec): string[] {
   const game = round.game;
   if (isLetterGame(game)) return round.items.filter((item) => letterClosed(game, round.attempts[item.id] ?? [])).map((item) => item.id);
-  if (round.game !== 'sentence' && !choiceGame(round.game) && !isTableGame(round.game)) return [];
+  if (round.game !== 'sentence' && round.game !== 'articles' && !choiceGame(round.game) && !isTableGame(round.game)) return [];
   return round.items.filter((item) => {
     const tries = round.attempts[item.id] ?? [];
     return tries.length > 0 && (choiceGame(round.game) || isTableGame(round.game) || tries.some((attempt) => attempt.correct) || tries.length >= 2);
@@ -1007,8 +1024,8 @@ function roundView(round: RoundRec): GameRound {
 
 interface Outcome {
   score: number; maxScore: number; correct: number; total: number; durationMs: number; flags: GameResult['flags']; details: GameDetail[];
-  /** EVO-147, Paires cachées : coups joués et coups de pouce pris. */
-  moves?: number; hints?: number;
+  /** EVO-147, Paires cachées : coups joués et coups de pouce pris. Der, die, das chrono : meilleure série. */
+  moves?: number; hints?: number; bestStreak?: number;
 }
 export const MEMORY_HINT = 'hint';
 /**
@@ -1152,6 +1169,7 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
     return { score, maxScore: 20 * items.length, correct: solved, total: items.length, durationMs, flags: [...flags] as GameResult['flags'], details };
   }
   if (answers.length > 400) throw invalid('Trop de réponses pour cette manche.');
+  if (round.game === 'articles') return articlesOutcome(round, answers, durationMs, flags);
   if (round.game === 'memory') {
     const replay = memoryReplay(items, answers);
     tooFast(replay.times, flags);
@@ -1201,10 +1219,6 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
       right = typeof answer.answer === 'boolean' && Boolean(shown && known.has(shown)) && answer.answer === (shown === item.id);
       points = right ? 10 : -5;
     }
-    if (round.game === 'articles') {
-      right = typeof answer.answer === 'string' && answer.answer.toLowerCase() === item.answer;
-      points = right ? 10 : -5;
-    }
     if (right) correct++; else wrong++;
     score += points;
     details.push({ itemId: item.id, correct: right, expected: right ? null : expectedOf(round.game, item) });
@@ -1212,6 +1226,42 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
   return {
     score: Math.max(0, score), maxScore: rulesOf(round.game, items.length).maxScore, correct, total: timed(round.game) ? correct + wrong : items.length,
     durationMs, flags: [...flags] as GameResult['flags'], details,
+  };
+}
+/**
+ * Der, die, das chrono (GameRules.articlesOutcome, EVO-147) : réponses vérifiées, complétées par la liste envoyée ; +10
+ * juste, −5 erreur, +5 pour un nom manqué retrouvé à son retour ; correction de chaque nom répondu (article, article
+ * donné, règle sûre, pluriel, retour, son du cours).
+ */
+function articlesOutcome(round: RoundRec, answers: GameAnswer[], durationMs: number, flags: Set<string>): Outcome {
+  const items = round.items;
+  const turns = articleTurns(items, round.attempts as Record<string, ArticleAttempt[]>, answers, flags);
+  tooFast(turns.map((turn) => turn.atMs), flags);
+  let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  const first = new Map<string, (typeof turns)[number]>();
+  const back = new Map<string, (typeof turns)[number]>();
+  for (const turn of turns) {
+    score += articlePoints(turn);
+    streak = turn.correct ? streak + 1 : 0;
+    bestStreak = Math.max(bestStreak, streak);
+    (turn.back ? back : first).set(turn.itemId, turn);
+  }
+  const details: GameDetail[] = items.filter((item) => first.has(item.id)).map((item) => {
+    const answer = first.get(item.id) as (typeof turns)[number];
+    const again = back.get(item.id);
+    return {
+      itemId: item.id, correct: answer.correct, expected: item.answer ?? null, ...(answer.correct ? {} : { given: answer.choice ?? null }),
+      ...(!answer.correct && item.explanation ? { note: item.explanation } : {}), ...(item.plural ? { plural: item.plural } : {}),
+      ...(again ? { recovered: again.correct } : {}), ...(item.audio?.url ? { audio: item.audio } : {}),
+    };
+  });
+  // La fin garde les réponses retenues sous la forme des réponses vérifiées (direct : série et dernier coup).
+  round.attempts = articleAttempts(turns);
+  return {
+    score: Math.max(0, score), maxScore: rulesOf('articles', items.length).maxScore, correct: [...first.values()].filter((turn) => turn.correct).length,
+    total: first.size, durationMs, flags: [...flags] as GameResult['flags'], details, bestStreak,
   };
 }
 function expectedOf(game: PlayedGameId, item: ItemRec) {
@@ -1270,6 +1320,7 @@ function complete(actor: UserRec, round: RoundRec, outcome: Outcome): GameResult
     durationMs: outcome.durationMs, flags: outcome.flags, personalBest, previousBest: previous,
     weekBest: find('week')?.score ?? null, details: outcome.details, challenge,
     ...(outcome.moves !== undefined ? { moves: outcome.moves, hints: outcome.hints ?? 0 } : {}),
+    ...(outcome.bestStreak !== undefined ? { bestStreak: outcome.bestStreak } : {}),
   };
   Object.assign(round, { status: 'finished', finishedAt: now(), result });
   signal();
@@ -1449,8 +1500,32 @@ function answerLetters(round: RoundRec, body: Json) {
   return { correct: turn.correct, attemptsLeft: turn.attemptsLeft, solution: turn.solution, correctIds: null, explanation: null, word: turn.proposal };
 }
 
+/**
+ * Der, die, das chrono (EVO-147) : article d'un nom vérifié tout de suite ; un nom manqué peut revenir une fois, après au
+ * moins deux autres réponses (`attemptsLeft` 1) ; après 60,5 s, la réponse ne compte pas.
+ */
+function answerArticle(round: RoundRec, body: Json) {
+  if (round.status !== 'open') throw conflict('Cette manche est terminée.');
+  if (Date.now() > Date.parse(round.expiresAt)) { round.status = 'void'; throw conflict(EXPIRED); }
+  const item = round.items.find((candidate) => candidate.id === body.itemId);
+  if (!item) throw notFound('Nom introuvable.');
+  const choice = typeof body.choice === 'string' ? body.choice.trim().toLowerCase() : '';
+  if (choice !== 'der' && choice !== 'die' && choice !== 'das') throw invalid('Choisissez l’article : der, die ou das.');
+  const elapsed = Math.max(0, Date.now() - Date.parse(round.startedAt));
+  const declared = typeof body.atMs === 'number' && Number.isFinite(body.atMs) ? Math.round(body.atMs) : null;
+  const at = declared === null ? elapsed : Math.max(0, Math.min(declared, elapsed + 2000));
+  if (at > 60_500) throw conflict('Le temps est écoulé : cette réponse ne compte pas.');
+  const attempts = round.attempts as Record<string, ArticleAttempt[]>;
+  const attempt = articleTry(item.id, attempts);
+  if (attempt < 0) throw conflict('Ce nom a déjà sa réponse.');
+  const correct = choice === item.answer;
+  round.attempts[item.id] = [...(round.attempts[item.id] ?? []), { choice, correct, atMs: at }];
+  return { correct, attemptsLeft: !correct && attempt === 0 ? 1 : 0, solution: `${item.answer} ${item.word}`, correctIds: [item.answer as string], explanation: null };
+}
+
 function answerSentence({ actor, params, body }: Context) {
   const round = mine(actor, params[0]);
+  if (round.game === 'articles') return answerArticle(round, body);
   if (isLetterGame(round.game)) return answerLetters(round, body);
   if (choiceGame(round.game)) return answerQuiz(round, body);
   if (isTableGame(round.game)) return answerTable(round, body);
@@ -2128,6 +2203,8 @@ export function liveProgress(roundId: string, answers: GameAnswer[], elapsedMs: 
     }
     return { answered, correct: right, score: 10 * right, streak, last };
   }
+  // EVO-147 (LiveRaceRules.articles) : Der, die, das chrono suit les réponses vérifiées (la liste envoyée est ignorée).
+  if (round.game === 'articles') return articleProgress(articleTurns(round.items, round.attempts as Record<string, ArticleAttempt[]>, [], new Set()));
   // EVO-159 (StadtLandFluss.progress) : colonnes remplies seulement, points cachés jusqu'à la fin de la course.
   if (round.game === 'categories') return { ...none, answered: categoryKept(round, answers).size };
   if (isSortGame(round.game)) {

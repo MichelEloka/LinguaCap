@@ -19762,7 +19762,7 @@
             "$ref": "#/components/parameters/GameRoundIdPath"
           }
         ],
-        "summary": "Vérifier une phrase de Phrase en désordre (2 essais), répondre à une question du quiz d’un défi ou d’un jeu de classement (une fois) ou faire corriger un tableau d’un jeu de grille (une fois)",
+        "summary": "Vérifier une phrase de Phrase en désordre (2 essais), répondre à une question du quiz d’un défi ou d’un jeu de classement (une fois) ou faire corriger un tableau d’un jeu de grille (une fois), ou donner l’article d’un nom de Der, die, das chrono",
         "requestBody": {
           "required": true,
           "content": {
@@ -19797,7 +19797,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "EVO-159 : Conjugaison et Déclinaison : cells (identifiant de case → texte) ; 200 avec la correction de chaque case (cells) et la règle du tableau (explanation) ; 409 « Ce tableau est déjà corrigé. », 409 « Cette manche est terminée. » ; 404 « Tableau introuvable. » ; 400 « Trop de cases pour ce tableau. », « Une case dépasse 40 caractères. ». Stadt, Land, Fluss n’a pas de réponse au fil du jeu : les mots partent avec la fin de la manche (answers : itemId, answer, atMs)."
+        "description": "EVO-159 : Conjugaison et Déclinaison : cells (identifiant de case → texte) ; 200 avec la correction de chaque case (cells) et la règle du tableau (explanation) ; 409 « Ce tableau est déjà corrigé. », 409 « Cette manche est terminée. » ; 404 « Tableau introuvable. » ; 400 « Trop de cases pour ce tableau. », « Une case dépasse 40 caractères. ». Stadt, Land, Fluss n’a pas de réponse au fil du jeu : les mots partent avec la fin de la manche (answers : itemId, answer, atMs). EVO-147, Der, die, das chrono : choice (der, die ou das, 400 sinon) et atMs (instant de la réponse sur l’appareil, ramené à l’horloge du serveur, 2 s d’avance au plus) ; 200 tout de suite avec correct, solution (le nom avec son article : « die Lampe »), correctIds ([article]) et attemptsLeft (1 après une première erreur : le nom peut revenir une fois, après au moins deux autres réponses ; 0 sinon) ; 409 « Ce nom a déjà sa réponse. » (déjà répondu, retour trop tôt ou déjà fait), 409 « Le temps est écoulé : cette réponse ne compte pas. » (après 60,5 s) ; 404 « Nom introuvable. ». Les réponses envoyées à la fin (finish) complètent les noms restés sans vérification : une application qui ne vérifie pas garde le score d’avant."
       }
     },
     "/learning/games/rounds/{roundId}/finish": {
@@ -58073,9 +58073,21 @@
           "reportable": {
             "type": "boolean",
             "description": "EVO-160, absent sinon : un mot refusé de cet élément peut être signalé (bouton « Ce mot existe »)."
+          },
+          "plural": {
+            "type": "string",
+            "description": "EVO-147, Der, die, das chrono, absent sinon : pluriel du cours, sans article (« Lampen »), quand il existe."
+          },
+          "recovered": {
+            "type": "boolean",
+            "description": "EVO-147, Der, die, das chrono, absent sinon : nom manqué revenu plus loin dans la partie, retrouvé (vrai, +5) ou non (faux, 0) ; absent pour un nom qui n’est pas revenu."
+          },
+          "audio": {
+            "$ref": "#/components/schemas/LexiconAudio",
+            "description": "EVO-147, Der, die, das chrono : segment du son du cours du nom (article compris) et adresse temporaire de Médias, partie seule sur les cours vus ; jamais gardé avec le résultat ; absent sinon (tout le niveau, défis du jour, parties en direct, Médias indisponible)."
           }
         },
-        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null). Jeux de lettres (EVO-160) : expected (plus long mot possible, avec son article), given (Mot-fleuve, Lettres mêlées : mot retenu), points, answers (tous les mots acceptés du tirage, dans l’ordre : base, forme de cours d’origine ; found, trouvé ; points), words (mots proposés, tels qu’écrits, avec leur verdict) ; reportable : un mot refusé de cet élément peut être signalé « ce mot existe ». Stadt, Land, Fluss : reportable vaut vrai pour un mot écrit refusé (inconnu ou presque)."
+        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires ni pour une phrase réussie). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null). Jeux de lettres (EVO-160) : expected (plus long mot possible, avec son article), given (Mot-fleuve, Lettres mêlées : mot retenu), points, answers (tous les mots acceptés du tirage, dans l’ordre : base, forme de cours d’origine ; found, trouvé ; points), words (mots proposés, tels qu’écrits, avec leur verdict) ; reportable : un mot refusé de cet élément peut être signalé « ce mot existe ». Stadt, Land, Fluss : reportable vaut vrai pour un mot écrit refusé (inconnu ou presque). Der, die, das chrono (EVO-147) : un élément par nom répondu ; expected (l’article, aussi pour un nom juste), given (article donné d’une erreur), note (règle du genre d’une erreur quand il y en a une sûre, en lignes séparées par « \\n »), plural, recovered et audio."
       },
       "GameChallengeOutcome": {
         "type": "object",
@@ -58124,7 +58136,7 @@
           "details",
           "challenge"
         ],
-        "description": "Score recalculé par le serveur ; flags : too_fast (hors records et défis), late, clock. Paires cachées (EVO-147) : max(0, 100·paires − 10·coups manqués − 20·coups de pouce − ⌊secondes/2⌋) × 6 / paires du plateau, 600 au plus pour 6, 8 ou 10 paires ; total : paires du plateau.",
+        "description": "Score recalculé par le serveur ; flags : too_fast (hors records et défis), late, clock. Paires cachées (EVO-147) : max(0, 100·paires − 10·coups manqués − 20·coups de pouce − ⌊secondes/2⌋) × 6 / paires du plateau, 600 au plus pour 6, 8 ou 10 paires ; total : paires du plateau. Der, die, das chrono (EVO-147) : max(0, 10·justes − 5·erreurs + 5·noms manqués retrouvés à leur retour), 10 points par nom tiré au plus ; correct : noms justes du premier coup, total : noms répondus.",
         "properties": {
           "roundId": {
             "$ref": "#/components/schemas/Uuid"
@@ -58207,6 +58219,11 @@
             "type": "integer",
             "minimum": 0,
             "description": "EVO-147 : Paires cachées seulement (absent sinon), coups de pouce pris (20 points chacun)."
+          },
+          "bestStreak": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "EVO-147 : Der, die, das chrono seulement (absent sinon), plus longue série de bonnes réponses (retours compris), sans effet sur les points."
           }
         }
       },
@@ -58257,9 +58274,18 @@
             ],
             "maxLength": 120,
             "description": "Jeux de lettres (EVO-160) : mot proposé, article facultatif, majuscules ignorées ; ae, oe, ue et ss valent ä, ö, ü et ß quand le tirage a la lettre."
+          },
+          "atMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 3600000,
+            "description": "EVO-147, Der, die, das chrono : instant de la réponse depuis le début de la manche, sur l’appareil (ms) ; absent : l’heure du serveur."
           }
         },
-        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question. Tableau d’un jeu de grille (EVO-159) : itemId et cells, corrigé une fois pour toutes (409 « Ce tableau est déjà corrigé. »). Jeux de lettres (EVO-160) : itemId et word (mot proposé ; null pour passer, ou temps écoulé du tirage). Moisson de mots : autant de mots que voulu en 120 s (80 propositions gardées au plus, 409 « Le temps est écoulé. » ensuite) ; Mot-fleuve : un mot par tirage ; Lettres mêlées : deux essais."
+        "description": "Phrase en désordre : itemId et order ; question du quiz d’un défi (EVO-161) : itemId et choice (null : temps écoulé), une seule réponse par question. Tableau d’un jeu de grille (EVO-159) : itemId et cells, corrigé une fois pour toutes (409 « Ce tableau est déjà corrigé. »). Jeux de lettres (EVO-160) : itemId et word (mot proposé ; null pour passer, ou temps écoulé du tirage). Moisson de mots : autant de mots que voulu en 120 s (80 propositions gardées au plus, 409 « Le temps est écoulé. » ensuite) ; Mot-fleuve : un mot par tirage ; Lettres mêlées : deux essais. Der, die, das chrono (EVO-147) : itemId, choice (der, die ou das) et atMs ; une réponse par nom, et un retour pour un nom manqué."
       },
       "SentenceCheck": {
         "type": "object",
@@ -58277,7 +58303,8 @@
           "attemptsLeft": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 2
+            "maximum": 2,
+            "description": "Essais restants ; Der, die, das chrono (EVO-147) : 1 quand le nom manqué pourra revenir plus loin dans la partie, 0 sinon."
           },
           "solution": {
             "oneOf": [
@@ -58287,7 +58314,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Phrase en désordre : la phrase après le second essai manqué ; jeux de classement : la forme juste ; Der, die, das chrono (EVO-147) : le nom avec son article (« die Lampe »)."
           },
           "correctIds": {
             "oneOf": [
@@ -58301,7 +58329,7 @@
                 "type": "null"
               }
             ],
-            "description": "Quiz d’un défi (EVO-161) et jeux de classement (EVO-158) : bonne réponse (bonne case), une fois l’élément répondu ; null pour une phrase."
+            "description": "Quiz d’un défi (EVO-161) et jeux de classement (EVO-158) : bonne réponse (bonne case), une fois l’élément répondu ; Der, die, das chrono (EVO-147) : l’article du nom ; null pour une phrase."
           },
           "explanation": {
             "oneOf": [

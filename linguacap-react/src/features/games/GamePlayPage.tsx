@@ -7,7 +7,7 @@
  * (GridBoards : Stadt, Land, Fluss, Conjugaison, Déclinaison). EVO-160 : jeux de lettres (LetterBoards : Moisson de mots,
  * Mot-fleuve, Lettres mêlées), un mot refusé pouvant se signaler « ce mot existe » dans la correction.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { CaseUpper, Check, Copy, LayoutGrid, Play, Puzzle, RotateCcw, Rows3, Shuffle, Signpost, Split, Table2, Tags, Timer, Waves, Wheat, X } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
@@ -18,10 +18,11 @@ import {
   slugGame, sortGameIds, startRound, type GameAnswer, type GameId, type GridGameId, type LetterGameId, type MemorySize, type SortGameId,
   type GameResult, type GameRound,
 } from '../../integration/games';
+import { ArticlesBoard } from './ArticlesGame';
 import { CardGamePage, type CardRoundGame } from './CardGamePage';
 import { OtherModes } from './GameModes';
 import { GameOver } from './GameOver';
-import { GameShell, useRoundClock, useTicker } from './GameShell';
+import { GameShell, useRoundClock } from './GameShell';
 import { CategoriesBoard, TableBoard } from './GridBoards';
 import { AnagramsBoard, LettersBoard, LongestBoard } from './LetterBoards';
 import { MemoryBoard, MemorySizeChoice } from './MemoryGame';
@@ -47,7 +48,7 @@ export function GamePlayPage({ token }: { token: string }) {
 
 const intro: Record<RoundGame, { icon: typeof Timer; text: string; keys: string }> = {
   memory: { icon: LayoutGrid, text: 'Retournez les cartes deux par deux pour retrouver chaque mot allemand et sa traduction. Une paire vaut 100 points ; chaque coup manqué en retire 10, et chaque tranche de deux secondes en retire 1. Après trois coups manqués d’affilée, un coup de pouce peut vous montrer une paire, contre 20 points.', keys: 'Clavier : flèches pour aller de carte en carte, Entrée ou Espace pour la retourner.' },
-  articles: { icon: Timer, text: 'Soixante secondes : donnez le bon article à chaque nom. +10 par bonne réponse, −5 par erreur. Les corrections s’affichent à la fin.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das.' },
+  articles: { icon: Timer, text: 'Soixante secondes pour donner l’article du plus de noms possible : +10 par bonne réponse, −5 par erreur. Le verdict s’affiche sans arrêter le jeu ; un nom manqué revient un peu plus loin, et le retrouver efface l’erreur. À la fin, chaque nom avec son article, son pluriel et sa prononciation.', keys: 'Clavier : 1, 2, 3 pour der, die, das, ou les flèches gauche, bas, droite.' },
   sentence: { icon: Shuffle, text: 'Remettez les mots dans l’ordre pour retrouver la phrase. Deux essais par phrase : 20 points au premier, 10 au second.', keys: 'Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer.' },
   genders: { icon: Tags, text: 'Les noms de vos cours, un à un : donnez leur article en 12 secondes, d’après leur terminaison, leur dernier mot ou leur sens. +10 par bonne réponse, −5 par erreur. La règle s’affiche après chaque réponse.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das ; Entrée pour le nom suivant.' },
   plurals: { icon: Copy, text: 'Les noms de vos cours, un à un : rangez chacun selon la formation de son pluriel, en 15 secondes. +10 par bonne case. La forme juste et la règle s’affichent après chaque réponse.', keys: 'Clavier : 1 à 8 pour choisir la case ; Entrée pour le nom suivant.' },
@@ -113,14 +114,14 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={isSortGame(game) || isGridGame(game) || isLetterGame(game) || game === 'memory' ? <RoundCorrections token={token} round={round} result={result} /> : <Corrections game={game} round={round} result={result} />} />;
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={game === 'sentence' ? null : <RoundCorrections token={token} round={round} result={result} />} />;
   }
   if ((phase === 'playing' || phase === 'finishing') && round) {
     return (
       <GameShell round={round} running={phase === 'playing'} startedAt={clock.startedAt} onAbandon={phase === 'playing' ? () => void abandon() : undefined}>
         {phase === 'finishing' ? <SkeletonCard lines={3} label="Calcul de votre score…" />
           : game === 'memory' ? <MemoryBoard round={round} startedAt={clock.startedAt} onDone={finish} />
-          : game === 'articles' ? <ArticlesBoard round={round} startedAt={clock.startedAt} onDone={finish} />
+          : game === 'articles' ? <ArticlesBoard token={token} round={round} startedAt={clock.startedAt} onDone={finish} />
           : isSortGame(game) ? <SortBoard token={token} round={round} onDone={() => void finish([])} />
           : game === 'categories' ? <CategoriesBoard round={round} startedAt={clock.startedAt} onDone={finish} />
           : isGridGame(game) ? <TableBoard token={token} round={round} onDone={() => void finish([])} />
@@ -150,80 +151,6 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
         {!challengeId && <OtherModes token={token} game={game} />}
       </div>
     </section>
-  );
-}
-
-/** Corrections de Der/die/das (les fautes, avec la bonne réponse). */
-function Corrections({ game, round, result }: { game: RoundGame; round: GameRound | null; result: GameResult }) {
-  if (game !== 'articles' || !round) return null;
-  const words = new Map(round.items.map((item) => [item.id, item.word]));
-  const wrong = result.details.filter((detail) => !detail.correct).slice(0, 12);
-  if (!wrong.length) return null;
-  return (
-    <ul className="gm-details" aria-label="Corrections">
-      {wrong.map((detail) => <li key={detail.itemId}><span lang="de">{words.get(detail.itemId)}</span><span lang="de">{detail.expected} {words.get(detail.itemId)}</span></li>)}
-    </ul>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Der, die, das chrono
-// ---------------------------------------------------------------------------------------------------------------------
-
-const ARTICLES = ['der', 'die', 'das'] as const;
-
-export function ArticlesBoard({ round, startedAt, onDone, onAnswers }: {
-  round: GameRound; startedAt: number; onDone: (answers: GameAnswer[]) => void; onAnswers?: (answers: GameAnswer[]) => void;
-}) {
-  const [index, setIndex] = useState(0);
-  const answers = useRef<GameAnswer[]>([]);
-  const done = useRef(false);
-  useTicker(true, 250);
-  const limit = (round.timeLimitSeconds ?? 60) * 1000;
-  const left = startedAt ? limit - (Date.now() - startedAt) : limit;
-  const item = round.items[index];
-
-  const end = useCallback(() => {
-    if (done.current) return;
-    done.current = true;
-    onDone(answers.current);
-  }, [onDone]);
-  useEffect(() => { if (startedAt && left <= 0) end(); }, [end, left, startedAt]);
-
-  const answer = useCallback((article: typeof ARTICLES[number]) => {
-    if (done.current || !item) return;
-    answers.current.push({ itemId: item.id, answer: article, atMs: Math.max(0, Date.now() - startedAt) });
-    onAnswers?.(answers.current);
-    if (index + 1 >= round.items.length) { end(); return; }
-    setIndex((value) => value + 1);
-  }, [end, index, item, onAnswers, round.items.length, startedAt]);
-
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-      const choice = { '1': 'der', '2': 'die', '3': 'das' }[event.key] as typeof ARTICLES[number] | undefined;
-      if (choice) { event.preventDefault(); answer(choice); }
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [answer]);
-
-  if (!item) return null;
-  return (
-    <div className="gm-stage">
-      <div className="gm-noun" aria-live="polite">
-        <strong lang="de">{item.word}</strong>
-        <span>{item.translation}</span>
-      </div>
-      <div className="gm-articles" role="group" aria-label="Article">
-        {ARTICLES.map((article, position) => (
-          <button key={article} type="button" className={`gm-article is-${article}`} onClick={() => answer(article)} aria-keyshortcuts={String(position + 1)} lang="de">
-            {article}<kbd aria-hidden="true">{position + 1}</kbd>
-          </button>
-        ))}
-      </div>
-      <p className="gm-hint">{answers.current.length} réponse{answers.current.length > 1 ? 's' : ''} · les corrections s’affichent à la fin</p>
-    </div>
   );
 }
 

@@ -2,12 +2,14 @@
  * Corrections d'une manche jouée hors de l'écran habituel du jeu (EVO-157 tout le niveau, EVO-161 défi) : les éléments
  * manqués et la bonne réponse, douze au plus (jeux de classement EVO-158 : la forme juste). Contre-la-montre n'en a pas
  * (rien à corriger mot à mot) ; Paires cachées (EVO-147) : MemoryPairs, la liste des paires de la partie (article,
- * pluriel, traduction, son). Jeux de grille (EVO-159) : GridCorrections (réponses
+ * pluriel, traduction, son) ; Der, die, das chrono (EVO-147) : ArticleWords, les noms de la partie, erreurs d'abord
+ * (article, pluriel, traduction, son, règle du genre). Jeux de grille (EVO-159) : GridCorrections (réponses
  * possibles de chaque colonne, cases fausses de chaque tableau). Jeux de lettres (EVO-160) : LetterCorrections (mots
  * écrits, mots possibles). `token` : un mot refusé de Stadt, Land, Fluss ou d'un jeu de lettres peut se signaler
  * « ce mot existe ».
  */
 import { isGridGame, isLetterGame, isSortGame, type GameResult, type GameRound } from '../../integration/games';
+import { ArticleWords } from './ArticlesGame';
 import { GridCorrections } from './GridBoards';
 import { LetterCorrections } from './LetterBoards';
 import { MemoryPairs } from './MemoryGame';
@@ -15,6 +17,7 @@ import { MemoryPairs } from './MemoryGame';
 export function RoundCorrections({ token, round, result }: { token?: string; round: GameRound | null; result: GameResult }) {
   if (!round || result.game === 'speed' || result.game === 'mystery') return null;
   if (result.game === 'memory') return <MemoryPairs round={round} result={result} />;
+  if (result.game === 'articles') return <ArticleWords round={round} result={result} />;
   if (isGridGame(result.game)) return <GridCorrections token={token} round={round} result={result} />;
   if (isLetterGame(result.game)) return <LetterCorrections token={token} round={round} result={result} />;
   const byId = new Map(round.items.map((item) => [item.id, item]));
@@ -27,9 +30,9 @@ export function RoundCorrections({ token, round, result }: { token?: string; rou
         const item = byId.get(detail.itemId);
         const asked = game === 'typing' ? item?.translation : game === 'sentence' ? item?.word || item?.translation || 'Phrase'
           : game === 'plurals' && item?.article ? `${item.article} ${item.word ?? ''}` : item?.word;
-        const expected = game === 'articles' ? `${detail.expected} ${item?.word ?? ''}` : detail.expected;
-        const askedLang = game === 'articles' || game === 'match' || game === 'listening' || isSortGame(game) ? 'de' : undefined;
-        const expectedLang = game === 'articles' || game === 'typing' || game === 'sentence' || isSortGame(game) ? 'de' : undefined;
+        const expected = detail.expected;
+        const askedLang = game === 'match' || game === 'listening' || isSortGame(game) ? 'de' : undefined;
+        const expectedLang = game === 'typing' || game === 'sentence' || isSortGame(game) ? 'de' : undefined;
         // Jeux de classement : « Inséparable · bezahlen », la case (française) puis la forme (allemande).
         const split = isSortGame(game) && expected ? /^(.+?) · (.+)$/.exec(expected) : null;
         return (

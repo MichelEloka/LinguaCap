@@ -141,18 +141,41 @@ final class GameContent {
         return articleItems(contents, random, GameRules.ARTICLES_ITEMS);
     }
 
-    /** Noms avec article ({@code max} au plus, 10 au moins), mélangés ; null s'il y en a trop peu. */
+    /**
+     * Noms avec article ({@code max} au plus, 10 au moins), mélangés ; null s'il y en a trop peu. EVO-147 : seulement les
+     * noms dont l'article ne fait aucun doute ({@link ArticleNouns}) ; chaque nom garde son pluriel, le segment de son du
+     * cours et la règle de son genre quand il y en a une sûre ({@link SortGenders#rule}, d'après les mots des mêmes
+     * contenus : un nom composé se reconnaît à son dernier mot), servis à la fin seulement.
+     */
     static List<Item> articleItems(Collection<Content> contents, Random random, int max) {
-        List<Content> nouns = new ArrayList<>(readable(contents).stream()
-                .filter(content -> GameRules.isArticle(content.article()) && content.word().length() <= MAX_WORD).toList());
+        List<Content> nouns = articleNouns(contents);
         if (nouns.size() < GameRules.ARTICLES_MIN) return null;
         Collections.shuffle(nouns, random);
+        SortGames.Lexicon lexicon = SortGames.Lexicon.of(SortGames.words(contents));
         List<Item> items = new ArrayList<>();
         for (Content content : nouns.subList(0, Math.min(max, nouns.size()))) {
-            items.add(new Item("n" + (items.size() + 1), content.word(), content.article(), content.translation(),
-                    content.translationEn(), "noun", null, null, null, null, null));
+            String noun = SortGames.nfc(content.word()).strip();
+            SortGenders.Rule rule = SortGenders.rule(noun, content.article(), lexicon);
+            String plural = content.plural() == null || !content.plural().matches("(?s).*\\p{L}.*") ? null
+                    : SortGames.nfc(content.plural()).strip();
+            items.add(Item.noun("n" + (items.size() + 1), noun, content.article(), content.translation(),
+                    content.translationEn(), plural, rule == null ? null : rule.explanation(), content.audio()));
         }
         return List.copyOf(items);
+    }
+
+    /** Der, die, das chrono jouable avec ces contenus (10 noms sûrs au moins), sans tirer la manche. */
+    static boolean articlesAvailable(Collection<Content> contents) {
+        return articleNouns(contents).size() >= GameRules.ARTICLES_MIN;
+    }
+
+    /** Noms lisibles admis au tirage de Der, die, das chrono (EVO-147 : {@link ArticleNouns}), dans l'ordre du cours. */
+    static List<Content> articleNouns(Collection<Content> contents) {
+        Set<String> conflicts = ArticleNouns.conflicting(contents);
+        return new ArrayList<>(readable(contents).stream()
+                .filter(content -> ArticleNouns.drawable(content.word(), content.article(), content.plural(),
+                        content.translation()) && !conflicts.contains(ArticleNouns.key(content.word())))
+                .toList());
     }
 
     /** Cinq phrases (3 au moins) tirées des exemples du lexique ; null s'il y en a trop peu. */

@@ -3,6 +3,8 @@ package org.linguacap.learning;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.text.Normalizer;
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -213,6 +215,17 @@ final class GameRules {
                     null, null, null, null, null, plural, audio);
         }
 
+        /**
+         * Nom de Der, die, das chrono (EVO-147) : mot, article, traductions, pluriel du cours, règle de son genre
+         * (explanation, null sans règle sûre) et segment de son du cours. Seuls le mot et ses traductions sont servis
+         * pendant la partie ; l'article à chaque réponse, le reste à la fin.
+         */
+        static Item noun(String id, String word, String article, String translation, String translationEn, String plural,
+                         String rule, CardRules.AudioRef audio) {
+            return new Item(id, word, article, translation, translationEn, "noun", null, null, null, null, null, null, null,
+                    rule, null, null, null, null, plural, audio);
+        }
+
         Item withId(String value) {
             return new Item(value, word, article, translation, translationEn, partOfSpeech, facet, lang, pair, tokens,
                     sentence, options, correctIds, explanation, kind, context, example, grid, plural, audio);
@@ -297,7 +310,10 @@ final class GameRules {
                          @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.GridWord> answers,
                          @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells,
                          @JsonInclude(JsonInclude.Include.NON_NULL) List<LetterGames.Proposal> words,
-                         @JsonInclude(JsonInclude.Include.NON_NULL) Boolean reportable) {
+                         @JsonInclude(JsonInclude.Include.NON_NULL) Boolean reportable,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) String plural,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) Boolean recovered,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) LexiconContent.LexiconAudio audio) {
         public Detail(String itemId, boolean correct, String expected) {
             this(itemId, correct, expected, null, null, null, null, null, null, null);
         }
@@ -307,16 +323,44 @@ final class GameRules {
                       List<GridGames.GridWord> answers, List<GridGames.CellCheck> cells) {
             this(itemId, correct, expected, given, note, points, answers, cells, null, null);
         }
+
+        /** Correction d'un jeu de lettres (EVO-160), sans les champs de Der, die, das chrono. */
+        public Detail(String itemId, boolean correct, String expected, String given, String note, Integer points,
+                      List<GridGames.GridWord> answers, List<GridGames.CellCheck> cells, List<LetterGames.Proposal> words,
+                      Boolean reportable) {
+            this(itemId, correct, expected, given, note, points, answers, cells, words, reportable, null, null, null);
+        }
+
+        /**
+         * Nom de Der, die, das chrono (EVO-147) : article (expected), article donné d'une erreur (given), règle du genre
+         * d'une erreur (note), pluriel du cours, nom manqué revenu et retrouvé ou non (recovered, null s'il n'est pas
+         * revenu).
+         */
+        static Detail noun(String itemId, boolean correct, String article, String given, String rule, String plural,
+                           Boolean recovered) {
+            return new Detail(itemId, correct, article, given, rule, null, null, null, null, null, plural, recovered, null);
+        }
+
+        /** Même nom avec le son du cours (adresse temporaire reçue de Médias, jamais gardée avec le résultat). */
+        Detail withAudio(LexiconContent.LexiconAudio value) {
+            return new Detail(itemId, correct, expected, given, note, points, answers, cells, words, reportable, plural,
+                    recovered, value);
+        }
     }
 
     /**
      * Résultat recalculé d'une manche ; moves et hints (EVO-147, Paires cachées seulement, null sinon) : coups joués et
-     * coups de pouce pris.
+     * coups de pouce pris ; bestStreak (EVO-147, Der, die, das chrono seulement) : plus longue série de bonnes réponses.
      */
     record Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags,
-                   List<Detail> details, Integer moves, Integer hints) {
+                   List<Detail> details, Integer moves, Integer hints, Integer bestStreak) {
         Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags, List<Detail> details) {
-            this(score, maxScore, correct, total, durationMs, flags, details, null, null);
+            this(score, maxScore, correct, total, durationMs, flags, details, null, null, null);
+        }
+
+        Outcome(int score, int maxScore, int correct, int total, long durationMs, List<String> flags, List<Detail> details,
+                Integer moves, Integer hints) {
+            this(score, maxScore, correct, total, durationMs, flags, details, moves, hints, null);
         }
     }
 
@@ -364,11 +408,12 @@ final class GameRules {
 
     /**
      * Jeu corrigé élément par élément au fil de la partie (POST …/answers), dont le bilan se lit dans les essais gardés :
-     * Phrase en désordre, quiz d'un défi, jeux de classement.
+     * Phrase en désordre, quiz d'un défi, jeux de classement. EVO-147 : Der, die, das chrono aussi (chaque article est
+     * vérifié sans attendre ; les réponses envoyées à la fin complètent les noms restés sans vérification).
      */
     static boolean checked(String game) {
         return SENTENCE.equals(game) || QUIZ.equals(game) || SortGames.is(game) || GridGames.table(game)
-                || LetterGames.is(game);
+                || LetterGames.is(game) || ARTICLES.equals(game);
     }
 
     /** Jeu à une réponse par élément parmi des cases (quiz d'un défi, jeux de classement). */
@@ -587,6 +632,179 @@ final class GameRules {
             case ARTICLES -> item.article();
             default -> null;
         };
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Der, die, das chrono (EVO-147)
+
+    /** Points du retour d'un nom manqué retrouvé : ils rendent les 5 points de l'erreur (rien de plus). */
+    static final int ARTICLES_RECOVERED = 5;
+    /** Autres réponses données au moins entre un nom manqué et son retour (le retour n'est pas immédiat). */
+    static final int ARTICLES_RETURN_GAP = 2;
+
+    /**
+     * Réponse retenue d'une manche de Der, die, das chrono : nom, instant (ms depuis le début), article donné, juste ou
+     * non, retour d'un nom manqué (back).
+     */
+    record ArticleTurn(String itemId, long atMs, String choice, boolean correct, boolean back) {}
+
+    /**
+     * Réponses retenues d'une manche de Der, die, das chrono, dans l'ordre du temps : celles vérifiées au fil du jeu
+     * ({@code stored.attempts.<itemId>} : { choice, correct, atMs }), puis, pour un nom sans réponse vérifiée (ancienne
+     * version de l'application, vérification perdue en route) ou dont le retour n'a pas été vérifié, les réponses envoyées
+     * à la fin ({@code sent}). Un nom compte une fois ; manqué, il peut revenir une fois, après au moins deux autres
+     * réponses ({@link #ARTICLES_RETURN_GAP}) ; toute autre réponse est ignorée, comme celles d'après 60,5 s (drapeau
+     * late).
+     */
+    static List<ArticleTurn> articleTurns(List<Item> items, JsonNode stored, List<Answer> sent, Set<String> flags) {
+        if (sent != null && sent.size() > MAX_ANSWERS) throw HttpError.badRequest("Trop de réponses pour cette manche.");
+        Map<String, Item> byId = new LinkedHashMap<>();
+        items.forEach(item -> byId.put(item.id(), item));
+        record Raw(String itemId, long atMs, String choice, Boolean correct, int order) {}
+        Map<String, List<Raw>> checkedByItem = new HashMap<>();
+        JsonNode attempts = stored == null ? null : stored.path("attempts");
+        int order = 0;
+        if (attempts != null && attempts.isObject()) {
+            for (Item item : items) {
+                JsonNode list = attempts.path(item.id());
+                if (!list.isArray()) continue;
+                List<Raw> kept = new ArrayList<>();
+                for (JsonNode attempt : list) {
+                    if (kept.size() >= 2) break;
+                    String choice = attempt.path("choice").isTextual() ? attempt.path("choice").asText() : null;
+                    kept.add(new Raw(item.id(), Math.max(0, attempt.path("atMs").asLong(0)), choice,
+                            attempt.path("correct").asBoolean(false), order++));
+                }
+                if (!kept.isEmpty()) checkedByItem.put(item.id(), kept);
+            }
+        }
+        List<Raw> raws = new ArrayList<>();
+        checkedByItem.values().forEach(raws::addAll);
+        Map<String, Integer> sentSeen = new HashMap<>();
+        for (Answer answer : sent == null ? List.<Answer>of() : sent) {
+            if (answer == null || answer.itemId() == null || !byId.containsKey(answer.itemId())) continue;
+            long at = Math.max(0, answer.atMs() == null ? 0 : answer.atMs());
+            if (at > TIMED_CUTOFF_MS) {
+                flags.add(LATE);
+                continue;
+            }
+            List<Raw> checked = checkedByItem.get(answer.itemId());
+            int index = sentSeen.merge(answer.itemId(), 1, Integer::sum) - 1;
+            // Réponse déjà vérifiée (même rang pour ce nom) : la vérification fait foi.
+            if (checked != null && index < checked.size()) continue;
+            String text = text(answer.answer());
+            raws.add(new Raw(answer.itemId(), at, text == null ? null : text.strip().toLowerCase(Locale.ROOT), null, order++));
+        }
+        raws.sort(java.util.Comparator.comparingLong(Raw::atMs).thenComparingInt(Raw::order));
+        Map<String, Integer> answered = new HashMap<>();
+        Map<String, Integer> firstAt = new HashMap<>();
+        Map<String, Boolean> firstRight = new HashMap<>();
+        List<ArticleTurn> turns = new ArrayList<>();
+        for (Raw raw : raws) {
+            Item item = byId.get(raw.itemId());
+            boolean right = raw.correct() != null ? raw.correct()
+                    : item.article() != null && item.article().equals(raw.choice());
+            int count = answered.getOrDefault(raw.itemId(), 0);
+            if (count == 0) {
+                answered.put(raw.itemId(), 1);
+                firstAt.put(raw.itemId(), turns.size());
+                firstRight.put(raw.itemId(), right);
+                turns.add(new ArticleTurn(raw.itemId(), raw.atMs(), raw.choice(), right, false));
+                continue;
+            }
+            boolean back = count == 1 && !firstRight.get(raw.itemId())
+                    && turns.size() - firstAt.get(raw.itemId()) - 1 >= ARTICLES_RETURN_GAP;
+            if (!back) continue;
+            answered.put(raw.itemId(), 2);
+            turns.add(new ArticleTurn(raw.itemId(), raw.atMs(), raw.choice(), right, true));
+        }
+        return List.copyOf(turns);
+    }
+
+    /** Points d'une réponse : +10 juste, −5 fausse ; retour d'un nom manqué : +5 s'il est retrouvé, 0 sinon. */
+    static int articlePoints(ArticleTurn turn) {
+        if (turn.back()) return turn.correct() ? ARTICLES_RECOVERED : 0;
+        return turn.correct() ? 10 : -5;
+    }
+
+    /**
+     * Bilan d'une manche de Der, die, das chrono (EVO-147), d'après {@link #articleTurns} : +10 par nom juste, −5 par
+     * erreur, +5 pour un nom manqué retrouvé à son retour (l'erreur est effacée, rien de plus), 0 au moins ; 10 points par
+     * nom tiré au plus, comme avant. correct et total : noms justes du premier coup et noms répondus ; bestStreak : plus
+     * longue série de bonnes réponses (retours compris), sans effet sur les points. Correction de chaque nom répondu :
+     * article (expected), article donné d'une erreur (given), règle de son genre quand il y en a une sûre (note), pluriel
+     * du cours, et recovered pour un nom revenu.
+     */
+    static Outcome articlesOutcome(List<Item> items, JsonNode stored, List<Answer> sent, Long declaredMs, long elapsedMs) {
+        Set<String> flags = new LinkedHashSet<>();
+        long duration = duration(ARTICLES, declaredMs, elapsedMs, flags);
+        List<ArticleTurn> turns = articleTurns(items, stored, sent, flags);
+        tooFast(turns.stream().map(ArticleTurn::atMs).toList(), flags);
+        int score = 0;
+        int streak = 0;
+        int best = 0;
+        Map<String, ArticleTurn> first = new HashMap<>();
+        Map<String, ArticleTurn> back = new HashMap<>();
+        for (ArticleTurn turn : turns) {
+            score += articlePoints(turn);
+            streak = turn.correct() ? streak + 1 : 0;
+            best = Math.max(best, streak);
+            (turn.back() ? back : first).put(turn.itemId(), turn);
+        }
+        int correct = 0;
+        List<Detail> details = new ArrayList<>();
+        for (Item item : items) {
+            ArticleTurn answer = first.get(item.id());
+            if (answer == null) continue;
+            if (answer.correct()) correct++;
+            ArticleTurn again = back.get(item.id());
+            details.add(Detail.noun(item.id(), answer.correct(), item.article(), answer.correct() ? null : answer.choice(),
+                    answer.correct() ? null : item.explanation(), item.plural(), again == null ? null : again.correct()));
+        }
+        return new Outcome(Math.max(0, score), rules(ARTICLES, items.size()).maxScore(), correct, first.size(), duration,
+                List.copyOf(flags), List.copyOf(details), null, null, best);
+    }
+
+    /** Réponses retenues d'une manche de Der, die, das chrono, gardées à la fin sous la forme des réponses vérifiées. */
+    static ObjectNode articleAnswers(List<ArticleTurn> turns) {
+        ObjectNode answers = GameStore.JSON.createObjectNode();
+        ObjectNode attempts = answers.putObject("attempts");
+        for (ArticleTurn turn : turns) {
+            ArrayNode list = attempts.has(turn.itemId()) ? (ArrayNode) attempts.get(turn.itemId()) : attempts.putArray(turn.itemId());
+            ObjectNode attempt = list.addObject();
+            if (turn.choice() != null) attempt.put("choice", turn.choice());
+            attempt.put("correct", turn.correct()).put("atMs", turn.atMs());
+        }
+        return answers;
+    }
+
+    /**
+     * Instant d'une réponse vérifiée au fil du jeu : celui de l'appareil (atMs), ramené à l'horloge du serveur (2 s
+     * d'avance au plus), sinon celui du serveur.
+     */
+    static long articleAt(Long declaredMs, long elapsedMs) {
+        long elapsed = Math.max(0, elapsedMs);
+        if (declaredMs == null) return elapsed;
+        return Math.max(0, Math.min(declaredMs, elapsed + CLOCK_SLACK_MS));
+    }
+
+    /**
+     * Réponse vérifiée possible pour ce nom : 0 pour la première, 1 pour le retour d'un nom manqué (après au moins deux
+     * autres réponses vérifiées), -1 sinon (déjà répondu, retour trop tôt ou déjà fait).
+     */
+    static int articleTry(String itemId, JsonNode attempts) {
+        JsonNode list = attempts == null ? null : attempts.path(itemId);
+        if (list == null || !list.isArray() || list.isEmpty()) return 0;
+        if (list.size() > 1 || list.get(0).path("correct").asBoolean(false)) return -1;
+        long missedAt = list.get(0).path("atMs").asLong(0);
+        int since = 0;
+        var fields = attempts.fields();
+        while (fields.hasNext()) {
+            var entry = fields.next();
+            if (entry.getKey().equals(itemId) || !entry.getValue().isArray()) continue;
+            for (JsonNode attempt : entry.getValue()) if (attempt.path("atMs").asLong(0) > missedAt) since++;
+        }
+        return since >= ARTICLES_RETURN_GAP ? 1 : -1;
     }
 
     /**
