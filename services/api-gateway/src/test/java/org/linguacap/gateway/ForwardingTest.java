@@ -898,7 +898,7 @@ class ForwardingTest {
                 .then().statusCode(200);
         assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1/learning/games/listening/rounds").get("authorization"),
                 "sons de l'Écoute : jeton relayé");
-        for (String written : new String[] {"/learning/games/memory/rounds", round + "/answers", round + "/finish",
+        for (String written : new String[] {"/learning/games/memory/rounds", round + "/answers",
                 round + "/abandon", "/learning/games/mystery/hint", "/learning/challenges",
                 "/learning/challenges/" + RESOURCE_ID + "/decline", "/learning/challenges/" + RESOURCE_ID + "/cancel"}) {
             Stub.HEADERS.clear();
@@ -906,6 +906,10 @@ class ForwardingTest {
             assertTrue(Stub.HEADERS.containsKey("/v1" + written), written);
             if (!written.endsWith("/rounds")) assertNull(Stub.HEADERS.get("/v1" + written).get("authorization"), written);
         }
+        // EVO-147 : la fin d'une manche part avec le jeton du joueur (son du cours des noms de Der, die, das chrono).
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + round + "/finish").then().statusCode(200);
+        assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1" + round + "/finish").get("authorization"));
         // EVO-147 : le mot mystère (lecture, essai) part avec le jeton du joueur : son du cours du mot, demandé à Médias.
         Stub.HEADERS.clear();
         authorized().when().get("/api/v1/learning/games/mystery/today").then().statusCode(200);

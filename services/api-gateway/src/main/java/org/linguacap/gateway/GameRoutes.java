@@ -22,7 +22,8 @@ import java.util.Map;
  *   LinguaKlar », sans jeton ; seule la liste des mots a des filtres (niveau, source, état, thème, texte, page).</li>
  * </ul>
  * Le jeton de l'utilisateur ne part que vers l'ouverture d'une manche (sons de l'Écoute, adresses de Médias) et, depuis
- * EVO-147, vers la lecture et les essais du mot mystère (son du mot à la fin) ; jamais vers l'indice (EVO-147).
+ * EVO-147, vers la fin d'une manche (son des noms de Der, die, das chrono dans la correction) et vers la lecture et les
+ * essais du mot mystère (son du mot à la fin) ; jamais vers l'indice (EVO-147).
  */
 final class GameRoutes {
     static final String LEARNING = "learning";
@@ -93,11 +94,13 @@ final class GameRoutes {
     }
 
     /**
-     * Jeton de l'utilisateur relayé (chemin relayé, commençant par /v1/) : ouverture d'une manche ; EVO-147, lecture du mot
-     * mystère et essai (son du cours du mot de la fin, adresse demandée à Médias avec le jeton du joueur).
+     * Jeton de l'utilisateur relayé (chemin relayé, commençant par /v1/) : ouverture d'une manche ; EVO-147, fin d'une
+     * manche (son du cours des noms de Der, die, das chrono), lecture du mot mystère et essai (son du cours du mot de la
+     * fin) : adresses demandées à Médias avec le jeton du joueur.
      */
     static boolean needsUserToken(String method, String path) {
         return method.equals("POST") && path.matches("/v1/learning/games/" + ROUND_GAMES + "/rounds")
+                || method.equals("POST") && path.matches("/v1/learning/games/rounds/" + UUID_PATH + "/finish")
                 || method.equals("GET") && path.equals("/v1/learning/games/mystery/today")
                 || method.equals("POST") && path.equals("/v1/learning/games/mystery/guesses");
     }
