@@ -1,5 +1,6 @@
 package org.linguacap.catalogue;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.text.Normalizer;
@@ -32,6 +33,8 @@ import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
  *   en ordre des exercices et des révisions (une seule solution, 3 à 10 morceaux, sans support audio).</li>
  * </ul>
  * Le format ({@link #FORMAT}) change dès que le contenu du réservoir change : un réservoir plus ancien est reconstruit.
+ * Un réservoir enregistré se relit même s'il porte un champ inconnu (EVO-147) : un retour arrière du Catalogue garde
+ * les jeux du niveau au lieu de les rendre indisponibles.
  */
 final class GamePoolBuilder {
     /** Format du réservoir ; à augmenter à chaque changement de ce qui est construit (2, EVO-147 : son des mots). */
@@ -98,9 +101,11 @@ final class GamePoolBuilder {
     record SourceOrder(String moduleId, String lessonId, String questionId, String prompt, List<List<String>> answers) {}
 
     /** Réservoir d'un cours publié, tel qu'il est enregistré et servi. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Pool(int format, UUID versionId, String languageId, String levelCode, String builtAt, Counts counts,
                        List<ModuleRef> modules, List<Word> words, List<Sentence> sentences) {}
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record ModuleRef(String id, String title, int position) {}
 
     /**
@@ -110,6 +115,7 @@ final class GamePoolBuilder {
      * dans le cours ou null.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Word(String ref, String moduleId, String entryId, String word, String article, String plural,
                        String partOfSpeech, String translation, String translationEn, String example, Verb verb,
                        List<Government> governs, int order, Audio audio) {
@@ -126,6 +132,7 @@ final class GamePoolBuilder {
      * Son d'un mot (EVO-147) : fichier de Médias (assetId, version) et passage en secondes, comme l'entrée du lexique ;
      * Apprentissage en demande l'adresse temporaire au moment de la partie.
      */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Audio(String assetId, int assetVersion, double start, double end) {}
 
     /**
@@ -134,11 +141,13 @@ final class GamePoolBuilder {
      * present (formes données par la note : ich, du, er, wir, ihr, Sie).
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Verb(String infinitive, boolean reflexive, Boolean separable, String prefix, String auxiliary,
                        String participle, String preterite, Map<String, String> present) {}
 
     /** Rection : préposition (ou null : complément sans préposition), cas, question wo ou wohin (prépositions mixtes). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Government(String preposition, @JsonProperty("case") String grammaticalCase, String question) {}
 
     /**
@@ -147,10 +156,12 @@ final class GamePoolBuilder {
      * hintTranslation.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Sentence(String ref, String moduleId, String text, List<String> tokens, String source, String wordRef,
                            String hint, String hintTranslation) {}
 
     /** Comptes du réservoir (administration, contrôle des jeux possibles). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Counts(int modules, int words, int nouns, int plurals, int verbs, int participles, int separable,
                          int governments, int sentences, int exerciseSentences) {}
 

@@ -57699,7 +57699,7 @@
           "tokens",
           "options"
         ],
-        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements) ; article (carte allemande), plural et audio (EVO-147) servent à l’aide et à la liste des paires de la fin. Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question. Jeux de grille (EVO-159) : Stadt, Land, Fluss : un élément par colonne, word est le libellé allemand du thème (« Essen »), translation et translationEn sa traduction, kind l’identifiant du thème, context la lettre tirée (la même pour toutes les colonnes) ; jamais les mots acceptés. Tableaux : word est le titre (verbe, nom, déterminant), kind le type de tableau, context le temps, le cas ou l’article, grid les cases sans leurs réponses. Jeux de lettres (EVO-160) : context porte les lettres du tirage, mêlées (minuscules ; ä, ö, ü et ß sont des lettres à part entière) ; Lettres mêlées : article, translation, translationEn et kind (nature du mot : noun, verb, adjective…) servent d’indice ; jamais le mot attendu ni la liste des mots acceptés. Contre-la-montre (EVO-147) : word, article, translation, translationEn et kind (nature du mot : noun, verb, adjective…), qui sert à l’interface à montrer des traductions fausses vraisemblables (même nature, même article) ; Relier les mots et Contre-la-montre ne servent ni plural ni audio pendant la partie (ils arrivent avec la correction).",
+        "description": "Élément vu par le joueur, jamais le corrigé (ni l’article d’un nom de Der/die/das, ni l’ordre d’une phrase). Paires : pair, servie à l’interface (le serveur rejoue les retournements) ; article (carte allemande), plural et audio (EVO-147) servent à l’aide et à la liste des paires de la fin. Quiz d’un défi (EVO-161) : word est l’énoncé, options les réponses proposées (jamais le corrigé) ; null pour les autres jeux. Jeux de classement (EVO-158) : word est le mot, la préposition, le groupe ou le verbe à ranger, options les cases (2 à 8, jamais la bonne), article seulement pour Pluriels (le genre est servi avec le singulier), kind et context selon la question. Jeux de grille (EVO-159) : Stadt, Land, Fluss : un élément par colonne, word est le libellé allemand du thème (« Essen »), translation et translationEn sa traduction, kind l’identifiant du thème, context la lettre tirée (la même pour toutes les colonnes) ; jamais les mots acceptés. Tableaux : word est le titre (verbe, nom, déterminant), kind le type de tableau, context le temps, le cas ou l’article, grid les cases sans leurs réponses. Jeux de lettres (EVO-160) : context porte les lettres du tirage, mêlées (minuscules ; ä, ö, ü et ß sont des lettres à part entière) ; Lettres mêlées : article, translation, translationEn et kind (nature du mot : noun, verb, adjective…) servent d’indice ; jamais le mot attendu ni la liste des mots acceptés. Contre-la-montre (EVO-147) : word, article, translation, translationEn et kind (nature du mot : noun, verb, adjective…), qui sert à l’interface à montrer des traductions fausses vraisemblables (même nature, même article) ; Relier les mots et Contre-la-montre ne servent ni plural ni audio pendant la partie (ils arrivent avec la correction). Écoute et Écrire le mot (EVO-147) : word, article, translation, translationEn, kind (nature du mot) et audio (son du cours du mot : Écoute le fait entendre, Écrire le mot après la réponse) ; Écrire le mot ne tire que des mots qui s’écrivent (32 caractères au plus, sans « … », chaque forme de quatre mots au plus et toutes du même nombre de mots).",
         "properties": {
           "id": {
             "type": "string"
@@ -57803,7 +57803,7 @@
           },
           "kind": {
             "type": "string",
-            "description": "Jeux de classement (EVO-158), absent sinon : type de question. Prépositions et cas : preposition (préposition seule, avec la case mixte), rection (verbe ou adjectif + préposition), object (verbe et cas de son complément), place (verbe de position ou de déplacement suivi d’une préposition mixte : wo ? ou wohin ?), group (groupe d’une phrase du cours). Verbes : separable, auxiliary (haben ou sein), strength (fort, faible ou mixte). Absent pour Genre avancé et Pluriels. Jeux de grille (EVO-159) : identifiant du thème d’une colonne de Stadt, Land, Fluss ; type d’un tableau de Conjugaison : present (présent), preterite (prétérit), perfect (parfait), principal (formes principales) ; de Déclinaison : case (un nom à tous les cas), determiner (articles, kein, possessifs), pronoun (pronoms personnels), adjective (adjectif épithète). Contre-la-montre (EVO-147) : nature du mot de la carte (noun, verb, adjective…), absente si le cours ne la donne pas."
+            "description": "Jeux de classement (EVO-158), absent sinon : type de question. Prépositions et cas : preposition (préposition seule, avec la case mixte), rection (verbe ou adjectif + préposition), object (verbe et cas de son complément), place (verbe de position ou de déplacement suivi d’une préposition mixte : wo ? ou wohin ?), group (groupe d’une phrase du cours). Verbes : separable, auxiliary (haben ou sein), strength (fort, faible ou mixte). Absent pour Genre avancé et Pluriels. Jeux de grille (EVO-159) : identifiant du thème d’une colonne de Stadt, Land, Fluss ; type d’un tableau de Conjugaison : present (présent), preterite (prétérit), perfect (parfait), principal (formes principales) ; de Déclinaison : case (un nom à tous les cas), determiner (articles, kein, possessifs), pronoun (pronoms personnels), adjective (adjectif épithète). Contre-la-montre, Écoute et Écrire le mot (EVO-147) : nature du mot de la carte (noun, verb, adjective…), absente si le cours ne la donne pas."
           },
           "context": {
             "type": "string",
@@ -57827,7 +57827,7 @@
           },
           "audio": {
             "$ref": "#/components/schemas/LexiconAudio",
-            "description": "EVO-147 : Paires cachées, carte allemande d’un mot des cours vus qui a un son de lexique : segment et adresse temporaire (url null si Médias ne l’a pas donnée) ; absent sinon (tout le niveau, défis du jour, parties en direct)."
+            "description": "EVO-147 : Paires cachées (carte allemande), Écoute et Écrire le mot, mot qui a un son de lexique : segment et adresse temporaire (url null si Médias ne l’a pas donnée), partie seule sur les cours vus, tout le niveau et défi du jour (réservoir du niveau au format 2 : son de chaque mot) ; absent sinon (parties en direct, mot sans son)."
           }
         }
       },
@@ -58008,10 +58008,14 @@
           "itemId"
         ],
         "additionalProperties": false,
-        "description": "Réponse : itemId (carte, nom, tuile retournée ; Paires cachées, EVO-147 : « hint » pour un coup de pouce, compté seulement après trois coups manqués d’affilée depuis la dernière paire trouvée ou le dernier coup de pouce, ignoré sinon), answer (carte ou traduction choisie, mot écrit, article, vrai ou faux), shownCardId (Contre-la-montre : carte dont la traduction était montrée), atMs (instant depuis le début de la manche). Contre-la-montre (EVO-147) : réponses lues dans l’ordre de atMs ; la première de chaque carte compte, puis, pour une carte manquée, une seule autre (son retour) après au moins une autre réponse ; les autres sont ignorées.",
+        "description": "Réponse : itemId (carte, nom, tuile retournée ; Paires cachées, EVO-147 : « hint » pour un coup de pouce, compté seulement après trois coups manqués d’affilée depuis la dernière paire trouvée ou le dernier coup de pouce, ignoré sinon), answer (carte ou traduction choisie, mot écrit, article, vrai ou faux), shownCardId (Contre-la-montre : carte dont la traduction était montrée), atMs (instant depuis le début de la manche). Contre-la-montre (EVO-147) : réponses lues dans l’ordre de atMs ; la première de chaque carte compte, puis, pour une carte manquée, une seule autre (son retour) après au moins une autre réponse ; les autres sont ignorées. Écrire le mot et Écoute (EVO-147) : même règle (le retour d’une carte manquée n’existe qu’en partie seule) ; hint : indice pris (Écrire le mot).",
         "properties": {
           "itemId": {
             "type": "string"
+          },
+          "hint": {
+            "type": "boolean",
+            "description": "EVO-147, Écrire le mot : l’indice (première lettre et nombre de lettres) a été montré avant cette réponse ; 5 points de moins sur la carte, 0 au moins ; ignoré pour les autres jeux."
           },
           "answer": {
             "oneOf": [
@@ -58107,7 +58111,8 @@
           },
           "points": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Points de l’élément quand le jeu les détaille. Écrire le mot et Écoute (EVO-147) : points de la carte, retour compris (10 au plus) ; absent pour une carte pas jouée (partie arrêtée avant elle)."
           },
           "answers": {
             "type": "array",
@@ -58135,18 +58140,22 @@
           },
           "plural": {
             "type": "string",
-            "description": "EVO-147, Der, die, das chrono, Relier les mots et Contre-la-montre, absent sinon : pluriel du cours, sans article (« Lampen »), quand il existe."
+            "description": "EVO-147, Der, die, das chrono, Relier les mots, Contre-la-montre, Écrire le mot et Écoute, absent sinon : pluriel du cours, sans article (« Lampen »), quand il existe."
           },
           "recovered": {
             "type": "boolean",
-            "description": "EVO-147, Der, die, das chrono et Contre-la-montre, absent sinon : nom ou carte manqués revenus plus loin dans la partie, retrouvés (vrai, +5) ou non (faux, 0) ; absent pour un élément qui n’est pas revenu."
+            "description": "EVO-147, Der, die, das chrono, Contre-la-montre, Écrire le mot et Écoute, absent sinon : nom ou carte manqués revenus plus loin dans la partie, retrouvés (vrai, +5) ou non (faux, 0) ; absent pour un élément qui n’est pas revenu."
           },
           "audio": {
             "$ref": "#/components/schemas/LexiconAudio",
-            "description": "EVO-147, Der, die, das chrono, Relier les mots et Contre-la-montre : segment du son du cours du mot (article compris) et adresse temporaire de Médias, partie seule sur les cours vus ; jamais gardé avec le résultat ; absent sinon (tout le niveau, défis du jour, parties en direct, Médias indisponible)."
+            "description": "EVO-147, Der, die, das chrono, Relier les mots, Contre-la-montre, Écrire le mot et Écoute : segment du son du cours du mot (article compris) et adresse temporaire de Médias, partie seule sur les cours vus (Écrire le mot et Écoute : aussi tout le niveau et défi du jour, quand le mot a un son) ; jamais gardé avec le résultat ; absent sinon (parties en direct, Médias indisponible)."
+          },
+          "hint": {
+            "type": "boolean",
+            "description": "EVO-147, Écrire le mot, absent sinon : vrai si l’indice a été pris à la première réponse de la carte (5 points de moins)."
           }
         },
-        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires). Phrase en désordre (EVO-147) : expected (la phrase juste, aussi pour une phrase réussie), given (phrase proposée au dernier essai manqué, absent sans essai manqué), note (règle d’ordre des mots quand elle est sûre, en lignes séparées par « \\n ») et points (20, 15, 10, 5 ou 0). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null). Jeux de lettres (EVO-160) : expected (plus long mot possible, avec son article), given (Mot-fleuve, Lettres mêlées : mot retenu), points, answers (tous les mots acceptés du tirage, dans l’ordre : base, forme de cours d’origine ; found, trouvé ; points), words (mots proposés, tels qu’écrits, avec leur verdict) ; reportable : un mot refusé de cet élément peut être signalé « ce mot existe ». Stadt, Land, Fluss : reportable vaut vrai pour un mot écrit refusé (inconnu ou presque). Der, die, das chrono (EVO-147) : un élément par nom répondu ; expected (l’article, aussi pour un nom juste), given (article donné d’une erreur), note (règle du genre d’une erreur quand il y en a une sûre, en lignes séparées par « \\n »), plural, recovered et audio. Relier les mots et Contre-la-montre (EVO-147) : Relier, un élément par carte (aussi non reliée) ; Contre-la-montre, un élément par carte répondue ; expected (la bonne traduction d’une erreur, null pour une carte juste), given (Relier : traduction reliée d’abord par erreur ; Contre-la-montre : traduction montrée à la réponse fausse), plural, recovered (Contre-la-montre seul : carte manquée revenue) et audio (partie seule sur les cours vus)."
+        "description": "Correction d’un élément ; expected : la bonne réponse (jamais pour Paires). Phrase en désordre (EVO-147) : expected (la phrase juste, aussi pour une phrase réussie), given (phrase proposée au dernier essai manqué, absent sans essai manqué), note (règle d’ordre des mots quand elle est sûre, en lignes séparées par « \\n ») et points (20, 15, 10, 5 ou 0). Jeux de grille (EVO-159), champs écrits seulement quand ils servent : Stadt, Land, Fluss : given (mot écrit dans la colonne), expected (mot du cours le plus proche d’un mot refusé), note (remarque : article, « presque », lettre), points (10 par mot accepté) et answers (réponses possibles de la colonne) ; tableaux : points (10 par case juste) et cells (correction de chaque case, expected null). Jeux de lettres (EVO-160) : expected (plus long mot possible, avec son article), given (Mot-fleuve, Lettres mêlées : mot retenu), points, answers (tous les mots acceptés du tirage, dans l’ordre : base, forme de cours d’origine ; found, trouvé ; points), words (mots proposés, tels qu’écrits, avec leur verdict) ; reportable : un mot refusé de cet élément peut être signalé « ce mot existe ». Stadt, Land, Fluss : reportable vaut vrai pour un mot écrit refusé (inconnu ou presque). Der, die, das chrono (EVO-147) : un élément par nom répondu ; expected (l’article, aussi pour un nom juste), given (article donné d’une erreur), note (règle du genre d’une erreur quand il y en a une sûre, en lignes séparées par « \\n »), plural, recovered et audio. Relier les mots et Contre-la-montre (EVO-147) : Relier, un élément par carte (aussi non reliée) ; Contre-la-montre, un élément par carte répondue ; expected (la bonne traduction d’une erreur, null pour une carte juste), given (Relier : traduction reliée d’abord par erreur ; Contre-la-montre : traduction montrée à la réponse fausse), plural, recovered (Contre-la-montre seul : carte manquée revenue) et audio (partie seule sur les cours vus). Écrire le mot et Écoute (EVO-147) : un élément par carte de la manche ; expected (la bonne réponse : mot avec son article, ou traduction, aussi pour une carte juste), given (réponse donnée quand elle n’était pas exacte : mot écrit presque juste ou faux, traduction choisie ; juste avec given = presque juste, ou traduction de même sens), points (absent pour une carte pas jouée), plural, recovered (carte manquée revenue en fin de partie seule), hint (Écrire le mot) et audio."
       },
       "GameChallengeOutcome": {
         "type": "object",
@@ -58282,7 +58291,7 @@
           "bestStreak": {
             "type": "integer",
             "minimum": 0,
-            "description": "EVO-147 : Der, die, das chrono, Relier les mots et Contre-la-montre (absent sinon), plus longue série de bonnes réponses (retours compris ; Relier : cartes reliées du premier coup, dans l’ordre des réponses), sans effet sur les points."
+            "description": "EVO-147 : Der, die, das chrono, Relier les mots, Contre-la-montre, Écrire le mot et Écoute (absent sinon), plus longue série de bonnes réponses (retours compris ; Relier : cartes reliées du premier coup, dans l’ordre des réponses), sans effet sur les points."
           }
         }
       },

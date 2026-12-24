@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -227,5 +229,23 @@ class GamePoolBuilderTest {
         assertEquals("lexique-m1", tree.path("words").get(0).path("audio").path("assetId").asText());
         assertEquals(1.5, tree.path("words").get(0).path("audio").path("start").asDouble());
         assertEquals(pool, json.treeToValue(tree, Pool.class));
+    }
+
+    @Test
+    void unReservoirPlusRecentSeRelitSansSesChampsInconnus() throws Exception {
+        // Comme le Catalogue (quarkus.jackson.fail-on-unknown-properties=true) : un retour arrière lit un réservoir enregistré
+        // par une version plus récente sans rendre les jeux du niveau indisponibles.
+        ObjectMapper strict = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        Pool pool = GamePoolBuilder.build(VERSION, "de", "A1", "2026-12-24T10:00:00Z", List.of(new SourceModule("m1", "Wohnen", 1,
+                List.of(new VocabularyEntry("haus", "Haus", "das", "Häuser", "noun", "la maison", null, null,
+                        new VocabularyAudio("lexique-m1", 3, 1.5, 2.25), null)))), List.of());
+        ObjectNode tree = strict.valueToTree(pool);
+        tree.put("later", true);
+        ((ObjectNode) tree.path("counts")).put("later", 1);
+        ((ObjectNode) tree.path("modules").get(0)).put("later", 1);
+        ObjectNode word = (ObjectNode) tree.path("words").get(0);
+        word.put("later", "x");
+        ((ObjectNode) word.path("audio")).put("later", 1);
+        assertEquals(pool, strict.treeToValue(tree, Pool.class));
     }
 }
