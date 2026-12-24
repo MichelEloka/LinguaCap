@@ -121,8 +121,8 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   // Téléphones : plein écran pour les écrans de travail ; bouton de retour hors des pages principales des sections.
   const focus = isFocusScreen(pathname);
   // EVO-147 : partie ou quiz en cours (useFocusMode « partie » ou « quiz ») : la barre du bas s'efface, pour tous les jeux.
-  const screen = useCurrentFocus();
-  const inGame = screen === 'partie' || screen === 'quiz';
+  const focusKind = useCurrentFocus();
+  const inGame = focusKind === 'partie' || focusKind === 'quiz';
   const detail = focus || !active || (pathname !== active.path && !sectionViews.some((pattern) => pattern.test(pathname)));
   // Écrans hors de la navigation (séance, évaluation, diagnostic) : le fil d'Ariane les nomme quand même.
   const screen = active?.label ?? otherScreens.find(([pattern]) => pattern.test(pathname))?.[1];
