@@ -61,6 +61,8 @@
 .gm-letters-solution { margin: 0; overflow-wrap: anywhere; }
 .gm-letters-solution span { color: var(--muted); }
 .gm-letters-solution strong { font-family: var(--font-display); }
+.gm-letters-solution .gm-say { margin-left: .2rem; vertical-align: middle; }
+.gm-slf-word { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; }
 
 /* Corrections */
 .gm-letters-fix { width: min(100%, 52rem); }

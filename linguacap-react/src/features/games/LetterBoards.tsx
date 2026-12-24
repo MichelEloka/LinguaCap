@@ -27,6 +27,7 @@ import { errorText } from '../exchanges/common';
 import { Countdown } from '../live-quiz/live-ui';
 import { GermanKeys } from '../pilot/german-keys';
 import { useTicker } from './GameShell';
+import { SayWord } from './SayWord';
 import { WordReportButton, WordReports } from './WordReport';
 import '../live-quiz/live-quiz.css';
 import './games.css';
@@ -616,7 +617,10 @@ function LetterFix({ game, item, position, detail }: { game: string; item: GameI
       <li className={`is-${state}`}>
         <div className="gm-slf-fix-head">
           <p className="gm-slf-label">
-            <span className="gm-slf-theme" lang="de" translate="no">{detail?.expected ?? '—'}</span>
+            <span className="gm-slf-word">
+              <span className="gm-slf-theme" lang="de" translate="no">{detail?.expected ?? '—'}</span>
+              {detail?.expected && <SayWord id={item.id} word={detail.expected} />}
+            </span>
             {meaning && <span className="gm-slf-gloss" translate="no">{meaning}</span>}
           </p>
           <span className="gm-slf-fix-points">{detail?.points ? `+${detail.points}` : '0'}</span>
@@ -639,7 +643,8 @@ function LetterFix({ game, item, position, detail }: { game: string; item: GameI
       <p className="gm-slf-fix-label">{game === 'letters' ? 'Vos mots' : 'Votre mot'}</p>
       <Proposals itemId={item.id} proposals={proposals} />
       {game === 'longest' && detail?.expected && (
-        <p className="gm-letters-solution"><span>Le plus long :</span> <strong lang="de" translate="no">{detail.expected}</strong></p>
+        <p className="gm-letters-solution"><span>Le plus long :</span> <strong lang="de" translate="no">{detail.expected}</strong>
+          <SayWord id={item.id} word={detail.expected} /></p>
       )}
       {answers.length > 0 && (
         <>

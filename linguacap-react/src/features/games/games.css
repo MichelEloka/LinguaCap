@@ -144,7 +144,11 @@
 .gm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
 .gm-details { width: min(100%, 34rem); margin: 0; padding: 0; list-style: none; text-align: left; }
 .gm-details li { display: flex; justify-content: space-between; gap: var(--s-3); padding: .4rem 0; border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
-.gm-details li span:last-child { color: var(--muted); overflow-wrap: anywhere; text-align: right; }
+.gm-details li > span:last-child { color: var(--muted); overflow-wrap: anywhere; text-align: right; }
+.gm-details-asked { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; }
+/* « Écouter » d'un mot seul (SayWord) : petite icône à côté du mot. */
+.gm-say { flex: none; width: 2rem; height: 2rem; }
+.gm-say[aria-pressed='true'] { color: var(--brand-700); }
 
 /* Défis et classements */
 .gm-list { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
