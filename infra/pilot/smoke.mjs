@@ -9430,7 +9430,8 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
   const group2 = queue160.pending.find((group) => group.word === invented2);
   assert.ok(group1 && group2, 'Les deux mots signalés dans la file');
   assert.ok(group1.learners === 1 && group1.games.includes('letters') && group1.levelCode === 'A1'
-    && group1.meanings.includes(meaning160) && group1.letters.includes(draw160.context), 'Signalement : jeu, niveau, tirage, sens');
+    && group1.meanings.includes(meaning160) && group1.letters.length === 0,
+    'Signalement : jeu, niveau, sens (seule la lettre d’une colonne de Stadt, Land, Fluss est montrée, pas le tirage)');
   assert.ok(queue160.reasons.some((reason) => reason.id === 'not_a_word'), 'Motifs de refus');
   const accepted160 = await post(`/learning/lexicon/reports/${group1.id}/accept`, plain160.token, { levelCode: 'A1',
     word: invented1, article: null, plural: null, partOfSpeech: 'other', translation: 'mot de la recette',
