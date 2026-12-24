@@ -96,7 +96,7 @@ const finePointer = () => typeof window !== 'undefined' && typeof window.matchMe
 // Tuiles et champ
 // ---------------------------------------------------------------------------------------------------------------------
 
-function LetterRack({ id, letters, value, onChange, onSubmit, busy, disabled = false, exact = false, submitLabel = 'Valider', extra }: {
+function LetterRack({ id, letters, value, onChange, onSubmit, busy, disabled = false, exact = false, submitLabel = 'Proposer ce mot', extra }: {
   id: string; letters: string[]; value: string; onChange: (value: string) => void; onSubmit: () => void; busy: boolean; disabled?: boolean;
   /** Lettres mêlées : toutes les lettres, chacune une fois. */
   exact?: boolean; submitLabel?: string; extra?: ReactNode;
@@ -372,7 +372,7 @@ export function LongestBoard({ token, round, onDone, onChecked }: {
       {phase !== 'reveal' ? (
         <>
           <LetterRack id={`gm-longest-${item.id}`} letters={letters} value={value} onChange={(text) => { setValue(text); setHint(''); }}
-            onSubmit={() => void send(value)} busy={phase === 'sending'} submitLabel="Proposer ce mot" />
+            onSubmit={() => void send(value)} busy={phase === 'sending'} />
           {hint && <p className="gm-rack-off" role="status">{hint}</p>}
         </>
       ) : (

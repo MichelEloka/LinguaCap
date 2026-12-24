@@ -139,7 +139,7 @@ test('professeur : partie animée à 1440 px, de la salle d’attente au podium'
       // Élèves de la partie à tout moment, en fenêtre.
       await page.getByRole('button', { name: 'Élèves (5)' }).click();
       const roster = page.getByRole('dialog', { name: 'Élèves de la partie' });
-      await expect(roster.getByText('Retiré', { exact: true })).toBeVisible();
+      await expect(roster.getByText('Retiré de la partie', { exact: true })).toBeVisible();
       await roster.getByRole('button', { name: 'Fermer' }).click();
       // Raccourci de l'animateur : → passe au classement.
       await page.keyboard.press('ArrowRight');
@@ -155,7 +155,7 @@ test('professeur : partie animée à 1440 px, de la salle d’attente au podium'
   await expect(page.getByText('Réussite moyenne')).toBeVisible();
   await page.getByRole('button', { name: 'Voir les résultats' }).click();
   const results = page.getByRole('dialog', { name: /Résultats · Les nombres de 1 à 20/ });
-  await expect(results.getByRole('cell', { name: 'Retiré' })).toBeVisible();
+  await expect(results.getByRole('cell', { name: 'Retiré de la partie' })).toBeVisible();
   await expect(results.locator('tbody tr')).toHaveCount(6);
   await expect(results.getByRole('columnheader', { name: 'Meilleure série' })).toBeVisible();
   await results.getByRole('radio', { name: 'Par question' }).click();

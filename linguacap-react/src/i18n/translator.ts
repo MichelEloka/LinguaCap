@@ -134,7 +134,14 @@ function fits(pattern: Pattern, captures: string[], depth: number) {
 }
 
 function byPattern(text: string, depth: number): string | null {
-  const words = new Set((text.match(WORD) ?? []).map((word) => word.toLowerCase()));
+  const words = new Set<string>();
+  for (const word of text.match(WORD) ?? []) {
+    const lower = word.toLowerCase();
+    words.add(lower);
+    // « 17 jeux possibles » : le mot repère d'un gabarit accordé (« {0} jeu{1} possible{2} ») est au singulier.
+    const singular = lower.replace(/[sx]$/u, '');
+    if (singular.length >= 3) words.add(singular);
+  }
   let best: { pattern: Pattern; captures: string[] } | null = null;
   for (const word of words) {
     for (const pattern of patterns.get(word) ?? []) {

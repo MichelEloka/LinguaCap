@@ -16159,5 +16159,9 @@
  "{0} mot{1} sur {2} réussi{3}": "{0} of {2} words correct",
  "Mot non trouvé": "Word not found",
  "0 point": "0 points",
- "Mot trouvé": "Word found"
+ "Mot trouvé": "Word found",
+ "Retiré de la partie": "Removed from the game",
+ "Légende du calendrier": "Calendar key",
+ "· annonce {0}": "· announcement {0}",
+ "Bonjour {0}, si quelque chose te bloque, dis-le-moi : nous trouverons une solution ensemble.": "Hi {0}, if something is holding you back, let me know: we’ll find a solution together."
 }

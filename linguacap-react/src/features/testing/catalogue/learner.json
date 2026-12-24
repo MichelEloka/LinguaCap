@@ -5826,7 +5826,7 @@
       "condition": "élève avec un parcours en cours",
       "steps": [
         "Dans « Jeux », section « Jeux de lettres », ouvrir « Moisson de mots », puis cliquer « Commencer ».",
-        "Écrire au clavier un mot du tirage, puis toucher des lettres pour en former un autre ; valider avec Entrée ou « Valider ».",
+        "Écrire au clavier un mot du tirage, puis toucher des lettres pour en former un autre ; valider avec Entrée ou « Proposer ce mot ».",
         "Écrire un mot avec ä, ö, ü ou ß sous la forme ae, oe, ue ou ss ; écrire un nom avec son article (« der Tee »).",
         "Proposer un mot déjà trouvé, un mot de deux lettres, un mot avec une lettre absente du tirage, puis un mot inventé.",
         "Cliquer « Mélanger », puis « J’ai fini » (ou laisser passer les deux minutes)."
