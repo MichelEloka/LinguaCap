@@ -7501,6 +7501,72 @@ const v7Stored = (path) => localQuery(local.container, `select count(*) from sto
     [false, speedKey.get(cardD).translation, null], 'Contre-la-montre : « Faux » dit à la bonne traduction, sans retour compté');
   assert.ok([cardB, cardC].every((id) => speedOf(id).correct && speedOf(id).expected === null), 'Contre-la-montre : justes du premier coup');
 
+  // EVO-147 : Écrire le mot et Écoute, sur le même élève à part (ni école, ni classement, ni défi). Quatre mots d'un seul
+  // tenant, de traductions différentes, dont un nom, tirés de la manche d'essai ; une réponse par carte, indice (−5), carte
+  // manquée retrouvée à son retour (+5), réponse rejouée ignorée ; champs vérifiés un à un (la correction peut en gagner).
+  const writable = [];
+  const fitsTyping = (item) => /^[\p{L}-]{2,32}$/u.test(item.word ?? '') && !writable.some((kept) =>
+    meaningKey(kept.translation) === meaningKey(item.translation)
+    || (item.translationEn && meaningKey(kept.translationEn) === meaningKey(item.translationEn)));
+  const typedNoun = trial.items.find((item) => item.article && fitsTyping(item));
+  assert.ok(typedNoun, 'Un nom d’un seul mot parmi les cartes');
+  writable.push(typedNoun);
+  for (const item of trial.items) if (writable.length < 4 && item !== typedNoun && fitsTyping(item)) writable.push(item);
+  assert.equal(writable.length, 4, 'Quatre mots d’un seul tenant, de traductions différentes');
+  const [wordA, wordB, wordC] = writable.slice(1);
+  const wordIds = [wordA.id, wordB.id, wordC.id, typedNoun.id];
+  const written = (item) => (item.article ? `${item.article} ${item.word}` : item.word);
+  const typingStart = Date.now();
+  const typingRound = await start(linker, 'typing', { cardIds: wordIds });
+  assert.deepEqual([typingRound.items.length, typingRound.rules.maxScore], [4, 40], 'Écrire le mot : 4 cartes, sur 40');
+  assert.deepEqual(typingRound.items.map((item) => item.kind ?? null),
+    keyOf(typingRound.id).map((item) => item.partOfSpeech ?? null), 'Écrire le mot : nature du mot servie');
+  await wait(300);
+  // A exact (10), B exact avec l'indice (5), C « Je ne sais pas » (0), le nom sans son article (presque juste, 5), C
+  // retrouvée à son retour (+5), A rejouée (ignorée) : 25 points sur 40.
+  const typingResult = await finish(linker, typingRound, [
+    { itemId: wordA.id, answer: written(wordA), atMs: 600 },
+    { itemId: wordB.id, answer: written(wordB), hint: true, atMs: 1_200 },
+    { itemId: wordC.id, answer: '', atMs: 1_800 },
+    { itemId: typedNoun.id, answer: typedNoun.word, atMs: 2_400 },
+    { itemId: wordC.id, answer: written(wordC), atMs: 3_000 },
+    { itemId: wordA.id, answer: 'xyzq', atMs: 3_600 },
+  ], typingStart);
+  assert.deepEqual([typingResult.score, typingResult.maxScore, typingResult.correct, typingResult.total, typingResult.bestStreak,
+    typingResult.flags], [25, 40, 3, 4, 2, []], 'Écrire le mot : indice −5, presque juste 5, carte retrouvée +5');
+  const typedOf = (id) => typingResult.details.find((detail) => detail.itemId === id);
+  assert.deepEqual([typedOf(wordA.id).correct, typedOf(wordA.id).expected, typedOf(wordA.id).given ?? null, typedOf(wordA.id).points,
+    typedOf(wordA.id).hint ?? false], [true, written(wordA), null, 10, false], 'Écrire le mot : mot exact');
+  assert.deepEqual([typedOf(wordB.id).correct, typedOf(wordB.id).points, typedOf(wordB.id).hint],
+    [true, 5, true], 'Écrire le mot : mot trouvé avec l’indice');
+  assert.deepEqual([typedOf(wordC.id).correct, typedOf(wordC.id).given ?? null, typedOf(wordC.id).points, typedOf(wordC.id).recovered],
+    [false, null, 5, true], 'Écrire le mot : « Je ne sais pas », puis retrouvé à son retour');
+  assert.deepEqual([typedOf(typedNoun.id).correct, typedOf(typedNoun.id).expected, typedOf(typedNoun.id).given, typedOf(typedNoun.id).points],
+    [true, written(typedNoun), typedNoun.word, 5], 'Écrire le mot : nom sans son article, presque juste');
+
+  const listenStart = Date.now();
+  const listenRound = await start(linker, 'listening', { cardIds: wordIds });
+  assert.deepEqual([listenRound.items.length, listenRound.rules.maxScore], [4, 40], 'Écoute : 4 cartes, sur 40');
+  await wait(300);
+  // A juste (10), B faux (la traduction de C), C juste (10), B retrouvée (+5), le nom par sa traduction anglaise (10) :
+  // 35 points sur 40.
+  const listenResult = await finish(linker, listenRound, [
+    { itemId: wordA.id, answer: wordA.translation, atMs: 600 },
+    { itemId: wordB.id, answer: wordC.translation, atMs: 1_200 },
+    { itemId: wordC.id, answer: wordC.translation, atMs: 1_800 },
+    { itemId: wordB.id, answer: wordB.translation, atMs: 2_400 },
+    { itemId: typedNoun.id, answer: typedNoun.translationEn || typedNoun.translation, atMs: 3_000 },
+  ], listenStart);
+  assert.deepEqual([listenResult.score, listenResult.maxScore, listenResult.correct, listenResult.total, listenResult.bestStreak,
+    listenResult.flags], [35, 40, 3, 4, 3, []], 'Écoute : 10 par bonne traduction, carte retrouvée +5');
+  const heardOf = (id) => listenResult.details.find((detail) => detail.itemId === id);
+  const plainText = (value) => meaningKey(value).replace(/[\s.!?¡¿…]+$/u, '');
+  assert.deepEqual([heardOf(wordB.id).correct, heardOf(wordB.id).expected, plainText(heardOf(wordB.id).given), heardOf(wordB.id).points,
+    heardOf(wordB.id).recovered], [false, wordB.translation, plainText(wordC.translation), 5, true],
+  'Écoute : traduction choisie par erreur, puis retrouvée');
+  assert.ok([wordA.id, wordC.id, typedNoun.id].every((id) => heardOf(id).correct && heardOf(id).points === 10
+    && heardOf(id).hint === undefined), 'Écoute : justes du premier coup, sans indice');
+
   // 2. Records : accueil, historique, route interne de Suivi.
   const after = await api('/learning/games', kim.token);
   const memorySummary = after.games.find((game) => game.game === 'memory');
