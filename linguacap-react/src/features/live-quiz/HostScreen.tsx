@@ -1,24 +1,32 @@
 /**
- * Écran de l'animateur (EVO-122), `/espace/quiz/partie/:gameId`, pensé pour le vidéoprojecteur (plein écran) :
- * - salle d'attente : code en grand, QR code de la page « Rejoindre », joueurs (« Prénom I. ») et retrait d'un joueur ;
- * - question : compte à rebours tiré de l'échéance du serveur, réponses reçues (canal « live-host: »), tuiles en couleur
- *   et en forme ; révélation automatique à l'échéance (plus le délai de grâce) ou quand tous ont répondu, « Passer » sinon ;
- * - révélation : barres de répartition, bonne réponse, explication ; classement des 5 premiers ; podium et résultats.
- * Un professeur du périmètre (ou l'administration) voit la partie sans la conduire.
+ * Écran de l'animateur (EVO-122), `/espace/quiz/partie/:gameId`, pensé pour le vidéoprojecteur (plein écran, 1440 et
+ * 1024 px d'abord). Refait pour EVO-147 :
+ * - salle d'attente : code et QR code en grand, adresse de la page « Rejoindre », élèves qui arrivent (« Prénom I. »),
+ *   retrait d'un élève ;
+ * - question : numéro, temps en chiffres et en barre (échéance du serveur), réponses reçues (canal « live-host: »), tuiles
+ *   à lettres A à D ; révélation automatique à l'échéance (plus le délai de grâce) ou quand tous ont répondu, « Passer »
+ *   sinon ;
+ * - révélation : bonne réponse marquée (signe et mot), part des élèves sur chaque réponse dans la tuile (barre, nombre,
+ *   pourcentage), explication ; classement des 5 premiers (points de la question, série) ; podium ;
+ * - commandes : « Passer », « Afficher le classement », « Question suivante », « Voir le podium » ; raccourcis (→ ou N la
+ *   suite, S passer, F plein écran) ; élèves de la partie à tout moment (retrait d'un élève en cours de partie) ;
+ * - résultats pour le professeur : par élève (points, bonnes réponses, meilleure série, réponse à chaque question) et par
+ *   question (taux de réussite, les plus difficiles d'abord, répartition).
+ * Un professeur du périmètre (ou l'administration) voit la partie sans la conduire (« Lecture seule »).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Expand, Minimize, Play, SkipForward, Trophy, UserMinus, Users, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Expand, Minimize, Minus, Play, SkipForward, Trophy, UserMinus, Users, X } from 'lucide-react';
 import { Badge } from '../../components/ui';
-import { Drawer, SkeletonCard, useToast } from '../../design/kit';
+import { Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
 import { useBusyActivity } from '../help/calm';
 import { errorText } from '../exchanges/common';
 import { useLiveGame } from '../../integration/live-quiz-channel';
 import {
   cancelLiveGame, isEnded, joinUrl, liveGameResults, nextLiveGame, removeLivePlayer, startLiveGame, type LiveHostView,
-  type LiveResults,
+  type LiveResultQuestion, type LiveResults,
 } from '../../integration/live-quiz';
-import { AnswerTile, Countdown, JoinQr, Podium, Shape, pointsText, rankText, useCountdown } from './live-ui';
+import { AnswerTile, Countdown, JoinQr, Podium, StreakBadge, TileLetter, pointsText, rankText, useCountdown } from './live-ui';
 import { useFocusMode } from '../exchanges/focus';
 import './live-quiz.css';
 
@@ -32,6 +40,8 @@ export function HostScreen({ token }: { token: string }) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
   const [results, setResults] = useState<LiveResults | null>(null);
+  const [showResults, setShowResults] = useState(false);
+  const [showPlayers, setShowPlayers] = useState(false);
   const [full, setFull] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const advanced = useRef('');
@@ -52,11 +62,13 @@ export function HostScreen({ token }: { token: string }) {
   }, [replace]);
 
   const state = view?.state;
+  const playing = state?.status === 'question' || state?.status === 'reveal' || state?.status === 'leaderboard';
   // EVO-146 : le professeur anime un quiz en direct, écran concentré (hors salle d'attente et fin).
-  useFocusMode('quiz', state?.status === 'question' || state?.status === 'reveal' || state?.status === 'leaderboard');
+  useFocusMode('quiz', playing);
   const seconds = useCountdown(state?.status === 'question' ? state.deadline : null, offset);
   const answered = counts && state && counts.index === state.index ? counts.answered : view?.answered ?? 0;
   const players = counts?.players ?? view?.activePlayers ?? 0;
+  const control = view?.canControl ?? false;
 
   // Révélation automatique : échéance passée (plus la grâce de 1,5 s) ou tous les joueurs ont répondu.
   useEffect(() => {
@@ -81,22 +93,47 @@ export function HostScreen({ token }: { token: string }) {
     return () => document.removeEventListener('fullscreenchange', change);
   }, []);
 
-  async function toggleFull() {
+  const toggleFull = useCallback(async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await root.current?.requestFullscreen();
     } catch {
       toast('Le plein écran n’est pas disponible sur cet appareil.', 'warning');
     }
-  }
+  }, [toast]);
 
-  async function showResults() {
+  // Résultats lus à la fin (bilan sous le podium) ou à la demande.
+  const loadResults = useCallback(async () => {
     try {
       setResults(await liveGameResults(token, gameId));
+      return true;
     } catch (problem) {
       setFailure(errorText(problem));
+      return false;
     }
-  }
+  }, [token, gameId]);
+  useEffect(() => {
+    if (view?.status === 'finished') void loadResults();
+  }, [view?.status, loadResults]);
+
+  // Raccourcis de l'animateur : → ou N la suite, S passer la question, F plein écran (jamais dans un champ ni une fenêtre).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, dialog, [contenteditable="true"]')) return;
+      const key = event.key.toLowerCase();
+      if (key === 'f') { event.preventDefault(); void toggleFull(); return; }
+      if (!control || busy || !state) return;
+      if (state.status === 'question' && key === 's') { event.preventDefault(); void act(() => nextLiveGame(token, gameId, true)); return; }
+      if ((state.status === 'reveal' || state.status === 'leaderboard') && (key === 'arrowright' || key === 'n')) {
+        event.preventDefault();
+        void act(() => nextLiveGame(token, gameId));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [control, busy, state, act, token, gameId, toggleFull]);
 
   if (!view) {
     return (
@@ -107,13 +144,13 @@ export function HostScreen({ token }: { token: string }) {
     );
   }
 
-  const control = view.canControl;
   const question = state?.question ?? null;
   const last = state ? state.index + 1 >= state.count : false;
   const url = view.code ? joinUrl(view.code) : '';
+  const present = view.players.filter((player) => !player.removed);
 
   return (
-    <div className={`lq-host${full ? ' is-full' : ''}`} ref={root}>
+    <div className={`lq-host${full ? ' is-full' : ''}${playing ? ' is-playing' : ''}`} ref={root}>
       <header className="lq-host-head">
         <Link className="btn btn-ghost btn-sm" to="/espace/quiz"><ArrowLeft size={16} aria-hidden="true" /> Quiz</Link>
         <div className="lq-host-title">
@@ -124,7 +161,12 @@ export function HostScreen({ token }: { token: string }) {
         <div className="lq-host-tools">
           {!live && !isEnded(view.status) && <Badge tone="amber">Connexion de secours</Badge>}
           {view.role === 'observer' && <Badge>Lecture seule</Badge>}
-          <button type="button" className="btn btn-outline btn-sm" onClick={toggleFull} aria-pressed={full}>
+          {view.status !== 'lobby' && (
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowPlayers(true)}>
+              <Users size={16} aria-hidden="true" /> {`Élèves (${players})`}
+            </button>
+          )}
+          <button type="button" className="btn btn-outline btn-sm" onClick={toggleFull} aria-pressed={full} aria-keyshortcuts="F">
             {full ? <Minimize size={16} aria-hidden="true" /> : <Expand size={16} aria-hidden="true" />} {full ? 'Quitter le plein écran' : 'Plein écran'}
           </button>
         </div>
@@ -141,12 +183,12 @@ export function HostScreen({ token }: { token: string }) {
             {url && <p className="lq-url">{url.replace(/^https?:\/\//, '')}</p>}
           </div>
           <div className="lq-players">
-            <h2><Users size={20} aria-hidden="true" /> {players} élève{players > 1 ? 's' : ''} sur {view.maxPlayers}</h2>
-            {view.players.filter((player) => !player.removed).length === 0
+            <h2><Users size={20} aria-hidden="true" /> <span className="lq-players-count">{players}</span> {`élève${players > 1 ? 's' : ''} sur ${view.maxPlayers}`}</h2>
+            {present.length === 0
               ? <p className="muted">En attente des élèves de {view.scope.kind === 'class' ? 'la classe' : 'l’école'}…</p>
               : (
-                <ul className="lq-chips">
-                  {view.players.filter((player) => !player.removed).map((player) => (
+                <ul className="lq-chips" aria-label="Élèves arrivés">
+                  {present.map((player) => (
                     <li key={player.playerId} className="lq-chip">
                       <span>{player.name}</span>
                       {control && (
@@ -172,44 +214,33 @@ export function HostScreen({ token }: { token: string }) {
       )}
 
       {state && (state.status === 'question' || state.status === 'reveal') && question && (
-        <section className="lq-stage" aria-labelledby="lq-question">
+        <section className={`lq-stage${state.reveal ? ' is-reveal' : ''}`} aria-labelledby="lq-question">
           <div className="lq-stage-top">
+            <span className="lq-stage-step">{`Question ${state.index + 1} / ${state.count}`}</span>
             {state.status === 'question'
-              ? <Countdown seconds={seconds} total={state.seconds} />
-              : <span className="lq-stage-label">Réponse</span>}
+              ? <Countdown seconds={seconds} total={state.seconds} wide />
+              : <span className="lq-stage-label"><Check size={18} strokeWidth={2.5} aria-hidden="true" /> Réponse</span>}
             <p className="lq-answered" aria-live="polite">{state.status === 'question' ? answered : state.reveal?.answered ?? 0} / {players} réponse{players > 1 ? 's' : ''}</p>
             {question.points === 'double' && <Badge tone="amber">Points doubles</Badge>}
           </div>
           <h2 id="lq-question" className="lq-prompt">{question.prompt}</h2>
-          <div className={`lq-tiles lq-tiles-${question.options.length}`}>
+          <div className={`lq-tiles lq-tiles-${question.options.length}`} role={state.reveal ? 'group' : undefined}
+            aria-label={state.reveal ? 'Répartition des réponses' : undefined}>
             {question.options.map((option, index) => (
               <AnswerTile key={option.id} option={option} index={index}
-                state={state.reveal ? (state.reveal.correctIds.includes(option.id) ? 'right' : 'wrong') : undefined}
-                count={state.reveal ? state.reveal.distribution[option.id] ?? 0 : undefined} />
+                state={state.reveal ? (state.reveal.correctIds.includes(option.id) ? 'right' : 'faded') : undefined}
+                count={state.reveal ? state.reveal.distribution[option.id] ?? 0 : undefined} answered={state.reveal?.answered ?? 0} />
             ))}
           </div>
-          {state.reveal && (
-            <div className="lq-bars" aria-label="Répartition des réponses">
-              {question.options.map((option, index) => {
-                const count = state.reveal?.distribution[option.id] ?? 0;
-                const total = Math.max(1, state.reveal?.answered ?? 0);
-                return (
-                  <div key={option.id} className={`lq-bar lq-bar-${index % 4}${state.reveal?.correctIds.includes(option.id) ? ' is-right' : ''}`}>
-                    <span className="lq-bar-fill" style={{ height: `${Math.round((count / total) * 100)}%` }} aria-hidden="true" />
-                    <span className="lq-bar-legend"><Shape index={index} size={16} /> {count}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {state.reveal?.explanation && <p className="lq-explanation">{state.reveal.explanation}</p>}
+          {state.reveal?.explanation && <p className="lq-explanation"><BookOpen size={20} aria-hidden="true" /> <span>{state.reveal.explanation}</span></p>}
           {control && (
             <div className="lq-actions">
               {state.status === 'question'
-                ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => act(() => nextLiveGame(token, gameId, true))}>
+                ? <button type="button" className="btn btn-outline" disabled={busy} aria-keyshortcuts="S" onClick={() => act(() => nextLiveGame(token, gameId, true))}>
                   <SkipForward size={16} aria-hidden="true" /> Passer</button>
-                : <button type="button" className="btn btn-primary btn-lg" disabled={busy} autoFocus onClick={() => act(() => nextLiveGame(token, gameId))}>
+                : <button type="button" className="btn btn-primary btn-lg" disabled={busy} autoFocus aria-keyshortcuts="ArrowRight N" onClick={() => act(() => nextLiveGame(token, gameId))}>
                   <Trophy size={18} aria-hidden="true" /> Afficher le classement</button>}
+              <ShortcutHint question={state.status === 'question'} />
             </div>
           )}
         </section>
@@ -217,29 +248,39 @@ export function HostScreen({ token }: { token: string }) {
 
       {state?.status === 'leaderboard' && (
         <section className="lq-stage" aria-labelledby="lq-board">
+          <div className="lq-stage-top"><span className="lq-stage-step">{`Après la question ${state.index + 1} / ${state.count}`}</span></div>
           <h2 id="lq-board" className="lq-prompt">Classement</h2>
-          <ol className="lq-board">
-            {state.top.map((row) => (
-              <li key={row.playerId}><span className="lq-board-rank">{rankText(row.rank)}</span><span className="lq-board-name">{row.name}</span>
-                <span className="lq-board-score">{pointsText(row.score)}</span></li>
-            ))}
+          <ol className="lq-board" aria-label="Classement">
+            {state.top.map((row) => {
+              const result = state.results?.[row.playerId];
+              return (
+                <li key={row.playerId}>
+                  <span className="lq-board-rank">{rankText(row.rank)}</span>
+                  <span className="lq-board-name">{row.name}
+                    {result && result[0] > 0 && <small>{`+${result[0].toLocaleString('fr-FR')} à cette question`}</small>}</span>
+                  <span className="lq-board-score"><StreakBadge streak={result?.[4] ?? 0} compact />{pointsText(row.score)}</span>
+                </li>
+              );
+            })}
           </ol>
           {control && (
             <div className="lq-actions">
-              <button type="button" className="btn btn-primary btn-lg" disabled={busy} autoFocus onClick={() => act(() => nextLiveGame(token, gameId))}>
+              <button type="button" className="btn btn-primary btn-lg" disabled={busy} autoFocus aria-keyshortcuts="ArrowRight N" onClick={() => act(() => nextLiveGame(token, gameId))}>
                 {last ? <><Trophy size={18} aria-hidden="true" /> Voir le podium</> : <><Play size={18} aria-hidden="true" /> Question suivante</>}
               </button>
+              <ShortcutHint question={false} />
             </div>
           )}
         </section>
       )}
 
       {view.status === 'finished' && state && (
-        <section className="lq-stage" aria-labelledby="lq-end">
+        <section className="lq-stage lq-final" aria-labelledby="lq-end">
           <h2 id="lq-end" className="lq-prompt">Podium</h2>
           <Podium top={state.top} />
+          {results && <ResultsSummary results={results} />}
           <div className="lq-actions">
-            <button type="button" className="btn btn-primary" onClick={showResults}>Voir les résultats</button>
+            <button type="button" className="btn btn-primary" onClick={async () => { if (results || await loadResults()) setShowResults(true); }}>Voir les résultats</button>
             <Link className="btn btn-outline" to="/espace/quiz">Retour aux quiz</Link>
           </div>
         </section>
@@ -250,48 +291,169 @@ export function HostScreen({ token }: { token: string }) {
           <Link className="btn btn-outline" to="/espace/quiz">Retour aux quiz</Link>
         </section>
       )}
-      {results && <ResultsDrawer results={results} onClose={() => setResults(null)} />}
+      {showResults && results && <ResultsDrawer results={results} onClose={() => setShowResults(false)} />}
+      {showPlayers && (
+        <Drawer title="Élèves de la partie" onClose={() => setShowPlayers(false)}
+          description={`${players} élève${players > 1 ? 's' : ''} dans la partie${control ? ' : un élève retiré ne peut plus répondre.' : '.'}`}>
+          <ul className="lq-roster">
+            {[...view.players].sort((a, b) => Number(a.removed) - Number(b.removed) || (a.rank ?? 999) - (b.rank ?? 999) || a.name.localeCompare(b.name, 'fr'))
+              .map((player) => (
+                <li key={player.playerId} className={player.removed ? 'is-removed' : ''}>
+                  <span className="lq-roster-rank">{player.removed ? '—' : rankText(player.rank)}</span>
+                  <span className="lq-roster-name">{player.name}<small>{player.removed ? 'Retiré' : pointsText(player.score)}</small></span>
+                  {control && !player.removed && !isEnded(view.status) && (
+                    <button type="button" className="btn btn-ghost btn-sm" disabled={busy} aria-label={`Retirer ${player.name}`}
+                      onClick={() => act(() => removeLivePlayer(token, gameId, player.playerId))}>
+                      <UserMinus size={16} aria-hidden="true" /> Retirer
+                    </button>
+                  )}
+                </li>
+              ))}
+          </ul>
+        </Drawer>
+      )}
     </div>
   );
 }
 
-/** Résultats d'une partie (animateur, professeurs du périmètre) : joueurs classés, réponses par question. */
+/** Raccourcis de l'animateur, rappelés sous les commandes (masqués sur un écran tactile). */
+function ShortcutHint({ question }: { question: boolean }) {
+  return (
+    <p className="lq-shortcuts" aria-hidden="true">
+      {question ? <><kbd>S</kbd> passer</> : <><kbd>→</kbd> suite</>} · <kbd>F</kbd> plein écran
+    </p>
+  );
+}
+
+/** Taux de réussite d'une question (bonnes réponses sur réponses reçues), null sans réponse. */
+const successOf = (question: LiveResultQuestion) => (question.answered ? (question.correct ?? 0) / question.answered : null);
+const percent = (ratio: number) => `${Math.round(ratio * 100)} %`;
+
+/** Bilan sous le podium : réussite moyenne, question la plus difficile. */
+function ResultsSummary({ results }: { results: LiveResults }) {
+  const rated = results.questions.map((question) => ({ question, success: successOf(question) }))
+    .filter((entry): entry is { question: LiveResultQuestion; success: number } => entry.success !== null);
+  if (!rated.length) return null;
+  const average = rated.reduce((sum, entry) => sum + entry.success, 0) / rated.length;
+  const hardest = [...rated].sort((a, b) => a.success - b.success || a.question.index - b.question.index)[0];
+  return (
+    <dl className="lq-summary">
+      <div><dt>Réussite moyenne</dt><dd>{percent(average)}</dd></div>
+      <div><dt>Joueurs</dt><dd>{results.players.filter((player) => !player.removed).length}</dd></div>
+      <div className="is-wide"><dt>{`Question la plus difficile (${percent(hardest.success)} de réussite)`}</dt><dd>{`${hardest.question.index + 1}. ${hardest.question.prompt}`}</dd></div>
+    </dl>
+  );
+}
+
+type Mark = 'right' | 'wrong' | 'none';
+
+/** Réponse de chaque élève à chaque question (null : résultats d'un serveur plus ancien, sans le détail). */
+function marksOf(results: LiveResults): Map<string, Mark[]> | null {
+  if (!results.questions.length || results.questions.some((question) => !question.answers)) return null;
+  const marks = new Map<string, Mark[]>();
+  const questions = [...results.questions].sort((a, b) => a.index - b.index);
+  for (const player of results.players) {
+    marks.set(player.playerId, questions.map((question) => {
+      const given = question.answers?.find((answer) => answer.playerId === player.playerId);
+      return given ? (given.correct ? 'right' : 'wrong') : 'none';
+    }));
+  }
+  return marks;
+}
+
+const longest = (marks: Mark[]) => marks.reduce((state, mark) => {
+  const streak = mark === 'right' ? state.streak + 1 : 0;
+  return { streak, best: Math.max(state.best, streak) };
+}, { streak: 0, best: 0 }).best;
+
+const markWords: Record<Mark, string> = { right: 'juste', wrong: 'faux', none: 'sans réponse' };
+
+/**
+ * Résultats d'une partie (animateur, professeurs du périmètre) : par élève (rang, points, bonnes réponses, meilleure série,
+ * réponse à chaque question) ou par question (les plus difficiles d'abord : réussite, bonne réponse, répartition).
+ */
 export function ResultsDrawer({ results, onClose }: { results: LiveResults; onClose: () => void }) {
+  const [tab, setTab] = useState<'players' | 'questions'>('players');
+  const marks = useMemo(() => marksOf(results), [results]);
+  const questions = useMemo(() => [...results.questions].sort((a, b) => {
+    const left = successOf(a) ?? 2;
+    const right = successOf(b) ?? 2;
+    return left - right || a.index - b.index;
+  }), [results.questions]);
   return (
     <Drawer title={`Résultats · ${results.title}`} wide onClose={onClose}
-      description={`${results.scope.kind === 'class' ? 'Classe' : 'École'} ${results.scope.name} · ${results.players.length} joueur${results.players.length > 1 ? 's' : ''}`}>
+      description={`${results.scope.kind === 'class' ? 'Classe' : 'École'} ${results.scope.name} · ${results.players.length} joueur${results.players.length > 1 ? 's' : ''} · ${results.questionCount} question${results.questionCount > 1 ? 's' : ''}`}>
       <div className="lq-results">
-        <h3>Joueurs</h3>
-        {results.players.length === 0 ? <p className="muted">Aucun joueur.</p> : (
-          <table className="lq-table">
-            <thead><tr><th scope="col">Rang</th><th scope="col">Élève</th><th scope="col">Points</th><th scope="col">Bonnes réponses</th></tr></thead>
-            <tbody>
-              {results.players.map((player) => (
-                <tr key={player.playerId}>
-                  <td>{player.removed ? 'Retiré' : rankText(player.rank)}</td><td>{player.name}</td>
-                  <td>{player.score.toLocaleString('fr-FR')}</td><td>{player.correct} / {results.questionCount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        <h3>Questions</h3>
-        <ol className="lq-result-questions">
-          {results.questions.map((question) => (
-            <li key={question.index}>
-              <strong>{question.prompt}</strong>
-              <span className="muted">{question.correct ?? 0} bonne{(question.correct ?? 0) > 1 ? 's' : ''} réponse{(question.correct ?? 0) > 1 ? 's' : ''} sur {question.answered ?? 0}</span>
-              <ul>
-                {question.options.map((option, index) => (
-                  <li key={option.id} className={question.correctIds.includes(option.id) ? 'is-right' : ''}>
-                    <Shape index={index} size={14} /> {option.label} · {question.distribution?.[option.id] ?? 0}
-                    {question.correctIds.includes(option.id) && <span className="sr-only"> (bonne réponse)</span>}
+        <Segmented label="Résultats" value={tab} onChange={setTab}
+          options={[{ value: 'players', label: 'Par élève' }, { value: 'questions', label: 'Par question' }]} />
+        {tab === 'players' ? (
+          results.players.length === 0 ? <p className="muted">Aucun joueur.</p> : (
+            <div className="lq-table-wrap">
+              <table className="lq-table">
+                <thead>
+                  <tr><th scope="col">Rang</th><th scope="col">Élève</th><th scope="col">Points</th><th scope="col">Bonnes réponses</th>
+                    {marks && <><th scope="col">Meilleure série</th><th scope="col">Questions</th></>}</tr>
+                </thead>
+                <tbody>
+                  {results.players.map((player) => {
+                    const row = marks?.get(player.playerId) ?? [];
+                    return (
+                      <tr key={player.playerId} className={player.removed ? 'is-removed' : ''}>
+                        <td>{player.removed ? 'Retiré' : rankText(player.rank)}</td><td>{player.name}</td>
+                        <td>{player.score.toLocaleString('fr-FR')}</td><td>{player.correct} / {results.questionCount}</td>
+                        {marks && (
+                          <>
+                            <td>{longest(row)}</td>
+                            <td>
+                              <span className="lq-marks" role="img"
+                                aria-label={row.map((mark, index) => `question ${index + 1} ${markWords[mark]}`).join(', ')}>
+                                {row.map((mark, index) => (
+                                  <span key={index} className={`lq-mark is-${mark}`} title={`Question ${index + 1} : ${markWords[mark]}`}>
+                                    {mark === 'right' ? <Check size={13} strokeWidth={2.75} /> : mark === 'wrong' ? <X size={13} strokeWidth={2.75} /> : <Minus size={13} strokeWidth={2.75} />}
+                                  </span>
+                                ))}
+                              </span>
+                            </td>
+                          </>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : (
+          <>
+            <p className="muted lq-results-note">Les questions les moins réussies d’abord.</p>
+            <ol className="lq-result-questions">
+              {questions.map((question) => {
+                const success = successOf(question);
+                return (
+                  <li key={question.index}>
+                    <div className="lq-result-head">
+                      <span className="lq-result-number">{question.index + 1}</span>
+                      <strong>{question.prompt}</strong>
+                      <span className="lq-result-rate">{success === null ? 'Aucune réponse' : `${percent(success)} de réussite`}</span>
+                    </div>
+                    <span className="lq-rate-track" aria-hidden="true"><span style={{ width: `${Math.round((success ?? 0) * 100)}%` }} /></span>
+                    <span className="muted">{`${question.correct ?? 0} bonne${(question.correct ?? 0) > 1 ? 's' : ''} réponse${(question.correct ?? 0) > 1 ? 's' : ''} sur ${question.answered ?? 0}`}</span>
+                    <ul>
+                      {question.options.map((option, index) => (
+                        <li key={option.id} className={question.correctIds.includes(option.id) ? 'is-right' : ''}>
+                          <TileLetter index={index} /> <span>{option.label}</span>
+                          <span className="lq-result-count">{question.distribution?.[option.id] ?? 0}</span>
+                          {question.correctIds.includes(option.id) && <><Check size={14} strokeWidth={2.5} aria-hidden="true" /><span className="sr-only"> (bonne réponse)</span></>}
+                        </li>
+                      ))}
+                    </ul>
+                    {question.explanation && <p className="lq-result-explanation">{question.explanation}</p>}
                   </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
+                );
+              })}
+            </ol>
+          </>
+        )}
       </div>
     </Drawer>
   );

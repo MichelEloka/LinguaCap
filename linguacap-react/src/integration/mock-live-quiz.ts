@@ -933,6 +933,18 @@ function seedPastGame() {
     answers: new Map(), createdAt: yesterday - 120_000, startedAt: yesterday, finishedAt: yesterday + 300_000, expiresAt: yesterday + GAME_MS,
     clientId: null, auto: false, state: undefined as unknown as LiveState, timers: [],
   };
+  // Réponses de chacun (EVO-147 : tableau élève par question des résultats), cohérentes avec les totaux ci-dessus.
+  const plan: [string, number[]][] = [[IDS.suivi, [950, 1050, 1150, 1160]], [IDS.yanis, [900, 0, 880, 1090]], [fixedId(0xfa00), [0, 700, 760, 0]]];
+  game.questions.forEach((question, index) => {
+    const given = new Map<string, AnswerRec>();
+    for (const [playerId, points] of plan) {
+      const correct = points[index] > 0;
+      const optionId = correct ? question.correctIds[0] : question.options.find((option) => !question.correctIds.includes(option.id))?.id ?? 'b';
+      given.set(playerId, { optionId, answeredAt: yesterday + index * 30_000 + 3000, elapsed: 2100 + index * 700 + (points[index] % 7) * 400,
+        correct, points: points[index], clientId: null });
+    }
+    game.answers.set(index, given);
+  });
   game.state = buildState(game);
   games.set(game.id, game);
 }

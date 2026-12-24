@@ -6,10 +6,14 @@
  *
  * `?partie=` : lien d'une invitation (avis, notification) ; le quiz est mis en avant. `?classements=` : classements
  * ouverts (fin de partie).
+ *
+ * EVO-147 : sans salle ouverte, le prochain quiz est en tête avec le temps qui reste avant lui (et avant l'ouverture de
+ * la salle) ; salle ouverte : temps avant le début ; classements lisibles d'un coup d'œil (rang, joueur, bonnes réponses,
+ * points ; votre rang au-dessus de chaque tableau).
  */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarClock, Clock, ListOrdered, Play, RotateCcw, Users } from 'lucide-react';
+import { CalendarClock, Clock, DoorOpen, ListOrdered, Play, RotateCcw, Users } from 'lucide-react';
 import { Badge, PageHeading, type BadgeTone } from '../../components/ui';
 import { Callout, Card, Drawer, SkeletonCard } from '../../design/kit';
 import { LogoMark } from '../../components/Logo';
@@ -19,6 +23,7 @@ import {
   scheduleDays, scheduleHour, type LevelGame, type LevelQuizStatus, type LevelRankings, type Ranking,
 } from '../../integration/live-linguaklar';
 import { errorText } from '../exchanges/common';
+import { rankText } from './live-ui';
 import '../games/games.css';
 import './live-quiz.css';
 
@@ -107,7 +112,8 @@ export function LinguaKlarQuizPage({ token }: { token: string }) {
           <section className="gm-section" aria-labelledby="lk-now">
             <h2 id="lk-now">Maintenant</h2>
             {now.length === 0 ? (
-              <p className="gm-muted">Aucune salle ouverte pour l’instant. Elle ouvre 15 minutes avant chaque quiz : vous recevrez une invitation.</p>
+              <NextQuiz game={upcoming.find((game) => game.status === 'scheduled') ?? null} startsAt={overview.nextSlotAt}
+                opensAt={overview.nextOpensAt} questionCount={overview.schedule.questionCount} levelCode={overview.levelCode} />
             ) : (
               <div className="lq-lk-grid">
                 {now.map((game) => <LiveCard key={game.id} game={game} busy={busy === game.id} highlighted={game.id === highlighted}
@@ -165,7 +171,65 @@ export function LinguaKlarQuizPage({ token }: { token: string }) {
   );
 }
 
+/** Durée avant un instant, en mots : « dans 2 jours et 3 h », « dans 1 h 20 min », « dans 12 min », « dans 45 s ». */
+export function untilText(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const days = Math.floor(total / 86_400);
+  const hours = Math.floor((total % 86_400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  if (days >= 1) {
+    const dayText = days > 1 ? `${days} jours` : '1 jour';
+    return hours ? `dans ${dayText} et ${hours} h` : `dans ${dayText}`;
+  }
+  if (hours >= 1) return minutes ? `dans ${hours} h ${String(minutes).padStart(2, '0')} min` : `dans ${hours} h`;
+  if (minutes >= 1) return `dans ${minutes} min`;
+  return `dans ${total} s`;
+}
+
+/** Relit l'heure : chaque seconde à moins de 2 minutes de l'instant, sinon toutes les 30 secondes. */
+function useClock(at: string | null) {
+  const [, setTick] = useState(0);
+  const left = at ? Date.parse(at) - Date.now() : null;
+  const step = left !== null && left < 120_000 ? 1000 : 30_000;
+  useEffect(() => {
+    if (!at) return undefined;
+    const timer = window.setInterval(() => setTick((tick) => tick + 1), step);
+    return () => window.clearInterval(timer);
+  }, [at, step]);
+  return left;
+}
+
+/** Sans salle ouverte : le prochain quiz du niveau, le temps qui reste et l'ouverture de la salle (15 minutes avant). */
+function NextQuiz({ game, startsAt, opensAt, questionCount, levelCode }: {
+  game: LevelGame | null; startsAt: string | null; opensAt: string | null; questionCount: number; levelCode: string;
+}) {
+  const start = game?.startsAt ?? startsAt;
+  const open = game?.opensAt ?? opensAt;
+  const left = useClock(start);
+  const toOpen = open ? Date.parse(open) - Date.now() : null;
+  if (!start || left === null) {
+    return <p className="gm-muted">Aucune salle ouverte pour l’instant. Elle ouvre 15 minutes avant chaque quiz : vous recevrez une invitation.</p>;
+  }
+  return (
+    <article className="lq-lk-next" aria-labelledby="lk-next-title">
+      <span className="lq-lk-mark"><LogoMark size={44} /></span>
+      <div className="lq-lk-next-main">
+        <p className="lq-eyebrow">Prochain quiz</p>
+        <h3 id="lk-next-title">{game?.title ?? `Quiz LinguaKlar · ${levelCode}`}</h3>
+        <p className="muted">{`${capitalize(parisWhen(start))} · ${game?.questionCount ?? questionCount} questions`}</p>
+      </div>
+      <div className="lq-lk-next-when" role="timer" aria-live="off">
+        <strong>{capitalize(untilText(left))}</strong>
+        {open && toOpen !== null && <span><DoorOpen size={14} aria-hidden="true" />
+          {toOpen > 0 ? `Salle ouverte à ${parisHour(open)}` : 'Salle bientôt ouverte'}</span>}
+      </div>
+      <p className="lq-lk-next-note">La salle ouvre 15 minutes avant : vous recevrez une invitation.</p>
+    </article>
+  );
+}
+
 function LiveCard({ game, busy, highlighted, onJoin }: { game: LevelGame; busy: boolean; highlighted: boolean; onJoin: () => void }) {
+  const left = useClock(game.status === 'open' ? game.startsAt : null);
   return (
     <article className={`lq-lk-live${highlighted ? ' is-highlighted' : ''}`} aria-labelledby={`lk-${game.id}`}>
       <header>
@@ -177,7 +241,8 @@ function LiveCard({ game, busy, highlighted, onJoin }: { game: LevelGame; busy: 
         <Badge tone={levelStatusTones[game.status]}>{levelStatusLabels[game.status]}</Badge>
       </header>
       <ul className="gm-card-stats">
-        <li><Clock size={13} aria-hidden="true" /> {game.status === 'open' ? `Début à ${parisHour(game.startsAt)}` : `Commencé à ${parisHour(game.startsAt)}`}</li>
+        <li><Clock size={13} aria-hidden="true" /> {game.status === 'open'
+          ? `Début à ${parisHour(game.startsAt)}${left !== null && left > 0 ? ` (${untilText(left)})` : ''}` : `Commencé à ${parisHour(game.startsAt)}`}</li>
         <li><Users size={13} aria-hidden="true" /> {`${game.players} joueur${game.players > 1 ? 's' : ''}`}</li>
       </ul>
       {game.canJoin ? (
@@ -216,14 +281,16 @@ function RankingTable({ title, empty, ranking }: { title: string; empty: string;
   return (
     <section className="lq-lk-board" aria-label={`Classement : ${title}`}>
       <h3>{title} <small className="muted">{`· ${ranking.players} joueur${ranking.players > 1 ? 's' : ''}`}</small></h3>
+      {ranking.me && <p className="lq-lk-mine">{`Votre rang : ${rankText(ranking.me.rank)} sur ${ranking.players}`}</p>}
       {ranking.players === 0 ? <p className="gm-muted">{empty}</p> : (
         <table className="lq-lk-table">
-          <thead><tr><th scope="col">Rang</th><th scope="col">Joueur</th><th scope="col">Points</th></tr></thead>
+          <thead><tr><th scope="col">Rang</th><th scope="col">Joueur</th><th scope="col">Bonnes réponses</th><th scope="col">Points</th></tr></thead>
           <tbody>
             {[...ranking.top, ...(meOutside ? [meOutside] : [])].map((row, index) => (
-              <tr key={`${row.rank}-${row.name}-${index}`} className={row.me ? 'is-me' : ''}>
-                <td>{row.rank === 1 ? '1er' : `${row.rank}e`}</td>
+              <tr key={`${row.rank}-${row.name}-${index}`} className={`${row.me ? 'is-me' : ''}${meOutside === row ? ' is-apart' : ''}`}>
+                <td className="lq-lk-rank">{rankText(row.rank)}</td>
                 <td>{row.name}{row.me ? ' (vous)' : ''}</td>
+                <td>{row.correct}</td>
                 <td>{row.score.toLocaleString('fr-FR')}</td>
               </tr>
             ))}

@@ -13,7 +13,7 @@
  */
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Check, Flame, Hourglass, Minus, RotateCcw, Swords, UserRound, UsersRound, X, Zap } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Hourglass, Minus, RotateCcw, Swords, UserRound, UsersRound, X, Zap } from 'lucide-react';
 import { RadioCards } from '../../design/kit-form';
 // Styles du kit (develop les charge depuis styles.css : import en double sans effet après la fusion).
 import '../../design/kit-form.css';
@@ -21,7 +21,7 @@ import type { LiveRow, LiveStateLive } from '../../integration/live-quiz';
 import {
   livePlayPath, QUIZ_LENGTHS, quizLength, quizLengthLabels, readMatch, type LiveMatch, type QuizLength,
 } from '../../integration/live-linguaklar';
-import { rankText } from './live-ui';
+import { StreakBadge, rankText } from './live-ui';
 
 /** Durée d'une réponse, au dixième de seconde : « 2,4 s ». */
 export const msText = (ms: number) =>
@@ -84,7 +84,7 @@ export function RevealPulse({ live, meId }: { live?: LiveStateLive; meId: string
               <span className="lq-pulse-name">{row.playerId === meId ? 'Vous' : row.name}</span>
               <span className="lq-pulse-what">{row.answered ? `${row.correct ? 'juste' : 'faux'} en ${msText(row.ms ?? 0)}` : 'pas de réponse'}</span>
               {row.points > 0 && <span className="lq-pulse-points">{`+${row.points.toLocaleString('fr-FR')}`}</span>}
-              {row.streak >= 2 && <span className="lq-streak"><Flame size={14} aria-hidden="true" />{`série de ${row.streak}`}</span>}
+              <StreakBadge streak={row.streak} />
             </li>
           ))}
         </ul>
@@ -94,9 +94,9 @@ export function RevealPulse({ live, meId }: { live?: LiveStateLive; meId: string
 }
 
 /**
- * Classement qui bouge : chaque ligne glisse depuis sa place d'avant la question (`previousRank`, ex aequo départagés
- * par le nom, comme le serveur) ; flèche et texte disent de combien de places elle monte ou recule. À la fin, les
- * bonnes réponses de chacun sur le nombre de questions.
+ * Classement qui bouge : chaque ligne glisse depuis sa place d'avant la question (`previousRank` ; à score égal, le plus de
+ * bonnes réponses devant, comme le serveur, puis le nom) ; flèche et texte disent de combien de places elle monte ou
+ * recule. À la fin, les bonnes réponses de chacun sur le nombre de questions.
  */
 export function MovingBoard({ rows, meId, count, final = false }: { rows: LiveRow[]; meId: string; count: number; final?: boolean }) {
   const before = [...rows].sort((a, b) => (a.previousRank || 99) - (b.previousRank || 99) || a.name.localeCompare(b.name, 'fr'));
@@ -118,7 +118,7 @@ export function MovingBoard({ rows, meId, count, final = false }: { rows: LiveRo
             <span className="lq-board-score">
               {!final && moved > 0 && <span className="lq-move is-up"><ArrowUp size={14} aria-hidden="true" /><span className="sr-only">{`monte de ${placesText(moved)}`}</span></span>}
               {!final && moved < 0 && <span className="lq-move is-down"><ArrowDown size={14} aria-hidden="true" /><span className="sr-only">{`recule de ${placesText(-moved)}`}</span></span>}
-              {!final && row.streak >= 2 && <span className="lq-streak" title={`Série de ${row.streak} bonnes réponses`}><Flame size={14} aria-hidden="true" />{row.streak}</span>}
+              {!final && <StreakBadge streak={row.streak} compact />}
               {row.score.toLocaleString('fr-FR')}
             </span>
           </li>
