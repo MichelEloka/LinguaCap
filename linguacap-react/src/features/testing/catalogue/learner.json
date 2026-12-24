@@ -1588,9 +1588,22 @@
       "where": "/espace/jeux/relier",
       "steps": [
         "Dans « Jeux », ouvrir « Relier les mots », puis cliquer « Jouer seul » et « Relier les mots ».",
-        "Toucher un mot allemand puis une mauvaise traduction, puis former toutes les bonnes paires jusqu’au bilan."
+        "Toucher un mot allemand, puis une mauvaise traduction ; toucher de nouveau un mot choisi pour l’annuler.",
+        "Former toutes les bonnes paires de la manche, puis celles de la manche suivante, jusqu’à la fin de partie."
       ],
-      "expected": "Toutes les cartes sont visibles ; une mauvaise paire tremble en rouge puis se libère, une bonne paire se grise avec une coche. Cinq paires par manche, puis la manche suivante ; le bilan compte chaque paire comme une révision des cartes du jour, et les mots confondus reviennent bientôt."
+      "expected": "Deux colonnes nettes, l’allemand à gauche (article et liseré de couleur du genre), les traductions à droite, de grandes fiches ; en haut, points, erreurs, temps et « Manche 1 sur 2 ». Le mot choisi est entouré et « Choisissez sa traduction. » s’affiche. Une mauvaise paire : trait rouge en pointillés entre les deux fiches, une croix sur chacune et « der Hund ≠ courir », puis les fiches se libèrent. Une bonne paire : trait plein, même numéro sur les deux fiches et une coche, « +10 » ; les paires restent lisibles sans les couleurs. Cinq paires par manche, « Manche 1 sans faute » (ou « 4 sur 5 du premier coup ») puis la suivante."
+    },
+    {
+      "id": "learner.cartes.jeu-paires-clavier",
+      "area": "cartes",
+      "title": "Relier les mots : clavier, lecteur d’écran et téléphone",
+      "where": "/espace/jeux/relier",
+      "steps": [
+        "Au clavier : Tab jusqu’au premier mot allemand, flèches haut et bas pour changer de mot, Entrée pour le choisir, puis flèches pour choisir une traduction et Entrée ; essayer Échap après un choix et la flèche gauche ou droite pour changer de colonne.",
+        "Rejouer avec un lecteur d’écran (NVDA, VoiceOver ou TalkBack) et l’option « Réduire les animations » du système.",
+        "Sur un téléphone (390 px de large), jouer une manche entière."
+      ],
+      "expected": "Le contour de la fiche qui a le focus est bien visible ; après le choix d’un mot, le focus passe dans l’autre colonne ; Échap annule le choix (« Choix annulé. »). Le lecteur d’écran dit « der Hund : choisissez sa traduction. », « Bonne paire : der Hund, le chien. Encore 4 à relier. », « Pas ensemble : … Réessayez. » et le bilan de chaque manche ; une fiche reliée se lit « relié à « le chien » ». Sur téléphone, les deux colonnes tiennent côte à côte sans débordement et la barre du bas de l’espace s’efface pendant la partie ; rien ne tremble ni ne glisse avec « Réduire les animations »."
     },
     {
       "id": "learner.cartes.jeu-ecrire",
@@ -1620,10 +1633,37 @@
       "title": "Jeu « Contre-la-montre »",
       "where": "/espace/jeux/contre-la-montre",
       "steps": [
-        "Dans « Jeux », ouvrir « Contre-la-montre », puis cliquer « Jouer seul », « Lancer le chrono » et « Partir ».",
-        "Répondre Vrai ou Faux (ou flèches ←/→) jusqu’à la fin des 60 secondes."
+        "Dans « Jeux », ouvrir « Contre-la-montre », puis cliquer « Jouer seul » et « Lancer le chrono ».",
+        "Répondre Vrai ou Faux (au doigt, ou flèches ←/→, F/V, 1/2) ; se tromper exprès sur une carte, puis continuer.",
+        "Laisser passer les dix dernières secondes jusqu’à la fin des 60 secondes."
       ],
-      "expected": "Le chrono décompte, le score s’affiche, une série de bonnes réponses est saluée ; une erreur montre la bonne traduction. À la fin : « N bonnes réponses sur M en 60 secondes » et le bilan des révisions."
+      "expected": "La partie part tout de suite, sans second écran. Le mot allemand (article en couleur) et la traduction s’affichent en grand, Faux et Vrai restent en bas, sous le pouce ; en haut, points, justes, erreurs, la série en cours et le temps en chiffres avec une barre qui se vide. Après chaque réponse, un verdict bref (coche ou croix, le mot et sa bonne traduction, « +10 » ou « −5 ») sans arrêter le jeu. La carte manquée revient trois cartes plus loin avec « Deuxième chance · +5 » ; retrouvée, elle rend les 5 points. Les dix dernières secondes, le temps et la barre passent au rouge, sans clignoter. Une traduction fausse n’est jamais une bonne traduction d’un autre mot de même sens."
+    },
+    {
+      "id": "learner.cartes.jeux-fin",
+      "area": "cartes",
+      "title": "Relier les mots et Contre-la-montre : fin de partie et liste des mots",
+      "where": "/espace/jeux/relier",
+      "steps": [
+        "Finir une partie de Relier les mots avec une erreur, puis une partie de Contre-la-montre avec une erreur, en jouant « Avec vos cartes du jour ».",
+        "Dans la liste des mots, toucher « Écouter » sur un mot, puis « Afficher » les mots justes s’ils sont repliés.",
+        "Cliquer « Rejouer », puis, sur une autre fin de partie, « Défier un camarade »."
+      ],
+      "expected": "La fin donne le score (« 90 / 100 points »), « 9 sur 10 réussis », le record et le rang, « Meilleure série : 9 d’affilée », et le nombre de cartes révisées. « Les mots de la partie » : d’abord « À revoir » (article en couleur, pluriel, traduction, « Relié d’abord à » ou « Vous avez dit Vrai à » avec la traduction barrée, « Retrouvé ensuite : +5 »), puis « Justes du premier coup », repliés au-delà de huit. « Écouter » lit le son du cours, ou la voix allemande de l’appareil. « Rejouer » relance une partie avec les cartes suivantes (« Revenir au jeu » quand il n’en reste plus) ; « Défier un camarade » ouvre le défi. Les réponses comptent comme des révisions dans « Mes cartes » : une seule par réponse, un mot relié à la mauvaise traduction revient bientôt.",
+      "condition": "Élève qui a des cartes à revoir"
+    },
+    {
+      "id": "learner.cartes.jeux-partout",
+      "area": "cartes",
+      "title": "Relier les mots et Contre-la-montre : tout le niveau, défi du jour, en direct et corrections",
+      "where": "/espace/jeux",
+      "steps": [
+        "Jouer « Relier les mots · tout le niveau » et « Contre-la-montre · tout le niveau ».",
+        "Jouer le défi LinguaKlar du jour quand il porte sur l’un des deux jeux.",
+        "Lancer une partie rapide en direct de chacun des deux jeux et la finir ; ouvrir ensuite la correction d’une partie jouée depuis l’historique ou un défi.",
+        "Refaire un tour avec l’interface en anglais (« Mon profil › Préférences », « English »)."
+      ],
+      "expected": "Même plateau partout ; sur tout le niveau, au défi du jour et en direct, le chrono est celui de la partie et aucune carte ne revient. La même liste « Les mots de la partie » suit le score du défi du jour, le classement final en direct et la correction d’une partie jouée. En direct, aucune révision n’est envoyée par l’appareil : seuls les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui comptent une fois. En anglais, les traductions, consignes, verdicts et la liste sont en anglais ; les mots allemands restent en allemand."
     },
     {
       "id": "learner.cartes.mots-en-anglais",
