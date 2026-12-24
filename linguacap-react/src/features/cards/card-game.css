@@ -50,11 +50,6 @@
 @media (hover: none) and (pointer: coarse) {
   .cg-keys, .cg-speed-choice kbd { display: none; }
 }
-/* Téléphones et tablettes tactiles : la partie prend l'écran, la barre d'onglets du bas s'efface (elle revient à la fin). */
-@media (max-width: 760px), (hover: none) and (pointer: coarse) {
-  .ws:has(:is(.cg-match, .cg-speed, .cg-type, .cg-listen).is-playing) .ws-tabbar { display: none; }
-  .ws:has(:is(.cg-match, .cg-speed, .cg-type, .cg-listen).is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
-}
 @media (max-width: 480px) {
   .cg-stats { gap: var(--s-1) var(--s-4); }
   .cg-stat strong { font-size: 1.3rem; }

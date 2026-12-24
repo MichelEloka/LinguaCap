@@ -160,8 +160,6 @@
 }
 @media (max-width: 760px) {
   .gm-sen-keys { display: none; }
-  .ws:has(.gm-sen.is-playing) .ws-tabbar { display: none; }
-  .ws:has(.gm-sen.is-playing) .ws-content { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
   .gm-sen-actions { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0 calc(-1 * var(--s-4)) calc(-1 * var(--s-4)); padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line); border-radius: 0 0 var(--r-lg) var(--r-lg); background: var(--surface); }

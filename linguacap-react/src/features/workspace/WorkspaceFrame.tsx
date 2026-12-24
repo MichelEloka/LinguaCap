@@ -7,6 +7,7 @@ import { Avatar, Skeleton } from '../../design/kit';
 import { ThemePicker } from '../../design/ThemePicker';
 import { Logo, LogoMark } from '../../components/Logo';
 import { useWorkspaceBadges } from './badges';
+import { useCurrentFocus } from '../exchanges/focus';
 import { InstallBanner, InstallDrawer } from '../install/InstallGuide';
 import { useInstall } from '../install/install';
 import './workspace.css';
@@ -67,7 +68,8 @@ const sectionViews = [/^\/espace\/exercices\/[^/]+$/, /^\/espace\/eleves\/demand
  *
  * Téléphones (feuille workspace.css, ≤ 760 px) : interface d'application. Barre du haut à grand titre (le nom de l'écran
  * n'y paraît qu'une fois le titre de la page passé), bouton de retour sur les écrans de détail, écrans de travail en plein
- * écran (`focusScreens`), « Plus » et le menu du compte en feuilles qui montent du bas.
+ * écran (`focusScreens`), « Plus » et le menu du compte en feuilles qui montent du bas. Pendant une partie ou un quiz
+ * (écran concentré « partie » ou « quiz », `useFocusMode`), la barre du bas s'efface (`.is-game`) et revient à la fin.
  */
 export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref, onReportProblem, reportsHref, onGiveFeedback, feedbackHref, schoolLogo }: {
   links: WorkspaceLink[];
@@ -118,6 +120,9 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   const inMore = !!active && !tabLinks.includes(active);
   // Téléphones : plein écran pour les écrans de travail ; bouton de retour hors des pages principales des sections.
   const focus = isFocusScreen(pathname);
+  // EVO-147 : partie ou quiz en cours (useFocusMode « partie » ou « quiz ») : la barre du bas s'efface, pour tous les jeux.
+  const screen = useCurrentFocus();
+  const inGame = screen === 'partie' || screen === 'quiz';
   const detail = focus || !active || (pathname !== active.path && !sectionViews.some((pattern) => pattern.test(pathname)));
   // Écrans hors de la navigation (séance, évaluation, diagnostic) : le fil d'Ariane les nomme quand même.
   const screen = active?.label ?? otherScreens.find(([pattern]) => pattern.test(pathname))?.[1];
@@ -201,7 +206,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   );
 
   return (
-    <div className={`ws${collapsed ? ' is-collapsed' : ''}${detail ? ' is-detail' : ''}${focus ? ' is-focus' : ''}${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
+    <div className={`ws${collapsed ? ' is-collapsed' : ''}${detail ? ' is-detail' : ''}${focus ? ' is-focus' : ''}${inGame ? ' is-game' : ''}${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
       {moreOpen && <button className="ws-scrim" type="button" onClick={() => { setMoreAt(null); moreButton.current?.focus(); }} aria-label="Fermer le panneau de navigation" />}
       <aside ref={navigation} className={`ws-sidebar${moreOpen ? ' is-open' : ''}${links.some((link) => link.group) ? ' has-groups' : ''}`} id="workspace-navigation">
         <div className="ws-brand-row">
