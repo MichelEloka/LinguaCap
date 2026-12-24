@@ -65,9 +65,6 @@
 .gm-art-choice kbd { position: absolute; top: .45rem; right: .55rem; padding: 0 .35rem; border-radius: var(--r-sm); color: var(--on-ink);
   background: color-mix(in srgb, var(--on-ink) 22%, transparent); font-family: var(--font-body); font-size: .72rem; font-weight: 600; line-height: 1.5; }
 
-/* Dix dernières secondes : la barre du temps passe au rouge (le chrono du cadre aussi). */
-.gm-shell:has(.gm-art.is-low) .gm-track span { background: var(--danger); }
-
 /* Téléphones et tablettes tactiles : place prise par la barre du bas ; pas de touches à afficher. */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
   .gm-art { height: clamp(22rem, calc(100dvh - 21rem), 37rem); }

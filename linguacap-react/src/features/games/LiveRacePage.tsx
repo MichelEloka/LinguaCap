@@ -219,7 +219,7 @@ function Race({ token, matchId }: { token: string; matchId: string }) {
         )}
       </header>
       {playing && timedGame(game) && (
-        <div className="gm-track" aria-hidden="true"><span style={{ width: `${(left / (race.raceSeconds * 1000)) * 100}%` }} /></div>
+        <div className={`gm-track${left <= 10_000 ? ' is-low' : ''}`} aria-hidden="true"><span style={{ width: `${(left / (race.raceSeconds * 1000)) * 100}%` }} /></div>
       )}
       <div className={`lr-layout${playing || countdown ? ' is-playing' : ''}`} style={{ '--lr-runners': String(race.runners.length) } as CSSProperties}>
         <div className="lr-main">

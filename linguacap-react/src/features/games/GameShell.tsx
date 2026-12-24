@@ -62,6 +62,8 @@ export function GameShell({ round, title, eyebrow = 'Jeux', score, progress, run
   const shownMs = limit ? Math.max(0, limit - elapsed) : elapsed;
   const seconds = Math.ceil(shownMs / 1000);
   const clock = limit ? `${seconds} s` : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  // EVO-147 : dix dernières secondes d'un jeu chronométré, le chrono et la barre du temps passent au rouge (tous les jeux).
+  const low = Boolean(limit) && seconds <= 10 && running;
   return (
     <section className="gm-shell" aria-label={`Jeu : ${title ?? gameLabels[round.game].label}`}>
       <header className="gm-shell-head">
@@ -70,7 +72,7 @@ export function GameShell({ round, title, eyebrow = 'Jeux', score, progress, run
           <h1>{title ?? gameLabels[round.game].label}</h1>
         </div>
         <div className="gm-meters">
-          <span className={`gm-meter${limit && seconds <= 10 && running ? ' is-low' : ''}`} role="timer"
+          <span className={`gm-meter${low ? ' is-low' : ''}`} role="timer"
             aria-label={limit ? `${seconds} secondes restantes` : `Temps écoulé : ${clock}`}>
             <Timer size={16} aria-hidden="true" /> {clock}
           </span>
@@ -79,7 +81,7 @@ export function GameShell({ round, title, eyebrow = 'Jeux', score, progress, run
         </div>
       </header>
       {limit ? (
-        <div className="gm-track" aria-hidden="true"><span style={{ width: `${(shownMs / limit) * 100}%` }} /></div>
+        <div className={`gm-track${low ? ' is-low' : ''}`} aria-hidden="true"><span style={{ width: `${(shownMs / limit) * 100}%` }} /></div>
       ) : progress ? (
         <div className="gm-track" role="progressbar" aria-label="Avancement" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
           <span style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />

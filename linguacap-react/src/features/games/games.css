@@ -52,6 +52,8 @@
 .gm-meter.is-low { border-color: var(--danger); color: var(--danger); }
 .gm-track { height: 6px; border-radius: var(--r-full); background: var(--surface-2); overflow: hidden; }
 .gm-track span { display: block; height: 100%; background: var(--brand); transition: width 120ms linear; }
+/* Dix dernières secondes d'un jeu chronométré (GameShell, course en direct) : la barre passe au rouge, comme le chrono. */
+.gm-track.is-low span { background: var(--danger); }
 .gm-stage { display: grid; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
 .gm-hint { margin: 0; color: var(--muted); font-size: var(--text-sm); text-align: center; }
 .gm-ready { display: grid; justify-items: center; gap: var(--s-3); text-align: center; }
