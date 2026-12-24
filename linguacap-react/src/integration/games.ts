@@ -179,7 +179,18 @@ export interface SentenceCheck {
   cells?: CellCheck[] | null;
   /** EVO-160 : mot écrit dans un jeu de lettres, corrigé (`solution` : le plus long possible, le mot attendu). */
   word?: LetterProposal | null;
+  /**
+   * EVO-147, Phrase en désordre : place juste ou non de chaque mot d'un essai manqué (`explanation` : la règle d'ordre
+   * des mots quand la phrase se ferme, si elle est sûre) ; `hint` : l'indice « mot suivant » demandé (`position` : mots
+   * justes du début ; `tokenId` : le morceau qui va juste après, null si la phrase est déjà juste) ; `points` : points de
+   * la phrase quand elle se ferme (20, 15, 10, 5 ou 0, ceux du score de la fin).
+   */
+  placed?: boolean[] | null; hint?: SentenceHint | null; points?: number | null;
 }
+/** EVO-147 : indice de Phrase en désordre, un par phrase, 5 points de moins sur la phrase réussie. */
+export interface SentenceHint { position: number; tokenId: string | null }
+/** EVO-147 : coût de l'indice « mot suivant » (points retirés à la phrase réussie). */
+export const SENTENCE_HINT_COST = 5;
 /** Mot signalé « ce mot existe » d'une partie (EVO-160), en attente de l'équipe. */
 export interface WordReport { id: string; itemId: string; word: string; status: 'pending' | 'accepted' | 'refused'; createdAt: string | null }
 /** Mots signalés d'une partie et signalements encore possibles aujourd'hui (10 par jour). */
@@ -315,6 +326,9 @@ export const abandonRound = (token: string, roundId: string) =>
   requestApi<void>(`/learning/games/rounds/${encodeURIComponent(roundId)}/abandon`, token, { method: 'POST', body: {} });
 export const checkSentence = (token: string, roundId: string, itemId: string, order: string[]) =>
   requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, order } });
+/** EVO-147 : indice « mot suivant » d'une phrase, d'après les mots déjà placés (`order`) ; un par phrase (409 ensuite). */
+export const sentenceHint = (token: string, roundId: string, itemId: string, order: string[]) =>
+  requestApi<SentenceCheck>(`/learning/games/rounds/${encodeURIComponent(roundId)}/answers`, token, { method: 'POST', body: { itemId, order, hint: true } });
 /**
  * Réponse à une question du quiz d'un défi (EVO-161) ou case choisie d'un jeu de classement (EVO-158) ; `choice` null :
  * temps écoulé. Une seule réponse par élément.

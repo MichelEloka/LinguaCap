@@ -269,7 +269,10 @@ public class GameResource {
     }
 
     /**
-     * Phrase en désordre : vérifie une phrase (2 essais) ; solution donnée après le second essai manqué. Quiz d'un défi
+     * Phrase en désordre : vérifie une phrase (2 essais) ; solution donnée après le second essai manqué. EVO-147 : place
+     * juste ou non de chaque mot d'un essai manqué (placed), règle d'ordre des mots à la fermeture de la phrase
+     * (explanation) ; hint : true et les mots déjà placés (order) donnent l'indice « mot suivant » (un par phrase, 5 points
+     * de moins sur la phrase réussie ; 409 s'il est déjà pris). Quiz d'un défi
      * et jeux de classement (EVO-158) : une réponse par élément (choice), corrigée tout de suite.
      */
     @POST
@@ -304,11 +307,34 @@ public class GameResource {
             boolean solved = false;
             for (JsonNode attempt : list) solved |= attempt.path("correct").asBoolean(false);
             if (solved || list.size() >= GameRules.SENTENCE_ATTEMPTS) throw HttpError.conflict("Cette phrase est déjà corrigée.");
+            long atMs = Duration.between(round.startedAt().toInstant(), now).toMillis();
+            if (Boolean.TRUE.equals(request.hint())) {
+                // EVO-147 : indice « mot suivant », un par phrase (5 points de moins sur la phrase réussie), gardé à part
+                // des essais ; une phrase déjà juste ne coûte rien.
+                ObjectNode hints = answers.has("hints") && answers.get("hints").isObject()
+                        ? (ObjectNode) answers.get("hints") : answers.putObject("hints");
+                if (hints.has(item.id())) throw HttpError.conflict("L’indice de cette phrase est déjà pris.");
+                GameRules.SentenceHint hint = GameRules.sentenceHint(item, request.order());
+                if (hint.tokenId() != null) {
+                    hints.putObject(item.id()).put("atMs", atMs).put("position", hint.position());
+                    GameStore.saveAnswers(connection, roundId, answers);
+                }
+                return new Object[] {new SentenceCheck(false, GameRules.SENTENCE_ATTEMPTS - list.size(), null, null, null,
+                        null, null, null, null, hint)};
+            }
             boolean correct = GameRules.sentenceCorrect(item, request.order());
-            list.addObject().put("correct", correct).put("atMs", Duration.between(round.startedAt().toInstant(), now).toMillis());
+            ObjectNode attempt = list.addObject().put("correct", correct).put("atMs", atMs);
+            // EVO-147 : ordre proposé gardé (phrase de l'élève dans la correction de la fin).
+            if (!correct) request.order().forEach(attempt.putArray("order")::add);
             GameStore.saveAnswers(connection, roundId, answers);
             int left = correct ? 0 : GameRules.SENTENCE_ATTEMPTS - list.size();
-            return new Object[] {new SentenceCheck(correct, left, !correct && left == 0 ? item.sentence() : null)};
+            String rule = correct || left == 0 ? item.explanation() : null;
+            // Phrase close : ses points (ceux de la fin), pour le score affiché pendant la partie.
+            Integer points = correct || left == 0
+                    ? GameRules.sentencePoints(list.size(), correct, GameRules.sentenceHinted(answers, item.id())) : null;
+            return new Object[] {new SentenceCheck(correct, left, !correct && left == 0 ? item.sentence() : null, null,
+                    rule == null || rule.isBlank() ? null : rule, null, null, null,
+                    correct ? null : GameRules.sentencePlaced(item, request.order()), null, points)};
         });
         if (outcome[0] == null) throw HttpError.conflict(EXPIRED);
         return (SentenceCheck) outcome[0];
@@ -1235,7 +1261,12 @@ public class GameResource {
      * choice (der, die ou das) et atMs (instant de la réponse depuis le début de la manche, sur l'appareil ; facultatif).
      */
     public record SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells, String word,
-                                 Long atMs) {
+                                 Long atMs, Boolean hint) {
+        public SentenceAnswer(String itemId, List<String> order, String choice, Map<String, String> cells, String word,
+                              Long atMs) {
+            this(itemId, order, choice, cells, word, atMs, null);
+        }
+
         public SentenceAnswer(String itemId, List<String> order) {
             this(itemId, order, null, null, null, null);
         }
@@ -1260,12 +1291,29 @@ public class GameResource {
      * seulement quand il existe (la réponse des autres jeux garde sa forme). Tableau d'un jeu de grille (EVO-159) : cells,
      * la correction de chaque case (forme juste, réponse donnée, règle courte d'une case fausse), et la règle du tableau
      * dans explanation. Jeu de lettres (EVO-160) : word, la proposition corrigée (statut, mot reconnu, points, remarque) ;
-     * solution, le plus long mot possible (Mot-fleuve) ou le mot attendu (Lettres mêlées) d'un élément clos.
+     * solution, le plus long mot possible (Mot-fleuve) ou le mot attendu (Lettres mêlées) d'un élément clos. Phrase en
+     * désordre (EVO-147) : placed, place juste ou non de chaque mot d'un essai manqué ; explanation, la règle d'ordre des
+     * mots quand la phrase se ferme (réussie ou à court d'essais) et qu'elle est sûre ; hint, l'indice demandé (hint : true) ;
+     * points, les points de la phrase quand elle se ferme (ceux du score de la fin : 20, 15, 10, 5 ou 0).
      */
     public record SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
                                 String explanation, @JsonInclude(JsonInclude.Include.NON_NULL) String example,
                                 @JsonInclude(JsonInclude.Include.NON_NULL) List<GridGames.CellCheck> cells,
-                                @JsonInclude(JsonInclude.Include.NON_NULL) LetterGames.Proposal word) {
+                                @JsonInclude(JsonInclude.Include.NON_NULL) LetterGames.Proposal word,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) List<Boolean> placed,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) GameRules.SentenceHint hint,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) Integer points) {
+        public SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
+                             String explanation, String example, List<GridGames.CellCheck> cells, LetterGames.Proposal word,
+                             List<Boolean> placed, GameRules.SentenceHint hint) {
+            this(correct, attemptsLeft, solution, correctIds, explanation, example, cells, word, placed, hint, null);
+        }
+
+        public SentenceCheck(boolean correct, int attemptsLeft, String solution, List<String> correctIds,
+                             String explanation, String example, List<GridGames.CellCheck> cells, LetterGames.Proposal word) {
+            this(correct, attemptsLeft, solution, correctIds, explanation, example, cells, word, null, null);
+        }
+
         public SentenceCheck(boolean correct, int attemptsLeft, String solution) {
             this(correct, attemptsLeft, solution, null, null, null, null, null);
         }

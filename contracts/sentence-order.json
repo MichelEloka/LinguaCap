@@ -1,0 +1,51 @@
+{
+  "description": "Phrase en désordre (EVO-147) : phrases admises au tirage (l'ordre attendu est le seul juste) et règle d'ordre des mots servie à la correction. Cas partagés par Apprentissage (SentenceOrder.java) et le simulateur de l'interface (mock-sentence-order.ts). tokens : morceaux dans l'ordre juste ; unique : admise ou non ; reason : motif d'un refus ; rule : règle attendue (null : aucune), lignes séparées par un saut de ligne.",
+  "lexicon": [
+    { "word": "Hund", "article": "der", "plural": "Hunde", "partOfSpeech": "noun" },
+    { "word": "Mann", "article": "der", "plural": "Männer", "partOfSpeech": "noun" },
+    { "word": "Stadt", "article": "die", "plural": "Städte", "partOfSpeech": "noun" },
+    { "word": "Meldung", "article": "die", "plural": "Meldungen", "partOfSpeech": "noun" },
+    { "word": "Kino", "article": "das", "plural": "Kinos", "partOfSpeech": "noun" },
+    { "word": "Buch", "article": "das", "plural": "Bücher", "partOfSpeech": "noun" },
+    { "word": "Supermarkt", "article": "der", "plural": "Supermärkte", "partOfSpeech": "noun" },
+    { "word": "Zeit", "article": "die", "plural": null, "partOfSpeech": "noun" },
+    { "word": "Auto", "article": "das", "plural": "Autos", "partOfSpeech": "noun" },
+    { "word": "wohnen", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "einkaufen", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "arbeiten", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "regnen", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "bleiben", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "helfen", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "schwimmen", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "feiern", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "trinken", "article": null, "plural": null, "partOfSpeech": "verb" },
+    { "word": "schreiben", "article": null, "plural": null, "partOfSpeech": "verb" }
+  ],
+  "cases": [
+    { "tokens": ["Ich", "gehe", "heute", "ins", "Kino."], "unique": true, "rule": "Le verbe conjugué (« gehe ») est en 2e position, juste après le sujet (« Ich »)." },
+    { "tokens": ["Ich", "gehe", "heute", "ins", "Kino"], "unique": false, "reason": "free", "rule": null },
+    { "tokens": ["Ich", "kaufe", "heute", "im", "Supermarkt", "ein."], "unique": false, "reason": "free", "rule": null },
+    { "tokens": ["Die", "Stadt", "hat", "die", "Meldung", "bestätigt."], "unique": false, "reason": "nouns", "rule": null },
+    { "tokens": ["Heute", "gehe", "ich", "ins", "Kino."], "unique": true, "rule": "La phrase commence par « Heute » : le verbe conjugué (« gehe ») reste en 2e position, le sujet (« ich ») passe après lui." },
+    { "tokens": ["Am", "Samstag", "kaufe", "ich", "ein."], "unique": true, "rule": "La phrase commence par « Am Samstag » : le verbe conjugué (« kaufe ») reste en 2e position, le sujet (« ich ») passe après lui.\nVerbe à particule : la particule (« ein ») va à la fin." },
+    { "tokens": ["Am", "Sonntag", "feiern", "wir", "zusammen."], "unique": true, "rule": "La phrase commence par « Am Sonntag » : le verbe conjugué (« feiern ») reste en 2e position, le sujet (« wir ») passe après lui." },
+    { "tokens": ["Wo", "wohnst", "du?"], "unique": true, "rule": "Question avec « Wo » : le verbe conjugué (« wohnst ») vient juste après." },
+    { "tokens": ["Hast", "du", "heute", "Zeit?"], "unique": true, "rule": "Question sans mot interrogatif : le verbe conjugué (« Hast ») ouvre la phrase." },
+    { "tokens": ["Ich", "komme", "nicht,", "weil", "ich", "arbeite."], "unique": true, "rule": "Après « weil », le verbe conjugué (« arbeite ») va à la fin de la proposition." },
+    { "tokens": ["Wenn", "es", "regnet,", "bleibe", "ich", "hier."], "unique": true, "rule": "Après « wenn », le verbe conjugué (« regnet ») va à la fin de la proposition.\nLa proposition principale qui suit commence par son verbe conjugué (« bleibe »)." },
+    { "tokens": ["Wir", "können", "morgen", "schwimmen."], "unique": true, "rule": "Verbe de modalité : « können » est en 2e position, l’infinitif (« schwimmen ») va à la fin." },
+    { "tokens": ["Ich", "habe", "das", "Buch", "gelesen."], "unique": true, "rule": "Passé composé : l’auxiliaire (« habe ») est en 2e position, le participe (« gelesen ») va à la fin." },
+    { "tokens": ["Bitte", "schreiben", "Sie", "Ihren", "Namen."], "unique": true, "rule": null },
+    { "tokens": ["Ich", "trinke", "Kaffee", "und", "esse", "Brot."], "unique": false, "reason": "coordination", "rule": null },
+    { "tokens": ["Hallo!", "Wie", "geht's?"], "unique": false, "reason": "sentences", "rule": null },
+    { "tokens": ["Hustensaft", "bekommen", "Sie", "in", "der", "Apotheke."], "unique": false, "reason": "starter", "rule": null },
+    { "tokens": ["Wir", "haben", "ein", "kleines", "rotes", "Auto."], "unique": false, "reason": "adjectives", "rule": null },
+    { "tokens": ["Ich", "lerne", "Deutsch,", "weil", "ich", "gern", "lese."], "unique": false, "reason": "free-clauses", "rule": null },
+    { "tokens": ["Am Sonntag", "gehe", "ich", "ins Kino."], "unique": true, "rule": "La phrase commence par « Am Sonntag » : le verbe conjugué (« gehe ») reste en 2e position, le sujet (« ich ») passe après lui." }
+  ],
+  "orders": [
+    { "tokens": ["groß.", "Das", "ist", "Haus"], "sentence": "Das Haus ist groß.", "order": [1, 3, 2, 0] },
+    { "tokens": ["die", "Katze", "die"], "sentence": "die Katze die", "order": [0, 1, 2] },
+    { "tokens": ["ins Kino.", "gehe", "Am Sonntag", "ich"], "sentence": "Am Sonntag gehe ich ins Kino.", "order": [2, 1, 3, 0] }
+  ]
+}

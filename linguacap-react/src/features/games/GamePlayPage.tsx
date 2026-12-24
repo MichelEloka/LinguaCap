@@ -5,16 +5,17 @@
  * et au toucher. EVO-154 : les jeux de cartes ont aussi leur page ici (CardGamePage) ; les plateaux servent aux parties
  * en direct (LiveRacePage), qui suivent les réponses au fil du jeu (`onAnswers`, `onChecked`). EVO-159 : jeux de grille
  * (GridBoards : Stadt, Land, Fluss, Conjugaison, Déclinaison). EVO-160 : jeux de lettres (LetterBoards : Moisson de mots,
- * Mot-fleuve, Lettres mêlées), un mot refusé pouvant se signaler « ce mot existe » dans la correction.
+ * Mot-fleuve, Lettres mêlées), un mot refusé pouvant se signaler « ce mot existe » dans la correction. EVO-147 : Phrase en
+ * désordre a son plateau et sa liste de fin dans SentenceGame.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { CaseUpper, Check, Copy, LayoutGrid, Play, Puzzle, RotateCcw, Rows3, Shuffle, Signpost, Split, Table2, Tags, Timer, Waves, Wheat, X } from 'lucide-react';
+import { CaseUpper, Copy, LayoutGrid, Play, Puzzle, Rows3, Shuffle, Signpost, Split, Table2, Tags, Timer, Waves, Wheat } from 'lucide-react';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { newClientId } from '../exchanges/common';
 import { errorText } from '../cards/cards-data';
 import {
-  abandonRound, cardGameIds, checkSentence, finishRound, gameLabels, gridGameIds, isGridGame, isLetterGame, isSortGame, letterGameIds, notifyGamesChanged,
+  abandonRound, cardGameIds, finishRound, gameLabels, gridGameIds, isGridGame, isLetterGame, isSortGame, letterGameIds, notifyGamesChanged,
   slugGame, sortGameIds, startRound, type GameAnswer, type GameId, type GridGameId, type LetterGameId, type MemorySize, type SortGameId,
   type GameResult, type GameRound,
 } from '../../integration/games';
@@ -28,6 +29,7 @@ import { AnagramsBoard, LettersBoard, LongestBoard } from './LetterBoards';
 import { MemoryBoard, MemorySizeChoice } from './MemoryGame';
 import { MysteryGame } from './MysteryGame';
 import { RoundCorrections } from './RoundCorrections';
+import { SentenceBoard } from './SentenceGame';
 import { SortBoard } from './SortBoard';
 import { useFocusMode } from '../exchanges/focus';
 import './games.css';
@@ -49,7 +51,7 @@ export function GamePlayPage({ token }: { token: string }) {
 const intro: Record<RoundGame, { icon: typeof Timer; text: string; keys: string }> = {
   memory: { icon: LayoutGrid, text: 'Retournez les cartes deux par deux pour retrouver chaque mot allemand et sa traduction. Une paire vaut 100 points ; chaque coup manqué en retire 10, et chaque tranche de deux secondes en retire 1. Après trois coups manqués d’affilée, un coup de pouce peut vous montrer une paire, contre 20 points.', keys: 'Clavier : flèches pour aller de carte en carte, Entrée ou Espace pour la retourner.' },
   articles: { icon: Timer, text: 'Soixante secondes pour donner l’article du plus de noms possible : +10 par bonne réponse, −5 par erreur. Le verdict s’affiche sans arrêter le jeu ; un nom manqué revient un peu plus loin, et le retrouver efface l’erreur. À la fin, chaque nom avec son article, son pluriel et sa prononciation.', keys: 'Clavier : 1, 2, 3 pour der, die, das, ou les flèches gauche, bas, droite.' },
-  sentence: { icon: Shuffle, text: 'Remettez les mots dans l’ordre pour retrouver la phrase. Deux essais par phrase : 20 points au premier, 10 au second.', keys: 'Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer.' },
+  sentence: { icon: Shuffle, text: 'Remettez les mots dans l’ordre pour retrouver la phrase allemande. Deux essais par phrase : 20 points au premier, 10 au second. Après un essai manqué, les mots bien placés sont cochés ; après le second, la bonne phrase s’affiche avec la règle. Un indice par phrase donne le mot suivant, contre 5 points.', keys: 'Touchez un mot pour le placer ou le retirer, ou faites-le glisser. Clavier : Tab pour choisir un mot, Entrée pour le placer ou le retirer, flèches gauche et droite pour le déplacer dans votre phrase.' },
   genders: { icon: Tags, text: 'Les noms de vos cours, un à un : donnez leur article en 12 secondes, d’après leur terminaison, leur dernier mot ou leur sens. +10 par bonne réponse, −5 par erreur. La règle s’affiche après chaque réponse.', keys: 'Clavier : 1 pour der, 2 pour die, 3 pour das ; Entrée pour le nom suivant.' },
   plurals: { icon: Copy, text: 'Les noms de vos cours, un à un : rangez chacun selon la formation de son pluriel, en 15 secondes. +10 par bonne case. La forme juste et la règle s’affichent après chaque réponse.', keys: 'Clavier : 1 à 8 pour choisir la case ; Entrée pour le nom suivant.' },
   cases: { icon: Signpost, text: 'Prépositions, verbes et groupes des phrases de vos cours : rangez chacun selon son cas, en 15 secondes. +10 par bonne case. La règle s’affiche après chaque réponse.', keys: 'Clavier : 1 à 4 pour choisir la case ; Entrée pour l’élément suivant.' },
@@ -114,7 +116,7 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
   }
 
   if (phase === 'over' && result) {
-    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={game === 'sentence' ? null : <RoundCorrections token={token} round={round} result={result} />} />;
+    return <GameOver token={token} result={result} onReplay={() => { setResult(null); setRound(null); setPhase('ready'); }} details={<RoundCorrections token={token} round={round} result={result} />} />;
   }
   if ((phase === 'playing' || phase === 'finishing') && round) {
     return (
@@ -151,106 +153,5 @@ function RoundRunner({ token, game, challengeId }: { token: string; game: RoundG
         {!challengeId && <OtherModes token={token} game={game} />}
       </div>
     </section>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Phrase en désordre
-// ---------------------------------------------------------------------------------------------------------------------
-
-/** Première phrase encore ouverte d'une manche reprise (EVO-161 : `closed`), sinon la longueur de la manche. */
-function firstOpen(round: GameRound, from: number) {
-  const closed = new Set(round.closed ?? []);
-  let index = from;
-  while (index < round.items.length && closed.has(round.items[index].id)) index++;
-  return index;
-}
-
-export function SentenceBoard({ token, round, onDone, onChecked }: { token: string; round: GameRound; onDone: () => void; onChecked?: () => void }) {
-  const toast = useToast();
-  const [index, setIndex] = useState(() => firstOpen(round, 0));
-  const [placed, setPlaced] = useState<string[]>([]);
-  const [state, setState] = useState<'idle' | 'right' | 'wrong' | 'solution'>('idle');
-  const [left, setLeft] = useState(2);
-  const [solution, setSolution] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const item = round.items[index];
-  const tokens = item?.tokens ?? [];
-  const bank = tokens.filter((token) => !placed.includes(token.id));
-  // Partie reprise dont toutes les phrases sont déjà corrigées : le score se calcule tout de suite.
-  const allClosed = !item && round.items.length > 0;
-  const ended = useRef(false);
-  useEffect(() => {
-    if (!allClosed || ended.current) return;
-    ended.current = true;
-    onDone();
-  }, [allClosed, onDone]);
-
-  function next() {
-    const following = firstOpen(round, index + 1);
-    if (following >= round.items.length) { onDone(); return; }
-    setIndex(following);
-    setPlaced([]);
-    setState('idle');
-    setLeft(2);
-    setSolution(null);
-  }
-
-  async function verify() {
-    if (!item || placed.length !== tokens.length || busy) return;
-    setBusy(true);
-    try {
-      const check = await checkSentence(token, round.id, item.id, placed);
-      onChecked?.();
-      setLeft(check.attemptsLeft);
-      if (check.correct) { setState('right'); window.setTimeout(next, 900); }
-      else if (check.solution) { setState('solution'); setSolution(check.solution); }
-      else setState('wrong');
-    } catch (error) {
-      toast(errorText(error), 'warning');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!item) return null;
-  const text = (id: string) => tokens.find((token) => token.id === id)?.text ?? '';
-  const editable = state === 'idle' || state === 'wrong';
-  return (
-    <div className="gm-stage">
-      <p className="gm-hint">Phrase {index + 1} sur {round.items.length}</p>
-      {item.word ? <p className="gm-sentence-hint">Avec <strong lang="de">{item.word}</strong>{item.translation ? ` (${item.translation})` : ''}</p>
-        : item.translation ? <p className="gm-sentence-hint">{item.translation}</p> : null}
-      <ol className={`gm-line${state === 'right' ? ' is-right' : state === 'wrong' || state === 'solution' ? ' is-wrong' : ''}`} aria-label="Votre phrase">
-        {placed.map((id) => (
-          <li key={id}><button type="button" className="gm-token" lang="de" disabled={!editable} onClick={() => { setPlaced(placed.filter((value) => value !== id)); setState('idle'); }}
-            aria-label={`Retirer ${text(id)}`}>{text(id)}</button></li>
-        ))}
-      </ol>
-      <ul className="gm-bank" aria-label="Mots à placer">
-        {bank.map((token) => (
-          <li key={token.id}><button type="button" className="gm-token" lang="de" disabled={!editable}
-            onClick={() => { setPlaced([...placed, token.id]); if (state === 'wrong') setState('idle'); }} aria-label={`Placer ${token.text}`}>{token.text}</button></li>
-        ))}
-      </ul>
-      <p className="sr-only" aria-live="polite">{placed.map(text).join(' ')}</p>
-      {state === 'right' && <p className="gm-solution" role="status"><Check size={16} aria-hidden="true" /> Bravo, c’est la bonne phrase.</p>}
-      {state === 'wrong' && <p className="gm-solution" role="status"><X size={16} aria-hidden="true" /> Pas encore : il vous reste {left} essai{left > 1 ? 's' : ''}.</p>}
-      {state === 'solution' && solution && <p className="gm-solution" role="status">La bonne phrase : <strong lang="de">{solution}</strong></p>}
-      <div className="gm-actions">
-        {state === 'solution' ? (
-          <button type="button" className="btn btn-primary" onClick={next}>{firstOpen(round, index + 1) >= round.items.length ? 'Voir mon score' : 'Phrase suivante'}</button>
-        ) : (
-          <>
-            <button type="button" className="btn btn-ghost" onClick={() => { setPlaced([]); setState('idle'); }} disabled={!placed.length || !editable}>
-              <RotateCcw size={16} aria-hidden="true" /> Effacer
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => void verify()} disabled={placed.length !== tokens.length || busy || !editable}>
-              <Check size={16} aria-hidden="true" /> Vérifier
-            </button>
-          </>
-        )}
-      </div>
-    </div>
   );
 }
