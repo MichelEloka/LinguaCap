@@ -463,7 +463,9 @@ final class LiveRaceRules {
             JsonNode value = answer.get("answer");
             String shown = answer.path("shownCardId").isTextual() ? answer.path("shownCardId").asText() : null;
             long at = answer.path("atMs").canConvertToLong() ? answer.path("atMs").asLong(0) : 0;
-            list.add(new Answer(answer.path("itemId").asText(), value, shown, Math.max(0, at)));
+            // EVO-147 : indice d'Écrire le mot (5 points de moins sur le mot), compté de même pendant la course.
+            Boolean hint = answer.path("hint").isBoolean() ? answer.path("hint").asBoolean() : null;
+            list.add(new Answer(answer.path("itemId").asText(), value, shown, Math.max(0, at), hint));
         }
         return list;
     }

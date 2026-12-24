@@ -553,15 +553,27 @@ public class GameResource {
         return spokenGame(result[0].game()) ? withNounSounds(result[0], played[0]) : result[0];
     }
 
-    /** EVO-147 : jeux dont la liste de la fin fait écouter les mots (Der, die, das chrono, Relier les mots, Contre-la-montre). */
+    /**
+     * EVO-147 : jeux dont la liste de la fin fait écouter les mots (Der, die, das chrono, Relier les mots, Contre-la-montre,
+     * Écrire le mot, Écoute).
+     */
     private static boolean spokenGame(String game) {
-        return GameRules.ARTICLES.equals(game) || GameRules.MATCH.equals(game) || GameRules.SPEED.equals(game);
+        return GameRules.ARTICLES.equals(game) || GameRules.MATCH.equals(game) || GameRules.SPEED.equals(game)
+                || GameRules.TYPING.equals(game) || GameRules.LISTENING.equals(game);
     }
 
     /**
-     * EVO-147 : son du cours de chaque mot de Der, die, das chrono, de Relier les mots et de Contre-la-montre, ajouté à sa
-     * correction (adresse temporaire reçue de Médias, jamais gardée avec le résultat) ; la correction reste sans son si
-     * Médias ne répond pas.
+     * EVO-147 : jeux dont la manche sert le son du cours de ses mots pendant la partie : Paires cachées (carte retournée),
+     * Écoute (le mot à reconnaître) et Écrire le mot (le mot écouté après la réponse).
+     */
+    static boolean soundedGame(String game) {
+        return GameRules.MEMORY.equals(game) || GameRules.LISTENING.equals(game) || GameRules.TYPING.equals(game);
+    }
+
+    /**
+     * EVO-147 : son du cours de chaque mot de Der, die, das chrono, de Relier les mots, de Contre-la-montre, d'Écrire le mot
+     * et d'Écoute, ajouté à sa correction (adresse temporaire reçue de Médias, jamais gardée avec le résultat) ; la
+     * correction reste sans son si Médias ne répond pas.
      */
     private GameResult withNounSounds(GameResult result, RoundRow round) {
         if (round == null || result.details() == null) return result;
@@ -1093,14 +1105,15 @@ public class GameResource {
             if (row != null) challenge = new RoundChallenge(row.id(), row.targetScore());
         }
         GameRound view = roundView(round, now, challenge);
-        return GameRules.MEMORY.equals(round.game()) ? withSounds(view, round) : view;
+        return soundedGame(round.game()) ? withSounds(lexicons, view, round) : view;
     }
 
     /**
-     * Paires cachées (EVO-147) : adresse temporaire du son de lexique des cartes allemandes qui en ont un (mots des cours
-     * vus). Sans Médias, les cartes restent sans son : le navigateur prend la voix allemande s'il en a une.
+     * Paires cachées, Écoute et Écrire le mot (EVO-147) : adresse temporaire du son de lexique des mots qui en ont un (mots
+     * des cours). Sans Médias, les mots restent sans son : le navigateur prend la voix allemande s'il en a une. Sert aussi
+     * à la partie d'un défi LinguaKlar du jour.
      */
-    private GameRound withSounds(GameRound view, RoundRow round) {
+    static GameRound withSounds(LexiconContent lexicons, GameRound view, RoundRow round) {
         Map<String, Map<String, Object>> wanted = new LinkedHashMap<>();
         for (Item item : round.items()) {
             if (item.audio() == null) continue;

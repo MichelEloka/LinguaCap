@@ -85,6 +85,88 @@ class GameRulesTest {
     }
 
     @Test
+    void ecrireLeMotCompteLIndiceLeRetourDUneCarteManqueeEtLaSerie() {
+        List<Item> items = List.of(Item.card("k", "Kopf", "der", "la tête", "the head", "noun", "meaning"),
+                Item.card("m", "Mädchen", "das", "la fille", "the girl", "noun", "recall"),
+                Item.card("g", "gehen", null, "aller", "to go", "verb", "meaning"),
+                Item.card("a", "sich anmelden", null, "s’inscrire", "to register", "verb", "meaning"));
+        List<Answer> answers = List.of(new Answer("k", TextNode.valueOf("der Kopf"), null, 1000L, true),
+                answer("m", TextNode.valueOf("das Madchen"), 2000), answer("g", TextNode.valueOf("laufen"), 3000),
+                answer("a", TextNode.valueOf("anmelden"), 4000), answer("g", TextNode.valueOf("gehen"), 5000),
+                answer("g", TextNode.valueOf("gehen"), 6000), answer("k", TextNode.valueOf("der Kopf"), 7000));
+        Outcome outcome = GameRules.score(GameRules.TYPING, items, answers, 7000L, 7000);
+        assertEquals(20, outcome.score(), "exact avec l'indice 5, sans tréma 5, faux 0, sans « sich » 5, retour retrouvé 5");
+        assertEquals(40, outcome.maxScore(), "10 points par carte au plus, comme avant");
+        assertEquals(3, outcome.correct(), "justes ou presque du premier coup");
+        assertEquals(4, outcome.total());
+        assertEquals(2, outcome.bestStreak(), "série : deux justes, une faute, puis deux justes (retour compris)");
+        GameRules.Detail kopf = outcome.details().get(0);
+        assertTrue(kopf.correct());
+        assertEquals("der Kopf", kopf.expected());
+        assertNull(kopf.given(), "réponse exacte : rien à montrer");
+        assertEquals(5, kopf.points());
+        assertEquals(Boolean.TRUE, kopf.hint());
+        GameRules.Detail madchen = outcome.details().get(1);
+        assertEquals("das Madchen", madchen.given(), "presque : la réponse écrite est montrée");
+        assertNull(madchen.hint());
+        GameRules.Detail gehen = outcome.details().get(2);
+        assertFalse(gehen.correct());
+        assertEquals("laufen", gehen.given());
+        assertEquals(5, gehen.points(), "0 puis 5 au retour");
+        assertEquals(Boolean.TRUE, gehen.recovered());
+        assertNull(kopf.recovered(), "carte juste : pas de retour, la réponse suivante est ignorée");
+        assertEquals("sich anmelden", outcome.details().get(3).expected());
+        // Un presque avec l'indice ne rapporte rien ; un retour immédiat (sans autre réponse entre les deux) est ignoré.
+        Outcome hinted = GameRules.score(GameRules.TYPING, items, List.of(new Answer("m", TextNode.valueOf("das Maedchen"), null,
+                1000L, true), answer("g", TextNode.valueOf("geh"), 2000), answer("g", TextNode.valueOf("gehen"), 3000)), 3000L, 3000);
+        assertEquals(0, hinted.score());
+        assertEquals(1, hinted.correct());
+        assertNull(hinted.details().get(2).recovered());
+        assertEquals(0, hinted.details().get(3).points(), "carte sans réponse : 0 point, faux");
+        assertFalse(hinted.details().get(3).correct());
+        // Retour manqué : 0 point ; indice au retour : 0 au moins.
+        Outcome missed = GameRules.score(GameRules.TYPING, items, List.of(answer("g", TextNode.valueOf(""), 1000),
+                answer("k", TextNode.valueOf("der Kopf"), 2000), new Answer("g", TextNode.valueOf("gehen"), null, 3000L, true)),
+                3000L, 3000);
+        assertEquals(10, missed.score());
+        assertEquals(Boolean.TRUE, missed.details().get(2).recovered());
+        assertNull(missed.details().get(2).given(), "« Je ne sais pas » : aucune réponse écrite");
+    }
+
+    @Test
+    void ecouteAccepteUnSensJusteEtIgnoreLIndice() {
+        List<Item> items = List.of(Item.card("h1", "Hallo!", null, "Bonjour !", "Hello!", "interjection", "meaning"),
+                Item.card("h2", "Grüß Gott!", null, "Salut ! (dans le Sud)", "Hello!", "interjection", "meaning"),
+                Item.card("t", "Tisch", "der", "la table", "the table", "noun", "meaning"));
+        Outcome outcome = GameRules.score(GameRules.LISTENING, items, List.of(
+                new Answer("h1", TextNode.valueOf("Salut ! (dans le Sud)"), null, 1000L, true),
+                answer("t", TextNode.valueOf("la chaise"), 2000), answer("h2", TextNode.valueOf("hello!"), 3000),
+                answer("t", TextNode.valueOf("the table"), 4000)), 4000L, 4000);
+        assertEquals(25, outcome.score(), "sens juste d'une autre carte : juste (10), faux (0), anglais (10), retour (5)");
+        assertEquals(2, outcome.correct());
+        assertNull(outcome.details().get(0).hint(), "pas d'indice à l'Écoute");
+        assertEquals("la chaise", outcome.details().get(2).given());
+        assertEquals("la table", outcome.details().get(2).expected());
+        assertEquals(Boolean.TRUE, outcome.details().get(2).recovered());
+        Set<String> flags = new HashSet<>();
+        GameRules.cardTurns(GameRules.LISTENING, items, List.of(answer("h1", TextNode.valueOf("Bonjour !"), 100)), flags);
+        assertTrue(flags.contains(GameRules.TOO_FAST), "réponse en moins de 250 ms");
+    }
+
+    @Test
+    void ecrireLeMotNeTireQueDesMotsQuiSEcrivent() {
+        assertTrue(GameContent.typable("Kopf"));
+        assertTrue(GameContent.typable("Wie geht’s?"));
+        assertTrue(GameContent.typable("Tschüss / Tschüs"));
+        assertTrue(GameContent.typable("Guten Morgen / Guten Tag"));
+        assertFalse(GameContent.typable("Entschuldigung, wo ist der Bahnhof?"), "phrase entière");
+        assertFalse(GameContent.typable("Ich heiße …"), "phrase à compléter");
+        assertFalse(GameContent.typable("Ich heiße ..."));
+        assertFalse(GameContent.typable("Hallo / Guten Tag"), "formes de longueurs différentes");
+        assertFalse(GameContent.typable("Donaudampfschifffahrtsgesellschaft"), "plus de 32 caractères");
+    }
+
+    @Test
     void contreLaMontreEtDerDieDasRetirentCinqPointsParErreurSansPasserSousZero() {
         List<Item> items = cards(4);
         List<Answer> speed = List.of(new Answer("c0", BooleanNode.TRUE, "c0", 1000L), new Answer("c1", BooleanNode.FALSE, "c2", 2000L),

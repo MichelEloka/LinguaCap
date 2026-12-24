@@ -30,7 +30,9 @@ import org.linguacap.common.HttpError;
  * <ul>
  *   <li>match (Associer), listening (Écoute) : 10 points par bonne réponse ;</li>
  *   <li>typing (Écrire le mot) : 10 par mot exact, 5 pour « presque » (tolérance partagée avec l'interface,
- *   contracts/typing-tolerance.json) ;</li>
+ *   contracts/typing-tolerance.json), 5 de moins avec l'indice (EVO-147) ;</li>
+ *   <li>EVO-147, Écrire le mot et Écoute joués seuls avec les cartes du jour : une carte manquée revient une fois en fin
+ *   de partie, +5 si elle est retrouvée (10 par carte au plus, comme avant) ;</li>
  *   <li>speed (Contre-la-montre, 60 s), articles (Der, die, das chrono, 60 s) : 10 par bonne réponse, −5 par erreur,
  *   0 au moins ;</li>
  *   <li>memory (Paires) : journal des retournements rejoué, {@code max(0, 100·paires − 10·(coups − paires) − 20·coups de
@@ -308,9 +310,19 @@ final class GameRules {
     /**
      * Réponse reçue à la fin : itemId (carte, nom, tuile retournée), answer (traduction ou carte choisie, mot écrit,
      * article, vrai ou faux), shownCardId (Contre-la-montre : carte dont la traduction était montrée), atMs (instant de
-     * la réponse depuis le début de la manche, en ms).
+     * la réponse depuis le début de la manche, en ms). EVO-147, Écrire le mot : hint, indice demandé avant la réponse
+     * (première lettre et nombre de lettres, 5 points de moins sur le mot) ; absent ou faux sinon.
      */
-    public record Answer(String itemId, JsonNode answer, String shownCardId, Long atMs) {}
+    public record Answer(String itemId, JsonNode answer, String shownCardId, Long atMs, Boolean hint) {
+        Answer(String itemId, JsonNode answer, String shownCardId, Long atMs) {
+            this(itemId, answer, shownCardId, atMs, null);
+        }
+
+        /** Indice demandé (Écrire le mot). */
+        boolean hinted() {
+            return Boolean.TRUE.equals(hint);
+        }
+    }
 
     /**
      * Correction d'un élément ; expected : la bonne réponse (jamais pour Paires ; Phrase en désordre, EVO-147 : la phrase
@@ -330,9 +342,18 @@ final class GameRules {
                          @JsonInclude(JsonInclude.Include.NON_NULL) Boolean reportable,
                          @JsonInclude(JsonInclude.Include.NON_NULL) String plural,
                          @JsonInclude(JsonInclude.Include.NON_NULL) Boolean recovered,
-                         @JsonInclude(JsonInclude.Include.NON_NULL) LexiconContent.LexiconAudio audio) {
+                         @JsonInclude(JsonInclude.Include.NON_NULL) LexiconContent.LexiconAudio audio,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) Boolean hint) {
         public Detail(String itemId, boolean correct, String expected) {
             this(itemId, correct, expected, null, null, null, null, null, null, null);
+        }
+
+        /** Correction sans l'indice d'Écrire le mot (EVO-147). */
+        public Detail(String itemId, boolean correct, String expected, String given, String note, Integer points,
+                      List<GridGames.GridWord> answers, List<GridGames.CellCheck> cells, List<LetterGames.Proposal> words,
+                      Boolean reportable, String plural, Boolean recovered, LexiconContent.LexiconAudio audio) {
+            this(itemId, correct, expected, given, note, points, answers, cells, words, reportable, plural, recovered, audio,
+                    null);
         }
 
         /** Correction d'un jeu de grille (EVO-159), sans les champs des jeux de lettres. */
@@ -367,10 +388,22 @@ final class GameRules {
             return new Detail(itemId, correct, expected, given, null, null, null, null, null, null, plural, recovered, null);
         }
 
+        /**
+         * Carte d'Écrire le mot ou d'Écoute (EVO-147) : bonne réponse (expected : le mot avec son article ; Écoute : la
+         * traduction), réponse donnée quand elle n'était pas exacte (given : mot écrit, traduction choisie ; juste avec
+         * given = presque), points de la carte (retour compris), pluriel du cours, carte manquée revenue et retrouvée ou non
+         * (recovered, null si elle n'est pas revenue) et indice pris (hint : vrai seulement s'il l'a été).
+         */
+        static Detail turn(String itemId, boolean correct, String expected, String given, Integer points, String plural,
+                           Boolean recovered, boolean hint) {
+            return new Detail(itemId, correct, expected, given, null, points, null, null, null, null, plural, recovered, null,
+                    hint ? Boolean.TRUE : null);
+        }
+
         /** Même nom avec le son du cours (adresse temporaire reçue de Médias, jamais gardée avec le résultat). */
         Detail withAudio(LexiconContent.LexiconAudio value) {
             return new Detail(itemId, correct, expected, given, note, points, answers, cells, words, reportable, plural,
-                    recovered, value);
+                    recovered, value, hint);
         }
     }
 
@@ -497,8 +530,9 @@ final class GameRules {
                     "fr".equals(item.lang()) ? item.translationEn() : null, item.lang(), item.pair(), null, null, null, null,
                     null, null, "de".equals(item.lang()) ? item.plural() : null, null);
             case ARTICLES -> new ItemView(item.id(), item.word(), null, item.translation(), item.translationEn(), null, null, null);
-            // EVO-147 : nature du mot (kind : noun, verb…) pour tirer des traductions fausses vraisemblables.
-            case SPEED -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
+            // EVO-147 : nature du mot (kind : noun, verb…) pour tirer des traductions fausses vraisemblables (Contre-la-montre,
+            // Écoute) et savoir qu'un nom prend une majuscule (Écrire le mot).
+            case SPEED, LISTENING, TYPING -> new ItemView(item.id(), item.word(), item.article(), item.translation(), item.translationEn(), null,
                     null, null, null, item.partOfSpeech(), null);
             case SENTENCE -> {
                 List<Token> tokens = new ArrayList<>();
@@ -565,7 +599,7 @@ final class GameRules {
                 flags.add(LATE);
                 continue;
             }
-            kept.add(new Answer(answer.itemId(), answer.answer(), answer.shownCardId(), at));
+            kept.add(new Answer(answer.itemId(), answer.answer(), answer.shownCardId(), at, answer.hint()));
         }
         kept.sort(java.util.Comparator.comparingLong(Answer::atMs));
         tooFast(kept.stream().map(Answer::atMs).toList(), flags);
@@ -593,6 +627,8 @@ final class GameRules {
         long duration = duration(game, declaredMs, elapsedMs, flags);
         if (MEMORY.equals(game)) return memory(items, answers, duration, flags);
         if (SPEED.equals(game)) return speedOutcome(items, answers, duration, flags);
+        // EVO-147 : Écrire le mot et Écoute, une réponse par carte (indice, carte manquée qui revient une fois).
+        if (TYPING.equals(game) || LISTENING.equals(game)) return cardOutcome(game, items, answers, duration, flags);
         List<Answer> kept = kept(game, items, answers, flags);
         Map<String, Answer> byItem = new LinkedHashMap<>();
         kept.forEach(answer -> byItem.put(answer.itemId(), answer));
@@ -626,18 +662,6 @@ final class GameRules {
                     details.add(Detail.card(item.id(), right, right ? null : item.translation(),
                             right || chosen == null ? null : chosen.translation(), item.plural(), null));
                     continue;
-                }
-                case TYPING -> {
-                    Verdict verdict = typed(item.word(), item.article(), item.partOfSpeech(), item.facet(),
-                            text(answer.answer()));
-                    right = verdict == Verdict.EXACT || verdict == Verdict.CLOSE;
-                    points = verdict == Verdict.EXACT ? 10 : verdict == Verdict.CLOSE ? 5 : 0;
-                }
-                case LISTENING -> {
-                    String chosen = translationKey(text(answer.answer()));
-                    right = !chosen.isEmpty() && (translationKey(item.translation()).equals(chosen)
-                            || item.translationEn() != null && translationKey(item.translationEn()).equals(chosen));
-                    points = right ? 10 : 0;
                 }
                 case ARTICLES -> {
                     String chosen = text(answer.answer());
@@ -1329,14 +1353,26 @@ final class GameRules {
 
     enum Verdict { EXACT, CLOSE, WRONG, SKIPPED }
 
-    private static String clean(String value) {
+    /** Apostrophes typographiques et accents seuls ramenés à l'apostrophe droite du clavier (EVO-147). */
+    private static final Pattern APOSTROPHES = Pattern.compile("[’‘ʼ`´]");
+    /** Pronom d'un verbe réfléchi en tête du mot attendu (« sich anmelden »). */
+    private static final Pattern REFLEXIVE = Pattern.compile("(?i)^sich\\s+");
+
+    /** Réponse comparable : NFC, apostrophes droites, ponctuation finale retirée, espaces réduits. */
+    static String clean(String value) {
         String normalized = Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFC);
-        normalized = TRAILING.matcher(normalized).replaceAll("");
+        normalized = APOSTROPHES.matcher(normalized).replaceAll("'");
+        normalized = TRAILING.matcher(normalized.strip()).replaceAll("");
         return SPACES.matcher(normalized).replaceAll(" ").strip();
     }
 
     private static String fold(String value) {
         return value.toLowerCase(Locale.GERMAN).replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss");
+    }
+
+    /** Sans tréma (EVO-147) : ä, ö, ü écrits a, o, u, ß écrit ss ; minuscules. */
+    private static String bare(String value) {
+        return value.toLowerCase(Locale.GERMAN).replace("ä", "a").replace("ö", "o").replace("ü", "u").replace("ß", "ss");
     }
 
     /** Distance d'édition (insertion, suppression, substitution, inversion de deux lettres voisines). */
@@ -1356,31 +1392,43 @@ final class GameRules {
         return rows[a.length()][b.length()];
     }
 
+    /**
+     * Une forme attendue : exacte ; presque pour la majuscule d'un nom, ä ö ü ß écrits ae oe ue ss ou sans tréma (EVO-147,
+     * quelle que soit la longueur du mot), une faute de frappe (une lettre dès 4 lettres, deux dès 9) ; fausse sinon.
+     */
+    private static Verdict matchOne(String typed, String target, boolean caseMatters) {
+        if (typed.equals(target)) return Verdict.EXACT;
+        if (typed.toLowerCase(Locale.GERMAN).equals(target.toLowerCase(Locale.GERMAN))) return caseMatters ? Verdict.CLOSE : Verdict.EXACT;
+        if (fold(typed).equals(fold(target)) || bare(typed).equals(bare(target))) return Verdict.CLOSE;
+        int allowed = target.length() >= 9 ? 2 : target.length() >= 4 ? 1 : 0;
+        return allowed > 0 && editDistance(fold(typed), fold(target)) <= allowed ? Verdict.CLOSE : Verdict.WRONG;
+    }
+
+    /**
+     * Mot écrit comparé à chaque forme attendue (« Tschüss / Tschüs ») ; EVO-147 : un verbe réfléchi écrit sans « sich »
+     * (« anmelden » pour « sich anmelden ») est presque juste.
+     */
     private static Verdict matchWord(String typed, String expected, boolean caseMatters) {
         Verdict best = Verdict.WRONG;
         for (String part : (expected == null ? "" : expected).split("\\s*/\\s*")) {
             String target = clean(part);
             if (target.isEmpty()) continue;
-            if (typed.equals(target)) return Verdict.EXACT;
-            if (typed.toLowerCase(Locale.GERMAN).equals(target.toLowerCase(Locale.GERMAN))) {
-                if (!caseMatters) return Verdict.EXACT;
+            Verdict verdict = matchOne(typed, target, caseMatters);
+            if (verdict == Verdict.EXACT) return verdict;
+            if (verdict == Verdict.CLOSE) best = Verdict.CLOSE;
+            String bareVerb = REFLEXIVE.matcher(target).replaceFirst("");
+            if (!bareVerb.equals(target) && !bareVerb.isEmpty() && !REFLEXIVE.matcher(typed).find()
+                    && matchOne(typed, bareVerb, caseMatters) != Verdict.WRONG) {
                 best = Verdict.CLOSE;
-                continue;
             }
-            if (fold(typed).equals(fold(target))) {
-                best = Verdict.CLOSE;
-                continue;
-            }
-            int allowed = target.length() >= 9 ? 2 : target.length() >= 4 ? 1 : 0;
-            if (allowed > 0 && editDistance(fold(typed), fold(target)) <= allowed) best = Verdict.CLOSE;
         }
         return best;
     }
 
     /**
      * Mot écrit : vide, skipped ; nom sans son article ou avec un article faux : wrong sur la face « genre », close
-     * sinon ; majuscule d'un nom, ä ö ü ß écrits ae oe ue ss, faute de frappe (une lettre dès 4 lettres, deux dès 9) :
-     * close.
+     * sinon ; majuscule d'un nom, ä ö ü ß écrits ae oe ue ss ou sans tréma, faute de frappe (une lettre dès 4 lettres,
+     * deux dès 9), « sich » oublié d'un verbe réfléchi : close. Apostrophes typographiques et droites se valent.
      */
     static Verdict typed(String word, String article, String partOfSpeech, String facet, String input) {
         String typed = clean(input);
@@ -1398,6 +1446,131 @@ final class GameRules {
         boolean gender = "gender".equals(facet);
         if (article != null && (given == null || !given.equals(article))) return gender ? Verdict.WRONG : Verdict.CLOSE;
         return match;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Écrire le mot et Écoute (EVO-147) : une réponse par carte, indice, carte manquée qui revient
+
+    /** Points d'une carte juste du premier coup (Écrire le mot exact, Écoute juste) : 10, comme avant EVO-147. */
+    static final int CARD_POINTS = 10;
+    /** Indice d'Écrire le mot (première lettre et nombre de lettres) : 5 points de moins sur le mot, 0 au moins. */
+    static final int TYPING_HINT_COST = 5;
+    /** Points d'une carte manquée retrouvée à son retour (partie seule) : la carte ne dépasse jamais ses 10 points. */
+    static final int CARD_RECOVERED = 5;
+
+    /**
+     * Réponse retenue d'Écrire le mot ou d'Écoute : carte, instant, réponse donnée (mot écrit, traduction choisie), indice
+     * pris, verdict d'Écrire le mot (null pour Écoute), juste ou non, points, retour d'une carte manquée (back).
+     */
+    record CardTurn(String itemId, long atMs, String given, boolean hint, Verdict verdict, boolean correct, int points,
+                    boolean back) {}
+
+    /**
+     * Écoute : la traduction choisie est celle de la carte (française ou anglaise, casse et espaces ignorés) ou celle d'une
+     * autre carte de même sens ({@link #sameMeaning} : un sens juste n'est jamais compté faux).
+     */
+    static boolean heard(Item item, String chosen, List<Item> items) {
+        String key = translationKey(chosen);
+        if (key.isEmpty()) return false;
+        if (key.equals(translationKey(item.translation())) || key.equals(translationKey(item.translationEn()))) return true;
+        for (Item other : items) {
+            if (other == item || !sameMeaning(item, other)) continue;
+            if (key.equals(translationKey(other.translation())) || key.equals(translationKey(other.translationEn()))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Réponses retenues d'Écrire le mot ou d'Écoute, dans l'ordre du temps : la première réponse de chaque carte, puis,
+     * pour une carte manquée, une seule autre (son retour en fin de partie, joué seul avec les cartes du jour) après au
+     * moins une autre réponse ; toute autre réponse est ignorée. Écrire le mot : 10 points exact, 5 presque, 5 de moins
+     * avec l'indice (0 au moins) ; Écoute : 10 points juste. Retour retrouvé : 5 points (moins l'indice, 0 au moins), 0
+     * sinon. Un écart de moins de 250 ms entre deux réponses marque la manche too_fast.
+     */
+    static List<CardTurn> cardTurns(String game, List<Item> items, List<Answer> answers, Set<String> flags) {
+        if (answers == null) return List.of();
+        if (answers.size() > MAX_ANSWERS) throw HttpError.badRequest("Trop de réponses pour cette manche.");
+        Map<String, Item> byId = new LinkedHashMap<>();
+        items.forEach(item -> byId.put(item.id(), item));
+        List<Answer> sorted = new ArrayList<>();
+        for (Answer answer : answers) {
+            if (answer == null || answer.itemId() == null || !byId.containsKey(answer.itemId())) continue;
+            long at = Math.max(0, answer.atMs() == null ? 0 : answer.atMs());
+            sorted.add(new Answer(answer.itemId(), answer.answer(), answer.shownCardId(), at, answer.hint()));
+        }
+        sorted.sort(java.util.Comparator.comparingLong(Answer::atMs));
+        Map<String, Integer> firstAt = new HashMap<>();
+        Map<String, Integer> answered = new HashMap<>();
+        Map<String, Boolean> firstRight = new HashMap<>();
+        List<CardTurn> turns = new ArrayList<>();
+        boolean typing = TYPING.equals(game);
+        for (Answer answer : sorted) {
+            Item item = byId.get(answer.itemId());
+            String given = text(answer.answer());
+            boolean hint = typing && answer.hinted();
+            Verdict verdict = typing ? typed(item.word(), item.article(), item.partOfSpeech(), item.facet(), given) : null;
+            boolean right = typing ? verdict == Verdict.EXACT || verdict == Verdict.CLOSE : given != null && heard(item, given, items);
+            int count = answered.getOrDefault(item.id(), 0);
+            if (count == 0) {
+                answered.put(item.id(), 1);
+                firstAt.put(item.id(), turns.size());
+                firstRight.put(item.id(), right);
+                int base = typing ? (verdict == Verdict.EXACT ? CARD_POINTS : verdict == Verdict.CLOSE ? CARD_POINTS / 2 : 0)
+                        : right ? CARD_POINTS : 0;
+                turns.add(new CardTurn(item.id(), answer.atMs(), given, hint, verdict, right,
+                        Math.max(0, base - (hint ? TYPING_HINT_COST : 0)), false));
+                continue;
+            }
+            boolean back = count == 1 && !firstRight.get(item.id())
+                    && turns.size() - firstAt.get(item.id()) - 1 >= SPEED_RETURN_GAP;
+            if (!back) continue;
+            answered.put(item.id(), 2);
+            turns.add(new CardTurn(item.id(), answer.atMs(), given, hint, verdict, right,
+                    right ? Math.max(0, CARD_RECOVERED - (hint ? TYPING_HINT_COST : 0)) : 0, true));
+        }
+        tooFast(turns.stream().map(CardTurn::atMs).toList(), flags);
+        return List.copyOf(turns);
+    }
+
+    /**
+     * Bilan d'Écrire le mot ou d'Écoute (EVO-147), d'après {@link #cardTurns} : points de chaque réponse (10 par carte au
+     * plus, comme avant : records et classements comparables), correct = cartes justes (ou presque) du premier coup, total
+     * = cartes de la manche, meilleure série (retours compris). Correction de chaque carte : bonne réponse, réponse donnée
+     * quand elle n'était pas exacte (mot écrit, traduction choisie : juste avec une réponse donnée = presque), points,
+     * pluriel, retour retrouvé ou non, indice.
+     */
+    static Outcome cardOutcome(String game, List<Item> items, List<Answer> answers, long duration, Set<String> flags) {
+        List<CardTurn> turns = cardTurns(game, items, answers, flags);
+        boolean typing = TYPING.equals(game);
+        Map<String, CardTurn> first = new HashMap<>();
+        Map<String, CardTurn> back = new HashMap<>();
+        int score = 0;
+        int streak = 0;
+        int best = 0;
+        for (CardTurn turn : turns) {
+            score += turn.points();
+            streak = turn.correct() ? streak + 1 : 0;
+            best = Math.max(best, streak);
+            (turn.back() ? back : first).put(turn.itemId(), turn);
+        }
+        int correct = 0;
+        List<Detail> details = new ArrayList<>();
+        for (Item item : items) {
+            CardTurn turn = first.get(item.id());
+            if (turn == null) {
+                details.add(Detail.turn(item.id(), false, expected(game, item), null, 0, item.plural(), null, false));
+                continue;
+            }
+            if (turn.correct()) correct++;
+            CardTurn again = back.get(item.id());
+            boolean exact = typing ? turn.verdict() == Verdict.EXACT : turn.correct();
+            String given = exact || turn.given() == null || clean(turn.given()).isEmpty() ? null : clean(turn.given());
+            details.add(Detail.turn(item.id(), turn.correct(), expected(game, item), given,
+                    turn.points() + (again == null ? 0 : again.points()), item.plural(),
+                    again == null ? null : again.correct(), turn.hint()));
+        }
+        return new Outcome(Math.max(0, score), rules(game, items.size()).maxScore(), correct, items.size(), duration,
+                List.copyOf(flags), List.copyOf(details), null, null, best);
     }
 
     // ---------------------------------------------------------------------------------------------------------------

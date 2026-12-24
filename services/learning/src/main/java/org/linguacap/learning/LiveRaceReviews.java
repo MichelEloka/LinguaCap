@@ -23,7 +23,8 @@ import org.linguacap.learning.GameStore.RoundRow;
  * Contre-la-montre). En ligne, le tirage est commun (lexique du niveau commun, mêmes mots pour tous) : une réponse ne
  * compte comme révision que si le mot est dans le jeu de cartes de l'élève et que sa carte de la face exercée est à
  * réviser maintenant (échue, ni nouvelle ni mise de côté), une seule fois par mot et par jour (une carte sœur déjà revue
- * aujourd'hui l'exclut) ; juste → « Bien », faux → « À revoir ». Une partie ne crée jamais de carte, n'avance jamais une
+ * aujourd'hui l'exclut) ; juste → « Bien », faux → « À revoir » ; EVO-147, Écrire le mot presque juste ou avec l'indice
+ * → « Difficile » (comme en solo). Une partie ne crée jamais de carte, n'avance jamais une
  * carte qui n'est pas due et ne compte pas une manche « trop rapide ». En solo, les jeux se jouent avec les cartes du
  * jour et chaque réponse est une révision (page du jeu, comme dans « Mes cartes »).
  */
@@ -37,12 +38,17 @@ final class LiveRaceReviews {
             GameRules.SPEED, List.of("meaning", "recall"));
 
     static final String GOOD = "good";
+    static final String HARD = "hard";
     static final String AGAIN = "again";
 
     private LiveRaceReviews() {}
 
-    /** Réponse gardée d'une manche (première réponse à chaque élément) et sa justesse. */
-    record Verdict(String itemId, boolean correct) {}
+    /** Réponse gardée d'une manche (première réponse à chaque élément) et sa note (good, hard ou again). */
+    record Verdict(String itemId, String grade) {
+        Verdict(String itemId, boolean correct) {
+            this(itemId, correct ? GOOD : AGAIN);
+        }
+    }
 
     /** Carte à réviser et note. */
     record Planned(UUID cardId, String grade) {}
@@ -76,7 +82,7 @@ final class LiveRaceReviews {
             bySource.getOrDefault(source, List.of()).stream()
                     .filter(card -> facets.contains(card.facet()) && due(card, now))
                     .min(closest)
-                    .ifPresent(card -> planned.add(new Planned(card.id(), verdict.correct() ? GOOD : AGAIN)));
+                    .ifPresent(card -> planned.add(new Planned(card.id(), verdict.grade())));
         }
         return planned;
     }
@@ -98,12 +104,12 @@ final class LiveRaceReviews {
         if (matchId == null) return 0;
         Map<String, String> sources = LiveRaceStore.sources(connection, matchId);
         if (sources.isEmpty()) return 0;
-        Map<String, Boolean> right = new HashMap<>();
-        outcome.details().forEach(detail -> right.put(detail.itemId(), detail.correct()));
+        Map<String, String> grades = new HashMap<>();
+        outcome.details().forEach(detail -> grades.put(detail.itemId(), grade(round.game(), detail)));
         List<GameRules.Answer> kept = GameRules.kept(round.game(), round.items(), answers == null ? List.of() : answers,
                 new LinkedHashSet<>());
         List<Verdict> verdicts = kept.stream()
-                .map(answer -> new Verdict(answer.itemId(), right.getOrDefault(answer.itemId(), false))).toList();
+                .map(answer -> new Verdict(answer.itemId(), grades.getOrDefault(answer.itemId(), AGAIN))).toList();
         List<Planned> plan = plan(round.game(), verdicts, sources,
                 CardStore.cards(connection, round.learnerId(), round.languageId()),
                 reviewedToday(connection, round.learnerId(), now), now);
@@ -119,6 +125,16 @@ final class LiveRaceReviews {
             }
         }
         return reviewed;
+    }
+
+    /**
+     * Note d'un mot d'après la correction : faux → « À revoir » ; juste → « Bien », sauf Écrire le mot presque juste ou
+     * trouvé avec l'indice (moins de 10 points, EVO-147) → « Difficile ».
+     */
+    static String grade(String game, GameRules.Detail detail) {
+        if (!detail.correct()) return AGAIN;
+        if (GameRules.TYPING.equals(game) && detail.points() != null && detail.points() < GameRules.CARD_POINTS) return HARD;
+        return GOOD;
     }
 
     private static UUID matchOf(Connection connection, UUID roundId) throws SQLException {

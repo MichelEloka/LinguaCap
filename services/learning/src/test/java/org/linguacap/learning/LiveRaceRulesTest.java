@@ -173,6 +173,16 @@ class LiveRaceRulesTest {
         assertEquals(0, speed.correct(), "sans carte montrée, une réponse est fausse");
         assertEquals(0, speed.score(), "jamais sous zéro");
         assertEquals(LiveRaceRules.Progress.NONE, LiveRaceRules.progress(GameRules.TYPING, items, null, 0));
+        // EVO-147 : Écrire le mot pendant la course, indice compté comme à la fin (5 points de moins), presque juste 5.
+        ArrayNode typed = GameStore.JSON.createArrayNode();
+        typed.addObject().put("itemId", "c1").put("answer", "Haus").put("atMs", 900).put("hint", true);
+        typed.addObject().put("itemId", "c2").put("answer", "katze").put("atMs", 1800);
+        LiveRaceRules.Progress typing = LiveRaceRules.progress(GameRules.TYPING, items, typed, 2000);
+        assertEquals(2, typing.answered());
+        assertEquals(2, typing.correct());
+        assertEquals(10, typing.score());
+        assertEquals(Boolean.TRUE, LiveRaceRules.answers(typed).get(0).hint());
+        assertNull(LiveRaceRules.answers(typed).get(1).hint());
         assertEquals(400, status(() -> LiveRaceRules.answers(bigList(401))));
     }
 

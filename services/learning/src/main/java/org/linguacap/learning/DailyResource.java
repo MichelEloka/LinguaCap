@@ -25,6 +25,7 @@ import org.linguacap.common.HttpError;
 public class DailyResource {
     @Inject Actor actor;
     @Inject DailyService daily;
+    @Inject LexiconContent lexicons;
 
     /** Défis de mon niveau : ouverts (celui du jour d'abord) et fermés depuis 7 jours, avec ma partie et le podium. */
     @GET
@@ -41,7 +42,8 @@ public class DailyResource {
 
     /**
      * Ma partie d'un défi ouvert de mon niveau : 201 et sa manche ; 200 et la même manche pour reprendre une partie en
-     * cours ; 409 si le défi est fermé, pas encore ouvert, annulé, d'un autre niveau, ou déjà joué.
+     * cours ; 409 si le défi est fermé, pas encore ouvert, annulé, d'un autre niveau, ou déjà joué. EVO-147 : Écoute, Écrire
+     * le mot et Paires cachées y portent le son du cours de leurs mots (adresse temporaire de Médias).
      */
     @POST
     @Path("/{challengeId}/play")
@@ -51,7 +53,11 @@ public class DailyResource {
         UUID clientId = request == null ? null : ChallengeRules.uuid(request.clientId());
         if (clientId == null) throw HttpError.badRequest("clientId invalide.");
         Object[] started = daily.play(actor.id(), challengeId, clientId);
-        return Response.status((Boolean) started[1] ? Response.Status.CREATED : Response.Status.OK).entity(started[0]).build();
+        // EVO-147 : Écoute, Écrire le mot et Paires cachées servent le son du cours de leurs mots (jeton de l'élève relayé).
+        GameResource.GameRound view = (GameResource.GameRound) started[0];
+        GameStore.RoundRow round = (GameStore.RoundRow) started[2];
+        if (GameResource.soundedGame(round.game())) view = GameResource.withSounds(lexicons, view, round);
+        return Response.status((Boolean) started[1] ? Response.Status.CREATED : Response.Status.OK).entity(view).build();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
