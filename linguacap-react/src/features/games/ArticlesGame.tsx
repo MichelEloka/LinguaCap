@@ -67,7 +67,7 @@ function syllabled(word: string): string {
   return word.split('-').map((part) => {
     let text = '';
     let last = 0;
-    for (const at of breaksOf(part, 'de')) { text += `${part.slice(last, at)}­`; last = at; }
+    for (const at of breaksOf(part, 'de')) { text += `${part.slice(last, at)}\u00AD`; last = at; }
     return text + part.slice(last);
   }).join('-');
 }
