@@ -418,12 +418,13 @@ export function ArticleWords({ round, result }: { round: GameRound | null; resul
               const more = !detail.correct || rule.length > 0 || typeof detail.recovered === 'boolean';
               return (
                 <li key={item.id} className={[detail.correct ? '' : 'is-missed', more ? 'has-more' : ''].filter(Boolean).join(' ') || undefined}>
-                  {voice.available && (
+                  {/* Colonne du son gardée pour l'alignement ; bouton seulement si ce nom-là peut se dire (son du cours ou voix). */}
+                  {voice.available && (voice.canSay(sound) ? (
                     <button type="button" className="icon-button gm-art-listen" onClick={() => voice.say(sound)} aria-label={`Écouter : ${spokenWord(sound)}`}
                       aria-pressed={voice.playing === `articles:${item.id}` || undefined}>
                       <Volume2 size={17} aria-hidden="true" />
                     </button>
-                  )}
+                  ) : <span className="gm-art-listen" aria-hidden="true" />)}
                   <span className="gm-art-word-de" lang="de" translate="no">
                     {article && <span className={`gm-art-article is-${article}`}>{article}</span>}
                     <strong>{item.word}</strong>

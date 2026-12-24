@@ -45,7 +45,8 @@ function useGermanVoice(): boolean {
 
 /**
  * Prononciation d'un mot allemand : segment du son du cours, sinon voix allemande du navigateur. `items` : les mots qui
- * peuvent se dire (allemands) ; `available` : au moins un peut se dire ; `playing` : clé `${prefix}:${id}` du mot joué.
+ * peuvent se dire (allemands) ; `available` : au moins un peut se dire ; `canSay` : ce mot-là peut se dire (son du cours
+ * ou voix) ; `playing` : clé `${prefix}:${id}` du mot joué.
  */
 export function useWordSound(items: readonly SpokenItem[], prefix: string) {
   const voice = useGermanVoice();
@@ -62,5 +63,6 @@ export function useWordSound(items: readonly SpokenItem[], prefix: string) {
   const stop = useCallback(() => { stopSegment(); if (canSpeak()) window.speechSynthesis.cancel(); }, [stopSegment]);
   useEffect(() => stop, [stop]);
   const available = voice || items.some((item) => Boolean(item.audio?.url));
-  return { say, stop, available, playing: segment.playing };
+  const canSay = useCallback((item: SpokenItem) => voice || Boolean(item.audio?.url), [voice]);
+  return { say, stop, available, canSay, playing: segment.playing };
 }
