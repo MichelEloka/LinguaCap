@@ -16167,5 +16167,7 @@
  "Soixante secondes pour donner l’article de quarante noms du niveau, comme en partie seule ; un nom manqué revient un peu plus loin.": "Sixty seconds to give the article of forty nouns from the level, as in a solo game; a missed noun comes back a little later.",
  "terminé en {0}": "finished in {0}",
  "a terminé en {0}": "finished in {0}",
- "a terminé": "finished"
+ "a terminé": "finished",
+ "juste en {0}": "correct in {0}",
+ "faux en {0}": "wrong in {0}"
 }
