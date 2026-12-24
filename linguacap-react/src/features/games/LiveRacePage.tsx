@@ -411,14 +411,18 @@ function RaceEnd({ token, race, result, round }: { token: string; race: LiveRace
       {race.over && race.grid && <LiveGridBoard grid={race.grid} />}
       {result ? (
         <>
-          <RoundScore token={token} result={result} />
-          {isCardGame(race.game) && <p className="gm-hint">Les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision.</p>}
-          {isGridGame(race.game) && <div className="gm-stage"><GridCorrections token={token} round={round} result={result} /></div>}
-          {isLetterGame(race.game) && <div className="gm-stage"><LetterCorrections token={token} round={round} result={result} /></div>}
-          {race.game === 'memory' && <div className="gm-stage"><MemoryPairs round={round} result={result} /></div>}
-          {race.game === 'articles' && <div className="gm-stage"><ArticleWords round={round} result={result} /></div>}
-          {race.game === 'sentence' && <div className="gm-stage"><SentenceList round={round} result={result} /></div>}
-          {isCardGame(race.game) && <div className="gm-stage"><CardWords rows={cardWordRows(race.game, round, result)} /></div>}
+          {/* EVO-147 : les mots ou corrections de la partie avant l'avis de fin de jeu, comme seul. */}
+          <RoundScore token={token} result={result} ranking={!race.over} details={(
+            <>
+              {isCardGame(race.game) && <p className="gm-hint">Les mots de la partie qui étaient dans vos cartes à revoir aujourd’hui ont compté comme une révision.</p>}
+              {isGridGame(race.game) && <GridCorrections token={token} round={round} result={result} />}
+              {isLetterGame(race.game) && <LetterCorrections token={token} round={round} result={result} />}
+              {race.game === 'memory' && <MemoryPairs round={round} result={result} />}
+              {race.game === 'articles' && <ArticleWords round={round} result={result} />}
+              {race.game === 'sentence' && <SentenceList round={round} result={result} />}
+              {isCardGame(race.game) && <CardWords rows={cardWordRows(race.game, round, result)} />}
+            </>
+          )} />
         </>
       ) : me?.state === 'timeout' ? (
         <Callout tone="info" title="Temps écoulé"><p>Votre manche s’est terminée sans être envoyée à temps : elle ne compte pas.</p></Callout>
