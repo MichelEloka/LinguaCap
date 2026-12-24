@@ -42,6 +42,26 @@
 .gm-strip { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .gm-strip a { flex: 1 1 12rem; }
 
+/* EVO-147 : accès rapide aux familles de jeux (pastilles sous le titre ; une ligne qui défile sur téléphone). */
+.gm-jump { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: calc(-1 * var(--s-3)); }
+.gm-jump a { display: inline-flex; align-items: center; min-height: 2.25rem; padding: .3rem .85rem; border: 1px solid var(--line); border-radius: var(--r-full);
+  color: var(--ink-2); background: var(--surface); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: border-color var(--t-fast) ease, color var(--t-fast) ease; }
+.gm-jump a:hover { border-color: var(--line-strong); color: var(--ink); }
+.gm-jump a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Familles de jeux : arrivée par l'accès rapide sous la barre du haut ; grille équilibrée selon le nombre de cartes. */
+.gm-family, .dc-level { scroll-margin-top: 4.5rem; }
+.gm-section > h2:focus { outline: none; }
+.gm-family { container: gm-family / inline-size; }
+.gm-grid.is-3, .gm-grid.is-4 { grid-template-columns: minmax(0, 1fr); }
+@container gm-family (min-width: 34rem) {
+  .gm-grid.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-grid.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container gm-family (min-width: 62rem) {
+  .gm-grid.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* Cadre d'un jeu */
 .gm-shell { display: grid; gap: var(--s-4); width: min(100%, 52rem); margin-inline: auto; min-width: 0; }
 .gm-shell-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
@@ -276,6 +296,19 @@
    barre du haut y mène déjà. */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
   .ws.is-detail .gm-all { display: none; }
+}
+/* EVO-147 : téléphone, page Jeux plus courte : pastilles d'accès sur une ligne qui défile, « Défis » et « Classements »
+   côte à côte, cartes de jeu serrées (même contenu). */
+@media (max-width: 480px) {
+  .gm-jump { flex-wrap: nowrap; margin-inline: -1rem; padding: 0 1rem .15rem; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 1rem; }
+  .gm-jump::-webkit-scrollbar { display: none; }
+  .gm-jump a { flex: none; }
+  .gm-strip { flex-wrap: nowrap; gap: var(--s-2); }
+  .gm-strip a { flex: 1 1 0; min-width: 0; padding-inline: .5rem; }
+  .gm-card { gap: var(--s-2); padding: var(--s-4); }
+  .gm-card-head { gap: var(--s-2); }
+  .gm-card-icon { width: 2.1rem; height: 2.1rem; }
+  .gm-card .gm-section { gap: var(--s-2); }
 }
 /* EVO-147 : téléphone, badges de fin deux par deux (record, semaine, rang, bilan) au lieu d'une pile de pastilles. */
 @media (max-width: 480px) {
