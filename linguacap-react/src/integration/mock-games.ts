@@ -1005,6 +1005,8 @@ function itemView(game: PlayedGameId, item: ItemRec): GameItem {
     return { id, word, article: lang === 'de' ? article : null, translation: null, translationEn: lang === 'fr' ? translationEn : null, lang, pair: item.pair ?? null, tokens: null,
       ...(lang === 'de' && item.plural ? { plural: item.plural } : {}), ...(lang === 'de' && item.audio?.url ? { audio: item.audio } : {}) };
   }
+  // EVO-147 (GameRules.view) : Contre-la-montre sert la nature du mot (traductions fausses vraisemblables).
+  if (game === 'speed') return { id, word, article, translation, translationEn, lang: null, pair: null, tokens, ...(item.partOfSpeech ? { kind: item.partOfSpeech } : {}) };
   return { id, word, article: game === 'articles' || game === 'sentence' ? null : article, translation, translationEn, lang: null, pair: null, tokens };
 }
 const timed = (game: PlayedGameId) => game === 'speed' || game === 'articles';
@@ -1210,6 +1212,7 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
   }
   if (answers.length > 400) throw invalid('Trop de réponses pour cette manche.');
   if (round.game === 'articles') return articlesOutcome(round, answers, durationMs, flags);
+  if (round.game === 'speed') return speedOutcome(items, answers, durationMs, flags);
   if (round.game === 'memory') {
     const replay = memoryReplay(items, answers);
     tooFast(replay.times, flags);
@@ -1233,16 +1236,29 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
   }
   tooFast(kept.map((answer) => answer.atMs), flags);
   const byItem = new Map(kept.map((answer) => [answer.itemId, answer]));
+  const itemsById = new Map(items.map((item) => [item.id, item]));
   let score = 0;
   let correct = 0;
   let wrong = 0;
   const details: GameDetail[] = [];
   for (const item of items) {
     const answer = byItem.get(item.id);
-    if (!answer) { if (!timed(round.game)) details.push({ itemId: item.id, correct: false, expected: expectedOf(round.game, item) }); continue; }
+    if (!answer) {
+      if (round.game === 'match') details.push(cardDetail(item, false, null, null));
+      else if (!timed(round.game)) details.push({ itemId: item.id, correct: false, expected: expectedOf(round.game, item) });
+      continue;
+    }
     let right = false;
     let points = 0;
-    if (round.game === 'match') { right = answer.answer === item.id; points = right ? 10 : 0; }
+    if (round.game === 'match') {
+      // EVO-147 (GameRules.score) : même traduction (filet de sécurité) juste ; traduction reliée par erreur, pluriel, son.
+      const chosen = itemsById.get(String(answer.answer ?? ''));
+      right = Boolean(chosen && sameMeaning(item, chosen));
+      if (right) correct++; else wrong++;
+      score += right ? 10 : 0;
+      details.push(cardDetail(item, right, right || !chosen ? null : chosen.translation ?? null, null));
+      continue;
+    }
     if (round.game === 'listening') {
       const chosen = translationKey(String(answer.answer ?? ''));
       right = Boolean(chosen) && (chosen === translationKey(item.translation) || chosen === translationKey(item.translationEn));
@@ -1254,18 +1270,93 @@ function scoreRound(round: RoundRec, answers: GameAnswer[], declared: unknown, e
       right = verdict === 'exact' || verdict === 'close';
       points = verdict === 'exact' ? 10 : verdict === 'close' ? 5 : 0;
     }
-    if (round.game === 'speed') {
-      const shown = answer.shownCardId;
-      right = typeof answer.answer === 'boolean' && Boolean(shown && known.has(shown)) && answer.answer === (shown === item.id);
-      points = right ? 10 : -5;
-    }
     if (right) correct++; else wrong++;
     score += points;
     details.push({ itemId: item.id, correct: right, expected: right ? null : expectedOf(round.game, item) });
   }
+  let bestStreak: number | undefined;
+  if (round.game === 'match') {
+    const right = new Map(details.map((detail) => [detail.itemId, detail.correct]));
+    let streak = 0;
+    bestStreak = 0;
+    for (const answer of kept) { streak = right.get(answer.itemId) ? streak + 1 : 0; bestStreak = Math.max(bestStreak, streak); }
+  }
   return {
     score: Math.max(0, score), maxScore: rulesOf(round.game, items.length).maxScore, correct, total: timed(round.game) ? correct + wrong : items.length,
-    durationMs, flags: [...flags] as GameResult['flags'], details,
+    durationMs, flags: [...flags] as GameResult['flags'], details, ...(bestStreak !== undefined ? { bestStreak } : {}),
+  };
+}
+
+/** Même sens (GameRules.sameMeaning, EVO-147) : même carte, même traduction française ou même traduction anglaise. */
+function sameMeaning(item: ItemRec, other: ItemRec): boolean {
+  if (item.id === other.id) return true;
+  const french = translationKey(item.translation ?? '');
+  if (french && french === translationKey(other.translation ?? '')) return true;
+  const english = translationKey(item.translationEn ?? '');
+  return Boolean(english) && english === translationKey(other.translationEn ?? '');
+}
+
+/** Correction d'une carte de Relier les mots ou de Contre-la-montre (GameRules.Detail.card) : pluriel et son du cours. */
+function cardDetail(item: ItemRec, correct: boolean, given: string | null, recovered: boolean | null): GameDetail {
+  return {
+    itemId: item.id, correct, expected: correct ? null : item.translation ?? null, ...(given ? { given } : {}),
+    ...(item.plural ? { plural: item.plural } : {}), ...(recovered !== null ? { recovered } : {}), ...(item.audio?.url ? { audio: item.audio } : {}),
+  };
+}
+
+/**
+ * Contre-la-montre (GameRules.speedTurns et speedOutcome, EVO-147) : première réponse de chaque carte (+10 ou −5), une
+ * carte manquée revient une fois après au moins une autre réponse (+5 si elle est retrouvée, 0 sinon) ; meilleure série.
+ */
+function speedOutcome(items: ItemRec[], answers: GameAnswer[], durationMs: number, flags: Set<string>): Outcome {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const sorted = answers.flatMap((answer, order) => {
+    if (!answer || !byId.has(answer.itemId)) return [];
+    const at = Math.max(0, Number(answer.atMs) || 0);
+    if (at > 60_500) { flags.add('late'); return []; }
+    return [{ ...answer, atMs: at, order }];
+  }).sort((a, b) => a.atMs - b.atMs || a.order - b.order);
+  const turns: { itemId: string; atMs: number; shownId: string | null; correct: boolean; back: boolean }[] = [];
+  const firstAt = new Map<string, number>();
+  const firstRight = new Map<string, boolean>();
+  const answered = new Map<string, number>();
+  for (const answer of sorted) {
+    const item = byId.get(answer.itemId) as ItemRec;
+    const shown = answer.shownCardId ? byId.get(answer.shownCardId) ?? null : null;
+    const right = Boolean(shown) && typeof answer.answer === 'boolean' && answer.answer === sameMeaning(item, shown as ItemRec);
+    const count = answered.get(item.id) ?? 0;
+    if (!count) {
+      answered.set(item.id, 1);
+      firstAt.set(item.id, turns.length);
+      firstRight.set(item.id, right);
+      turns.push({ itemId: item.id, atMs: answer.atMs, shownId: shown?.id ?? null, correct: right, back: false });
+      continue;
+    }
+    if (count !== 1 || firstRight.get(item.id) || turns.length - (firstAt.get(item.id) as number) - 1 < 1) continue;
+    answered.set(item.id, 2);
+    turns.push({ itemId: item.id, atMs: answer.atMs, shownId: shown?.id ?? null, correct: right, back: true });
+  }
+  tooFast(turns.map((turn) => turn.atMs), flags);
+  let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  const first = new Map<string, (typeof turns)[number]>();
+  const back = new Map<string, (typeof turns)[number]>();
+  for (const turn of turns) {
+    score += turn.back ? (turn.correct ? 5 : 0) : turn.correct ? 10 : -5;
+    streak = turn.correct ? streak + 1 : 0;
+    bestStreak = Math.max(bestStreak, streak);
+    (turn.back ? back : first).set(turn.itemId, turn);
+  }
+  const details = items.filter((item) => first.has(item.id)).map((item) => {
+    const answer = first.get(item.id) as (typeof turns)[number];
+    const shown = answer.shownId ? byId.get(answer.shownId) : undefined;
+    const again = back.get(item.id);
+    return cardDetail(item, answer.correct, answer.correct || !shown ? null : shown.translation ?? null, again ? again.correct : null);
+  });
+  return {
+    score: Math.max(0, score), maxScore: 10 * items.length, correct: details.filter((detail) => detail.correct).length, total: first.size, durationMs,
+    flags: [...flags] as GameResult['flags'], details, bestStreak,
   };
 }
 /**
@@ -1454,7 +1545,9 @@ async function start({ actor, params, body, request }: Context): Promise<GameRou
     items = [...new Set(ids.map(String))].map((id) => {
       const card = gameCard(actor.id, id);
       if (!card) throw notFound('Carte introuvable.');
-      return { id: card.id, word: card.word, article: card.article, translation: card.translation, translationEn: card.translationEn ?? null, lang: null, tokens: null, facet: card.facet, partOfSpeech: card.partOfSpeech };
+      // EVO-147 : pluriel du cours gardé pour la liste des mots de la fin (le son vient de la carte, côté interface).
+      return { id: card.id, word: card.word, article: card.article, translation: card.translation, translationEn: card.translationEn ?? null, lang: null, tokens: null, facet: card.facet, partOfSpeech: card.partOfSpeech,
+        ...(card.plural ? { plural: card.plural } : {}) };
     });
   } else {
     if (Array.isArray(body.cardIds) && body.cardIds.length) throw invalid('cardIds ne sert qu’aux jeux de cartes.');
@@ -2349,6 +2442,8 @@ function cardItems(entries: Entry[], next: () => number, game: RoundGameId, want
   return pool.slice(0, wanted).map((entry, index) => ({
     id: `c${index + 1}`, word: entry.word, article: entry.article, translation: entry.translation, translationEn: entry.translationEn,
     lang: null, tokens: null, facet: game === 'typing' ? 'recall' : 'meaning', partOfSpeech: entry.partOfSpeech, source: entry.ref,
+    // EVO-147 (Item.card) : pluriel et son du cours pour la liste des mots de la fin.
+    ...(/\p{L}/u.test(entry.plural ?? '') ? { plural: (entry.plural as string).normalize('NFC').trim() } : {}), ...(entry.audio?.url ? { audio: entry.audio } : {}),
   }));
 }
 
