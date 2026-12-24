@@ -661,31 +661,49 @@ class AuthoringStore {
      * Sujets d'un brouillon de banque d'examens (ou d'examens blancs) dont le numéro a déjà été publié (version publiée ou
      * retirée du même niveau et du même genre) avec d'autres épreuves, d'autres parties ou un autre format : un numéro
      * publié ne change jamais de contenu, un sujet renouvelé prend un nouveau numéro (le tirage d'Évaluations et les
-     * tentatives d'examens blancs reposent sur cette clé).
+     * tentatives d'examens blancs reposent sur cette clé). La forme bilingue des consignes (EVO-128) et la mention de
+     * non-affiliation d'un format ne font pas un autre sujet (ExamSubjects).
      */
     List<Integer> changedVariants(UUID versionId) {
         return read("check exam variants", connection -> changedVariants(connection, versionId));
     }
 
     List<Integer> changedVariants(Connection connection, UUID versionId) throws SQLException {
-        List<Integer> numbers = new ArrayList<>();
+        java.util.SortedSet<Integer> numbers = new java.util.TreeSet<>();
         try (var query = connection.prepareStatement("""
-                select d.number from catalogue.exam_variants d
+                select d.number, p.parts::text, p.sections::text, p.format::text,
+                       d.parts::text, d.sections::text, d.format::text
+                from catalogue.exam_variants d
                 join catalogue.track_versions dv on dv.id = d.version_id
-                where d.version_id = ? and exists (
-                    select 1 from catalogue.exam_variants p
-                    join catalogue.track_versions pv on pv.id = p.version_id
-                    where pv.level_id = dv.level_id and pv.kind = dv.kind and pv.status in ('published', 'retired')
-                      and pv.id <> dv.id and p.number = d.number
-                      and (p.parts <> d.parts or p.sections <> d.sections or p.format is distinct from d.format))
+                join catalogue.exam_variants p on p.number = d.number
+                join catalogue.track_versions pv on pv.id = p.version_id
+                where d.version_id = ? and pv.level_id = dv.level_id and pv.kind = dv.kind
+                  and pv.status in ('published', 'retired') and pv.id <> dv.id
+                  and (p.parts <> d.parts or p.sections <> d.sections or p.format is distinct from d.format)
                 order by d.number
                 """)) {
             query.setObject(1, versionId);
             try (var rows = query.executeQuery()) {
-                while (rows.next()) numbers.add(rows.getInt(1));
+                while (rows.next()) {
+                    int number = rows.getInt(1);
+                    if (numbers.contains(number)) continue;
+                    if (!ExamSubjects.same(tree(rows.getString(2)), tree(rows.getString(3)), tree(rows.getString(4)),
+                            tree(rows.getString(5)), tree(rows.getString(6)), tree(rows.getString(7)))) {
+                        numbers.add(number);
+                    }
+                }
             }
         }
         return List.copyOf(numbers);
+    }
+
+    private com.fasterxml.jackson.databind.JsonNode tree(String text) throws SQLException {
+        if (text == null) return null;
+        try {
+            return json.readTree(text);
+        } catch (JsonProcessingException error) {
+            throw new SQLException("Sujet d'examen illisible.", error);
+        }
     }
 
     static String changedVariantsMessage(List<Integer> numbers) {

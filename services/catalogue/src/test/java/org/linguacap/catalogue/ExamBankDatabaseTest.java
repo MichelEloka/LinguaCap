@@ -198,6 +198,17 @@ class ExamBankDatabaseTest {
         assertEquals(List.of(2), store.changedVariants(connection, second));
         assertEquals(409, status(() -> store.publish(connection, second, List.of())), "le sujet 2 a déjà été publié autrement");
 
+        // EVO-128 : la consigne allemande ajoutée à une partie ne fait pas un autre sujet.
+        ExamVariant one = ExamBanks.variant(1);
+        List<ExamPart> bilingual = new ArrayList<>(one.parts());
+        ExamPart lead = bilingual.get(0);
+        bilingual.set(0, new ExamPart(lead.id(), lead.section(), lead.teil(), lead.maxPoints(), lead.competence(),
+                lead.mode(), lead.title(), lead.instructions(), lead.questions(), lead.criteria(), lead.placements(),
+                lead.skill(), lead.sharedOptions(), "Lesen Sie die Texte."));
+        store.save(connection, second, null, null, List.of(), List.of(), List.of(new ExamVariant(1, one.title(),
+                one.description(), one.sections(), bilingual), ExamBanks.variant(2), ExamBanks.variant(3)));
+        assertEquals(List.of(), store.changedVariants(connection, second), "consigne allemande ajoutée : même sujet");
+
         store.save(connection, second, null, null, List.of(), List.of(), List.of(ExamBanks.variant(1),
                 new ExamVariant(4, changed.title(), changed.description(), changed.sections(), parts), ExamBanks.variant(3)));
         assertEquals(List.of(), store.changedVariants(connection, second), "un sujet renouvelé prend un nouveau numéro");
