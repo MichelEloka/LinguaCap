@@ -41,6 +41,28 @@ phrases simples, sans numéro `EVO-…` ni jargon ; puis leur traduction anglais
 (`node scripts/i18n-extract.mjs` doit finir sur « 0 sans traduction »). La fenêtre « LinguaKlar a été mis à jour » les
 présente selon le profil, et la page « Nouveautés » (`/espace/nouveautes`, `/nouveautes`) en garde l’historique.
 
+## v2026.12.25.1 — Défi du jour, nouveaux jeux et jeux refaits
+
+Mise en production du 25/12/2026 · commit `d95b231` · contrat 1.37.0
+
+- **EVO-144** · Messages de l’équipe LinguaKlar à tout compte (élève, professeur, suiveur, école) dans la conversation « L’équipe LinguaKlar » ; l’équipe voit l’administrateur auteur, sauf le supra ; droit délégable « Écrire aux utilisateurs » (`messages.team`)
+- **EVO-145** · Conversations en trois onglets (Personnes, Groupes, École), messages entre élèves, fil de l’école, « … est en train d’écrire » sur l’aperçu
+- **EVO-146** · Notifications en vignettes dans l’appli, cloche animée, rien pendant une séance, un exercice, un examen ou une partie (résumé à la fin) ; inventaire complet des notifications (`docs/NOTIFICATIONS.md`, contrôlé en CI)
+- **EVO-148** · Formulaires soignés sur toute l’application ; **EVO-150** · reprise de l’UX des interfaces ajoutées depuis la dernière refonte
+- **EVO-149** · Inscription sans question en double, lien professionnel facultatif, bandeau des comptes à valider par l’équipe ; comptes invités autrement que par l’administration validés par l’équipe
+- **EVO-151** · Profil d’un camarade (progression, meilleurs scores, bilan des défis), défi en différé ou en direct (2 minutes pour accepter)
+- **EVO-152** · « Mes progrès » (statistiques et résultats) ; **EVO-153** · calendrier jour, semaine, mois, liste (séances, rencontres, quiz LinguaKlar, défis, examens blancs)
+- **EVO-154** · Tous les jeux en direct (partie rapide de 2 à 4 élèves, défi en direct, progression des adversaires en temps réel) ; jeux de « Mes cartes » dans « Jeux » ; **EVO-155** · quiz de 5, 10 ou 20 questions
+- **EVO-156** · Banques de questions des quiz LinguaKlar par niveau, versionnées, éditeur et import ; **EVO-157** · jeux construits à partir des cours publiés du niveau
+- **EVO-158** · Jeux de classement : Genre avancé, Pluriels, Prépositions et cas, Verbes ; **EVO-159** · jeux de grille : Stadt, Land, Fluss, Conjugaison, Déclinaison ; **EVO-160** · jeux de lettres : Moisson de mots, Mot-fleuve, Lettres mêlées, lexique LinguaKlar par niveau, « Ce mot existe ? »
+- **EVO-161** · Défi LinguaKlar du jour (17 h, par niveau, ouvert 24 h, classement du niveau) et défis envoyés par l’administration (droit « Quiz LinguaKlar » élargi aux jeux)
+- **EVO-147** · Tous les jeux refaits : Paires cachées (6, 8 ou 10 paires, coup de pouce), Der, die, das chrono, Mot mystère du jour (indice, statistiques), Phrase en désordre (places justes, indice), Relier les mots et Contre-la-montre, Écrire le mot (presque juste expliqué, indice) et Écoute (écoute lente), quiz en direct (réponses lettrées A à D), quiz LinguaKlar et parties rapides ; présentation commune (un seul « Quitter la partie », mêmes verdicts, barre du bas masquée pendant une partie, fins avec les mots à revoir et le son du cours)
+- Import des examens de passage et des examens blancs débloqué : la forme bilingue des consignes (consigne allemande ajoutée, ou « allemand [fr] français » séparé en deux champs) et la mention de non-affiliation du format ne font plus un autre sujet sous un numéro publié ; questions, corrigé, barème et format comptent toujours
+- Phrase en désordre en anglais : le mot allemand annoncé au lecteur d’écran reste tel quel
+- Textes juridiques du 26/12/2026 (validation des comptes invités, messages de l’équipe, profil des camarades, défis et parties en direct, défi LinguaKlar du jour), à accepter une fois
+
+Migrations ajoutées : `20270110000100` (Identités : droit `messages.team`), `20270110000200` (Suivi : messages de l’équipe, lectures du fil d’école), `20270111000100` (Suivi : lien des messages entre élèves), `20270112000100` (Évaluations : duels et parties à longueur choisie), `20270112000200` (Apprentissage : parties en direct des jeux), `20270114000100` (Identités : inscription sans langues), `20270117000100` (Catalogue : banques de questions), `20270118000100` (Catalogue : réservoirs des jeux), `20270118000200` (Apprentissage : défis du jour), `20270119000100` (jeux de classement), `20270120000100` (jeux de grille), `20270121000100` (lexique, mots signalés, jeux de lettres), `20270122000100` (mot signalé depuis le Mot mystère)
+
 ## v2026.12.22.8 — Quiz LinguaKlar et parties rapides
 
 Mise en production du 22/12/2026 · commit `b643ca1` · contrat 1.37.0
